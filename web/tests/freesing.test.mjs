@@ -312,8 +312,13 @@ try {
     noteSpans(reads);
     await stop();
     const j = judged(reads, notes, v);
+    /* in the quiet between notes (0.6 s), once the last sound has reached the screen: nothing named */
+    const lag = lags.at(-1);
+    const gaps = notes.slice(1).map((n, k) => reads.filter((r) => r.at >= LEAD + notes[k].t + notes[k].d + lag + 0.3 && r.at <= LEAD + n.t + lag));
+    const cleared = gaps.map((g) => share(g, (r) => r.note === null && r.name === copy.free.noNote));
     if (want('free-steady')) {
-      check('free-steady', good(j) && j.every((x) => Math.abs(x.shown) <= 10), `three notes held in tune (the readout ${lags.at(-1)} s behind the voice): ${say(j)}`);
+      check('free-steady', good(j) && j.every((x) => Math.abs(x.shown) <= 10) && gaps.every((g) => g.length > 0) && cleared.every((x) => x >= 0.75),
+        `three notes held in tune (the readout ${lag} s behind the voice): ${say(j)}; in the quiet between them, "${copy.free.noNote}" ${cleared.map(pct).join(' and ')} of the time`);
     }
     steadyTake = v;
     if (SHOTS) await shot('free-1-take');

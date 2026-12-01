@@ -857,7 +857,7 @@ const MUTATIONS = [
     from: '{read ? keyName(read.note) : copy.free.noNote}', to: '{read ? keyName(read.note + 12) : copy.free.noNote}', checks: ['free-steady'] },
   { test: 'freesing', online: true, what: 'a bit high said for a bit low', file: 'src/screens/FreeSing.tsx',
     from: "close === 'high' ? copy.train.readHigh : close === 'low' ? copy.train.readLow", to: "close === 'high' ? copy.train.readLow : close === 'low' ? copy.train.readHigh", checks: ['free-sharp-flat'] },
-  { test: 'freesing', online: true, what: 'the note read a second late', file: 'src/screens/FreeSing.tsx',
+  { test: 'freesing', online: true, what: 'the note stays up a second after the voice stops', file: 'src/screens/FreeSing.tsx',
     from: '      setRead(t == null ? null : readout(you.t, you.m, t));', to: '      setRead(t == null ? null : readout(you.t, you.m, t - 1));', checks: ['free-steady'] },
   { test: 'freesing', online: true, what: 'the note never updates while singing', file: 'src/screens/FreeSing.tsx',
     from: '    }, 100);\n', to: '    }, 100000);\n', checks: ['free-steady'] },
