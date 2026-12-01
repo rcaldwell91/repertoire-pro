@@ -190,6 +190,16 @@ For each part the new app has built, every rule the old app's code (next.html) e
 - ✓ Any later take next to the Before: both lines on the map (the Before dashed), played together over the music where both were sung, either heard, switched without stopping; two takes from different parts of the song say so — test: `songlines:before-compare`, `songlines:before-hear-either`, `songlines:before-apart`
 - ✓ Both pages fit at 390 and 360 wide with every button at least 44 px, and every word on them is from the copy — test: `songlines:pages-360`, `songlines:pages-words`
 
+### Free sing, and Practise a line's results (Robert, 1 Dec; built while he travelled)
+- ✓ Free sing on the Sing tab, one door with a way back: the old app's Pitch Tracker (the two "Coming soon" doors, Pitch Tracker and Free Sing, are now this one) — test: `freesing:free-door`, `unit:core/dec01.test.ts:one door on Sing`
+- ✓ Sing anything: your line drawn as you sing on the one note map (30 px a half step, the same look), following your voice from its first note with no range set first, and never zooming — test: `freesing:free-low`, `freesing:free-high`, `freesing:free-no-zoom`, `unit:core/dec01.test.ts:goes straight to the first note sung`
+- ✓ The note you're on, by name, and "On the note", "A bit high" or "A bit low" (Train's own words) over the last 0.3 s held: on within 20 cents, measured on real singers' held notes (tests/lab-free.mjs); on a slide, the name only — test: `freesing:free-steady`, `freesing:free-sharp-flat`, `freesing:free-slide`, `unit:core/dec01.test.ts:names the nearest note`
+- ✓ The take kept on the phone the moment it ends, however it ends, until it is kept with a name or thrown away (with Undo); a kept take is the singer's alone, on their account, never under a song — test: `freesing:free-take-kept`, `freesing:free-keep`, `freesing:free-private`, `freesing:free-throw`, `freesing:free-leave`, `freesing:free-hear`, `unit:core/dec01.test.ts:kept apart from songs`
+- ✓ Sing over a kept take: its line dashed (as Next to your Before), both lines drawn, its volume up to 200% — test: `freesing:free-sing-over`, `freesing:free-over-volume`
+- ✓ The mic refused: it says so, names nothing and keeps no take — test: `freesing:free-mic-refused`
+- ✓ Fits at 390 and 360 wide with every button at least 44 px, every word from the copy — test: `freesing:pages-360`, `freesing:pages-words`
+- ✓ Practise a line: each step's result saved as Train saves one (the song, the line, the step, both times through; right notes over both), shown as saved, and read by a linked coach like any result; one new optional column on results, its script in scripts/db — test: `songlines:line-result`, `songlines:line-result-coach`, `songlines:line-stop-early`, `unit:core/dec01.test.ts:the step, the line, the song and both times through`
+
 ## 5. Train (read 23 Oct: next.html 3672-4024, 7652-8134, 8992-9240; src/rp-train.js, rp-flow.js, rp-range.js, rp-sus.js, rp-cloud.js 870-905, rp-score.js)
 
 ### The exercises and routines

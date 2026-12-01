@@ -43,7 +43,7 @@ if (!PARTS.every((p) => existsSync(`${PREFIX}-${p}.mp3`))) {
   process.exit(1);
 }
 
-const ALL = ['line-door', 'line-pick', 'line-twice', 'line-scored', 'line-off', 'line-each-pass', 'line-steps', 'line-stop-early', 'line-leave', 'line-next',
+const ALL = ['line-door', 'line-pick', 'line-twice', 'line-scored', 'line-result', 'line-result-coach', 'line-off', 'line-each-pass', 'line-steps', 'line-stop-early', 'line-leave', 'line-next',
   'speak-door', 'speak-pair', 'speak-back-to-back', 'speak-kept', 'speak-no-score', 'speak-no-mic',
   'before-first', 'before-compare', 'before-hear-either', 'before-apart', 'before-choose', 'before-private', 'before-new-phone', 'before-falls-back',
   'pages-360', 'pages-words', 'no-page-errors'];
@@ -84,13 +84,14 @@ await page.addInitScript(PROBE);
 const S = (expr) => `window.__probe.${expr}`;
 const ID = 'line-test-song';
 let loads = 0;
-const go = async (hash, ready) => {
+const go = async (hash, ready, ms = 10000) => {
   await page.goto(URL_APP + '?load=' + ++loads + '#' + hash);
-  await page.waitFor(ready, 10000);
+  await page.waitFor(ready, ms);
 };
 const openSong = () => go('/sing/learn/song/' + ID, `!!document.querySelector('#song-play')`);
-const openLine = () => go('/sing/learn/song/' + ID + '/line', `!!document.querySelector('#line-which')`);
-const openSpeak = () => go('/sing/learn/song/' + ID + '/speak', `!!document.querySelector('#line-which')`);
+/* (the song's lines come once its singer's line is read: the first time, a while) */
+const openLine = () => go('/sing/learn/song/' + ID + '/line', `!!document.querySelector('#line-which')`, 120000);
+const openSpeak = () => go('/sing/learn/song/' + ID + '/speak', `!!document.querySelector('#line-which')`, 120000);
 const text = (sel) => page.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent ?? null`);
 const idb = (store, body) => page.eval(`(async () => {
   const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
@@ -255,8 +256,9 @@ try {
   const [, a, b] = /· (\d+:\d+)–(\d+:\d+)/.exec(picked) ?? [];
   const secs = (s) => +s.split(':')[0] * 60 + +s.split(':')[1];
 
-  if (want('line-twice', 'line-scored')) {
+  if (want('line-twice', 'line-scored', 'line-result', 'line-result-coach')) {
     const step = await page.eval(`document.querySelector('#line-step')?.dataset.step`);
+    const since = new Date(Date.now() - 2000).toISOString();
     const r = await singStep();
     const from = r.starts.map((x) => +x.offset.toFixed(2));
     const lens = r.starts.map((x) => (x.stopAt != null ? +(x.stopAt - x.when).toFixed(2) : null));
@@ -273,6 +275,33 @@ try {
       const ok = r.scores.length === 2 && r.scores.every((s) => s.pct != null && s.pct >= 70);
       check('line-scored', ok && map.singer > 0 && map.you > 0 && map.hit > 0 && r.scores[0].text === fill(copy.line.passScore, { n: 1, pct: r.scores[0].pct }),
         `sung right (the singer's own voice): ${r.scores.map((s) => s.text).join('; ')}; on the map: the song's line ${map.singer} points, yours ${map.you}, green ${map.hit}`);
+    }
+    /* Robert, 1 Dec: each step saved as a result, as Train saves one: the
+       song, the line, the step and both times through; a linked coach reads it */
+    if (want('line-result', 'line-result-coach')) {
+      const said = await page.waitFor(`document.querySelector('#line-saved')?.textContent === ${JSON.stringify(copy.train.saved)}`, 8000);
+      const q = `/rest/v1/results?select=id,kind,label,app_ex_id,score,out_of,pct,details,coach_id,created_at&student_id=eq.${singerId}&app_ex_id=eq.practise-line&created_at=gte.${encodeURIComponent(since)}&order=created_at.desc`;
+      const mine = rest('GET', q, singerToken).json ?? [];
+      const row = mine[0] ?? null;
+      const d = row?.details ?? null;
+      const [, n, of] = /Line (\d+) of (\d+)/.exec(picked) ?? [];
+      if (want('line-result')) {
+        const passes = r.scores.map((x) => x.pct);
+        check('line-result', said && mine.length === 1 && row.kind === 'practice' && row.label === copy.line.title && d?.song === TITLE && d?.step === 'notes' &&
+          d?.line?.n === +n && d?.line?.of === +of && Math.abs(d.line.start - secs(a)) < 1 && JSON.stringify(d.passes) === JSON.stringify(passes) &&
+          row.pct >= Math.min(...passes) && row.pct <= Math.max(...passes) && row.out_of > 0,
+          `the page says "${copy.train.saved}" ${said}; on the account: ${mine.length} result, "${row?.label}", ${row?.score} of ${row?.out_of} notes right (${row?.pct}%), ` +
+          `the song "${d?.song}", line ${d?.line?.n} of ${d?.line?.of} from ${d?.line?.start} s, step "${d?.step}", each time through ${JSON.stringify(d?.passes)} (the page: ${JSON.stringify(passes)})`);
+      }
+      if (want('line-result-coach') && row) {
+        const coach = rest('GET', `/rest/v1/results?select=id,details&id=eq.${row.id}`, coachToken).json ?? [];
+        const anon = rest('GET', `/rest/v1/results?select=id&id=eq.${row.id}`, null);
+        const forge = rest('POST', '/rest/v1/results', coachToken, { student_id: singerId, kind: 'practice', label: 'x', app_ex_id: 'practise-line' });
+        const bad = rest('POST', '/rest/v1/results', singerToken, { student_id: singerId, kind: 'practice', label: 'x', app_ex_id: 'practise-line', details: [1, 2] });
+        check('line-result-coach', coach.length === 1 && coach[0].details?.song === TITLE && (anon.json?.length ?? 0) === 0 && forge.status >= 400 && bad.status >= 400,
+          `the linked coach reads it, details and all (${coach.length} row); signed out: ${anon.json?.length ?? anon.status} rows; the coach writing one for the singer: refused (${forge.status}); ` +
+          `details that aren't a record: refused (${bad.status})`);
+      }
     }
   }
 
@@ -331,10 +360,15 @@ try {
 
   if (want('line-stop-early')) {
     await openLine();
+    const since = new Date(Date.now() - 2000).toISOString();
     const r = await singStep({ stopAfter: 1.5 });
     const next = await page.eval(`!!document.querySelector('#line-next-step')`);
-    check('line-stop-early', r.scores.length === 2 && r.scores[1].text === fill(copy.line.passMissed, { n: 2 }) && !next,
-      `stopped in the first pass: ${r.scores.map((s) => s.text).join('; ')}; Next step offered ${next}`);
+    /* its result: the first time through only, the second not sung */
+    await page.waitFor(`!!document.querySelector('#line-saved')`, 8000);
+    const row = (rest('GET', `/rest/v1/results?select=details,out_of&student_id=eq.${singerId}&app_ex_id=eq.practise-line&created_at=gte.${encodeURIComponent(since)}&order=created_at.desc`, singerToken).json ?? [])[0];
+    const saved = r.scores[0].pct == null ? !row : row?.details?.passes?.[0] === r.scores[0].pct && row?.details?.passes?.[1] === null;
+    check('line-stop-early', r.scores.length === 2 && r.scores[1].text === fill(copy.line.passMissed, { n: 2 }) && !next && saved,
+      `stopped in the first pass: ${r.scores.map((s) => s.text).join('; ')}; Next step offered ${next}; saved as ${JSON.stringify(row?.details?.passes ?? null)}`);
   }
 
   if (want('line-leave')) {

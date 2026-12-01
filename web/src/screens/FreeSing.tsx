@@ -8,7 +8,7 @@ import { closeness, cleanName, freeName, inView, readout, Follow, FREE_KEY, type
 import { gainOf, micLine, monitorOf, SONG_TOP } from '../core/song';
 import { TAKE_MAX_S } from '../audio/recorder';
 import type { Plan, Take } from '../audio/conductor/conductor';
-import { saveTake, UNDO_MS, type StoredTake } from '../data/takes';
+import { saveTake, takeUrl, UNDO_MS, type StoredTake } from '../data/takes';
 import { draftFor, dropDraft, keepDraft, takeOf } from '../data/take-draft';
 import { useConductor, useSnapshot } from '../shell/conductor-context';
 import { useTakes } from '../shell/hooks';
@@ -214,13 +214,24 @@ export function FreeSing() {
     c.start(c.tap(ev.nativeEvent), { owner: OWNER, steps: [{ kind: 'song', urls: [url], from: songAt, gains: [1], starts: [songAt] }] });
   }
 
-  function singOver(_ev: SyntheticEvent, t: StoredTake, url: string) {
+  /* the take to sing over gets an address of its own: the list's go when
+     the list closes */
+  function singOver(_ev: SyntheticEvent, t: StoredTake) {
     if (playing) c.stop();
-    setOver({ take: t, url });
     setHeard(null);
     setShowTakes(false);
     lastAt.current = t.songAt;
+    void takeUrl(t).then((url) => {
+      if (url) setOver({ take: t, url });
+    });
   }
+  useEffect(() => {
+    if (!over) return;
+    return () => {
+      c.forget([over.url]);
+      if (over.url.startsWith('blob:')) URL.revokeObjectURL(over.url);
+    };
+  }, [over, c]);
 
   function hearYourself(on: boolean) {
     setHear(on);
@@ -257,7 +268,7 @@ export function FreeSing() {
 
       <div className="free-read" id="free-read" data-note={read?.note ?? ''} data-d={read?.d != null ? read.d.toFixed(3) : ''} data-close={close ?? ''}>
         <span className="sub">{copy.free.yourNote}</span>
-        <strong id="free-note">{read ? keyName(read.note) : '–'}</strong>
+        <strong id="free-note">{read ? keyName(read.note) : copy.free.noNote}</strong>
         <span id="free-close" className={close ? 'free-close' : 'free-close none'}>
           {read ? (close === 'on' ? copy.train.readOn : close === 'high' ? copy.train.readHigh : close === 'low' ? copy.train.readLow : '')
             : listening ? copy.free.readNone : ''}
@@ -286,7 +297,7 @@ export function FreeSing() {
       {rv && !singing && (
         <section className="card take-review" id="free-take" aria-label={copy.take.title}>
           <h2>{copy.take.title}</h2>
-          <p id="free-take-length">{clock(rv.take.seconds)}</p>
+          <p id="free-take-length">{fill(copy.free.takeLength, { length: clock(rv.take.seconds) })}</p>
           {rv.take.seconds >= TAKE_MAX_S - 1 && <p className="hint" id="free-take-long">{copy.free.long}</p>}
           {naming == null ? (
             <div className="take-actions">

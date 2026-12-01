@@ -161,6 +161,8 @@ export const copy = {
     start: 'Start',
     stop: 'Stop',
     readNone: 'Sing to see your note',
+    noNote: '–',
+    takeLength: 'Length {length}',
     yourNote: 'Your note',
     keep: 'Keep it',
     name: 'Name',

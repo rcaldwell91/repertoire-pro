@@ -253,10 +253,10 @@ Android (learned the hard way in the old app; the first phone test of this app f
 
 - Repertoire's own colours; students opt in to their coach's colours.
 - Everyone signs up as a singer; teaching is switched on later.
-- Free Sing and the Pitch Tracker are separate.
+- Free Sing and the Pitch Tracker are separate. (1 Dec: Robert's brief builds "Free sing (the pitch tracker)" as one door; which of the two stands is Robert's decision, asked in the 1 Dec report.)
 - Onboarding questions come after sign-up.
 - The reference note is a real piano (16 measured Steinway samples, CC0).
-- The Pitch Tracker lives on the Sing tab; its line is thin and exact. Exercises use a flowing gradient line with syllable bubbles.
+- The Pitch Tracker lives on the Sing tab; its line is thin and exact. Exercises use a flowing gradient line with syllable bubbles. (1 Dec: Robert's brief gives Free sing the same note map and look as Learn a song and Train; flagged in the 1 Dec report.)
 - Learn a song is one screen: hear the voice alone, sing along matching pitch, then sing over the music alone.
 - Free Sing effects are named Compressor/EQ/Echo/Reverb, with a plain line behind the (i).
 - Rejected after measuring: unsmoothed pitch, and the per-syllable cutter.
