@@ -822,6 +822,7 @@ describe('recording a take', () => {
   });
 
   it('Free sing: a listening step keeps a take, placed from the moment it began running', async () => {
+    engine.clock = 7;                     /* the sound's clock started long before Start */
     c.start(c.tap(tap), free());
     await flush();
     const s = c.snapshot().startedAt as number;

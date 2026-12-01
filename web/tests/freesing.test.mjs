@@ -375,8 +375,13 @@ try {
     const dashed = await page.eval(`+document.querySelector('#note-map').dataset.before`);
     await page.tap(`.take-row[data-take="${kept.id}"] .take-hear`);
     const q = await quietWithin();
-    check('free-hear', played && row.includes(NAME) && st.some((s) => Math.abs(s - kept.seconds) < 0.3) && dashed > 0 && quietOk(q),
-      `"${copy.free.takes}" lists "${row}"; tapped, it plays (${st.join(', ')} s) with its line on the map (${dashed} points), and tapped again it stops: ${q.quiet ? `silent in ${q.ms} ms` : 'still sounding'}`);
+    /* its menu: delete only; a Free sing take is not sent to a coach */
+    await page.tap(`.take-row[data-take="${kept.id}"] .take-more`);
+    const menu = await page.eval(`[...document.querySelectorAll('.take-row[data-take="${kept.id}"] .take-menu button')].map((b) => b.textContent)`);
+    await page.tap(`.take-row[data-take="${kept.id}"] .take-more`).catch(() => {});
+    await openFree();
+    check('free-hear', played && row.includes(NAME) && st.some((s) => Math.abs(s - kept.seconds) < 0.3) && dashed > 0 && quietOk(q) && menu.join() === copy.takes.delete,
+      `"${copy.free.takes}" lists "${row}"; tapped, it plays (${st.join(', ')} s) with its line on the map (${dashed} points), and tapped again it stops: ${q.quiet ? `silent in ${q.ms} ms` : 'still sounding'}; its menu: ${menu.join(', ')}`);
   }
 
   if (want('free-sharp-flat')) {

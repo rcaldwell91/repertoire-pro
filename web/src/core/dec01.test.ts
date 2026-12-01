@@ -61,6 +61,13 @@ describe('Free sing: the note, and how close', () => {
     expect(r.d).toBeNull();
   });
 
+  it('a stretch broken by another note or a gap has no closeness, even with readings missing', () => {
+    /* the readings came unevenly: the last two 0.245 s apart, and the one before them off the note */
+    expect(readout([1.6, 1.65, 1.7, 1.72, 1.755, 2.0], [60, 60, 60, 61, 60, 60], 2.0)!.d).toBeNull();
+    expect(readout([1.6, 1.65, 1.7, 1.72, 1.755, 2.0], [60, 60, 60, NaN, 60, 60], 2.0)!.d).toBeNull();
+    expect(readout([1.6, 1.65, 1.7, 1.72, 1.755, 2.0], [60, 60, 60, 60, 60, 60], 2.0)!.d).toBe(0);
+  });
+
   it('a note just begun has a name but no closeness until it has held for the stretch', () => {
     const l = line(0, 0.1, () => 64.3);
     const r = readout(l.t, l.m, 0.12)!;
