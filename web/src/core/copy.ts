@@ -182,6 +182,9 @@ export const copy = {
     hideSound: 'Hide sound',
     takeVolume: 'Take volume',
     long: 'Takes keep up to 10 minutes.',
+    /* Learn a song's say the song still plays; here there is none */
+    micRefused: 'No microphone, so nothing can be heard.',
+    micMissing: 'No microphone found, so nothing can be heard.',
   },
   /* Practise a line (Robert's song feature, approved 16 Nov): one line of
      the song, in three steps, each sung twice */

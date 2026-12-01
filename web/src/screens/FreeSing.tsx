@@ -245,7 +245,8 @@ export function FreeSing() {
   };
 
   /* the mic, said while singing and after: refused, missing or held */
-  const mic = snap.owner === OWNER && mode === 'sing' ? micLine(snap.mic, micBlockedBrowser()) : null;
+  const said = snap.owner === OWNER && mode === 'sing' ? micLine(snap.mic, micBlockedBrowser()) : null;
+  const mic = said === copy.song.micRefused ? copy.free.micRefused : said === copy.song.micMissing ? copy.free.micMissing : said;
   const hearingThis = playing && mode === 'hear' && !heard;
 
   return (

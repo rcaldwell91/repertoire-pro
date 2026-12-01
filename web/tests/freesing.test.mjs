@@ -494,14 +494,14 @@ try {
     await page.eval(`window.__mirror.on = false; window.__mirror.atOnce = false`);
     await allowMic(false);
     await page.tap('#free-start');
-    const said = await page.waitFor(`document.querySelector('#mic-line')?.textContent.includes(${JSON.stringify(copy.song.micRefused)})`, 8000);
+    const said = await page.waitFor(`document.querySelector('#mic-line')?.textContent.includes(${JSON.stringify(copy.free.micRefused)})`, 8000);
     await sleep(600);
     const note = await text('#free-note');
     const take = await page.eval(`!!document.querySelector('#free-take')`);
     const startAgain = await text('#free-start');
     await allowMic(true);
     check('free-mic-refused', said && note === '–' && !take && startAgain === copy.free.start,
-      `the mic refused: "${copy.song.micRefused}" ${said}; nothing named ("${note}"), no take, Start ready again ("${startAgain}")`);
+      `the mic refused: "${copy.free.micRefused}" ${said}; nothing named ("${note}"), no take, Start ready again ("${startAgain}")`);
   }
 
   if (want('free-sing-over', 'free-over-volume') && kept) {
