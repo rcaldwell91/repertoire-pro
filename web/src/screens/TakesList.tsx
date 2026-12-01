@@ -35,7 +35,10 @@ export function TakesList(props: { songId: string | null; title?: string; playin
   menu?: boolean;
   onPlay: (ev: SyntheticEvent, t: StoredTake, url: string) => void;
   /** a song's takes: this one next to the Before, both lines on the map */
-  onCompare?: (t: StoredTake, url: string, before: StoredTake, beforeUrl: string) => void }) {
+  onCompare?: (t: StoredTake, url: string, before: StoredTake, beforeUrl: string) => void;
+  /** Free sing's takes (1 Dec): each by its name, with Sing over on the row;
+      kept private (no Send: a coach hears a song's or an exercise's) */
+  onSingOver?: (ev: SyntheticEvent, t: StoredTake, url: string) => void }) {
   const takes = useTakes(props.songId, props.title);
   /* the Before: only for a song's own takes */
   const befores = !!props.onCompare && !!props.title && !props.showSong;
@@ -95,7 +98,9 @@ export function TakesList(props: { songId: string | null; title?: string; playin
               onClick={(e) => { const u = urls.get(t.id); if (u) props.onPlay(e, t, u); }}>
               <Play size={20} aria-hidden="true" />
               <span>
-                {props.showSong
+                {props.onSingOver
+                  ? fill(copy.free.row, { name: t.songTitle, date: when(t.created), length: clock(t.seconds) })
+                  : props.showSong
                   ? t.rightPct == null
                     ? fill(copy.takes.rowSongUnscored, { song: t.songTitle, date: when(t.created), length: clock(t.seconds) })
                     : fill(copy.takes.rowSong, { song: t.songTitle, date: when(t.created), length: clock(t.seconds), pct: t.rightPct })
@@ -106,6 +111,12 @@ export function TakesList(props: { songId: string | null; title?: string; playin
                 {before?.id === t.id && <span className="take-before" id="take-before">{copy.takes.before}</span>}
               </span>
             </button>
+            {props.onSingOver && menu !== t.id && (
+              <button type="button" className="btn btn-quiet take-sing-over" disabled={!urls.has(t.id)}
+                onClick={(e) => { const u = urls.get(t.id); if (u) props.onSingOver?.(e, t, u); }}>
+                {copy.free.singOver}
+              </button>
+            )}
             {props.menu === false ? null : menu === t.id ? (
               <span className="take-menu">
                 {before && before.id !== t.id && props.onCompare && (
@@ -119,9 +130,11 @@ export function TakesList(props: { songId: string | null; title?: string; playin
                     {copy.takes.makeBefore}
                   </button>
                 )}
-                <button type="button" className="btn btn-quiet take-send" onClick={() => { setMenu(null); navigate(sendRoute(t.songId, t.id), 'screen'); }}>
-                  {copy.takes.send}
-                </button>
+                {!props.onSingOver && (
+                  <button type="button" className="btn btn-quiet take-send" onClick={() => { setMenu(null); navigate(sendRoute(t.songId, t.id), 'screen'); }}>
+                    {copy.takes.send}
+                  </button>
+                )}
                 <button type="button" className="btn btn-quiet take-delete" onClick={() => { setMenu(null); deleteTake(t.id); setUndo(t.id); }}>
                   {copy.takes.delete}
                 </button>

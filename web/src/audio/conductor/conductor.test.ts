@@ -816,6 +816,56 @@ describe('recording a take', () => {
     expect(c.take('song:5')).toBeNull();
   });
 
+  /* Free sing (1 Dec): no song, so a take is placed from when the session began */
+  const free = (over: Partial<{ record: boolean; monitor: number }> = {}): Plan => ({
+    owner: 'free', steps: [{ kind: 'listen', record: over.record ?? true, ...(over.monitor != null ? { monitor: over.monitor } : {}) }],
+  });
+
+  it('Free sing: a listening step keeps a take, placed from the moment it began running', async () => {
+    c.start(c.tap(tap), free());
+    await flush();
+    const s = c.snapshot().startedAt as number;
+    expect(c.snapshot().state).toBe('running');
+    engine.hear(second(s + 1.5));         /* its first sample reached the mic half a second in */
+    engine.hear(second(s + 2.5));
+    expect(c.take('free')).toBeNull();    /* still being made */
+    c.stop();
+    const t = c.take('free');
+    expect(t).not.toBeNull();
+    expect(t!.songAt).toBeCloseTo(0.5, 4);
+    expect(t!.seconds).toBeGreaterThan(1.9);
+    expect(t!.seconds).toBeLessThan(2.01);
+  });
+
+  it('Free sing: records only when asked, and keeps nothing heard before it began or after it ended', async () => {
+    c.start(c.tap(tap), free({ record: false }));
+    await flush();
+    engine.hear(second((c.snapshot().startedAt as number) + 1.5));
+    c.stop();
+    expect(c.take('free')).toBeNull();
+    c.start(c.tap(tap), free());
+    await flush();
+    const s = c.snapshot().startedAt as number;
+    engine.hear(second(s - 0.5));          /* all of it before Start */
+    c.stop();
+    engine.hear(second(s + 3));
+    expect(c.take('free')).toBeNull();
+  });
+
+  it('Free sing: Hear yourself plays the voice back while it listens, only when asked, and stops with it', async () => {
+    c.start(c.tap(tap), free({ monitor: 0.7 }));
+    await flush();
+    expect(engine.monitorGain).toBe(0.7);
+    c.setMonitor(0.3);
+    expect(engine.monitorGain).toBe(0.3);
+    c.stop();
+    c.start(c.tap(tap), free());
+    await flush();
+    expect(engine.monitorGain).toBe(0);
+    c.setMonitor(0.5);
+    expect(engine.monitorGain).toBe(0);
+  });
+
   it('gives a take only to its own screen, until it is dropped', async () => {
     c.start(c.tap(tap), sing());
     await flush();

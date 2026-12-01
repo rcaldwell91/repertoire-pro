@@ -35,7 +35,11 @@ export type SoundTrouble = 'blocked' | 'tap' | 'stalled' | 'load';
 
 export type Step =
   | { kind: 'note'; url: string; rate?: number; gain?: number }
-  | { kind: 'listen' }
+  /** listen until Stop or leaving. Free sing (1 Dec): with `record`, what
+      the mic hears is kept as a take, timed from when the session began
+      running; with `monitor`, it is played back at that volume (Hear
+      yourself), as a song step does */
+  | { kind: 'listen'; record?: boolean; monitor?: number }
   /** a song's parts (voice, music) together, from a point, maybe looping;
       with `listen`, the mic opens first (a refused mic still lets the song
       play) and `monitor` plays it back at that volume */
@@ -177,7 +181,7 @@ export class Conductor {
     engine.onMic((b) => {
       if (this.snap.mic !== 'open' || this.snap.state !== 'running') return;
       /* the recorder first: listeners may hand the samples on */
-      this.recorder?.push(b, (at) => this.songTime(at));
+      this.recorder?.push(b, (at) => (this.song ? this.songTime(at) : this.since(at)));
       this.micListeners.forEach((f) => f(b));
     });
   }
@@ -207,7 +211,8 @@ export class Conductor {
   }
 
   /** "Hear yourself" at this volume (0 is off). It sounds only while a
-      song is playing and listening; set before then (while counting in,
+      song is playing and listening, or a step listens with `monitor` (Free
+      sing); set before then (while counting in,
       or while the mic opens), it takes as the song starts. */
   setMonitor(gain: number): void {
     this.monitorGain = Math.max(0, gain);
@@ -278,6 +283,16 @@ export class Conductor {
     return this.snap.state === 'running' && at != null ? this.engine.now() - at : null;
   }
 
+  /** Seconds from when this session began running to engine time `at`
+      (a take with no song is placed by this); null unless running, or for
+      a time before then. */
+  private since(at: number): number | null {
+    const s = this.snap.startedAt;
+    if (this.snap.state !== 'running' || s == null) return null;
+    const d = at - s;
+    return d < -0.001 ? null : Math.max(0, d);
+  }
+
   /** The point in the song heard at engine time `at` (RULEBOOK 2.2: one
       clock; the speaker's delay is taken off here, at the song's source).
       Null if no song is playing, or `at` is before it started. */
@@ -342,8 +357,8 @@ export class Conductor {
     const gen = ++this.gen;
     /* Hear yourself as the screen has it now; a change from here on, even
        before the song starts, is kept */
-    const sung = plan.steps.find((st) => st.kind === 'song' && st.listen);
-    this.monitorGain = sung && sung.kind === 'song' ? sung.monitor ?? 0 : 0;
+    const sung = plan.steps.find((st) => (st.kind === 'song' && st.listen) || (st.kind === 'listen' && st.monitor != null));
+    this.monitorGain = sung && (sung.kind === 'song' || sung.kind === 'listen') ? sung.monitor ?? 0 : 0;
     this.set({ state: 'armed', owner: plan.owner, step: 0, mic: 'closed', why: null, startedAt: null, sound: null });
     void this.run(gen, plan);                                           /* its first call is inside the tap */
     return true;
@@ -469,8 +484,10 @@ export class Conductor {
           this.song = null;
           continue;
         }
-        /* listen: keep listening until Stop or leaving */
-        if (this.listen(false)) return;
+        /* listen: keep listening until Stop or leaving; with `record`, kept
+           as a take from the session's start (there is no song to place it in) */
+        if (st.record && (this.snap.mic === 'open' || this.snap.mic === 'held')) this.recorder = new Recorder();
+        if (this.listen(st.monitor != null)) return;
       }
       if (gen === this.gen) this.halt('finished', null);
     } catch {
@@ -509,11 +526,12 @@ export class Conductor {
     return true;
   }
 
-  /** Listen, on the mic opened at the start. True if it is listening. */
-  private listen(withSong: boolean): boolean {
+  /** Listen, on the mic opened at the start, played back (Hear yourself)
+      when `monitor`. True if it is listening. */
+  private listen(monitor: boolean): boolean {
     if (this.snap.mic !== 'open' && this.snap.mic !== 'held') return false;
-    this.monitoring = withSong;
-    if (withSong) this.engine.monitor(this.monitorGain);
+    this.monitoring = monitor;
+    if (monitor) this.engine.monitor(this.monitorGain);
     return true;
   }
 

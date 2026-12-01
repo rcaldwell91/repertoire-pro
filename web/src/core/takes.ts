@@ -24,9 +24,9 @@ export function singerNow(line: ArrayLike<number>, hop: number, t: number): numb
 /** at least this many of your notes, sung where the singer sings, to give a % */
 export const MIN_SCORED = 20;
 
-/** Right notes as a whole %, over your notes sung where the singer sings;
-    null when there are too few to say. */
-export function rightPct(t: ArrayLike<number>, m: ArrayLike<number>, singer: ArrayLike<number>, hop: number, anyOctave: boolean): number | null {
+/** Your notes sung where the singer sings, and how many of them were right;
+    null when there are too few to say (fewer than MIN_SCORED). */
+export function rightCount(t: ArrayLike<number>, m: ArrayLike<number>, singer: ArrayLike<number>, hop: number, anyOctave: boolean): { hit: number; n: number } | null {
   let n = 0, hit = 0;
   for (let i = 0; i < t.length; i++) {
     if (!Number.isFinite(m[i])) continue;
@@ -35,5 +35,12 @@ export function rightPct(t: ArrayLike<number>, m: ArrayLike<number>, singer: Arr
     n++;
     if (isRight(m[i], s, anyOctave)) hit++;
   }
-  return n >= MIN_SCORED ? Math.round((100 * hit) / n) : null;
+  return n >= MIN_SCORED ? { hit, n } : null;
+}
+
+/** Right notes as a whole %, over your notes sung where the singer sings;
+    null when there are too few to say. */
+export function rightPct(t: ArrayLike<number>, m: ArrayLike<number>, singer: ArrayLike<number>, hop: number, anyOctave: boolean): number | null {
+  const c = rightCount(t, m, singer, hop, anyOctave);
+  return c ? Math.round((100 * c.hit) / c.n) : null;
 }

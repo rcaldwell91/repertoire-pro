@@ -1,12 +1,13 @@
 /* Goal: pick how to sing today. */
-import { AudioLines, ListMusic, Mic, Music } from 'lucide-react';
+import { AudioLines, ListMusic, Music } from 'lucide-react';
 import { copy } from '../core/copy';
 import { navigate } from '../shell/router';
 
-/* Sing: four doors. Only Learn a song opens this round. */
+/* Sing: three doors. Learn a song, and Free sing (Robert, 1 Dec: the old
+   app's Pitch Tracker, sing anything and see if you're on the note; until
+   then two "Coming soon" doors, Pitch Tracker and Free Sing). Karaoke is
+   still to come. */
 const SOON = [
-  { name: copy.sing.pitchTracker, Icon: AudioLines, kind: 'pitch' },
-  { name: copy.sing.freeSing, Icon: Mic, kind: 'plain' },
   { name: copy.sing.karaoke, Icon: ListMusic, kind: 'plain' },
 ];
 
@@ -19,6 +20,11 @@ export function SingPage() {
           <Music size={30} strokeWidth={2} aria-hidden="true" />
           <strong>{copy.sing.learnSong}</strong>
           <span className="chip">{copy.sing.learnSongLine}</span>
+        </button>
+        <button type="button" className="door" data-kind="pitch" id="door-free" onClick={() => navigate('/sing/free', 'screen')}>
+          <AudioLines size={30} strokeWidth={2} aria-hidden="true" />
+          <strong>{copy.sing.freeSing}</strong>
+          <span className="chip">{copy.sing.freeSingLine}</span>
         </button>
         {SOON.map(({ name, Icon, kind }) => (
           <div key={name} className="door" data-kind={kind} aria-disabled="true">

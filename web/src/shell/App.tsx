@@ -10,6 +10,7 @@ import { SongList } from '../screens/SongList';
 import { SongScreen } from '../screens/SongScreen';
 import { PractiseLine } from '../screens/PractiseLine';
 import { SpeakSing } from '../screens/SpeakSing';
+import { FreeSing } from '../screens/FreeSing';
 import { SendTake } from '../screens/SendTake';
 import { SoundCheck } from '../screens/SoundCheck';
 import { TabPage } from '../screens/TabPage';
@@ -36,6 +37,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/profile/look': () => <Look />,
   '/sing/learn': () => <SongList />,
   '/sing/learn/add': () => <AddSong />,
+  '/sing/free': () => <FreeSing />,
   '/train/routines': () => <TrainRoutines />,
 };
 

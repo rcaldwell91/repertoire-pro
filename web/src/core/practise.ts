@@ -1,5 +1,5 @@
 import { cleanLine } from './notemap.ts';
-import { rightPct } from './takes.ts';
+import { rightCount } from './takes.ts';
 
 /* Practise a line, Speak it then sing it, and the Before take (Robert's
    song features, approved 16 Nov, built 27 Nov), as numbers. No browser,
@@ -173,15 +173,22 @@ export function splitPasses(rounds: readonly Sung[], now: Sung, mark: number | n
   return [slice(now, 0, mark), slice(now, mark, now.t.length)];
 }
 
-/** Each pass's right notes, %, the way Learn a song scores a take (core/takes):
-    only your notes inside the stretch; null for a pass with too little sung. */
-export function passScores(passes: readonly Sung[], s: Stretch,
-  singer: ArrayLike<number>, hop: number, anyOctave: boolean): Array<number | null> {
+/** Each pass's right notes, counted the way Learn a song scores a take
+    (core/takes): only your notes inside the stretch; null for a pass with
+    too little sung. */
+export function passCounts(passes: readonly Sung[], s: Stretch,
+  singer: ArrayLike<number>, hop: number, anyOctave: boolean): Array<{ hit: number; n: number } | null> {
   return passes.map((p) => {
     const keep: number[] = [];
     for (let i = 0; i < p.t.length; i++) if (p.t[i] >= s.start && p.t[i] <= s.end) keep.push(i);
-    return rightPct(keep.map((i) => p.t[i]), keep.map((i) => p.m[i]), singer, hop, anyOctave);
+    return rightCount(keep.map((i) => p.t[i]), keep.map((i) => p.m[i]), singer, hop, anyOctave);
   });
+}
+
+/** Each pass's right notes, % (passCounts); null for a pass with too little sung. */
+export function passScores(passes: readonly Sung[], s: Stretch,
+  singer: ArrayLike<number>, hop: number, anyOctave: boolean): Array<number | null> {
+  return passCounts(passes, s, singer, hop, anyOctave).map((c) => (c ? Math.round((100 * c.hit) / c.n) : null));
 }
 
 /* ------------------------------------------------------------------ */

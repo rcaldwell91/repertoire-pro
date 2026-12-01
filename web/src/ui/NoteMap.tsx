@@ -62,7 +62,11 @@ export function drawLine(g: CanvasRenderingContext2D, pts: Pt[], x: (t: number) 
 
 export function NoteMap(props: { lines: Lines; range: Range | null; now: () => number; live: boolean; anyOctave: boolean; label: string;
   /** the count-in's beat, shown over the map */
-  count?: number | null }) {
+  count?: number | null;
+  /** where the view's middle is at time `at`, the map holding `span` half
+      steps, when there is no song to slide with (Free sing, 1 Dec: it
+      follows the voice; core/freesing Follow). The spacing is the same. */
+  view?: (at: number, span: number) => number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const propsRef = useRef(props);
   /* the view's path, worked out once for this line and this map's height */
@@ -97,7 +101,8 @@ export function NoteMap(props: { lines: Lines; range: Range | null; now: () => n
       }
       const view = path.current!.v;
       const fallback = range ? (range.lo + range.hi) / 2 : 63.5;
-      const mid = path.current!.has ? view.mid(at) : fallback;
+      const follow = propsRef.current.view;
+      const mid = follow ? follow(at, span) : path.current!.has ? view.mid(at) : fallback;
       const r = { lo: mid - span / 2, hi: mid + span / 2 };
       const y = (m: number) => pad + (r.hi - m) * ROW_PX;
       const pxs = (W - GUTTER) / SPAN;
@@ -192,7 +197,7 @@ export function NoteMap(props: { lines: Lines; range: Range | null; now: () => n
       cv.dataset.lo = r.lo.toFixed(2);
       cv.dataset.hi = r.hi.toFixed(2);
       cv.dataset.row = String(ROW_PX);
-      cv.dataset.moves = String(view.moves.length);
+      cv.dataset.moves = follow ? 'follow' : String(view.moves.length);
       cv.dataset.now = at.toFixed(2);
       cv.dataset.singer = String(singerDrawn);
       cv.dataset.you = String(youDrawn);

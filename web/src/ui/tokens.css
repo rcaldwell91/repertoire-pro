@@ -700,3 +700,20 @@ main > .sub, .card > .sub { color: var(--muted); font-size: 0.9rem; font-weight:
 .compare-sides > span { font-weight: 600; }
 .compare-sides .btn { min-width: 0; flex: 1 1 6rem; white-space: nowrap; }
 .compare-sides .btn[aria-pressed='true'] { background-color: var(--accent); color: var(--on-accent); }
+/* Free sing (Robert, 1 Dec): the note, how close, and a small meter; the
+   same height whatever it says, so nothing under a finger moves */
+.free-read { display: grid; justify-items: center; gap: 2px; margin: 10px 0 0; min-height: 8.5rem; text-align: center; }
+.free-read > .sub { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.free-read strong { font-size: 3rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.free-close { font-size: 1.3rem; font-weight: 700; min-height: 1.6em; }
+.free-meter { position: relative; width: min(260px, 80%); height: 10px; margin: 6px 0; border-radius: 5px; background: var(--line); }
+.free-meter::after { content: ''; position: absolute; left: 50%; top: -6px; width: 2px; height: 22px; margin-left: -1px; background: var(--muted); }
+.free-meter i { position: absolute; top: -5px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--accent); transition: left 0.1s linear; }
+.free-meter i[data-on='true'] { background: var(--hit); }
+.free-over { margin: 6px 0 10px; }
+.free-over p { margin: 0 0 4px; }
+.free-more { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.free-more .btn { flex: 1 1 9rem; min-width: 0; }
+.free-name .btn { width: 100%; }
+.free-takes { margin: 8px 0; }
+.take-sing-over { min-width: 0; flex: none; }

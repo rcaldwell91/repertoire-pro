@@ -1,6 +1,7 @@
 import { copy } from './copy';
 import { exercise, levelsOf, measures, type Exercise, type Level } from './exercises';
 import { overall, type Hold } from './vibrato';
+import { PASSES } from './practise';
 
 /* What an exercise left behind, as the old app kept it (rp-cloud.js
    870-905, the results table): only numbers that were measured
@@ -40,6 +41,39 @@ export interface ResultRow {
       results table's own columns (Robert, 25 Nov) */
   readonly wobble_rate?: number;
   readonly wobble_width?: number;
+  /** Practise a line (Robert, 1 Dec): what was practised, in the results
+      table's own details column (scripts/db/2026-12-01-results-details.sql) */
+  readonly details?: LineDetails;
+}
+
+/** Practise a line's result (Robert, 1 Dec: "the step, the line, the song,
+    both times through"), saved as Train saves an exercise's */
+export interface LineDetails {
+  /** the song's title, as the singer named it */
+  readonly song: string;
+  /** which line (1 to `of`), to which line when longer, and where it is in the song, seconds */
+  readonly line: { readonly n: number; readonly to: number; readonly of: number; readonly start: number; readonly end: number };
+  readonly step: 'notes' | 'sound' | 'words';
+  /** the exercise sound, on that step (Train's id: liptrill, mum, straw) */
+  readonly sound?: string;
+  /** each time through: right notes %, null where too little was sung or it wasn't reached */
+  readonly passes: ReadonlyArray<number | null>;
+}
+
+/** Practise a line's results are kept under this */
+export const LINE_ID = 'practise-line';
+
+/** A Practise a line result: the right notes over both times through
+    together (score of out_of, and as a %), with each time's own % in its
+    details; null when nothing was scored (too little sung, or no mic), as
+    then nothing was measured. */
+export function lineResultRow(label: string, d: Omit<LineDetails, 'passes'>, counts: ReadonlyArray<{ hit: number; n: number } | null>, reached: number): ResultRow | null {
+  const passes = counts.map((c, i) => (c && i < reached ? Math.round((100 * c.hit) / c.n) : null));
+  const sung = counts.filter((c, i): c is { hit: number; n: number } => !!c && i < reached);
+  if (!sung.length) return null;
+  const hit = sung.reduce((a, c) => a + c.hit, 0), n = sung.reduce((a, c) => a + c.n, 0);
+  return { kind: 'practice', label, app_ex_id: LINE_ID, score: hit, out_of: n, pct: Math.round((100 * hit) / n),
+    details: { ...d, passes: [...passes, ...Array.from({ length: Math.max(0, PASSES - passes.length) }, () => null)] } };
 }
 
 /** Vibrato's last time (Robert, 25 Nov): from the account when signed in,

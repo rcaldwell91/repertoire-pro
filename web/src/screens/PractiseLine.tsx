@@ -4,7 +4,9 @@ import type { SyntheticEvent } from 'react';
 import { copy, fill } from '../core/copy';
 import { clock } from '../core/time';
 import { countBeat, gainOf, micLine, monitorOf, COUNT_BEATS, SONG_TOP } from '../core/song';
-import { fit, passScores, songLines, splitPasses, stretchOf, PASSES, SOUNDS, STEPS, type Chosen, type SoundId } from '../core/practise';
+import { fit, passCounts, songLines, splitPasses, stretchOf, PASSES, SOUNDS, STEPS, type Chosen, type SoundId } from '../core/practise';
+import { lineResultRow } from '../core/results';
+import { saveResult } from '../data/results';
 import type { Plan } from '../audio/conductor/conductor';
 import { useConductor, useSnapshot } from '../shell/conductor-context';
 import { useSingerLine, useSong } from '../shell/hooks';
@@ -36,6 +38,8 @@ interface Run {
   /** how many passes were played */
   readonly reached: number;
   readonly finished: boolean;
+  /** where its result went (Robert, 1 Dec: saved as Train saves one); null until saved, or when nothing was scored */
+  readonly saved: 'online' | 'phone' | null;
 }
 
 export function PractiseLine(props: { id: string }) {
@@ -87,9 +91,9 @@ export function PractiseLine(props: { id: string }) {
   /* where the second pass began in your line, and how far the run got;
      when it ends (both passes played, or stopped), each pass scored */
   const mark = useRef<{ at: number | null; rounds: number; reached: number; step: number }>({ at: null, rounds: 0, reached: 0, step: 0 });
-  const scoring = useRef({ stretch, singer, anyOctave });
+  const scoring = useRef({ stretch, singer, anyOctave, chosen, of: lines?.length ?? 0, title: song?.title ?? '', sound });
   useEffect(() => {
-    scoring.current = { stretch, singer, anyOctave };
+    scoring.current = { stretch, singer, anyOctave, chosen, of: lines?.length ?? 0, title: song?.title ?? '', sound };
   });
   useEffect(() => {
     let was = c.active() && c.snapshot().owner === owner;
@@ -103,10 +107,17 @@ export function PractiseLine(props: { id: string }) {
           m.rounds = you.rounds.length;
         }
       }
-      const { stretch: st, singer: sg, anyOctave: any } = scoring.current;
+      const { stretch: st, singer: sg, anyOctave: any, chosen: ch, of, title, sound: snd } = scoring.current;
       if (was && !now && st && sg) {
         const passes = splitPasses(you.rounds, { t: you.t, m: you.m }, m.at, m.rounds, m.reached);
-        setRun({ step: m.step, scores: passScores(passes, st, sg.m, sg.hop, any), reached: m.reached, finished: sn.state === 'finished' });
+        const counts = passCounts(passes, st, sg.m, sg.hop, any);
+        const step = m.step;
+        setRun({ step, scores: counts.map((x) => (x ? Math.round((100 * x.hit) / x.n) : null)), reached: m.reached, finished: sn.state === 'finished', saved: null });
+        /* the step's result, saved as Train saves an exercise's (Robert, 1 Dec):
+           the song, the line, the step and both times through */
+        const row = ch ? lineResultRow(copy.line.title, { song: title, line: { n: ch.from + 1, to: ch.to + 1, of, start: st.start, end: st.end },
+          step: STEPS[step], ...(STEPS[step] === 'sound' ? { sound: snd } : {}) }, counts, m.reached) : null;
+        if (row) void saveResult(row).then((where) => setRun((r) => (r && r.step === step ? { ...r, saved: where } : r)));
       }
       was = now;
     });
@@ -210,6 +221,7 @@ export function PractiseLine(props: { id: string }) {
                 })}
               </ul>
             )}
+            {here?.saved && <p className="hint" id="line-saved">{here.saved === 'online' ? copy.train.saved : copy.train.savedPhone}</p>}
             {here?.finished && step === STEPS.length - 1 && <p id="line-done">{copy.line.done}</p>}
             {!playing && (
               <div className="line-moves">

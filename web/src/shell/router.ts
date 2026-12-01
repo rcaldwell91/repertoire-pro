@@ -14,6 +14,8 @@ export const ROUTES = [
   ...TABS.map((t) => '/' + t),
   '/profile/sound-check', '/profile/account', '/profile/look',
   '/sing/learn', '/sing/learn/add',
+  /* Free sing (Robert, 1 Dec) */
+  '/sing/free',
   '/train/routines',
 ] as const;
 export type Route = string;
