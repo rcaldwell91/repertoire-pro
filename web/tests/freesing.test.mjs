@@ -202,7 +202,7 @@ function lagOf(reads, track) {
 const closeOf = (d) => (d == null ? null : Math.abs(d) <= 0.2 ? 'on' : d > 0 ? 'high' : 'low');
 /** how each note read, against what was sung at each moment: the share named
     right and the share with the right words, leaving out moments too close
-    to a line to call (within 5 cents of on/off, or within 10 cents of halfway
+    to a line to call (within 5 cents of on/off, 8 above E5, or within 10 cents of halfway
     between notes); a note beyond the test's own reader (above B5, which it
     hears an octave low) is judged by its name only;
     and in the middle of the note, what was sung and what it said, in cents */
@@ -228,7 +228,10 @@ function judge(reads, notes, v, lag) {
         nN++;
         if (r.note === t.note && r.name === keyNameOf(t.note)) nOk++;
       }
-      if (t.edge <= 0.4 && (t.d == null || Math.abs(Math.abs(t.d) - 0.2) >= 0.05)) {
+      /* above E5 the test's own reader is 3 to 4 cents out (against a slow careful
+         measure of the same recording), so 8 cents either side of the line there */
+      const margin = n.m > 76 ? 0.08 : 0.05;
+      if (t.edge <= 0.4 && (t.d == null || Math.abs(Math.abs(t.d) - 0.2) >= margin)) {
         wN++;
         const c = closeOf(t.d);
         if (r.close === c && r.word === (c ? wordOf(c) : '')) wOk++;
