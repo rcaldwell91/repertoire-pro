@@ -990,8 +990,11 @@ const pick = (process.env.RP_MUTANTS || '').split(',').filter(Boolean);
 /* RP_SLICE=from:to runs only those, by their place in the list (a long run in parts) */
 const [sliceFrom, sliceTo] = (process.env.RP_SLICE || '0:').split(':').map((x) => (x === '' ? Infinity : Number(x)));
 /* the signed-in ones only with RP_ONLINE=1 (the test singer's account) */
+/* RP_NO_RESULTS=1 leaves out the signed-in ones whose checks save results online (Train's,
+   and Practise a line's sung steps): 2 Dec, while the test accounts can't remove what they save */
+const savesResults = (m) => m.online && (m.test === 'train' || (m.test === 'songlines' && m.checks.some((c) => /^line-(twice|scored|result|each|steps|stop|leave|next)/.test(c))));
 const RUN = MUTATIONS.filter((m, i) => (!pick.length || pick.some((w) => m.what.includes(w))) && i >= sliceFrom && i < sliceTo &&
-  (!m.online || process.env.RP_ONLINE === '1'));
+  (!m.online || process.env.RP_ONLINE === '1') && !(process.env.RP_NO_RESULTS === '1' && savesResults(m)));
 for (const m of RUN) {
   const dir = mkdtempSync(join(tmpdir(), 'rp-mutant-'));
   try {
