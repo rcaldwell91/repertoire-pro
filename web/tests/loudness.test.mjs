@@ -265,20 +265,27 @@ function fft(re, im, inverse = false) {
 /* how much of what is heard, while singing, isn't the voice straight through (an echo, a
    room), against what is, in dB, 100 Hz to 8 kHz: the speaker's sound against the mic's in
    short frames (21 ms, many of them, so the measure's own floor is low), the part that
-   follows the voice frame by frame being the voice straight through */
+   follows the voice frame by frame being the voice straight through; taken in pieces */
 function wetOf(o, m, k, rate) {
   const N = 1024, win = new Float64Array(N);
   for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N);
-  const xr = new Float64Array(N / 2), xi = new Float64Array(N / 2), pm = new Float64Array(N / 2), po = new Float64Array(N / 2);
-  for (let at = 0; at + N + k < o.length; at += N / 4) {
-    const ar = new Float64Array(N), ai = new Float64Array(N), br = new Float64Array(N), bi = new Float64Array(N);
-    for (let i = 0; i < N; i++) { ar[i] = o[at + k + i] * win[i]; br[i] = m[at + i] * win[i]; }
-    fft(ar, ai); fft(br, bi);
-    for (let i = 0; i < N / 2; i++) { xr[i] += ar[i] * br[i] + ai[i] * bi[i]; xi[i] += ai[i] * br[i] - ar[i] * bi[i]; pm[i] += br[i] * br[i] + bi[i] * bi[i]; po[i] += ar[i] * ar[i] + ai[i] * ai[i]; }
+  /* in pieces of 1.5 s, and the middle one counts: a hiccup in the recording spoils only
+     the piece it falls in (the effects sound the same all through) */
+  const piece = Math.round(1.5 * rate), out = [];
+  for (let from = 0; from + piece + k <= o.length; from += piece) {
+    const xr = new Float64Array(N / 2), xi = new Float64Array(N / 2), pm = new Float64Array(N / 2), po = new Float64Array(N / 2);
+    for (let at = from; at + N + k < from + piece; at += N / 4) {
+      const ar = new Float64Array(N), ai = new Float64Array(N), br = new Float64Array(N), bi = new Float64Array(N);
+      for (let i = 0; i < N; i++) { ar[i] = o[at + k + i] * win[i]; br[i] = m[at + i] * win[i]; }
+      fft(ar, ai); fft(br, bi);
+      for (let i = 0; i < N / 2; i++) { xr[i] += ar[i] * br[i] + ai[i] * bi[i]; xi[i] += ai[i] * br[i] - ar[i] * bi[i]; pm[i] += br[i] * br[i] + bi[i] * bi[i]; po[i] += ar[i] * ar[i] + ai[i] * ai[i]; }
+    }
+    let straight = 0, heard = 0;
+    for (let i = Math.ceil((100 * N) / rate); i <= Math.floor((8000 * N) / rate); i++) { if (pm[i] > 0) straight += (xr[i] * xr[i] + xi[i] * xi[i]) / pm[i]; heard += po[i]; }
+    if (straight > 0) out.push(10 * Math.log10(Math.max(heard - straight, 1e-20) / straight));
   }
-  let straight = 0, heard = 0;
-  for (let i = Math.ceil((100 * N) / rate); i <= Math.floor((8000 * N) / rate); i++) { if (pm[i] > 0) straight += (xr[i] * xr[i] + xi[i] * xi[i]) / pm[i]; heard += po[i]; }
-  return 10 * Math.log10(Math.max(heard - straight, 1e-20) / (straight || 1e-20));
+  out.sort((a, b) => a - b);
+  return out.length ? out[Math.floor(out.length / 2)] : NaN;
 }
 
 /* the power (not dB) the three EQ filters together pass at f: a low shelf at 220 Hz, a
