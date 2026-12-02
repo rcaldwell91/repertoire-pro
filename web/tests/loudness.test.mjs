@@ -567,11 +567,11 @@ try {
     const a = await at(100), b = await at(250);
     const louder = b.lufs - a.lufs;
     const db = (x) => `${x.lufs.toFixed(1)} LUFS, true peak ${x.truePeak.toFixed(1)} dBFS, sample peak ${x.samplePeak.toFixed(1)} dBFS`;
-    check('song-louder', a.ok && b.ok && b.shown.every(([max, v, t]) => max === '200' && v === '200' && t.endsWith('200%')) &&
+    check('song-louder', a.ok && b.ok && b.shown.every(([max, v, t]) => max === '200' && v === '200' && t.endsWith('100%')) &&
       a.gains.every((g) => Math.abs(g - 1) < 1e-6) && b.gains.length === 2 && b.gains.every((g) => Math.abs(g - 2) < 1e-6) &&
       louder >= 0.8 && b.truePeak < -1 && b.samplePeak < -1 && a.truePeak < -1,
       `the sliders moved to the top: ${b.shown.map(([max, v, t]) => `${t} (stops at ${max})`).join(', ')}; sent at x${b.gains.map((g) => g.toFixed(2)).join(' and x')}; ` +
-      `the song, 15 s, at 100: ${db(a)}; at 200: ${db(b)}; ${louder >= 0 ? '+' : ''}${louder.toFixed(1)} dB louder`);
+      `the song, 15 s, half way (shown 50%): ${db(a)}; at the top (shown 100%): ${db(b)}; ${louder >= 0 ? '+' : ''}${louder.toFixed(1)} dB louder`);
   }
 
   /* 8. Everything at the top at once, the song and your voice back at the

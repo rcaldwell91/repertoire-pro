@@ -1,0 +1,1346 @@
+{
+ "kept": [
+  {
+   "v": 70,
+   "max": 100,
+   "value": 70,
+   "shown": "70%",
+   "valuetext": null,
+   "sent": 2.940000057220459
+  }
+ ],
+ "song-voice": [
+  {
+   "v": 0,
+   "max": 200,
+   "value": 0,
+   "shown": "0%",
+   "valuetext": null,
+   "sent": [
+    0,
+    1
+   ]
+  },
+  {
+   "v": 1,
+   "max": 200,
+   "value": 1,
+   "shown": "1%",
+   "valuetext": null,
+   "sent": [
+    0.00009999999747378752,
+    1
+   ]
+  },
+  {
+   "v": 2,
+   "max": 200,
+   "value": 2,
+   "shown": "2%",
+   "valuetext": null,
+   "sent": [
+    0.00039999998989515007,
+    1
+   ]
+  },
+  {
+   "v": 25,
+   "max": 200,
+   "value": 25,
+   "shown": "25%",
+   "valuetext": null,
+   "sent": [
+    0.0625,
+    1
+   ]
+  },
+  {
+   "v": 49,
+   "max": 200,
+   "value": 49,
+   "shown": "49%",
+   "valuetext": null,
+   "sent": [
+    0.24009999632835388,
+    1
+   ]
+  },
+  {
+   "v": 50,
+   "max": 200,
+   "value": 50,
+   "shown": "50%",
+   "valuetext": null,
+   "sent": [
+    0.25,
+    1
+   ]
+  },
+  {
+   "v": 51,
+   "max": 200,
+   "value": 51,
+   "shown": "51%",
+   "valuetext": null,
+   "sent": [
+    0.26010000705718994,
+    1
+   ]
+  },
+  {
+   "v": 99,
+   "max": 200,
+   "value": 99,
+   "shown": "99%",
+   "valuetext": null,
+   "sent": [
+    0.9800999760627747,
+    1
+   ]
+  },
+  {
+   "v": 100,
+   "max": 200,
+   "value": 100,
+   "shown": "100%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1
+   ]
+  },
+  {
+   "v": 101,
+   "max": 200,
+   "value": 101,
+   "shown": "101%",
+   "valuetext": null,
+   "sent": [
+    1.0099999904632568,
+    1
+   ]
+  },
+  {
+   "v": 150,
+   "max": 200,
+   "value": 150,
+   "shown": "150%",
+   "valuetext": null,
+   "sent": [
+    1.5,
+    1
+   ]
+  },
+  {
+   "v": 199,
+   "max": 200,
+   "value": 199,
+   "shown": "199%",
+   "valuetext": null,
+   "sent": [
+    1.9900000095367432,
+    1
+   ]
+  },
+  {
+   "v": 200,
+   "max": 200,
+   "value": 200,
+   "shown": "200%",
+   "valuetext": null,
+   "sent": [
+    2,
+    1
+   ]
+  }
+ ],
+ "song-music": [
+  {
+   "v": 0,
+   "max": 200,
+   "value": 0,
+   "shown": "0%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0
+   ]
+  },
+  {
+   "v": 1,
+   "max": 200,
+   "value": 1,
+   "shown": "1%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.00009999999747378752
+   ]
+  },
+  {
+   "v": 2,
+   "max": 200,
+   "value": 2,
+   "shown": "2%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.00039999998989515007
+   ]
+  },
+  {
+   "v": 25,
+   "max": 200,
+   "value": 25,
+   "shown": "25%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.0625
+   ]
+  },
+  {
+   "v": 49,
+   "max": 200,
+   "value": 49,
+   "shown": "49%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.24009999632835388
+   ]
+  },
+  {
+   "v": 50,
+   "max": 200,
+   "value": 50,
+   "shown": "50%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.25
+   ]
+  },
+  {
+   "v": 51,
+   "max": 200,
+   "value": 51,
+   "shown": "51%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.26010000705718994
+   ]
+  },
+  {
+   "v": 99,
+   "max": 200,
+   "value": 99,
+   "shown": "99%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.9800999760627747
+   ]
+  },
+  {
+   "v": 100,
+   "max": 200,
+   "value": 100,
+   "shown": "100%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1
+   ]
+  },
+  {
+   "v": 101,
+   "max": 200,
+   "value": 101,
+   "shown": "101%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1.0099999904632568
+   ]
+  },
+  {
+   "v": 150,
+   "max": 200,
+   "value": 150,
+   "shown": "150%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1.5
+   ]
+  },
+  {
+   "v": 199,
+   "max": 200,
+   "value": 199,
+   "shown": "199%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1.9900000095367432
+   ]
+  },
+  {
+   "v": 200,
+   "max": 200,
+   "value": 200,
+   "shown": "200%",
+   "valuetext": null,
+   "sent": [
+    1,
+    2
+   ]
+  }
+ ],
+ "song-hear": [
+  {
+   "v": 0,
+   "max": 100,
+   "value": 0,
+   "shown": "0%",
+   "valuetext": null,
+   "sent": 0
+  },
+  {
+   "v": 1,
+   "max": 100,
+   "value": 1,
+   "shown": "1%",
+   "valuetext": null,
+   "sent": 0.0006000000284984708
+  },
+  {
+   "v": 25,
+   "max": 100,
+   "value": 25,
+   "shown": "25%",
+   "valuetext": null,
+   "sent": 0.375
+  },
+  {
+   "v": 49,
+   "max": 100,
+   "value": 49,
+   "shown": "49%",
+   "valuetext": null,
+   "sent": 1.440600037574768
+  },
+  {
+   "v": 50,
+   "max": 100,
+   "value": 50,
+   "shown": "50%",
+   "valuetext": null,
+   "sent": 1.5
+  },
+  {
+   "v": 51,
+   "max": 100,
+   "value": 51,
+   "shown": "51%",
+   "valuetext": null,
+   "sent": 1.5606000423431396
+  },
+  {
+   "v": 70,
+   "max": 100,
+   "value": 70,
+   "shown": "70%",
+   "valuetext": null,
+   "sent": 2.940000057220459
+  },
+  {
+   "v": 99,
+   "max": 100,
+   "value": 99,
+   "shown": "99%",
+   "valuetext": null,
+   "sent": 5.8805999755859375
+  },
+  {
+   "v": 100,
+   "max": 100,
+   "value": 100,
+   "shown": "100%",
+   "valuetext": null,
+   "sent": 6
+  }
+ ],
+ "song-take": [
+  {
+   "v": 0,
+   "max": 100,
+   "value": 0,
+   "shown": "0%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1,
+    0
+   ]
+  },
+  {
+   "v": 1,
+   "max": 100,
+   "value": 1,
+   "shown": "1%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1,
+    0.00009999999747378752
+   ]
+  },
+  {
+   "v": 25,
+   "max": 100,
+   "value": 25,
+   "shown": "25%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1,
+    0.0625
+   ]
+  },
+  {
+   "v": 49,
+   "max": 100,
+   "value": 49,
+   "shown": "49%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1,
+    0.24009999632835388
+   ]
+  },
+  {
+   "v": 50,
+   "max": 100,
+   "value": 50,
+   "shown": "50%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1,
+    0.25
+   ]
+  },
+  {
+   "v": 51,
+   "max": 100,
+   "value": 51,
+   "shown": "51%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1,
+    0.26010000705718994
+   ]
+  },
+  {
+   "v": 70,
+   "max": 100,
+   "value": 70,
+   "shown": "70%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1,
+    0.49000000953674316
+   ]
+  },
+  {
+   "v": 99,
+   "max": 100,
+   "value": 99,
+   "shown": "99%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1,
+    0.9800999760627747
+   ]
+  },
+  {
+   "v": 100,
+   "max": 100,
+   "value": 100,
+   "shown": "100%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1,
+    1
+   ]
+  }
+ ],
+ "line-voice": [
+  {
+   "v": 0,
+   "max": 200,
+   "value": 0,
+   "shown": "0%",
+   "valuetext": null,
+   "sent": [
+    0,
+    1
+   ]
+  },
+  {
+   "v": 1,
+   "max": 200,
+   "value": 1,
+   "shown": "1%",
+   "valuetext": null,
+   "sent": [
+    0.00009999999747378752,
+    1
+   ]
+  },
+  {
+   "v": 2,
+   "max": 200,
+   "value": 2,
+   "shown": "2%",
+   "valuetext": null,
+   "sent": [
+    0.00039999998989515007,
+    1
+   ]
+  },
+  {
+   "v": 25,
+   "max": 200,
+   "value": 25,
+   "shown": "25%",
+   "valuetext": null,
+   "sent": [
+    0.0625,
+    1
+   ]
+  },
+  {
+   "v": 49,
+   "max": 200,
+   "value": 49,
+   "shown": "49%",
+   "valuetext": null,
+   "sent": [
+    0.24009999632835388,
+    1
+   ]
+  },
+  {
+   "v": 50,
+   "max": 200,
+   "value": 50,
+   "shown": "50%",
+   "valuetext": null,
+   "sent": [
+    0.25,
+    1
+   ]
+  },
+  {
+   "v": 51,
+   "max": 200,
+   "value": 51,
+   "shown": "51%",
+   "valuetext": null,
+   "sent": [
+    0.26010000705718994,
+    1
+   ]
+  },
+  {
+   "v": 99,
+   "max": 200,
+   "value": 99,
+   "shown": "99%",
+   "valuetext": null,
+   "sent": [
+    0.9800999760627747,
+    1
+   ]
+  },
+  {
+   "v": 100,
+   "max": 200,
+   "value": 100,
+   "shown": "100%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1
+   ]
+  },
+  {
+   "v": 101,
+   "max": 200,
+   "value": 101,
+   "shown": "101%",
+   "valuetext": null,
+   "sent": [
+    1.0099999904632568,
+    1
+   ]
+  },
+  {
+   "v": 150,
+   "max": 200,
+   "value": 150,
+   "shown": "150%",
+   "valuetext": null,
+   "sent": [
+    1.5,
+    1
+   ]
+  },
+  {
+   "v": 199,
+   "max": 200,
+   "value": 199,
+   "shown": "199%",
+   "valuetext": null,
+   "sent": [
+    1.9900000095367432,
+    1
+   ]
+  },
+  {
+   "v": 200,
+   "max": 200,
+   "value": 200,
+   "shown": "200%",
+   "valuetext": null,
+   "sent": [
+    2,
+    1
+   ]
+  }
+ ],
+ "line-music": [
+  {
+   "v": 0,
+   "max": 200,
+   "value": 0,
+   "shown": "0%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0
+   ]
+  },
+  {
+   "v": 1,
+   "max": 200,
+   "value": 1,
+   "shown": "1%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.00009999999747378752
+   ]
+  },
+  {
+   "v": 2,
+   "max": 200,
+   "value": 2,
+   "shown": "2%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.00039999998989515007
+   ]
+  },
+  {
+   "v": 25,
+   "max": 200,
+   "value": 25,
+   "shown": "25%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.0625
+   ]
+  },
+  {
+   "v": 49,
+   "max": 200,
+   "value": 49,
+   "shown": "49%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.24009999632835388
+   ]
+  },
+  {
+   "v": 50,
+   "max": 200,
+   "value": 50,
+   "shown": "50%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.25
+   ]
+  },
+  {
+   "v": 51,
+   "max": 200,
+   "value": 51,
+   "shown": "51%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.26010000705718994
+   ]
+  },
+  {
+   "v": 99,
+   "max": 200,
+   "value": 99,
+   "shown": "99%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.9800999760627747
+   ]
+  },
+  {
+   "v": 100,
+   "max": 200,
+   "value": 100,
+   "shown": "100%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1
+   ]
+  },
+  {
+   "v": 101,
+   "max": 200,
+   "value": 101,
+   "shown": "101%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1.0099999904632568
+   ]
+  },
+  {
+   "v": 150,
+   "max": 200,
+   "value": 150,
+   "shown": "150%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1.5
+   ]
+  },
+  {
+   "v": 199,
+   "max": 200,
+   "value": 199,
+   "shown": "199%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1.9900000095367432
+   ]
+  },
+  {
+   "v": 200,
+   "max": 200,
+   "value": 200,
+   "shown": "200%",
+   "valuetext": null,
+   "sent": [
+    1,
+    2
+   ]
+  }
+ ],
+ "speak-voice": [
+  {
+   "v": 0,
+   "max": 200,
+   "value": 0,
+   "shown": "0%",
+   "valuetext": null,
+   "sent": [
+    0,
+    1
+   ]
+  },
+  {
+   "v": 1,
+   "max": 200,
+   "value": 1,
+   "shown": "1%",
+   "valuetext": null,
+   "sent": [
+    0.00009999999747378752,
+    1
+   ]
+  },
+  {
+   "v": 2,
+   "max": 200,
+   "value": 2,
+   "shown": "2%",
+   "valuetext": null,
+   "sent": [
+    0.00039999998989515007,
+    1
+   ]
+  },
+  {
+   "v": 25,
+   "max": 200,
+   "value": 25,
+   "shown": "25%",
+   "valuetext": null,
+   "sent": [
+    0.0625,
+    1
+   ]
+  },
+  {
+   "v": 49,
+   "max": 200,
+   "value": 49,
+   "shown": "49%",
+   "valuetext": null,
+   "sent": [
+    0.24009999632835388,
+    1
+   ]
+  },
+  {
+   "v": 50,
+   "max": 200,
+   "value": 50,
+   "shown": "50%",
+   "valuetext": null,
+   "sent": [
+    0.25,
+    1
+   ]
+  },
+  {
+   "v": 51,
+   "max": 200,
+   "value": 51,
+   "shown": "51%",
+   "valuetext": null,
+   "sent": [
+    0.26010000705718994,
+    1
+   ]
+  },
+  {
+   "v": 99,
+   "max": 200,
+   "value": 99,
+   "shown": "99%",
+   "valuetext": null,
+   "sent": [
+    0.9800999760627747,
+    1
+   ]
+  },
+  {
+   "v": 100,
+   "max": 200,
+   "value": 100,
+   "shown": "100%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1
+   ]
+  },
+  {
+   "v": 101,
+   "max": 200,
+   "value": 101,
+   "shown": "101%",
+   "valuetext": null,
+   "sent": [
+    1.0099999904632568,
+    1
+   ]
+  },
+  {
+   "v": 150,
+   "max": 200,
+   "value": 150,
+   "shown": "150%",
+   "valuetext": null,
+   "sent": [
+    1.5,
+    1
+   ]
+  },
+  {
+   "v": 199,
+   "max": 200,
+   "value": 199,
+   "shown": "199%",
+   "valuetext": null,
+   "sent": [
+    1.9900000095367432,
+    1
+   ]
+  },
+  {
+   "v": 200,
+   "max": 200,
+   "value": 200,
+   "shown": "200%",
+   "valuetext": null,
+   "sent": [
+    2,
+    1
+   ]
+  }
+ ],
+ "speak-music": [
+  {
+   "v": 0,
+   "max": 200,
+   "value": 0,
+   "shown": "0%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0
+   ]
+  },
+  {
+   "v": 1,
+   "max": 200,
+   "value": 1,
+   "shown": "1%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.00009999999747378752
+   ]
+  },
+  {
+   "v": 2,
+   "max": 200,
+   "value": 2,
+   "shown": "2%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.00039999998989515007
+   ]
+  },
+  {
+   "v": 25,
+   "max": 200,
+   "value": 25,
+   "shown": "25%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.0625
+   ]
+  },
+  {
+   "v": 49,
+   "max": 200,
+   "value": 49,
+   "shown": "49%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.24009999632835388
+   ]
+  },
+  {
+   "v": 50,
+   "max": 200,
+   "value": 50,
+   "shown": "50%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.25
+   ]
+  },
+  {
+   "v": 51,
+   "max": 200,
+   "value": 51,
+   "shown": "51%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.26010000705718994
+   ]
+  },
+  {
+   "v": 99,
+   "max": 200,
+   "value": 99,
+   "shown": "99%",
+   "valuetext": null,
+   "sent": [
+    1,
+    0.9800999760627747
+   ]
+  },
+  {
+   "v": 100,
+   "max": 200,
+   "value": 100,
+   "shown": "100%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1
+   ]
+  },
+  {
+   "v": 101,
+   "max": 200,
+   "value": 101,
+   "shown": "101%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1.0099999904632568
+   ]
+  },
+  {
+   "v": 150,
+   "max": 200,
+   "value": 150,
+   "shown": "150%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1.5
+   ]
+  },
+  {
+   "v": 199,
+   "max": 200,
+   "value": 199,
+   "shown": "199%",
+   "valuetext": null,
+   "sent": [
+    1,
+    1.9900000095367432
+   ]
+  },
+  {
+   "v": 200,
+   "max": 200,
+   "value": 200,
+   "shown": "200%",
+   "valuetext": null,
+   "sent": [
+    1,
+    2
+   ]
+  }
+ ],
+ "free-over": [
+  {
+   "v": 0,
+   "max": 200,
+   "value": 0,
+   "shown": "0%",
+   "valuetext": null,
+   "sent": [
+    0
+   ]
+  },
+  {
+   "v": 1,
+   "max": 200,
+   "value": 1,
+   "shown": "1%",
+   "valuetext": null,
+   "sent": [
+    0.00009999999747378752
+   ]
+  },
+  {
+   "v": 2,
+   "max": 200,
+   "value": 2,
+   "shown": "2%",
+   "valuetext": null,
+   "sent": [
+    0.00039999998989515007
+   ]
+  },
+  {
+   "v": 25,
+   "max": 200,
+   "value": 25,
+   "shown": "25%",
+   "valuetext": null,
+   "sent": [
+    0.0625
+   ]
+  },
+  {
+   "v": 49,
+   "max": 200,
+   "value": 49,
+   "shown": "49%",
+   "valuetext": null,
+   "sent": [
+    0.24009999632835388
+   ]
+  },
+  {
+   "v": 50,
+   "max": 200,
+   "value": 50,
+   "shown": "50%",
+   "valuetext": null,
+   "sent": [
+    0.25
+   ]
+  },
+  {
+   "v": 51,
+   "max": 200,
+   "value": 51,
+   "shown": "51%",
+   "valuetext": null,
+   "sent": [
+    0.26010000705718994
+   ]
+  },
+  {
+   "v": 99,
+   "max": 200,
+   "value": 99,
+   "shown": "99%",
+   "valuetext": null,
+   "sent": [
+    0.9800999760627747
+   ]
+  },
+  {
+   "v": 100,
+   "max": 200,
+   "value": 100,
+   "shown": "100%",
+   "valuetext": null,
+   "sent": [
+    1
+   ]
+  },
+  {
+   "v": 101,
+   "max": 200,
+   "value": 101,
+   "shown": "101%",
+   "valuetext": null,
+   "sent": [
+    1.0099999904632568
+   ]
+  },
+  {
+   "v": 150,
+   "max": 200,
+   "value": 150,
+   "shown": "150%",
+   "valuetext": null,
+   "sent": [
+    1.5
+   ]
+  },
+  {
+   "v": 199,
+   "max": 200,
+   "value": 199,
+   "shown": "199%",
+   "valuetext": null,
+   "sent": [
+    1.9900000095367432
+   ]
+  },
+  {
+   "v": 200,
+   "max": 200,
+   "value": 200,
+   "shown": "200%",
+   "valuetext": null,
+   "sent": [
+    2
+   ]
+  }
+ ],
+ "free-hear": [
+  {
+   "v": 0,
+   "max": 100,
+   "value": 0,
+   "shown": "0%",
+   "valuetext": null,
+   "sent": 0
+  },
+  {
+   "v": 1,
+   "max": 100,
+   "value": 1,
+   "shown": "1%",
+   "valuetext": null,
+   "sent": 0.0006000000284984708
+  },
+  {
+   "v": 25,
+   "max": 100,
+   "value": 25,
+   "shown": "25%",
+   "valuetext": null,
+   "sent": 0.375
+  },
+  {
+   "v": 49,
+   "max": 100,
+   "value": 49,
+   "shown": "49%",
+   "valuetext": null,
+   "sent": 1.440600037574768
+  },
+  {
+   "v": 50,
+   "max": 100,
+   "value": 50,
+   "shown": "50%",
+   "valuetext": null,
+   "sent": 1.5
+  },
+  {
+   "v": 51,
+   "max": 100,
+   "value": 51,
+   "shown": "51%",
+   "valuetext": null,
+   "sent": 1.5606000423431396
+  },
+  {
+   "v": 70,
+   "max": 100,
+   "value": 70,
+   "shown": "70%",
+   "valuetext": null,
+   "sent": 2.940000057220459
+  },
+  {
+   "v": 99,
+   "max": 100,
+   "value": 99,
+   "shown": "99%",
+   "valuetext": null,
+   "sent": 5.8805999755859375
+  },
+  {
+   "v": 100,
+   "max": 100,
+   "value": 100,
+   "shown": "100%",
+   "valuetext": null,
+   "sent": 6
+  }
+ ],
+ "train-hear": [
+  {
+   "v": 0,
+   "max": 100,
+   "value": 0,
+   "shown": "0%",
+   "valuetext": null,
+   "sent": 0
+  },
+  {
+   "v": 1,
+   "max": 100,
+   "value": 1,
+   "shown": "1%",
+   "valuetext": null,
+   "sent": 0.0006000000284984708
+  },
+  {
+   "v": 25,
+   "max": 100,
+   "value": 25,
+   "shown": "25%",
+   "valuetext": null,
+   "sent": 0.375
+  },
+  {
+   "v": 49,
+   "max": 100,
+   "value": 49,
+   "shown": "49%",
+   "valuetext": null,
+   "sent": 1.440600037574768
+  },
+  {
+   "v": 50,
+   "max": 100,
+   "value": 50,
+   "shown": "50%",
+   "valuetext": null,
+   "sent": 1.5
+  },
+  {
+   "v": 51,
+   "max": 100,
+   "value": 51,
+   "shown": "51%",
+   "valuetext": null,
+   "sent": 1.5606000423431396
+  },
+  {
+   "v": 70,
+   "max": 100,
+   "value": 70,
+   "shown": "70%",
+   "valuetext": null,
+   "sent": 2.940000057220459
+  },
+  {
+   "v": 99,
+   "max": 100,
+   "value": 99,
+   "shown": "99%",
+   "valuetext": null,
+   "sent": 5.8805999755859375
+  },
+  {
+   "v": 100,
+   "max": 100,
+   "value": 100,
+   "shown": "100%",
+   "valuetext": null,
+   "sent": 6
+  }
+ ]
+}
