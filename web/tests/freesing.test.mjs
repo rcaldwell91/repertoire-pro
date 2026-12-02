@@ -308,7 +308,7 @@ try {
 
   /* ---------------- the note, and how close ---------------- */
   let steadyTake = null;
-  if (want('free-steady', 'free-take-kept', 'free-keep', 'free-private', 'free-hear', 'free-sing-over', 'free-over-volume', 'free-no-zoom')) {
+  if (want('free-steady', 'free-fx-readout', 'free-take-kept', 'free-keep', 'free-private', 'free-hear', 'free-sing-over', 'free-over-volume', 'free-no-zoom')) {
     const notes = [{ m: HOME - 3, t: 0, d: 2.2 }, { m: HOME + 2, t: 2.8, d: 2.2 }, { m: HOME + 5, t: 5.6, d: 2.2 }];
     const v = voice(notes);
     await singer(v.b64);
