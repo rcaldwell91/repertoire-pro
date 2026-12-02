@@ -44,7 +44,7 @@ if (!['voice30', 'music30'].every((p) => existsSync(`${PREFIX}-${p}.mp3`)) || !e
 }
 
 const ALL = ['monitor-before-start', 'monitor-count-in', 'monitor-after-rebuild', 'monitor-unmute', 'monitor-level', 'monitor-remembered', 'song-level',
-  'song-full', 'song-loudness', 'song-mic', 'song-louder', 'peaks-held', 'no-page-errors'];
+  'song-full', 'song-loudness', 'song-mic', 'song-louder', 'peaks-held', 'fx-peaks', 'fx-delay', 'fx-changes', 'no-page-errors'];
 const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok });
@@ -114,10 +114,20 @@ const METER = `(() => {
     connect.call(g, sp); connect.call(sp, ctx.destination);
     sp.onaudioprocess = (e) => { if (!M.rec || ctx.state !== 'running') return;
       M.l.push(new Float32Array(e.inputBuffer.getChannelData(0))); M.r.push(new Float32Array(e.inputBuffer.getChannelData(1))); M.at.push(e.playbackTime); M.rate = ctx.sampleRate; };
-    outs.set(ctx, { g, read: reader(an), ctx });
+    /* the speaker (left side) and the mic, side by side in one recorder: nothing between them but the app */
+    const pair = ctx.createChannelMerger(2), psp = ctx.createScriptProcessor(4096, 2, 1);
+    const left = ctx.createChannelSplitter(2);
+    connect.call(g, left); connect.call(left, pair, 0, 0);
+    connect.call(pair, psp); connect.call(psp, ctx.destination);
+    psp.onaudioprocess = (e) => { if (!M.rec || ctx.state !== 'running') return; M.po.push(new Float32Array(e.inputBuffer.getChannelData(0))); M.pm.push(new Float32Array(e.inputBuffer.getChannelData(1))); };
+    outs.set(ctx, { g, read: reader(an), ctx, pair });
     return outs.get(ctx);
   };
-  M.rec = false; M.l = []; M.r = []; M.at = []; M.rate = 48000;
+  M.rec = false; M.l = []; M.r = []; M.at = []; M.rate = 48000; M.po = []; M.pm = [];
+  M.takeMic = (which, from, n) => { const l = M[which].slice(from, from + n); let len = 0; l.forEach((c) => (len += c.length));
+    const out = new Float32Array(len); let k = 0; l.forEach((c) => { out.set(c, k); k += c.length; });
+    const b = new Uint8Array(out.buffer); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return btoa(s); };
   /* what was recorded, both sides interleaved, as base64, a piece at a time */
   M.take = (from, n) => { const l = M.l.slice(from, from + n), r = M.r.slice(from, from + n);
     let len = 0; l.forEach((c) => (len += c.length)); const out = new Float32Array(len * 2); let k = 0;
@@ -134,6 +144,9 @@ const METER = `(() => {
     an.fftSize = 2048; connect.call(node, an);
     M.sources.push({ node, ctx: this, at: performance.now() });
     mics.push({ ctx: this, read: reader(an) });
+    /* and the mic beside the speaker, in one recorder, sample for sample (Free sing's
+       effects, 2 Dec: how late you hear yourself) */
+    connect.call(node, outOf(this).pair, 0, 1);
     return node;
   };
   setInterval(() => {
@@ -236,8 +249,62 @@ function truePeakOf(ch, from, to) {
   return peak;
 }
 /** what left the app while `run` ran, recorded at the speaker, measured */
-async function recorded(run) {
-  await page.eval(`Object.assign(window.__meter, { rec: true, l: [], r: [], at: [] })`);
+/* in place, radix 2 (re, im of a power-of-two length) */
+function fft(re, im, inverse = false) {
+  const N = re.length;
+  for (let i = 1, j = 0; i < N; i++) { let bit = N >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= N; len <<= 1) {
+    const ang = ((inverse ? 2 : -2) * Math.PI) / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < N; i += len) { let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) { const a = i + k, b = a + len / 2, tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti; const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr; } }
+  }
+  if (inverse) for (let i = 0; i < N; i++) { re[i] /= N; im[i] /= N; }
+}
+
+/* how much of what is heard, while singing, isn't the voice straight through (an echo, a
+   room), against what is, in dB, 100 Hz to 8 kHz: the speaker's sound against the mic's in
+   short frames (21 ms, many of them, so the measure's own floor is low), the part that
+   follows the voice frame by frame being the voice straight through */
+function wetOf(o, m, k, rate) {
+  const N = 1024, win = new Float64Array(N);
+  for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N);
+  const xr = new Float64Array(N / 2), xi = new Float64Array(N / 2), pm = new Float64Array(N / 2), po = new Float64Array(N / 2);
+  for (let at = 0; at + N + k < o.length; at += N / 4) {
+    const ar = new Float64Array(N), ai = new Float64Array(N), br = new Float64Array(N), bi = new Float64Array(N);
+    for (let i = 0; i < N; i++) { ar[i] = o[at + k + i] * win[i]; br[i] = m[at + i] * win[i]; }
+    fft(ar, ai); fft(br, bi);
+    for (let i = 0; i < N / 2; i++) { xr[i] += ar[i] * br[i] + ai[i] * bi[i]; xi[i] += ai[i] * br[i] - ar[i] * bi[i]; pm[i] += br[i] * br[i] + bi[i] * bi[i]; po[i] += ar[i] * ar[i] + ai[i] * ai[i]; }
+  }
+  let straight = 0, heard = 0;
+  for (let i = Math.ceil((100 * N) / rate); i <= Math.floor((8000 * N) / rate); i++) { if (pm[i] > 0) straight += (xr[i] * xr[i] + xi[i] * xi[i]) / pm[i]; heard += po[i]; }
+  return 10 * Math.log10(Math.max(heard - straight, 1e-20) / (straight || 1e-20));
+}
+
+/* the power (not dB) the three EQ filters together pass at f: a low shelf at 220 Hz, a
+   bump at 2.2 kHz (Q 1) and a high shelf at 6 kHz, by the standard filter formulas the
+   browser's own filters are specified by (Audio EQ Cookbook, as in the Web Audio spec) */
+function eqPower(eq, f, rate) {
+  const mag2 = (b0, b1, b2, a0, a1, a2) => {
+    const w = (2 * Math.PI * f) / rate, c1 = Math.cos(w), s1 = Math.sin(w), c2 = Math.cos(2 * w), s2 = Math.sin(2 * w);
+    const nr = b0 + b1 * c1 + b2 * c2, ni = -(b1 * s1 + b2 * s2), dr = a0 + a1 * c1 + a2 * c2, di = -(a1 * s1 + a2 * s2);
+    return (nr * nr + ni * ni) / (dr * dr + di * di);
+  };
+  const shelf = (f0, g, high) => {
+    const A = Math.pow(10, g / 40), w0 = (2 * Math.PI * f0) / rate, c = Math.cos(w0), al = (Math.sin(w0) / 2) * Math.SQRT2, q = 2 * Math.sqrt(A) * al;
+    return high
+      ? mag2(A * (A + 1 + (A - 1) * c + q), -2 * A * (A - 1 + (A + 1) * c), A * (A + 1 + (A - 1) * c - q), A + 1 - (A - 1) * c + q, 2 * (A - 1 - (A + 1) * c), A + 1 - (A - 1) * c - q)
+      : mag2(A * (A + 1 - (A - 1) * c + q), 2 * A * (A - 1 - (A + 1) * c), A * (A + 1 - (A - 1) * c - q), A + 1 + (A - 1) * c + q, -2 * (A - 1 + (A + 1) * c), A + 1 + (A - 1) * c - q);
+  };
+  const peak = (f0, g, Q) => {
+    const A = Math.pow(10, g / 40), w0 = (2 * Math.PI * f0) / rate, c = Math.cos(w0), al = Math.sin(w0) / (2 * Q);
+    return mag2(1 + al * A, -2 * c, 1 - al * A, 1 + al / A, -2 * c, 1 - al / A);
+  };
+  return shelf(220, eq.low, false) * peak(2200, eq.mid, 1) * shelf(6000, eq.high, true);
+}
+
+async function recorded(run, { mic = false } = {}) {
+  await page.eval(`Object.assign(window.__meter, { rec: true, l: [], r: [], at: [], po: [], pm: [] })`);
   await run();
   await page.eval(`window.__meter.rec = false`);
   const n = await page.eval(`window.__meter.l.length`), rate = await page.eval(`window.__meter.rate`);
@@ -262,7 +329,93 @@ async function recorded(run) {
     tp = Math.max(tp, truePeakOf(l, from, to), truePeakOf(r, from, to));
   }
   const whole = r128(['-f', 'f32le', '-ar', String(rate), '-ac', '2', '-i', raw]);
-  return { seconds: all.length / 8 / rate, ...whole, meterTruePeak: whole.truePeak, truePeak: 20 * Math.log10(tp), missed: breaks.length - 2 };
+  /* how late the mic's sound comes out: the two recordings laid on the one clock, and the
+     delay at which the speaker's best matches the mic (within 60 ms) */
+  let lag = null;
+  if (mic) {
+    const get = async (which) => {
+      const n = await page.eval(`window.__meter.${which}.length`), parts = [];
+      for (let i = 0; i < n; i += 64) parts.push(Buffer.from(await page.eval(`window.__meter.takeMic('${which}', ${i}, 64)`), 'base64'));
+      const b = Buffer.concat(parts);
+      return new Float32Array(b.buffer, b.byteOffset, b.length / 4);
+    };
+    const o = await get('po'), m2 = await get('pm');
+    let best = { k: 0, c: -Infinity };
+    const maxK = Math.round(0.06 * rate);
+    for (let k = 0; k <= maxK; k++) {
+      let c = 0, e1 = 0, e2 = 0;
+      for (let i = maxK; i < o.length; i += 2) { c += o[i] * m2[i - k]; e1 += o[i] * o[i]; e2 += m2[i - k] * m2[i - k]; }
+      c /= Math.sqrt(e1 * e2) || 1;
+      if (c > best.c) best = { k, c };
+    }
+    /* what the effects did to it: how much of the sound is low (under 300 Hz) and high (over
+       5 kHz) at the speaker against the mic, in dB; and how much is heard in the quiet just
+       after the voice stops (an echo, a room), against the voice */
+    const share = (x, fc, high) => {
+      const a = Math.exp((-2 * Math.PI * fc) / rate);
+      let y = 0, e = 0, all = 0;
+      for (let i = 0; i < x.length; i++) { y = (1 - a) * x[i] + a * y; const v = high ? x[i] - y : y; e += v * v; all += x[i] * x[i]; }
+      return e / (all || 1);
+    };
+    const dBr = (p, q) => 10 * Math.log10(p / q);
+    /* sharper: the speaker's sound against the mic's, band by band (frames of 4096, a Hann
+       window, the speaker moved back by its delay), as dB: 160-300 Hz (the low shelf's corner,
+       where this voice has its low notes; under 150 Hz it has none, only the recording's
+       hiss, which can't show a filter), around 2.2 kHz (the middle bump) and 8-11 kHz (over
+       the 6 kHz high shelf) */
+    const bands = (() => {
+      const N = 4096, win = new Float32Array(N);
+      for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N);
+      const spec = (x, at) => {
+        const re = new Float64Array(N), im = new Float64Array(N);
+        for (let i = 0; i < N; i++) re[i] = (x[at + i] ?? 0) * win[i];
+        for (let i = 1, j = 0; i < N; i++) { let bit = N >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+        for (let len = 2; len <= N; len <<= 1) {
+          const ang = (-2 * Math.PI) / len, wr = Math.cos(ang), wi = Math.sin(ang);
+          for (let i = 0; i < N; i += len) { let cr = 1, ci = 0;
+            for (let k = 0; k < len / 2; k++) { const a = i + k, b = a + len / 2, tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+              re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti; const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr; } }
+        }
+        return { re, im };
+      };
+      /* the part of the speaker's sound that follows the mic (the cross spectrum against
+         the mic's own): what a filter did to the voice, with anything that doesn't follow the
+         voice (noise, a ceiling's side effects) averaging away */
+      const xr = new Float64Array(N / 2), xi = new Float64Array(N / 2), pm = new Float64Array(N / 2);
+      for (let at = maxK; at + N + best.k < o.length; at += N / 2) {
+        const so = spec(o, at + best.k), sm = spec(m2, at);
+        for (let i = 0; i < N / 2; i++) {
+          xr[i] += so.re[i] * sm.re[i] + so.im[i] * sm.im[i];
+          xi[i] += so.im[i] * sm.re[i] - so.re[i] * sm.im[i];
+          pm[i] += sm.re[i] * sm.re[i] + sm.im[i] * sm.im[i];
+        }
+      }
+      const bins = (f1, f2) => { const r = []; for (let i = Math.ceil((f1 * N) / rate); i <= Math.floor((f2 * N) / rate); i++) r.push(i); return r; };
+      /* the filter's power in the band, weighted by the voice: sum |H|^2 pm / sum pm, H = X / pm */
+      const band = (f1, f2) => { let a = 0, b = 0; for (const i of bins(f1, f2)) { if (pm[i] > 0) { a += (xr[i] * xr[i] + xi[i] * xi[i]) / pm[i]; b += pm[i]; } } return dBr(a || 1e-20, b || 1e-20); };
+      /* what an EQ should do to this voice in each band: the three filters' own curves
+         (the standard formulas the browser's filters follow), weighted by the voice */
+      const expect = (eq) => [[160, 300], [1900, 2500], [8000, 11000]].map(([f1, f2]) => {
+        let a = 0, b = 0;
+        for (const i of bins(f1, f2)) { const f = (i * rate) / N; a += pm[i] * eqPower(eq, f, rate); b += pm[i]; }
+        return dBr(a, b);
+      });
+      const wet = wetOf(o, m2, best.k, rate);
+      return { blow: band(160, 300), b2200: band(1900, 2500), b9k: band(8000, 11000), expect, wet };
+    })();
+    const F = Math.round(0.02 * rate);
+    let quiet = 0, loud = 0, since = Infinity;
+    for (let i = 0; i + F <= o.length; i += F) {
+      let em = 0, eo = 0;
+      for (let k = i; k < i + F; k++) { em += m2[k] * m2[k]; eo += o[k] * o[k]; }
+      const mic = Math.sqrt(em / F);
+      if (mic > 0.01) { since = 0; loud += eo; } else { since += 0.02; if (mic < 0.002 && since > 0.05 && since < 1.5) quiet += eo; }
+    }
+    lag = { rate, ms: (1000 * best.k) / rate, match: best.c,
+      low: dBr(share(o, 300, false), share(m2, 300, false)), high: dBr(share(o, 5000, true), share(m2, 5000, true)),
+      tail: 10 * Math.log10((quiet || 1e-12) / (loud || 1)), ...bands };
+  }
+  return { seconds: all.length / 8 / rate, ...whole, meterTruePeak: whole.truePeak, truePeak: 20 * Math.log10(tp), missed: breaks.length - 2, lag };
 }
 const show = (m) => `your voice at the speaker ${dB(m.out)} for ${dB(m.mic)} at the mic (x${m.ratio.toFixed(2)})`;
 
@@ -609,6 +762,104 @@ try {
         `the song at ${v} and your voice back at 100, over ${m.seconds.toFixed(0)} s: ${tp(m)}, sample peak ${m.samplePeak.toFixed(1)} dBFS, ${m.lufs.toFixed(1)} LUFS`);
     }
     check('peaks-held', all, rows.join('; '));
+  }
+
+  /* ---------------- Free sing's effects (Robert, 2 Dec) ---------------- */
+  /* Each effect at each of its settings, the singer's real voice into the mic,
+     Hear yourself at its top: the loudest peak at the speaker, between the
+     samples, and how late the voice comes out against the mic, on the one
+     clock (the app's own part of the delay: the phone adds its own). */
+  if (want('fx-peaks', 'fx-delay', 'fx-changes')) {
+    const SETS = [
+      ['all off', { comp: 'off', eq: 'flat', echo: 'off', verb: 'off' }],
+      ['as they start (Moderate, As it is, Off, Small room)', { comp: 'moderate', eq: 'flat', echo: 'off', verb: 'room' }],
+      ...['gentle', 'moderate', 'strong'].map((v) => [`Compressor ${v}`, { comp: v, eq: 'flat', echo: 'off', verb: 'off' }]),
+      ...['warm', 'bright', 'telephone'].map((v) => [`EQ ${v}`, { comp: 'off', eq: v, echo: 'off', verb: 'off' }]),
+      ...['slap', 'eighth', 'long'].map((v) => [`Echo ${v}`, { comp: 'off', eq: 'flat', echo: v, verb: 'off' }]),
+      ...['room', 'club', 'hall'].map((v) => [`Reverb ${v}`, { comp: 'off', eq: 'flat', echo: 'off', verb: v }]),
+      ['all at their strongest', { comp: 'strong', eq: 'telephone', echo: 'long', verb: 'hall' }],
+    ];
+    let runs = 0;
+    const sing = async (fx, vol) => {
+      await page.goto(URL_APP + '?load=fx' + ++runs + '#/sing/free');
+      await page.waitFor(`!!document.querySelector('#free-start')`, 10000);
+      await page.eval(`localStorage.setItem('rp.fx', ${JSON.stringify(JSON.stringify(fx))}); localStorage.setItem('rp.monitor.on', '1'); localStorage.setItem('rp.monitor.vol', '${vol}')`);
+      await page.goto(URL_APP + '?load=fxb' + runs + '#/sing/free');
+      await page.waitFor(`!!document.querySelector('#free-start')`, 10000);
+      await page.tap('#free-start');
+      await page.waitFor(`window.__probe.micLive() === 1`, 10000);
+      await sleep(1500);
+      const m = await recorded(() => sleep(6000), { mic: true });
+      await page.tap('#free-start');
+      await sleep(400);
+      if (await page.eval(`!!document.querySelector('#free-throw')`)) await page.tap('#free-throw');
+      return m;
+    };
+    const out = [];
+    if (want('fx-peaks', 'fx-delay')) for (const [name, fx] of SETS) out.push({ name, fx, ...(await sing(fx, 100)) });
+    const off = out[0]?.lag?.ms ?? NaN;
+    const added = (r) => (r.lag ? r.lag.ms - off : NaN);
+    if (want('fx-peaks')) {
+      check('fx-peaks', out.every((r) => r.truePeak < -1 && r.samplePeak < -1 && r.seconds > 5),
+        `Hear yourself at its top, the voice loud: the loudest peak, between the samples, ${out.map((r) => `${r.name} ${r.truePeak.toFixed(1)} dB`).join('; ')} (never over -1 dB)`);
+    }
+    if (want('fx-delay')) {
+      /* your own voice on time with every effect offered: EQ, Echo and Reverb add nothing,
+         and the Compressor (6 ms: held, 2 Dec) stays off even when a setting kept from
+         before says otherwise; each matched clearly (the voice, not its echo) */
+      check('fx-delay', out.every((r) => r.lag && r.lag.match > 0.3) && out.every((r) => Math.abs(added(r)) < 0.5) && off < 5,
+        `the voice comes out ${off.toFixed(1)} ms after the mic with the effects all off (the app's own part); added by each: ` +
+        out.slice(1).map((r) => `${r.name} ${added(r) >= 0 ? '+' : ''}${added(r).toFixed(1)} ms`).join('; '));
+    }
+    if (want('fx-changes')) {
+      /* each choice changes what you hear, the way its name says, against them all off,
+         with Hear yourself at an everyday 25 (at its top the ceiling holds the voice back
+         all the time, which hides what an EQ does) */
+      const at25 = [];
+      await sing(SETS[0][1], 25); /* a first run, not counted: the first recording of a page warms up */
+      /* the echoes and rooms (and them all off) sung several times: now and then a recording
+         follows the mic a little less closely (0.997 where it is 1.000 otherwise; with them
+         all off too, so not the effects), which can only add to what isn't the voice
+         straight, never take away, so the cleanest counts: four times for them all off and
+         the small room (the quietest), three for the rest */
+      for (const [name, fx] of SETS.filter(([n]) => (process.env.FX_EQONLY ? /^(all off|EQ )/ : /^(all off|EQ |Echo |Reverb )/).test(n))) {
+        let r = await sing(fx, 25);
+        const times = /^EQ /.test(name) ? 1 : /^(all off|Reverb room)/.test(name) ? 4 : 3;
+        for (let t = 1; t < times; t++) { const again = await sing(fx, 25); if (again.lag && r.lag && again.lag.wet < r.lag.wet) r = { ...r, lag: { ...r.lag, wet: again.lag.wet } }; }
+        at25.push({ name, fx, ...r });
+      }
+      const by = (name) => at25.find((r) => r.name === name)?.lag ?? null;
+      const o0 = by('all off');
+      /* each EQ against them all off, band by band, as its settings say (the old app's:
+         low shelf at 220 Hz, a bump at 2.2 kHz, a high shelf at 6 kHz), within 3 dB; the
+         middle band (500-900 Hz, where little is changed) moved less than the rest */
+      const want3 = { 'EQ warm': [4, -2, -3], 'EQ bright': [-2, 1.5, 5], 'EQ telephone': [-18, 8, -20] };
+      const eqs = Object.entries(want3).map(([name, [lo, mi, hi]]) => {
+        const r = by(name), d = r && o0 ? [r.blow - o0.blow, r.b2200 - o0.b2200, r.b9k - o0.b9k] : [NaN, NaN, NaN];
+        const e = o0 ? o0.expect({ low: lo, mid: mi, high: hi }) : [NaN, NaN, NaN];
+        const ok = d.every((v, k) => Math.abs(v - e[k]) <= 3);
+        return { name, d, e, ok };
+      });
+      /* each echo and room: how loud what isn't your voice straight through should be, from
+         the old app's settings. An echo: each repeat `wet` loud, each next one `fb` as loud as
+         the last, so wet^2 / (1 - fb^2) of the voice. A room: the browser makes every room as
+         loud as its length (the Web Audio standard: an echo pattern of n samples comes out
+         n x 0.00125^2 x (44100 / rate)^2 as loud as what goes in), at `wet`. */
+      const R = o0?.rate ?? 48000, cal = (0.00125 * 44100) / R;
+      const should = { 'Echo slap': [0.28, 0.15], 'Echo eighth': [0.3, 0.32], 'Echo long': [0.32, 0.45], 'Reverb room': [0.2, 0.9], 'Reverb club': [0.28, 1.7], 'Reverb hall': [0.34, 3] };
+      const tails = at25.filter((r) => /^(Echo|Reverb) /.test(r.name)).map((r) => {
+        const [w, x] = should[r.name];
+        const p = /^Echo/.test(r.name) ? (w * w) / (1 - x * x) : w * w * Math.floor(R * x) * cal * cal;
+        return { name: r.name, more: r.lag.tail - o0.tail, wet: r.lag.wet, e: 10 * Math.log10(p) };
+      });
+      /* within 2 dB of that, and each clear of what the measure finds with them all off (3 dB) */
+      check('fx-changes', !!o0 && eqs.every((e) => e.ok) && tails.every((x) => Math.abs(x.wet - x.e) <= 2 && x.e > o0.wet + 3),
+        `against them all off, low / middle / high, measured (should be): ${eqs.map((e) => `${e.name} ${e.d.map((v, k) => `${(v >= 0 ? '+' : '') + v.toFixed(1)} (${(e.e[k] >= 0 ? '+' : '') + e.e[k].toFixed(1)})`).join(' / ')} dB`).join('; ')}; ` +
+        `what isn't the voice straight, while singing, measured (should be; all off ${o0?.wet.toFixed(1)} dB): ${tails.map((x) => `${x.name} ${x.wet.toFixed(1)} (${x.e.toFixed(1)}) dB`).join(', ')}; ` +
+        `in the quiet after the voice: ${tails.map((x) => `${x.name} +${x.more.toFixed(1)} dB`).join(', ')}`);
+      if (process.env.FX_OUT) writeFileSync(process.env.FX_OUT.replace(/\.json$/, '-25.json'), JSON.stringify(at25.map(({ name, lag }) => ({ name, lag })), null, 1));
+    }
+    if (process.env.FX_OUT) writeFileSync(process.env.FX_OUT, JSON.stringify(out.map(({ name, fx, truePeak, samplePeak, lufs, lag }) => ({ name, fx, truePeak, samplePeak, lufs, lag })), null, 1));
   }
 
   check('no-page-errors', page.errors.length === 0, page.errors.join(' | '));

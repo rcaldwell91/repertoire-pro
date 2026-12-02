@@ -1,3 +1,4 @@
+import type { FxSound } from '../../core/effects';
 import type { AudioEngine, Ensemble, EnsembleOptions, MicBlock, MicResult, MicSet, Sample, SoundReport, Source, Wake } from '../engine';
 import type { Env, Store } from '../conductor/conductor';
 
@@ -190,6 +191,17 @@ export class FakeEngine implements AudioEngine {
   monitor(gain: number): void {
     this.log.push('monitor:' + gain);
     if (this.mic) this.monitorGain = gain;
+  }
+  /** Free sing's effects: the settings now, and whether Hear yourself goes through them */
+  fx: FxSound | null = null;
+  monitorFx = false;
+  effects(fx: FxSound | null): void {
+    this.log.push('effects:' + (fx ? 'on' : 'off'));
+    this.fx = fx;
+  }
+  monitorThrough(on: boolean): void {
+    this.log.push('monitorThrough:' + on);
+    this.monitorFx = on;
   }
   outputLatency(): number {
     return this.latency;

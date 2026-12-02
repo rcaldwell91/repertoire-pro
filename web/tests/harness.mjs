@@ -106,6 +106,11 @@ export const PROBE = `(() => {
   };
   const disconnect = AudioNode.prototype.disconnect;
   AudioNode.prototype.disconnect = function (...r) { this.__off = true; return disconnect.apply(this, r); };
+  /* the effects' tone filters (2 Dec: the old app's EQ): their settings now, those still in use */
+  P.eqs = [];
+  const mkBq = BaseAudioContext.prototype.createBiquadFilter;
+  BaseAudioContext.prototype.createBiquadFilter = function (...a) { const b = mkBq.apply(this, a); P.eqs.push(b); return b; };
+  P.eqNow = () => P.eqs.filter((b) => !b.__off && [220, 2200, 6000].includes(Math.round(b.frequency.value))).map((b) => ({ type: b.type, f: Math.round(b.frequency.value), gain: +b.gain.value.toFixed(2) }));
   /* what is heard of the mic now: the loudest playback still connected */
   P.monitorNow = () => Math.max(0, ...P.monitors.filter((g) => !g.__off).map((g) => g.gain.value));
   /* workers started, and how many were given a stretch of a song to read */

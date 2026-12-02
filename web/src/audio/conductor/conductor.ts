@@ -1,3 +1,4 @@
+import type { FxSound } from '../../core/effects';
 import type { AudioEngine, Ensemble, MicBlock, MicResult, SoundReport, Source, Sample } from '../engine';
 import { Recorder, type Recording } from '../recorder';
 import { MIC_MODES, modeIndex } from '../mic-modes';
@@ -39,7 +40,9 @@ export type Step =
       the mic hears is kept as a take, timed from when the session began
       running; with `monitor`, it is played back at that volume (Hear
       yourself), as a song step does */
-  | { kind: 'listen'; record?: boolean; monitor?: number }
+  | { kind: 'listen'; record?: boolean; monitor?: number;
+      /** Hear yourself through Free sing's effects (2 Dec; setEffects) */
+      effects?: boolean }
   /** a song's parts (voice, music) together, from a point, maybe looping;
       with `listen`, the mic opens first (a refused mic still lets the song
       play) and `monitor` plays it back at that volume */
@@ -60,7 +63,9 @@ export type Step =
           its last part (EnsembleOptions) */
       rates?: readonly number[];
       lengths?: readonly number[];
-      untilLast?: boolean };
+      untilLast?: boolean;
+      /** its parts, and Hear yourself while it listens, through Free sing's effects (2 Dec) */
+      effects?: boolean };
 
 export interface Plan {
   readonly owner: string;
@@ -208,6 +213,12 @@ export class Conductor {
     return () => {
       this.micListeners.delete(fn);
     };
+  }
+
+  /** Free sing's effects (core/effects), or none: kept, and used by any
+      step that asks for them, changed at once while one sounds */
+  setEffects(fx: FxSound | null): void {
+    this.engine.effects(fx);
   }
 
   /** "Hear yourself" at this volume (0 is off). It sounds only while a
@@ -471,10 +482,11 @@ export class Conductor {
           const lv = levels.get(st) ?? 1;
           const ensemble = this.engine.playTogether(st.urls.map((u) => samples.get(u) as Sample),
             { from: st.from, gains: st.gains.map((g, k) => (k < parts ? g * lv : g)), loop: st.loop, starts: st.starts,
-              rates: st.rates, lengths: st.lengths, untilLast: st.untilLast });
+              rates: st.rates, lengths: st.lengths, untilLast: st.untilLast, effects: st.effects });
           this.source = ensemble;
           this.song = { ensemble, from: st.from, loop: st.loop, level: lv, parts };
           if (st.listen) {
+            this.engine.monitorThrough(!!st.effects);
             if (st.record && !st.loop) this.recorder = new Recorder();
             this.listen(true);
           }
@@ -487,6 +499,7 @@ export class Conductor {
         /* listen: keep listening until Stop or leaving; with `record`, kept
            as a take from the session's start (there is no song to place it in) */
         if (st.record && (this.snap.mic === 'open' || this.snap.mic === 'held')) this.recorder = new Recorder();
+        this.engine.monitorThrough(!!st.effects);
         if (this.listen(st.monitor != null)) return;
       }
       if (gen === this.gen) this.halt('finished', null);
@@ -550,6 +563,7 @@ export class Conductor {
       /* already stopped */
     }
     this.engine.release();
+    this.engine.monitorThrough(false);
     const mic: MicState = this.snap.mic === 'open' || this.snap.mic === 'opening' || this.snap.mic === 'held' ? 'closed' : this.snap.mic;
     this.set({ state, why, mic, count: null });
   }

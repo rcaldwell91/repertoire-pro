@@ -1,5 +1,6 @@
 import { inStore } from './db';
 import { FREE_KEY } from '../core/freesing';
+import type { Fx } from '../core/effects';
 import { supabase } from './auth';
 import { SUPABASE_URL, SUPABASE_KEY } from './config';
 
@@ -49,6 +50,9 @@ export interface StoredTake {
   /** a take of Free sing (1 Dec): kept under FREE_KEY, named by the singer
       (songTitle); no song, and nothing to score it against */
   readonly free?: true;
+  /** Free sing's effects as they were set when it was kept (2 Dec): the take
+      is kept dry, and played back through the effects as they are set now */
+  readonly fx?: Fx;
 }
 
 /** an exercise's takes are kept under this, beside the songs' */
@@ -255,7 +259,7 @@ async function sync(): Promise<void> {
       /* an exercise's take: the same row, its kind and the exercise in it (no new column) */
       const details = { app: t.free ? 'free' : t.exercise ? 'train' : 'learn', songId: t.songId, songTitle: t.songTitle, songAt: t.songAt, created: t.created,
         rightPct: t.rightPct, anyOctave: t.anyOctave, t: Array.from(t.line.t, round2), m: Array.from(t.line.m, round2),
-        ...(t.exercise ? { exercise: t.exercise.id, piano: t.exercise.notes } : {}), ...(t.delays ? { delays: t.delays } : {}) };
+        ...(t.exercise ? { exercise: t.exercise.id, piano: t.exercise.notes } : {}), ...(t.delays ? { delays: t.delays } : {}), ...(t.fx ? { fx: t.fx } : {}) };
       const row = (coach: string | null) => ({ student_id: me, coach_id: coach, title: t.songTitle, note: '', audio_path: path,
         duration: Math.round(t.seconds * 10) / 10, kind: t.free ? 'free' : t.exercise ? 'exercise' : 'song', notes: details });
       if (!t.kept) {
@@ -309,7 +313,7 @@ async function pull(me: string): Promise<void> {
     added.add(path);
     const d = x.notes as { app?: string; songId: string; songTitle: string; songAt: number; created: number; rightPct: number | null;
       anyOctave: boolean; t: (number | null)[]; m: (number | null)[]; exercise?: string; piano?: Array<[number, number, number]>;
-      delays?: { out: number; mic: number } };
+      delays?: { out: number; mic: number }; fx?: Fx };
     const id = path.split('/').pop()!.replace(/\.wav$/, '');
     const sent = rows.filter((y) => y.audio_path === path && y.coach_id)
       .map((y) => ({ id: y.coach_id as string, name: names.get(y.coach_id as string) ?? '' }));
@@ -317,7 +321,7 @@ async function pull(me: string): Promise<void> {
       seconds: Number(x.duration) || 0, songAt: d.songAt, line: { t: Float32Array.from(d.t, num), m: Float32Array.from(d.m, num) },
       anyOctave: d.anyOctave, rightPct: d.rightPct, path, kept: true, sendTo: [], sent,
       ...(d.exercise ? { exercise: { id: d.exercise, notes: d.piano ?? [] } } : {}), ...(d.delays ? { delays: d.delays } : {}),
-      ...(d.app === 'free' ? { free: true as const } : {}) };
+      ...(d.app === 'free' ? { free: true as const } : {}), ...(d.fx ? { fx: d.fx } : {}) };
     await inStore('takes', 'readwrite', (s) => s.put(take));
   }
   if (added.size) changed();

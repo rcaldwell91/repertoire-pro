@@ -47,7 +47,7 @@ if (!existsSync(SOURCE)) {
   process.exit(1);
 }
 
-const ALL = ['free-door', 'free-steady', 'free-sharp-flat', 'free-slide', 'free-low', 'free-high', 'free-no-zoom',
+const ALL = ['free-door', 'free-steady', 'free-fx-readout', 'free-fx-sound', 'free-sharp-flat', 'free-slide', 'free-low', 'free-high', 'free-no-zoom',
   'free-take-kept', 'free-no-takes', 'free-keep', 'free-private', 'free-throw', 'free-hear', 'free-leave', 'free-mic-refused',
   'free-sing-over', 'free-over-volume', 'pages-360', 'pages-words', 'no-page-errors'];
 const results = [];
@@ -127,7 +127,7 @@ const idb = (dbName, store, body) => page.eval(`(async () => {
   db.close();
   return (${body})(all);
 })()`);
-const freeTakes = () => idb('repertoire-app', 'takes', `(all) => all.filter((t) => t.free).map((t) => ({ id: t.id, name: t.songTitle, songId: t.songId, seconds: t.seconds, path: t.path || null, n: t.line.t.length }))`);
+const freeTakes = () => idb('repertoire-app', 'takes', `(all) => all.filter((t) => t.free).map((t) => ({ id: t.id, name: t.songTitle, songId: t.songId, seconds: t.seconds, path: t.path || null, n: t.line.t.length, fx: t.fx }))`);
 const draft = () => idb('repertoire-drafts', 'drafts', `(all) => { const d = all.find((x) => x.songId === 'free'); return d ? { seconds: d.seconds, points: d.t.length } : null; }`);
 async function shot(name) {
   if (!SHOTS) return;
@@ -265,6 +265,10 @@ const throwAwayIfAny = async () => {
 const spans = new Set(), rows = new Set();
 const noteSpans = (reads) => reads.forEach((r) => { if (r.hi > r.lo) { spans.add(r.hi - r.lo); rows.add(r.row); } });
 /** the takes list open (a tap toggles it) */
+const openSound = async () => {
+  if (await page.eval(`document.querySelector('#free-open-sound')?.getAttribute('aria-expanded') !== 'true'`)) await page.tap('#free-open-sound');
+  await page.waitFor(`!!document.querySelector('#free-sound .fx-group')`, 5000);
+};
 const openTakes = async () => {
   if (await page.eval(`document.querySelector('#free-open-takes')?.getAttribute('aria-expanded') !== 'true'`)) await page.tap('#free-open-takes');
 };
@@ -324,6 +328,93 @@ try {
     if (SHOTS) await shot('free-1-take');
   }
 
+  /* Robert, 2 Dec: the old app's effects. With every one at its strongest and
+     Hear yourself at its top, the note is read as quickly and as rightly as
+     without them (it is read from the mic itself, before any effect) */
+  if (want('free-fx-readout') && steadyTake) {
+    const lagBefore = lags.at(-1);
+    await throwAwayIfAny();
+    await page.eval(`localStorage.setItem('rp.fx', JSON.stringify({ comp: 'strong', eq: 'telephone', echo: 'long', verb: 'hall' }));
+      localStorage.setItem('rp.monitor.on', '1'); localStorage.setItem('rp.monitor.vol', '100')`);
+    await openFree();
+    const notes = [{ m: HOME - 3, t: 0, d: 2.2 }, { m: HOME + 2, t: 2.8, d: 2.2 }, { m: HOME + 5, t: 5.6, d: 2.2 }];
+    await singer(steadyTake.b64);
+    const reads = await singAndRead(steadyTake.secs);
+    await stop();
+    const j = judged(reads, notes, steadyTake);
+    const lagNow = lags.at(-1);
+    await page.eval(`localStorage.removeItem('rp.fx'); localStorage.setItem('rp.monitor.on', '0')`);
+    await throwAwayIfAny();
+    check('free-fx-readout', good(j) && Math.abs(lagNow - lagBefore) <= 0.02 + 1e-9 /* one step of the lag's 0.02 s measure */,
+      `every effect at its strongest (Like a phone, a long echo, a big hall) and Hear yourself at its top: the readout ${lagNow} s behind the voice (${lagBefore} s without them); ${say(j)}`);
+    /* and the take is kept again from here on, as without them */
+    await openFree();
+    await singer(steadyTake.b64);
+    await singAndRead(steadyTake.secs);
+    await stop();
+  }
+
+  /* the effects under Sound: Robert's names, each with its plain line, the old app's choices;
+     the Compressor not offered (held: it would put your voice 6 ms late); the first choices
+     the old app's (As it is, Off, Small room); a choice heard at once and kept on the phone */
+  if (want('free-fx-sound')) {
+    await page.eval(`localStorage.removeItem('rp.fx')`);
+    await openFree();
+    await openSound();
+    const groups = await page.eval(`[...document.querySelectorAll('#free-sound .fx-group')].map((g) => ({ key: g.dataset.fx, text: g.textContent,
+      choices: [...g.querySelectorAll('.choice')].map((b) => ({ val: b.dataset.val, text: b.textContent, on: b.getAttribute('aria-checked') === 'true', h: b.getBoundingClientRect().height })) }))`);
+    const head = await page.eval(`document.querySelector('#free-sound').textContent`);
+    const F = copy.free, L = F.fx;
+    const wantGroups = [['eq', F.eq, F.eqLine, ['flat', 'warm', 'bright', 'telephone'], 'flat'], ['echo', F.echo, F.echoLine, ['off', 'slap', 'eighth', 'long'], 'off'],
+      ['verb', F.verb, F.verbLine, ['off', 'room', 'club', 'hall'], 'room']];
+    const shapeOk = groups.length === 3 && wantGroups.every(([key, name, line, vals, first], k) => {
+      const g = groups[k];
+      return g && g.key === key && g.text.includes(name) && g.text.includes(line) && g.choices.map((c) => c.val).join() === vals.join() &&
+        g.choices.every((c) => c.text === L[c.val] && c.h >= 44) && g.choices.filter((c) => c.on).map((c) => c.val).join() === first;
+    });
+    const noComp = !groups.some((g) => g.key === 'comp') && !head.includes(F.comp);
+    const words = head.includes(F.effectsWhen) && head.includes(F.effectsDry);
+    /* a choice: the sound changes at once (Hear yourself's tone filters set to Brighter's),
+       it is kept on the phone, and still chosen when the page is opened again */
+    await page.eval(`localStorage.setItem('rp.monitor.on', '1')`);
+    await openFree();
+    await openSound();
+    await singer(steadyTake ? steadyTake.b64 : voice([{ m: HOME, t: 0, d: 6 }]).b64);
+    await page.tap('#free-start');
+    await page.waitFor(S('micLive() === 1'), 8000);
+    await sleep(600);
+    const before = await page.eval(S('eqNow()'));
+    await openSound();
+    await page.tap('.fx-group[data-fx="eq"] .choice[data-val="bright"]');
+    await sleep(200);
+    const after = await page.eval(S('eqNow()'));
+    const kept = await page.eval(`localStorage.getItem('rp.fx')`);
+    await stop();
+    await throwAwayIfAny();
+    await openFree();
+    await openSound();
+    const again = await page.eval(`document.querySelector('.fx-group[data-fx="eq"] .choice[aria-checked="true"]')?.dataset.val`);
+    const gains = (xs) => xs.map((x) => `${x.f} Hz ${x.gain >= 0 ? '+' : ''}${x.gain}`).join(', ');
+    const live = before.length === 3 && before.every((x) => x.gain === 0) && after.length === 3 &&
+      after.find((x) => x.f === 220)?.gain === -2 && after.find((x) => x.f === 2200)?.gain === 1.5 && after.find((x) => x.f === 6000)?.gain === 5;
+    let keptFx = null;
+    try { keptFx = JSON.parse(kept); } catch { /* not kept */ }
+    check('free-fx-sound', shapeOk && noComp && words && live && keptFx?.eq === 'bright' && again === 'bright',
+      `under "${F.sound}", "${F.effects}": ${groups.map((g) => `${g.key} (${g.choices.map((c) => (c.on ? '[' + c.text + ']' : c.text)).join(' / ')})`).join('; ')}; ` +
+      `each with its line ${shapeOk}; the ${F.comp} not offered ${noComp}; "${F.effectsWhen} ${F.effectsDry}" ${words}; ` +
+      `while singing, "${L.bright}" tapped: the tone of Hear yourself ${gains(before)} became ${gains(after)}; kept on the phone ${kept}; opened again, "${again}" still chosen`);
+    await openSound();
+    await page.tap('.fx-group[data-fx="eq"] .choice[data-val="flat"]');
+    await page.eval(`localStorage.removeItem('rp.fx'); localStorage.setItem('rp.monitor.on', '0')`);
+    /* the take is kept again from here on, as before */
+    if (steadyTake) {
+      await openFree();
+      await singer(steadyTake.b64);
+      await singAndRead(steadyTake.secs);
+      await stop();
+    }
+  }
+
   if (want('free-take-kept') && steadyTake) {
     const card = await page.waitFor(`!!document.querySelector('#free-take')`, 5000);
     const len = await text('#free-take-length');
@@ -357,9 +448,11 @@ try {
     }
     if (want('free-keep')) {
       check('free-keep', /^Free sing, \d+ \w+, \d\d:\d\d$/.test(shownName) && said && gone && !!kept && kept.songId === 'free' && noDraft &&
-        !!row && row.kind === 'free' && row.coach_id === null && row.notes?.app === 'free' && !!row.audio_path,
+        !!row && row.kind === 'free' && row.coach_id === null && row.notes?.app === 'free' && !!row.audio_path &&
+        kept.fx?.eq === 'flat' && kept.fx?.verb === 'room' && row.notes?.fx?.eq === 'flat' && row.notes?.fx?.verb === 'room',
         `"${copy.free.keep}" offers the name "${shownName}"; named "${NAME}" and saved: "${fill(copy.free.kept, { name: NAME })}" ${said}; ` +
-        `on the phone ${!!kept} (${kept ? kept.seconds.toFixed(1) + ' s' : '-'}), no longer waiting ${noDraft}; on the account: ${row ? `a take "${row.title}", kind ${row.kind}, no coach, its recording kept` : 'not there'}`);
+        `on the phone ${!!kept} (${kept ? kept.seconds.toFixed(1) + ' s' : '-'}), no longer waiting ${noDraft}; on the account: ${row ? `a take "${row.title}", kind ${row.kind}, no coach, its recording kept` : 'not there'}; ` +
+        `the effects it was sung with kept beside it, on the phone ${JSON.stringify(kept?.fx)} and on the account ${JSON.stringify(row?.notes?.fx)}`);
     }
     if (want('free-private') && row) {
       const coach = rest('GET', `/rest/v1/takes?select=id&student_id=eq.${singerId}&title=eq.${encodeURIComponent(NAME)}`, coachToken);
@@ -371,6 +464,10 @@ try {
   }
 
   if (want('free-hear') && kept) {
+    /* played back, a take goes through the effects as they are set now, as in the old app:
+       Warmer chosen, its tone filters on the take's sound (Hear yourself off) */
+    await page.eval(`localStorage.setItem('rp.fx', JSON.stringify({ comp: 'off', eq: 'warm', echo: 'off', verb: 'off' })); localStorage.setItem('rp.monitor.on', '0')`);
+    await openFree();
     await openTakes();
     await page.waitFor(`!!document.querySelector('.take-row[data-take="${kept.id}"]')`, 5000);
     const row = await text(`.take-row[data-take="${kept.id}"] .take-hear`);
@@ -380,6 +477,9 @@ try {
     const played = await page.waitFor(S(`starts.length > ${n}`), 5000);
     const st = await page.eval(S(`starts.slice(${n}).map((x) => +x.seconds.toFixed(1))`));
     await sleep(800);
+    const tone = await page.eval(S('eqNow()'));
+    await page.eval(`localStorage.removeItem('rp.fx')`);
+    const warm = tone.length === 3 && tone.find((x) => x.f === 220)?.gain === 4 && tone.find((x) => x.f === 2200)?.gain === -2 && tone.find((x) => x.f === 6000)?.gain === -3;
     const dashed = await page.eval(`+document.querySelector('#note-map').dataset.before`);
     await page.tap(`.take-row[data-take="${kept.id}"] .take-hear`);
     const q = await quietWithin();
@@ -388,8 +488,9 @@ try {
     const menu = await page.eval(`[...document.querySelectorAll('.take-row[data-take="${kept.id}"] .take-menu button')].map((b) => b.textContent)`);
     await page.tap(`.take-row[data-take="${kept.id}"] .take-more`).catch(() => {});
     await openFree();
-    check('free-hear', played && row.includes(NAME) && st.some((s) => Math.abs(s - kept.seconds) < 0.3) && dashed > 0 && quietOk(q) && menu.join() === copy.takes.delete,
-      `"${copy.free.takes}" lists "${row}"; tapped, it plays (${st.join(', ')} s) with its line on the map (${dashed} points), and tapped again it stops: ${q.quiet ? `silent in ${q.ms} ms` : 'still sounding'}; its menu: ${menu.join(', ')}`);
+    check('free-hear', played && row.includes(NAME) && st.some((s) => Math.abs(s - kept.seconds) < 0.3) && dashed > 0 && quietOk(q) && menu.join() === copy.takes.delete && warm,
+      `"${copy.free.takes}" lists "${row}"; tapped, it plays (${st.join(', ')} s) with its line on the map (${dashed} points), through the effects as set now ` +
+      `("${copy.free.fx.warm}": ${tone.map((x) => `${x.f} Hz ${x.gain >= 0 ? '+' : ''}${x.gain}`).join(', ')}), and tapped again it stops: ${q.quiet ? `silent in ${q.ms} ms` : 'still sounding'}; its menu: ${menu.join(', ')}`);
   }
 
   if (want('free-sharp-flat')) {
@@ -551,7 +652,7 @@ try {
     if (want('free-over-volume') && gains) {
       const ratio = gains.g200 / gains.g100;
       check('free-over-volume', gains.max === 200 && Math.abs(ratio - 2) < 0.05,
-        `"${copy.free.takeVolume}" goes to ${gains.max}%; at 200% the take plays at ${ratio.toFixed(2)} times its 100% volume, while singing over it`);
+        `"${copy.free.takeVolume}": at its top (shown as 100% since 2 Dec, the volume as before) the take plays at ${ratio.toFixed(2)} times its middle's (shown as 50%), while singing over it`);
     }
     if (SHOTS) await shot('free-2-over');
     await throwAwayIfAny();

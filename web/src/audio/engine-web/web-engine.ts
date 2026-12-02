@@ -1,4 +1,28 @@
 import type { AudioEngine, Ensemble, EnsembleOptions, MicBlock, MicResult, MicSet, Sample, SoundReport, Source, Wake } from '../engine';
+import { roomImpulse, type FxSound } from '../../core/effects';
+
+/* Free sing's effects (core/effects: the old app's chain, next.html 16323):
+   the Compressor (taken out of the way altogether when off, so it holds
+   nothing back then), EQ in three bands, then the voice as it is beside an
+   Echo (a delay feeding back on itself) and a Reverb (the sound of a room).
+   One chain for Hear yourself, into the ceiling as Hear yourself always
+   goes; one for takes played back, into the way out every sound takes. */
+interface FxChain {
+  readonly ctx: AudioContext;
+  readonly input: GainNode;
+  readonly comp: DynamicsCompressorNode;
+  readonly low: BiquadFilterNode;
+  readonly mid: BiquadFilterNode;
+  readonly high: BiquadFilterNode;
+  readonly delay: DelayNode;
+  readonly fb: GainNode;
+  readonly echoWet: GainNode;
+  readonly conv: ConvolverNode;
+  readonly verbWet: GainNode;
+  readonly out: GainNode;
+  room: string;
+  compOn: boolean | null;
+}
 
 /* The browser's sound and microphone, behind the engine interface. Only the
    conductor holds it. A native engine replaces this file later; nothing
@@ -220,6 +244,10 @@ export class WebEngine implements AudioEngine {
   /** the last stage on the way out (the safety), for Hear yourself to join
       after the limiter, which would add its delay */
   private last: AudioNode | null = null;
+  private fxSet: FxSound | null = null;
+  private fxMon: FxChain | null = null;
+  private fxPlay: FxChain | null = null;
+  private monFx = false;
   private micLate = 0;
   private readonly micCbs = new Set<(b: MicBlock) => void>();
   /** everything played goes out through here, so the Sound check can see it */
@@ -327,6 +355,7 @@ export class WebEngine implements AudioEngine {
     const old = this.ctx;
     this.stopAll();
     this.detachMic();
+    this.dropFx();
     this.ctx = null;
     this.out = null;
     this.outMeter = null;
@@ -494,7 +523,7 @@ export class WebEngine implements AudioEngine {
       const g = ctx.createGain();
       g.gain.value = opts.gains[i] ?? 1;
       src.connect(g);
-      g.connect(this.way(ctx));
+      g.connect(opts.effects && this.fxSet ? this.fxChain(ctx, 'play').input : this.way(ctx));
       this.sources.add(src);
       ends.push(
         new Promise<void>((done) => {
@@ -756,7 +785,7 @@ export class WebEngine implements AudioEngine {
     this.monitorGain = ctx.createGain();
     this.monitorGain.gain.value = this.monitorLevel;
     micNode.connect(this.monitorGain);
-    this.monitorGain.connect(this.last && this.last.context === ctx ? this.last : ctx.destination);
+    this.routeMonitor();
     await this.openTap(ctx, micNode);
   }
 
@@ -808,6 +837,122 @@ export class WebEngine implements AudioEngine {
     return () => {
       this.micCbs.delete(cb);
     };
+  }
+
+  effects(fx: FxSound | null): void {
+    this.fxSet = fx;
+    for (const c of [this.fxMon, this.fxPlay]) if (c) this.applyFx(c);
+    this.routeMonitor();
+  }
+
+  monitorThrough(on: boolean): void {
+    this.monFx = on;
+    this.routeMonitor();
+  }
+
+  /** Hear yourself into the ceiling: through the effects when asked, straight otherwise */
+  private routeMonitor(): void {
+    const g = this.monitorGain;
+    if (!g) return;
+    const ctx = g.context as AudioContext;
+    try {
+      g.disconnect();
+    } catch {
+      /* not connected yet */
+    }
+    if (this.monFx && this.fxSet) g.connect(this.fxChain(ctx, 'mon').input);
+    else g.connect(this.last && this.last.context === ctx ? this.last : ctx.destination);
+  }
+
+  private fxChain(ctx: AudioContext, which: 'mon' | 'play'): FxChain {
+    const was = which === 'mon' ? this.fxMon : this.fxPlay;
+    if (was && was.ctx === ctx) return was;
+    const input = ctx.createGain();
+    const comp = ctx.createDynamicsCompressor();
+    const filter = (type: BiquadFilterType, f: number) => {
+      const b = ctx.createBiquadFilter();
+      b.type = type;
+      b.frequency.value = f;
+      return b;
+    };
+    const low = filter('lowshelf', 220), mid = filter('peaking', 2200), high = filter('highshelf', 6000);
+    mid.Q.value = 1;
+    const dry = ctx.createGain(), fb = ctx.createGain(), echoWet = ctx.createGain(), verbWet = ctx.createGain(), out = ctx.createGain();
+    const delay = ctx.createDelay(1.5);
+    const conv = ctx.createConvolver();
+    comp.connect(low);
+    low.connect(mid);
+    mid.connect(high);
+    high.connect(dry);
+    dry.connect(out);
+    high.connect(delay);
+    delay.connect(fb);
+    fb.connect(delay);
+    delay.connect(echoWet);
+    echoWet.connect(out);
+    high.connect(conv);
+    conv.connect(verbWet);
+    verbWet.connect(out);
+    out.connect(which === 'mon' ? (this.last && this.last.context === ctx ? this.last : ctx.destination) : this.way(ctx));
+    const c: FxChain = { ctx, input, comp, low, mid, high, delay, fb, echoWet, conv, verbWet, out, room: '', compOn: null };
+    this.applyFx(c);
+    if (which === 'mon') this.fxMon = c;
+    else this.fxPlay = c;
+    return c;
+  }
+
+  private applyFx(c: FxChain): void {
+    const fx = this.fxSet;
+    if (!fx) return;
+    /* the Compressor: in the way only when on (it looks 6 ms ahead) */
+    const on = !!fx.comp;
+    if (c.compOn !== on) {
+      try {
+        c.input.disconnect();
+      } catch {
+        /* not connected yet */
+      }
+      c.input.connect(on ? c.comp : c.low);
+      c.compOn = on;
+    }
+    if (fx.comp) {
+      c.comp.threshold.value = fx.comp.threshold;
+      c.comp.ratio.value = fx.comp.ratio;
+      c.comp.knee.value = fx.comp.knee;
+      c.comp.attack.value = fx.comp.attack;
+      c.comp.release.value = fx.comp.release;
+    }
+    c.low.gain.value = fx.eq.low;
+    c.mid.gain.value = fx.eq.mid;
+    c.high.gain.value = fx.eq.high;
+    c.delay.delayTime.value = fx.echo.time;
+    c.fb.gain.value = fx.echo.fb;
+    c.echoWet.gain.value = fx.echo.wet;
+    c.verbWet.gain.value = fx.verb.wet;
+    const room = `${fx.verb.secs}:${fx.verb.decay}:${c.ctx.sampleRate}`;
+    if (fx.verb.wet > 0 && c.room !== room) {
+      const ir = roomImpulse(c.ctx.sampleRate, fx.verb.secs, fx.verb.decay);
+      const buf = c.ctx.createBuffer(2, ir[0].length, c.ctx.sampleRate);
+      ir.forEach((d, k) => buf.copyToChannel(d as Float32Array<ArrayBuffer>, k));
+      c.conv.buffer = buf;
+      c.room = room;
+    }
+  }
+
+  /** the effects' echoes and room cut off at once (silence means silence), and made anew next time */
+  private dropFx(): void {
+    for (const c of [this.fxMon, this.fxPlay]) {
+      if (!c) continue;
+      for (const n of [c.input, c.comp, c.low, c.mid, c.high, c.delay, c.fb, c.echoWet, c.conv, c.verbWet, c.out]) {
+        try {
+          n.disconnect();
+        } catch {
+          /* gone */
+        }
+      }
+    }
+    this.fxMon = null;
+    this.fxPlay = null;
   }
 
   monitor(gain: number): void {
@@ -864,6 +1009,7 @@ export class WebEngine implements AudioEngine {
   release(): void {
     this.stopAll();
     this.closeMic();
+    this.dropFx();
     /* RULEBOOK 4, Sound, Android 1: silence is the sounds stopped and the
        mic closed. The sound itself is never suspended: on Android a
        suspended one often never comes back. */

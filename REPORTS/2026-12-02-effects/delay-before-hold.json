@@ -1,0 +1,242 @@
+[
+ {
+  "name": "all off",
+  "fx": {
+   "comp": "off",
+   "eq": "flat",
+   "echo": "off",
+   "verb": "off"
+  },
+  "truePeak": -1.5574022372935084,
+  "samplePeak": -2.7,
+  "lufs": -6.1,
+  "lag": {
+   "ms": 2.9024943310657596,
+   "match": 0.9756174081177448
+  }
+ },
+ {
+  "name": "as they start (Moderate, As it is, Off, Small room)",
+  "fx": {
+   "comp": "moderate",
+   "eq": "flat",
+   "echo": "off",
+   "verb": "room"
+  },
+  "truePeak": -3.7134734972934846,
+  "samplePeak": -3.7,
+  "lufs": -10.5,
+  "lag": {
+   "ms": 8.88888888888889,
+   "match": 0.9718559766829533
+  }
+ },
+ {
+  "name": "Compressor gentle",
+  "fx": {
+   "comp": "gentle",
+   "eq": "flat",
+   "echo": "off",
+   "verb": "off"
+  },
+  "truePeak": -3.070985875302058,
+  "samplePeak": -3.2,
+  "lufs": -7.8,
+  "lag": {
+   "ms": 8.88888888888889,
+   "match": 0.9850607524540147
+  }
+ },
+ {
+  "name": "Compressor moderate",
+  "fx": {
+   "comp": "moderate",
+   "eq": "flat",
+   "echo": "off",
+   "verb": "off"
+  },
+  "truePeak": -3.6346674231320186,
+  "samplePeak": -3.7,
+  "lufs": -10.5,
+  "lag": {
+   "ms": 8.88888888888889,
+   "match": 0.9668216445213864
+  }
+ },
+ {
+  "name": "Compressor strong",
+  "fx": {
+   "comp": "strong",
+   "eq": "flat",
+   "echo": "off",
+   "verb": "off"
+  },
+  "truePeak": -6.477474468587349,
+  "samplePeak": -6.5,
+  "lufs": -13.9,
+  "lag": {
+   "ms": 8.88888888888889,
+   "match": 0.9468448326705443
+  }
+ },
+ {
+  "name": "EQ warm",
+  "fx": {
+   "comp": "off",
+   "eq": "warm",
+   "echo": "off",
+   "verb": "off"
+  },
+  "truePeak": -2.2334019140136805,
+  "samplePeak": -3.2,
+  "lufs": -6.1,
+  "lag": {
+   "ms": 2.925170068027211,
+   "match": 0.9566808889862737
+  }
+ },
+ {
+  "name": "EQ bright",
+  "fx": {
+   "comp": "off",
+   "eq": "bright",
+   "echo": "off",
+   "verb": "off"
+  },
+  "truePeak": -1.8222368863944851,
+  "samplePeak": -2.1,
+  "lufs": -5.8,
+  "lag": {
+   "ms": 2.879818594104308,
+   "match": 0.9668544726463316
+  }
+ },
+ {
+  "name": "EQ telephone",
+  "fx": {
+   "comp": "off",
+   "eq": "telephone",
+   "echo": "off",
+   "verb": "off"
+  },
+  "truePeak": -3.3700423533716095,
+  "samplePeak": -3.4,
+  "lufs": -5.6,
+  "lag": {
+   "ms": 2.811791383219955,
+   "match": 0.7796390457227707
+  }
+ },
+ {
+  "name": "Echo slap",
+  "fx": {
+   "comp": "off",
+   "eq": "flat",
+   "echo": "slap",
+   "verb": "off"
+  },
+  "truePeak": -1.6798040191375603,
+  "samplePeak": -2.7,
+  "lufs": -5.8,
+  "lag": {
+   "ms": 2.9024943310657596,
+   "match": 0.940675307002747
+  }
+ },
+ {
+  "name": "Echo eighth",
+  "fx": {
+   "comp": "off",
+   "eq": "flat",
+   "echo": "eighth",
+   "verb": "off"
+  },
+  "truePeak": -2.6768258262980202,
+  "samplePeak": -2.7,
+  "lufs": -5.8,
+  "lag": {
+   "ms": 2.9024943310657596,
+   "match": 0.933566050126565
+  }
+ },
+ {
+  "name": "Echo long",
+  "fx": {
+   "comp": "off",
+   "eq": "flat",
+   "echo": "long",
+   "verb": "off"
+  },
+  "truePeak": -2.5679752809965533,
+  "samplePeak": -2.8,
+  "lufs": -5.7,
+  "lag": {
+   "ms": 2.9024943310657596,
+   "match": 0.9174533259069994
+  }
+ },
+ {
+  "name": "Reverb room",
+  "fx": {
+   "comp": "off",
+   "eq": "flat",
+   "echo": "off",
+   "verb": "room"
+  },
+  "truePeak": -1.5714539083701449,
+  "samplePeak": -2.7,
+  "lufs": -6.1,
+  "lag": {
+   "ms": 2.9024943310657596,
+   "match": 0.9786851519430139
+  }
+ },
+ {
+  "name": "Reverb club",
+  "fx": {
+   "comp": "off",
+   "eq": "flat",
+   "echo": "off",
+   "verb": "club"
+  },
+  "truePeak": -2.620773419924596,
+  "samplePeak": -2.7,
+  "lufs": -6,
+  "lag": {
+   "ms": 2.9024943310657596,
+   "match": 0.9750590234179436
+  }
+ },
+ {
+  "name": "Reverb hall",
+  "fx": {
+   "comp": "off",
+   "eq": "flat",
+   "echo": "off",
+   "verb": "hall"
+  },
+  "truePeak": -2.594821316496087,
+  "samplePeak": -2.8,
+  "lufs": -6,
+  "lag": {
+   "ms": 2.9024943310657596,
+   "match": 0.9670759099745634
+  }
+ },
+ {
+  "name": "all at their strongest",
+  "fx": {
+   "comp": "strong",
+   "eq": "telephone",
+   "echo": "long",
+   "verb": "hall"
+  },
+  "truePeak": -3.639248610517734,
+  "samplePeak": -3.6,
+  "lufs": -12.6,
+  "lag": {
+   "ms": 8.798185941043084,
+   "match": 0.7028952524665202
+  }
+ }
+]

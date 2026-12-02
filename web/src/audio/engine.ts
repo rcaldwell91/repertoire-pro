@@ -1,3 +1,4 @@
+import type { FxSound } from '../core/effects';
 /* The one door to sound and the microphone.
 
    RULEBOOK 1: later the app is wrapped as a phone app and only this engine
@@ -44,6 +45,8 @@ export interface EnsembleOptions {
   /** the ensemble ends when its last part does (an exercise's notes);
       otherwise when the first does (a song's parts are the same length) */
   readonly untilLast?: boolean;
+  /** through the effects (Free sing's takes played back: core/effects) */
+  readonly effects?: boolean;
 }
 
 /** One way of asking for the mic (core: mic-modes). */
@@ -139,6 +142,12 @@ export interface AudioEngine {
       though the slider stops at 3; rounded off before it can clip). Only
       while the mic is open; closing the mic ends it. */
   monitor(gain: number): void;
+  /** The effects' settings (core/effects), or none: what Hear yourself
+      goes through when `monitorThrough`, and parts played with `effects`.
+      Changed while sounding, it changes at once. */
+  effects(fx: FxSound | null): void;
+  /** Hear yourself through the effects, or straight (as everywhere else) */
+  monitorThrough(on: boolean): void;
   /** seconds from a sound's engine time to when it is heard */
   outputLatency(): number;
   /** seconds the mic's sound is late by, as the phone reports it (0 if it

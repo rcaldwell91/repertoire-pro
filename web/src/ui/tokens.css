@@ -717,3 +717,9 @@ main > .sub, .card > .sub { color: var(--muted); font-size: 0.9rem; font-weight:
 .free-name .btn { width: 100%; }
 .free-takes { margin: 8px 0; }
 .take-sing-over { min-width: 0; flex: none; }
+/* Free sing's effects (2 Dec), under Sound: each a name, a plain line and its choices */
+.fx-title { font-size: 1.05rem; margin: 16px 0 4px; }
+.fx-group { margin: 12px 0 0; }
+.fx-group .hint { margin: 2px 0 6px; }
+.fx-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.fx-choices .choice { flex: 1 1 6.5rem; text-align: center; padding: 0 10px; }

@@ -6,6 +6,8 @@ import { clock } from '../core/time';
 import { keyName } from '../core/notemap';
 import { closeness, cleanName, freeName, inView, readout, Follow, FREE_KEY, type Readout } from '../core/freesing';
 import { gainOf, micLine, monitorOf, SONG_TOP } from '../core/song';
+import { fxFrom, fxNow, COMP_HELD, COMP_IDS, ECHO_IDS, EQ_IDS, VERB_IDS, type Fx } from '../core/effects';
+import { localStore } from '../shell/env';
 import { TAKE_MAX_S } from '../audio/recorder';
 import type { Plan, Take } from '../audio/conductor/conductor';
 import { saveTake, takeUrl, UNDO_MS, type StoredTake } from '../data/takes';
@@ -13,6 +15,9 @@ import { draftFor, dropDraft, keepDraft, takeOf } from '../data/take-draft';
 import { useConductor, useSnapshot } from '../shell/conductor-context';
 import { useTakes } from '../shell/hooks';
 import { micBlockedBrowser } from '../shell/env';
+
+/* the effects' settings, kept on this phone as the old app kept them (rp_fx) */
+const FX_KEY = 'rp.fx';
 import { hearOn, hearVolume, setHearOn, setHearVolume } from '../shell/settings';
 import { review, toStored } from '../shell/take-review';
 import { useYourLine, yourLine } from '../shell/your-line';
@@ -51,6 +56,13 @@ export function FreeSing() {
   /* a kept take being heard, its line shown dashed */
   const [heard, setHeard] = useState<StoredTake | null>(null);
   const [hear, setHear] = useState(hearOn);
+  /* the old app's effects (2 Dec): on what you hear of yourself, and on takes played back */
+  const [fx, setFxNow] = useState<Fx>(() => fxFrom(localStore().get(FX_KEY)));
+  const setFx = (next: Fx) => {
+    setFxNow(next);
+    localStore().set(FX_KEY, JSON.stringify(next));
+    c.setEffects(fxNow(next));
+  };
   const [monitorVol, setMonitorVolNow] = useState(hearVolume);
   const [showTakes, setShowTakes] = useState(false);
   const [showSound, setShowSound] = useState(false);
@@ -174,7 +186,8 @@ export function FreeSing() {
     if (!rv || naming == null) return;
     const name = cleanName(naming, freeName(new Date()));
     if (playing) c.stop();
-    await saveTake({ ...toStored(rv, FREE_KEY, name), free: true });
+    /* kept dry, as sung, with the effects as they were set beside it (the old app's way) */
+    await saveTake({ ...toStored(rv, FREE_KEY, name), free: true, fx });
     setStatus(fill(copy.free.kept, { name }));
     decided();
   }
@@ -191,9 +204,10 @@ export function FreeSing() {
     const monitor = hear ? monitorOf(monitorVol) : 0;
     const plan: Plan = over
       ? { owner: OWNER, steps: [{ kind: 'song', urls: [over.url], from: over.take.songAt, gains: [gainOf(overVol)], starts: [over.take.songAt],
-          listen: true, record: true, monitor }] }
-      : { owner: OWNER, steps: [{ kind: 'listen', record: true, monitor }] };
+          listen: true, record: true, monitor, effects: true }] }
+      : { owner: OWNER, steps: [{ kind: 'listen', record: true, monitor, effects: true }] };
     setMode('sing');
+    c.setEffects(fxNow(fx));
     c.start(c.tap(ev.nativeEvent), plan);
   }
 
@@ -211,7 +225,8 @@ export function FreeSing() {
     setHeard(kept);
     setMode('hear');
     lastAt.current = songAt;
-    c.start(c.tap(ev.nativeEvent), { owner: OWNER, steps: [{ kind: 'song', urls: [url], from: songAt, gains: [1], starts: [songAt] }] });
+    c.setEffects(fxNow(fx));
+    c.start(c.tap(ev.nativeEvent), { owner: OWNER, steps: [{ kind: 'song', urls: [url], from: songAt, gains: [1], starts: [songAt], effects: true }] });
   }
 
   /* the take to sing over gets an address of its own: the list's go when
@@ -340,6 +355,24 @@ export function FreeSing() {
             <input type="checkbox" role="switch" id="hear-yourself" checked={hear} onChange={(e) => hearYourself(e.target.checked)} />
           </label>
           <Slider id="monitor-volume" label={copy.song.hearVolume} value={monitorVol} onChange={setMonitorVol} />
+          <h3 className="fx-title">{copy.free.effects}</h3>
+          <p className="hint">{copy.free.effectsWhen} {copy.free.effectsDry}</p>
+          {([...(COMP_HELD ? [] : [['comp', COMP_IDS, copy.free.comp, copy.free.compLine]] as const),
+            ['eq', EQ_IDS, copy.free.eq, copy.free.eqLine], ['echo', ECHO_IDS, copy.free.echo, copy.free.echoLine],
+            ['verb', VERB_IDS, copy.free.verb, copy.free.verbLine]] as const).map(([key, ids, name, line]) => (
+            <div className="fx-group" key={key} role="radiogroup" aria-label={name} data-fx={key}>
+              <strong>{name}</strong>
+              <p className="hint">{line}</p>
+              <div className="fx-choices">
+                {(ids as readonly string[]).map((id) => (
+                  <button key={id} type="button" className="choice" role="radio" aria-checked={fx[key] === id} data-val={id}
+                    onClick={() => setFx({ ...fx, [key]: id })}>
+                    {copy.free.fx[id as keyof typeof copy.free.fx]}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </section>
       )}
 
