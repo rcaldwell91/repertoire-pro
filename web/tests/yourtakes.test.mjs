@@ -443,10 +443,23 @@ try {
     /* the Library itself reads nothing online: everything it lists is on the phone;
        and each take is on the account once (2 Dec: found written again when the page
        was opened again part way through putting it online) */
+    /* the moment the fault came from, made on purpose: a take whose row is online but
+       the phone never noted it (the page closed just then); opened again, it is not written twice */
+    const lost = await idb('repertoire-app', 'takes', `(all) => all.find((t) => t.path && t.kept)?.id ?? null`);
+    let again = null;
+    if (lost) {
+      await page.eval(`(async () => { const db = await new Promise((ok) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); });
+        await new Promise((ok) => { const t = db.transaction('takes', 'readwrite'); const st = t.objectStore('takes'); const g = st.get(${JSON.stringify(lost)});
+          g.onsuccess = () => { st.put({ ...g.result, kept: false }); }; t.oncomplete = ok; }); db.close(); })()`);
+      await go('/library/takes', `document.querySelectorAll('.folder').length === 4`);
+      await page.waitFor(`false`, 8000);
+      rowsMine = rest('GET', `/rest/v1/takes?select=id,title,coach_id,audio_path,kind&student_id=eq.${tok.user.id}`, tok.access_token).json ?? [];
+      again = await idb('repertoire-app', 'takes', `(all) => all.find((t) => t.id === ${JSON.stringify(lost)})?.kept ?? null`);
+    }
     const paths = new Set(rowsMine.map((r) => r.audio_path));
-    check('lib-private', rowsMine.length >= 3 && paths.size === rowsMine.length && rowsMine.every((r) => r.coach_id === null) && coachRows.length === 0 && anon.length === 0 &&
+    check('lib-private', rowsMine.length >= 3 && paths.size === rowsMine.length && !!lost && again === true && rowsMine.every((r) => r.coach_id === null) && coachRows.length === 0 && anon.length === 0 &&
       files.every((s) => s >= 400) && anonFiles.every((s) => s >= 400),
-      `the singer's takes online: ${rowsMine.map((r) => `${r.kind} "${r.title}"`).join(', ')} (${paths.size} recordings in ${rowsMine.length} rows), none sent; the linked coach sees ${coachRows.length} of them and can open ` +
+      `the singer's takes online: ${rowsMine.map((r) => `${r.kind} "${r.title}"`).join(', ')} (${paths.size} recordings in ${rowsMine.length} rows, after a take whose row was online but not noted on the phone was opened again: noted now ${again}), none sent; the linked coach sees ${coachRows.length} of them and can open ` +
       `${files.filter((s) => s < 400).length} recordings; signed out: ${anon.length} rows, ${anonFiles.filter((s) => s < 400).length} recordings`);
   }
 
