@@ -15,7 +15,10 @@ import { useSingerLine, useSong, useSplit } from '../shell/hooks';
 import { readSingerLine } from '../shell/singer-line';
 import { useYourLine, yourLine } from '../shell/your-line';
 import { review, toStored } from '../shell/take-review';
-import { saveTake, UNDO_MS, type StoredTake } from '../data/takes';
+import { saveTake, takesFor, takeUrl, UNDO_MS, type StoredTake } from '../data/takes';
+import { chosenBefore } from '../data/before';
+import { beforeOf } from '../core/practise';
+import { takeHandoff } from '../shell/handoff';
 import { draftFor, dropDraft, keepDraft, takeOf } from '../data/take-draft';
 import { TakesList } from './TakesList';
 import { localStore, micBlockedBrowser } from '../shell/env';
@@ -252,6 +255,33 @@ export function SongScreen(props: { id: string }) {
     setPos(Math.max(t.songAt, before.songAt));
     window.scrollTo(0, 0);
   }
+  /* Library's "Next to your Before" (2 Dec): opened with a take handed over,
+     the song opens with it next to its Before, as from Your takes here */
+  const handed = useRef<string[]>([]);
+  useEffect(() => () => {
+    c.forget(handed.current);
+    handed.current.forEach((u) => u.startsWith('blob:') && URL.revokeObjectURL(u));
+  }, [c]);
+  const songTitle = song?.title;
+  useEffect(() => {
+    if (!songTitle) return;
+    const h = takeHandoff('compare');
+    if (!h) return;
+    let live = true;
+    void (async () => {
+      const ts = await takesFor(props.id, songTitle);
+      const b = beforeOf(ts, await chosenBefore(songTitle).catch(() => null)), t = ts.find((x) => x.id === h.takeId);
+      if (!b || !t || b.id === t.id) return;
+      const [u, bu] = await Promise.all([takeUrl(t), takeUrl(b)]);
+      if (u) handed.current.push(u);
+      if (bu) handed.current.push(bu);
+      if (live && u && bu) startCompare(t, u, b, bu);
+    })();
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [songTitle, props.id]);
   const sideGain = (side: 'take' | 'before', on: 'take' | 'before') => (side === on ? gainOf(takeVol) : 0);
   function playCompare(ev: SyntheticEvent) {
     if (!parts || !compare || !overlap || !together) return;

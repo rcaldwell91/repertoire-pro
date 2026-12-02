@@ -17,11 +17,11 @@ import { navigate, sendRoute } from '../shell/router';
    first take saved, or the one the singer chose; any other can be heard
    next to it, or made the Before instead. */
 
-function when(ms: number): string {
+export function when(ms: number): string {
   return new Date(ms).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 }
 
-function where(t: StoredTake, signedIn: boolean): string {
+export function where(t: StoredTake, signedIn: boolean): string {
   const names = (cs: readonly { name: string }[]) => cs.map((x) => x.name).join(', ');
   if (t.sendTo.length) return fill(copy.takes.sending, { names: names(t.sendTo) });
   if (t.sent.length) return fill(copy.takes.sent, { names: names(t.sent) });

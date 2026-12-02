@@ -16,6 +16,8 @@ export interface Said {
   readonly rate: number;
   readonly samples: Int16Array;
   readonly seconds: number;
+  /** when it was recorded (from 2 Dec, for Library's list; older ones have none) */
+  readonly made?: number;
 }
 
 export interface Pair {
@@ -69,7 +71,7 @@ export function pairFor(songId: string, start: number, end: number): Promise<Pai
 /** keep one recording of the pair; one made on another stretch starts a new pair */
 export async function keepSaid(songId: string, start: number, end: number, which: 'spoken' | 'sung', said: Said): Promise<Pair> {
   const was = await pairFor(songId, start, end);
-  const p: Pair = { ...(was ?? { songId, start, end }), [which]: said };
+  const p: Pair = { ...(was ?? { songId, start, end }), [which]: { ...said, made: said.made ?? Date.now() } };
   await run('readwrite', (s) => s.put(p)).catch(() => undefined);
   return p;
 }
@@ -85,4 +87,26 @@ export function said(chunks: readonly Int16Array[], rate: number, seconds: numbe
     k += c.length;
   }
   return { rate, samples, seconds };
+}
+
+/* Library's "Your takes" (Robert, 2 Dec): every pair kept on this phone,
+   and deleting one (asked first, on the Library's list) */
+const pairListeners = new Set<() => void>();
+export function onPairs(fn: () => void): () => void {
+  pairListeners.add(fn);
+  return () => {
+    pairListeners.delete(fn);
+  };
+}
+
+/** every song's pair, newest first (by when its latest recording was made) */
+export function allPairs(): Promise<Pair[]> {
+  const latest = (p: Pair) => Math.max(p.spoken?.made ?? 0, p.sung?.made ?? 0);
+  return run('readonly', (s) => s.getAll() as IDBRequest<Pair[]>).then((ps) => ps.filter((p) => p.spoken || p.sung).sort((a, b) => latest(b) - latest(a)), () => []);
+}
+
+/** delete a song's pair for good */
+export async function dropPair(songId: string): Promise<void> {
+  await run('readwrite', (s) => s.delete(songId));
+  pairListeners.forEach((f) => f());
 }

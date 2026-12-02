@@ -240,6 +240,28 @@ export const copy = {
   },
   /* Speak it, then sing it (Robert's song feature, approved 16 Nov):
      nothing is scored, and the app never says which sounds better */
+  /* Library (Robert, 2 Dec): "Your takes", a second way in to every take kept */
+  library: {
+    takes: 'Your takes',
+    takesLine: 'Everything you have kept, by kind.',
+    kinds: { free: 'Free sing', learn: 'Learn a song', train: 'Exercises', speak: 'Speak it, then sing it' },
+    none: 'Nothing kept yet',
+    one: '1 kept',
+    many: '{n} kept',
+    empty: 'Nothing kept here yet.',
+    emptyHow: 'Takes you keep will show here.',
+    speakRow: '{song} · {date}',
+    speakParts: 'Spoken {spoken} · Sung {sung}',
+    spokenOnly: 'Spoken {spoken}',
+    sungOnly: 'Sung {sung}',
+    onPhone: 'On this phone only',
+    hearBoth: 'Hear both, back to back',
+    sure: 'Delete this take?',
+    surePair: 'Delete both recordings?',
+    yes: 'Delete',
+    no: 'Keep it',
+    gone: 'Deleted.',
+  },
   speak: {
     open: 'Speak it, then sing it',
     title: 'Speak it, then sing it',

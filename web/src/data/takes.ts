@@ -84,6 +84,22 @@ export async function takesFor(songId: string | null, title?: string): Promise<S
     .sort((a, b) => b.created - a.created);
 }
 
+/** The kinds of take the singer keeps, for Library's "Your takes" (Robert,
+    2 Dec): a Free sing take, a song's (Learn a song) and an exercise's.
+    (Practise a line keeps no recordings; Speak it, then sing it keeps its
+    own, on the phone: data/speak.) */
+export type TakeKind = 'free' | 'learn' | 'train';
+export function kindOf(t: Pick<StoredTake, 'free' | 'exercise'>): TakeKind {
+  return t.free ? 'free' : t.exercise ? 'train' : 'learn';
+}
+
+/** Every take kept of one kind, newest first (Library: a second way in to
+    the same takes, which stay where they are) */
+export async function takesOfKind(kind: TakeKind): Promise<StoredTake[]> {
+  const all = await inStore<StoredTake[]>('takes', 'readonly', (s) => s.getAll() as IDBRequest<StoredTake[]>);
+  return all.filter((t) => !going.has(t.id) && kindOf(t) === kind).sort((a, b) => b.created - a.created);
+}
+
 /** somewhere a take can be heard from: its recording on this phone, or a
     signed link to it online that lasts an hour */
 export async function takeUrl(t: StoredTake): Promise<string | null> {
@@ -262,16 +278,29 @@ async function sync(): Promise<void> {
         ...(t.exercise ? { exercise: t.exercise.id, piano: t.exercise.notes } : {}), ...(t.delays ? { delays: t.delays } : {}), ...(t.fx ? { fx: t.fx } : {}) };
       const row = (coach: string | null) => ({ student_id: me, coach_id: coach, title: t.songTitle, note: '', audio_path: path,
         duration: Math.round(t.seconds * 10) / 10, kind: t.free ? 'free' : t.exercise ? 'exercise' : 'song', notes: details });
+      /* a row already there is not written again: the page can be closed or opened
+         again between a row going online and the phone noting it (2 Dec: found
+         written twice, and more, when the page was reopened part way) */
+      const there = async (coach: string | null): Promise<boolean> => {
+        const q = supabase.from('takes').select('id').eq('student_id', me).eq('audio_path', path);
+        const r = await (coach ? q.eq('coach_id', coach) : q.is('coach_id', null)).limit(1);
+        if (r.error) throw r.error;
+        return (r.data ?? []).length > 0;
+      };
       if (!t.kept) {
         /* its own row: the singer's alone, so it is safe online and comes back on a new phone */
-        const r = await supabase.from('takes').insert(row(null));
-        if (r.error) throw r.error;
+        if (!(await there(null))) {
+          const r = await supabase.from('takes').insert(row(null));
+          if (r.error) throw r.error;
+        }
         await patch(t.id, { kept: true });
       }
       for (const c of t.sendTo) {
         /* the same recording, now shared with this coach: nothing uploaded again */
-        const r = await supabase.from('takes').insert(row(c.id));
-        if (r.error) throw r.error;
+        if (!(await there(c.id))) {
+          const r = await supabase.from('takes').insert(row(c.id));
+          if (r.error) throw r.error;
+        }
         const now = await get(t.id);
         if (!now) continue;
         const left = now.sendTo.filter((x) => x.id !== c.id), sent = [...now.sent, c];

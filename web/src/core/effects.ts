@@ -79,6 +79,8 @@ export const COMP_HELD = true;
 export function fxNow(f: Fx): FxSound {
   return fxSound(COMP_HELD ? { ...f, comp: 'off' } : f);
 }
+/** where the settings are kept on the phone (the old app's rp_fx) */
+export const FX_KEY = 'rp.fx';
 export const FX_START: Fx = { comp: 'moderate', eq: 'flat', echo: 'off', verb: 'room' };
 export const COMP_IDS: readonly CompId[] = ['off', 'gentle', 'moderate', 'strong'];
 export const EQ_IDS: readonly EqId[] = ['flat', 'warm', 'bright', 'telephone'];

@@ -17,6 +17,8 @@ export const ROUTES = [
   /* Free sing (Robert, 1 Dec) */
   '/sing/free',
   '/train/routines',
+  /* Library's "Your takes" (Robert, 2 Dec) */
+  '/library/takes',
 ] as const;
 export type Route = string;
 export const SONG_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)$/;
@@ -31,12 +33,17 @@ export const ROUTINE_ROUTE = /^\/train\/routine\/([a-z]+)\/(\d+)$/;
 /** Practise a line, and Speak it, then sing it, on a song (Robert's song features, 27 Nov) */
 export const LINE_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)\/line$/;
 export const SPEAK_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)\/speak$/;
+/** one kind's takes, in Library's "Your takes" */
+export const KIND_ROUTE = /^\/library\/takes\/(free|learn|train|speak)$/;
+export function kindRoute(kind: string): Route {
+  return '/library/takes/' + kind;
+}
 /** sending a song's take to a coach */
 export const SEND_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)\/send(?:\/([A-Za-z0-9-]+))?$/;
 
 export function isRoute(r: string): boolean {
   return (ROUTES as readonly string[]).includes(r) || SONG_ROUTE.test(r) || SEND_ROUTE.test(r) || EX_ROUTE.test(r) || EX_TAKES_ROUTE.test(r) || ROUTINE_ROUTE.test(r) ||
-    CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r);
+    CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r);
 }
 
 export function exRoute(id: string): Route {

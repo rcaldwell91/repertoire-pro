@@ -723,3 +723,8 @@ main > .sub, .card > .sub { color: var(--muted); font-size: 0.9rem; font-weight:
 .fx-group .hint { margin: 2px 0 6px; }
 .fx-choices { display: flex; flex-wrap: wrap; gap: 8px; }
 .fx-choices .choice { flex: 1 1 6.5rem; text-align: center; padding: 0 10px; }
+
+/* Library's "Your takes" (2 Dec): Delete asked first, on the take's own row */
+.take-sure { align-items: center; }
+.take-sure-q { flex: 1 1 100%; text-align: right; font-weight: 600; }
+.take-delete-yes { color: var(--problem); }

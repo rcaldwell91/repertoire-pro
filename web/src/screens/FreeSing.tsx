@@ -6,18 +6,17 @@ import { clock } from '../core/time';
 import { keyName } from '../core/notemap';
 import { closeness, cleanName, freeName, inView, readout, Follow, FREE_KEY, type Readout } from '../core/freesing';
 import { gainOf, micLine, monitorOf, SONG_TOP } from '../core/song';
-import { fxFrom, fxNow, COMP_HELD, COMP_IDS, ECHO_IDS, EQ_IDS, VERB_IDS, type Fx } from '../core/effects';
+import { fxFrom, fxNow, COMP_HELD, COMP_IDS, ECHO_IDS, EQ_IDS, VERB_IDS, FX_KEY, type Fx } from '../core/effects';
 import { localStore } from '../shell/env';
 import { TAKE_MAX_S } from '../audio/recorder';
 import type { Plan, Take } from '../audio/conductor/conductor';
-import { saveTake, takeUrl, UNDO_MS, type StoredTake } from '../data/takes';
+import { saveTake, takesFor, takeUrl, UNDO_MS, type StoredTake } from '../data/takes';
+import { takeHandoff } from '../shell/handoff';
 import { draftFor, dropDraft, keepDraft, takeOf } from '../data/take-draft';
 import { useConductor, useSnapshot } from '../shell/conductor-context';
 import { useTakes } from '../shell/hooks';
 import { micBlockedBrowser } from '../shell/env';
 
-/* the effects' settings, kept on this phone as the old app kept them (rp_fx) */
-const FX_KEY = 'rp.fx';
 import { hearOn, hearVolume, setHearOn, setHearVolume } from '../shell/settings';
 import { review, toStored } from '../shell/take-review';
 import { useYourLine, yourLine } from '../shell/your-line';
@@ -231,7 +230,7 @@ export function FreeSing() {
 
   /* the take to sing over gets an address of its own: the list's go when
      the list closes */
-  function singOver(_ev: SyntheticEvent, t: StoredTake) {
+  function singOver(_ev: SyntheticEvent | null, t: StoredTake) {
     if (playing) c.stop();
     setHeard(null);
     setShowTakes(false);
@@ -247,6 +246,21 @@ export function FreeSing() {
       if (over.url.startsWith('blob:')) URL.revokeObjectURL(over.url);
     };
   }, [over, c]);
+  /* Library's "Sing over" (2 Dec): opened with a take handed over, it is
+     ready to sing over that take, as "Sing over" in Your takes here */
+  useEffect(() => {
+    const h = takeHandoff('over');
+    if (!h) return;
+    let live = true;
+    void takesFor(FREE_KEY).then((ts) => {
+      const t = ts.find((x) => x.id === h.takeId);
+      if (live && t) singOver(null, t);
+    });
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function hearYourself(on: boolean) {
     setHear(on);
