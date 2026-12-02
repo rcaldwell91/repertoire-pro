@@ -602,7 +602,7 @@ try {
   if (want('take-send', 'take-private')) {
     await singTake(SUNG + 40, 6);
     await page.tap('#take-send');
-    await page.waitFor(`!!document.querySelector('#send-go')`, 10000);
+    await page.waitFor(`!!document.querySelector('#send-go') && !!document.querySelector('.coach-pick input')`, 10000);
     const names = await page.eval(`[...document.querySelectorAll('.coach-pick')].map((l) => l.innerText.trim())`);
     const before = (await takesKept()).map((t) => t.id);
     await page.tap('.coach-pick input');
@@ -727,7 +727,7 @@ try {
     const before = await ups();
     await page.tap(`.take-row[data-take="${keptOnly.id}"] .take-more`);
     await page.tap(`.take-row[data-take="${keptOnly.id}"] .take-send`);
-    await page.waitFor(`!!document.querySelector('#send-go')`, 10000);
+    await page.waitFor(`!!document.querySelector('#send-go') && !!document.querySelector('.coach-pick input')`, 10000);
     await page.tap('.coach-pick input');
     await page.tap('#send-go');
     await page.waitFor(`!!document.querySelector('#song-play')`, 5000);
