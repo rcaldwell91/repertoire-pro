@@ -98,6 +98,9 @@ export const PROBE = `(() => {
     return g;
   };
   AudioNode.prototype.connect = function (to, ...r) {
+    /* connected again after a disconnect (2 Dec: Hear yourself is moved between the
+       effects and the straight way by disconnecting and connecting it): live again */
+    this.__off = false;
     if (to instanceof AudioDestinationNode && !(this instanceof AudioBufferSourceNode && this.buffer && this.buffer.length <= 1)) connect.call(this, tapOut(this.context));
     if (this instanceof AudioBufferSourceNode && to instanceof GainNode) gainOf.set(this, to);
     /* the mic played back ("Hear yourself") */
