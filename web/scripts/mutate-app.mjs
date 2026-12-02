@@ -994,7 +994,10 @@ const [sliceFrom, sliceTo] = (process.env.RP_SLICE || '0:').split(':').map((x) =
    and Practise a line's sung steps): 2 Dec, while the test accounts can't remove what they save */
 const tw = (process.env.RP_TESTS || '').split(',').filter(Boolean);
 const testsWanted = (t) => !tw.length || (tw[0].startsWith('-') ? !tw.some((x) => x.slice(1) === t) : tw.includes(t));
-const savesResults = (m) => m.online && (m.test === 'train' || (m.test === 'songlines' && m.checks.some((c) => /^line-(twice|scored|result|each|steps|stop|leave|next)/.test(c))));
+/* (by what its checks do, not only by its online mark: a Train check named "-online" signs in
+   whenever the run is online, and line-off sings a step; 2 Dec, both missed at first) */
+const savesResults = (m) => (m.test === 'train' && (m.online || m.checks.some((c) => /-online$/.test(c)))) ||
+  (m.test === 'songlines' && m.checks.some((c) => /^line-(twice|scored|result|each|steps|stop|leave|next|off)/.test(c)));
 const RUN = MUTATIONS.filter((m, i) => (!pick.length || pick.some((w) => m.what.includes(w))) && i >= sliceFrom && i < sliceTo &&
   (!m.online || process.env.RP_ONLINE === '1') && !(process.env.RP_NO_RESULTS === '1' && savesResults(m)) &&
   /* RP_TESTS=suite,... only those suites' ones; RP_TESTS=-suite,... all but those */
