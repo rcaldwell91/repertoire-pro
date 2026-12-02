@@ -728,3 +728,10 @@ main > .sub, .card > .sub { color: var(--muted); font-size: 0.9rem; font-weight:
 .take-sure { align-items: center; }
 .take-sure-q { flex: 1 1 100%; text-align: right; font-weight: 600; }
 .take-delete-yes { color: var(--problem); }
+/* Library's lists: no indent; the take and its ⋯ on one line, Sing over under them,
+   so the take's name, date and length keep the width (2 Dec) */
+ul.library-takes { list-style: none; margin: 0; padding: 0; }
+.library-takes .take-hear { flex: 1 1 calc(100% - var(--tap) - 8px); min-width: 0; }
+.library-takes .take-more { order: 2; }
+.library-takes .take-sing-over { order: 3; margin-left: auto; }
+.library-takes .take-menu { order: 4; }
