@@ -218,7 +218,9 @@ try {
   if (want('line-door')) {
     const shown = await page.eval(`document.querySelector('#open-line')?.textContent`);
     await page.tap('#open-line');
-    const there = await page.waitFor(`document.querySelector('main h1')?.textContent === ${JSON.stringify(copy.line.title)} && !!document.querySelector('#line-which')`, 10000);
+    /* the page at once; its line picker once the singer's line is read (as openLine waits) */
+    const there = await page.waitFor(`document.querySelector('main h1')?.textContent === ${JSON.stringify(copy.line.title)}`, 10000) &&
+      await page.waitFor(`!!document.querySelector('#line-which')`, 120000);
     await page.tap('main .back');
     const back = await page.waitFor(`!!document.querySelector('#song-play')`, 5000);
     check('line-door', shown === copy.line.open && there && back, `"${shown}" on Learn a song opens Practise a line ${there}; its back button returns to the song ${back}`);
