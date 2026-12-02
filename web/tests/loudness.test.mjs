@@ -838,13 +838,14 @@ try {
       const by = (name) => at25.find((r) => r.name === name)?.lag ?? null;
       const o0 = by('all off');
       /* each EQ against them all off, band by band, as its settings say (the old app's:
-         low shelf at 220 Hz, a bump at 2.2 kHz, a high shelf at 6 kHz), within 3 dB; the
-         middle band (500-900 Hz, where little is changed) moved less than the rest */
+         low shelf at 220 Hz, a bump at 2.2 kHz, a high shelf at 6 kHz), within 1 dB: the
+         measure itself agrees with them to half a dB, and Like a phone with its cuts swapped
+         (-20 and -18 dB for -18 and -20) must not pass */
       const want3 = { 'EQ warm': [4, -2, -3], 'EQ bright': [-2, 1.5, 5], 'EQ telephone': [-18, 8, -20] };
       const eqs = Object.entries(want3).map(([name, [lo, mi, hi]]) => {
         const r = by(name), d = r && o0 ? [r.blow - o0.blow, r.b2200 - o0.b2200, r.b9k - o0.b9k] : [NaN, NaN, NaN];
         const e = o0 ? o0.expect({ low: lo, mid: mi, high: hi }) : [NaN, NaN, NaN];
-        const ok = d.every((v, k) => Math.abs(v - e[k]) <= 3);
+        const ok = d.every((v, k) => Math.abs(v - e[k]) <= 1);
         return { name, d, e, ok };
       });
       /* each echo and room: how loud what isn't your voice straight through should be, from
