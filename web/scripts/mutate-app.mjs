@@ -992,9 +992,13 @@ const [sliceFrom, sliceTo] = (process.env.RP_SLICE || '0:').split(':').map((x) =
 /* the signed-in ones only with RP_ONLINE=1 (the test singer's account) */
 /* RP_NO_RESULTS=1 leaves out the signed-in ones whose checks save results online (Train's,
    and Practise a line's sung steps): 2 Dec, while the test accounts can't remove what they save */
+const tw = (process.env.RP_TESTS || '').split(',').filter(Boolean);
+const testsWanted = (t) => !tw.length || (tw[0].startsWith('-') ? !tw.some((x) => x.slice(1) === t) : tw.includes(t));
 const savesResults = (m) => m.online && (m.test === 'train' || (m.test === 'songlines' && m.checks.some((c) => /^line-(twice|scored|result|each|steps|stop|leave|next)/.test(c))));
 const RUN = MUTATIONS.filter((m, i) => (!pick.length || pick.some((w) => m.what.includes(w))) && i >= sliceFrom && i < sliceTo &&
-  (!m.online || process.env.RP_ONLINE === '1') && !(process.env.RP_NO_RESULTS === '1' && savesResults(m)));
+  (!m.online || process.env.RP_ONLINE === '1') && !(process.env.RP_NO_RESULTS === '1' && savesResults(m)) &&
+  /* RP_TESTS=suite,... only those suites' ones; RP_TESTS=-suite,... all but those */
+  testsWanted(m.test ?? 'browser'));
 for (const m of RUN) {
   const dir = mkdtempSync(join(tmpdir(), 'rp-mutant-'));
   try {
