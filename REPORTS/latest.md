@@ -1,4 +1,6 @@
-# Report, 3 Dec 2026: the big build (Parts 1 to 10)
+# Report, 3 Dec 2026, commit 8b3057a
+
+The big build, Parts 1 to 10.
 
 ## Short version
 
@@ -26,9 +28,45 @@
 - **Done in the database with your 3 Dec yes:** I deleted 842 old test results from the test singer. I counted them, did a dry run, deleted, and read back 0.
 - **One mistake of mine:** a new check made one real account (`nobody@example.invalid`). I deleted it and read back 0. Details under Mistakes.
 
-**Checks:** CHECKS_LINE
+**Checks:** every check suite of the new app passes, except the security check, which fails as it should until the held fixes go in (details at the end). Today's 31 new broken builds were all caught (3 more in the separator, all caught). I didn't rerun the older 435 today.
 
 **Live:** LIVE_LINE
+
+## What works
+
+Each part below says what works now in its own "What works now". In one line each:
+- sign-up (Part 4);
+- set-up and its walkthrough (Part 4);
+- downloads (Part 5);
+- the delete screen (Part 5; deleting itself held);
+- exercise drafts, effects on any take, exercise versions, the wireless note and mic messages (Part 6);
+- the streak (Part 7);
+- Practise a part (Part 8);
+- the Team screen (Part 9; roles held);
+- the daily split limit, built and off (Part 2).
+
+## What was measured
+
+Each part's "What was measured". The headlines:
+- every security hole proven open on test accounts (Part 1);
+- 842 test results counted, deleted, read back 0 (Part 3);
+- slowing and key change on a real voice, to within 4 cents (Part 8);
+- email confirmation measured as off (Part 2).
+
+## Not tried on a real phone
+
+None of today's work has been tried on a real phone:
+- above all, how long a part takes to make in Practise a part;
+- downloads on iPhone;
+- the wireless note with real Bluetooth headphones;
+- sign-up end to end with a real email.
+
+## Your taps
+
+Each part's "Taps you can do". Start with:
+- Sing, then Practise a part;
+- Profile, then Account, then Make an account (with a spare email);
+- Library, then Your takes, then … on a take.
 
 ---
 
@@ -446,4 +484,25 @@ Apply these four database scripts in order, on the live project, then run tests/
 
 ## All checks
 
-CHECKS_TABLE
+| Check | Result |
+|---|---|
+| Quick checks (types, lint, 461 unit checks) | Pass (1 old lint note). The report-format check passes once this report is in the log. |
+| Main browser | 15 of 15 |
+| Android | 28 of 28 |
+| Library | 7 of 7 |
+| Note map | 14 of 14 |
+| Learn a song | 19 of 19 |
+| Takes | 21 of 21 |
+| Volume | 13 of 13 |
+| Loudness | 16 of 16 |
+| Sign-up, set-up, streak (new) | 22 of 22 |
+| Account, downloads, Team (new) | 11 of 11 |
+| Practise a part (new) | 9 of 9 |
+| Practise a part on a real voice (new) | 6 of 6 |
+| Exercises | 95 of 95, on the second run. The first two full runs stopped at the draft card bug, now fixed. |
+| Free sing | 22 of 22, on the second run. The first stopped once in the effects check: *not proven* why. |
+| Practise a line | 29 of 29 |
+| Your takes | 17 of 17, after updating the menus it expects (Download, Hear with effects) |
+| Security (new) | Fails, as it must until the Part 1 fixes are applied. It proves the holes. |
+| Separator | 31 of 31 here. Its worker checks can't run on this machine. |
+| Old app | OLDAPP_LINE |
