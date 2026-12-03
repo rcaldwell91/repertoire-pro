@@ -2895,6 +2895,7 @@ Apply these four database scripts in order, on the live project, then run tests/
   - The check now cuts off the sign-in service itself and proves the cut first. Since 19:00 there are 0 accounts from checks.
   - Rule: a check that must not touch a live service blocks it and proves the block.
 - **Mine: four checks that could never fail.** They treated a timed-out wait as a pass. The broken-build run caught it, and I fixed them.
+- **Mine: a card that moved Start under a finger.** The exercise draft card sat above Start and arrived a moment late, so a tap meant for Start could land on the card. That breaks our rule that nothing moves under a finger. The full exercise suite caught it twice; each check alone passed. It now sits under Start.
 - **Mine: a measure biased by filtering only one side.** My first pitch measure for Practise a part filtered the after-readings and not the before-readings. I caught it before trusting it.
 
 ## All checks
