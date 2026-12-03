@@ -24,6 +24,8 @@ export interface Draft {
   readonly t: Float32Array;
   readonly m: Float32Array;
   readonly created: number;
+  /** an exercise's take (3 Dec): the piano notes it was sung over, and how it scored */
+  readonly ex?: { readonly notes: ReadonlyArray<readonly [number, number, number]>; readonly rightPct: number | null };
 }
 
 let opening: Promise<IDBDatabase> | null = null;
@@ -60,7 +62,7 @@ function run<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T
 }
 
 /** keep the take waiting on this song, with your line over it */
-export function keepDraft(songId: string, take: Take, line: { t: ArrayLike<number>; m: ArrayLike<number> }): Promise<void> {
+export function keepDraft(songId: string, take: Take, line: { t: ArrayLike<number>; m: ArrayLike<number> }, ex?: Draft['ex']): Promise<void> {
   let n = 0;
   take.chunks.forEach((c) => (n += c.length));
   const samples = new Int16Array(n);
@@ -72,7 +74,7 @@ export function keepDraft(songId: string, take: Take, line: { t: ArrayLike<numbe
   const keep: number[] = [];
   for (let i = 0; i < line.t.length; i++) if (line.t[i] >= take.songAt && line.t[i] <= take.songAt + take.seconds) keep.push(i);
   const d: Draft = { songId, owner: take.owner, rate: take.rate, samples, seconds: take.seconds, songAt: take.songAt,
-    t: Float32Array.from(keep, (i) => line.t[i]), m: Float32Array.from(keep, (i) => line.m[i]), created: Date.now() };
+    t: Float32Array.from(keep, (i) => line.t[i]), m: Float32Array.from(keep, (i) => line.m[i]), created: Date.now(), ...(ex ? { ex } : {}) };
   return run('readwrite', (s) => s.put(d)).then(() => undefined, () => undefined);
 }
 

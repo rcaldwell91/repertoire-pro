@@ -1,4 +1,5 @@
 /* Goal: prove the phone plays and listens, and see why if it does not. */
+import { WirelessNote } from '../ui/WirelessNote';
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { copy, fill as fillIn } from '../core/copy';
@@ -111,6 +112,7 @@ export function SoundCheck() {
     <>
       <BackButton label={S.back} onBack={() => back('/profile')} />
       <h1>{S.title}</h1>
+      <WirelessNote />
       <button type="button" className="btn" id="sound-check-go" onClick={press}>
         {view.button === 'stop' ? S.stop : S.start}
       </button>

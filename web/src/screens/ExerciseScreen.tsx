@@ -40,7 +40,8 @@ import {
 } from '../shell/settings';
 import { routineNow } from '../shell/routine-session';
 import { review, toStored, type Review } from '../shell/take-review';
-import { useYourLine } from '../shell/your-line';
+import { useYourLine, yourLine } from '../shell/your-line';
+import { draftFor, dropDraft, keepDraft, takeOf, type Draft } from '../data/take-draft';
 import { BackButton } from '../ui/BackButton';
 import { Bubbles } from '../ui/Bubbles';
 import { PatternCard } from '../ui/PatternCard';
@@ -390,6 +391,11 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     const joined = joinTakes(segments.current);
     setTake(joined ? review({ ...joined, owner }, null, HOP, anyOctave) : null);
     setTakeSaved(false);
+    /* kept on the phone until saved or thrown away (Robert, 3 Dec); a newer take replaces it */
+    if (joined) {
+      void keepDraft(owner, { ...joined, owner }, line, { notes: plan.played.filter((n) => !n.lead).map((n) => [n.m, n.t, n.d] as const), rightPct: null });
+      setDraft(null);
+    }
     void finish(sungOutcome());
     if (e.id === 'tensioncheck') openTicks();
   }
@@ -882,6 +888,36 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     void saveTake({ ...toStored(take, exerciseKey(e.id), name), rightPct: pct,
       exercise: { id: e.id, notes: plan.played.filter((n) => !n.lead).map((n) => [n.m, n.t, n.d] as const) }, delays: delaysAt.current ?? c.delays() });
     setTakeSaved(true);
+    void dropDraft(owner);
+  }
+
+  /* a take left unsaved last time (3 Dec): save it now, or throw it away */
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draftSaid, setDraftSaid] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    void draftFor(owner).then((d) => live && setDraft(d && d.ex ? d : null));
+    return () => {
+      live = false;
+    };
+  }, [owner]);
+  function saveDraft() {
+    if (!draft) return;
+    yourLine(owner).load(draft.t, draft.m);
+    const rv = review(takeOf(draft), null, HOP, anyOctave);
+    if (rv) {
+      const kept = toStored(rv, exerciseKey(e.id), name);
+      void saveTake({ ...kept, created: draft.created, rightPct: draft.ex?.rightPct ?? null,
+        exercise: { id: e.id, notes: draft.ex?.notes ?? [] } });
+    }
+    void dropDraft(owner);
+    setDraft(null);
+    setDraftSaid(rv ? copy.train.draftSaved : null);
+  }
+  function throwDraft() {
+    void dropDraft(owner);
+    setDraft(null);
+    setDraftSaid(copy.train.draftGone);
   }
 
   /* the pattern card's button: the first rung, the piano alone, no mic */
@@ -1072,6 +1108,15 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
       <div className="tags" id="ex-tags">
         <span className="tag" data-colour={cat.colour}>{copy.cats[e.category]}</span>
       </div>
+      {view === 'preview' && draft && (
+        <div className="card" id="ex-draft">
+          <p className="line">{copy.train.draftWaiting}</p>
+          <button type="button" className="btn" id="ex-draft-save" onClick={saveDraft}>{copy.train.saveTake}</button>
+          <div className="gap" />
+          <button type="button" className="btn btn-quiet" id="ex-draft-throw" onClick={throwDraft}>{copy.train.draftThrow}</button>
+        </div>
+      )}
+      {view === 'preview' && draftSaid && <p className="hint" id="ex-draft-said" role="status">{draftSaid}</p>}
 
       {sheet && view === 'preview' && (
         <SoundSheet {...sheetRows}

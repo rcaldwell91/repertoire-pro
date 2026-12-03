@@ -43,7 +43,7 @@ export interface ResultRow {
   readonly wobble_width?: number;
   /** Practise a line (Robert, 1 Dec): what was practised, in the results
       table's own details column (scripts/db/2026-12-01-results-details.sql) */
-  readonly details?: LineDetails;
+  readonly details?: LineDetails | { readonly v: string };
 }
 
 /** Practise a line's result (Robert, 1 Dec: "the step, the line, the song,
@@ -58,6 +58,26 @@ export interface LineDetails {
   readonly sound?: string;
   /** each time through: right notes %, null where too little was sung or it wasn't reached */
   readonly passes: ReadonlyArray<number | null>;
+  /** Practise a line's own version (3 Dec): raise it by hand when its steps change */
+  readonly v?: string;
+}
+
+/** Practise a line's version (3 Dec): raised by hand whenever its steps or scoring change */
+export const LINE_VERSION = 'line-1';
+
+/** An exercise's version (Robert, 3 Dec: every result records it): a short
+    fingerprint of the exercise as listed (its notes, levels and how it is
+    scored), so any change to the exercise gives a new version by itself.
+    Its words are not part of it. */
+export function exerciseVersion(id: string): string {
+  const e = exercise(id);
+  const text = JSON.stringify(e ?? id);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16).padStart(8, '0');
 }
 
 /** Practise a line's results are kept under this */
@@ -73,7 +93,7 @@ export function lineResultRow(label: string, d: Omit<LineDetails, 'passes'>, cou
   if (!sung.length) return null;
   const hit = sung.reduce((a, c) => a + c.hit, 0), n = sung.reduce((a, c) => a + c.n, 0);
   return { kind: 'practice', label, app_ex_id: LINE_ID, score: hit, out_of: n, pct: Math.round((100 * hit) / n),
-    details: { ...d, passes: [...passes, ...Array.from({ length: Math.max(0, PASSES - passes.length) }, () => null)] } };
+    details: { ...d, passes: [...passes, ...Array.from({ length: Math.max(0, PASSES - passes.length) }, () => null)], v: LINE_VERSION } };
 }
 
 /** Vibrato's last time (Robert, 25 Nov): from the account when signed in,
@@ -110,7 +130,7 @@ export function hasLevels(e: Exercise): boolean {
 
 export function resultRow(e: Exercise, o: Outcome, level: Level = e.level): ResultRow {
   const name = copy.ex[e.id].name;
-  const base = { kind: 'practice' as const, app_ex_id: e.id, label: name, ...(hasLevels(e) ? { level } : {}) };
+  const base = { kind: 'practice' as const, app_ex_id: e.id, label: name, ...(hasLevels(e) ? { level } : {}), details: { v: exerciseVersion(e.id) } };
   if (o.kind === 'pitch' && o.n > 0) {
     const l = o.landing;
     return { ...base, score: o.hits, out_of: o.n, pct: Math.round((100 * o.hits) / o.n),

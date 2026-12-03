@@ -30,6 +30,10 @@ export const copy = {
     tipsOn: 'Tips: on',
     tipsOff: 'Tips: off',
   },
+  // draft words (3 Dec): wireless headphones
+  sound: {
+    wireless: 'Wireless headphones add delay. Wired ones are better.',
+  },
   // draft words (3 Dec): deleting your own account
   del: {
     title: 'Delete my account',
@@ -208,10 +212,11 @@ export const copy = {
     hearVolume: 'Hear yourself volume',
     yourLevel: 'How loud the microphone hears you',
     headphones: 'Wired headphones work best.',
-    micRefused: 'No microphone. The song still plays.',
+    // draft words (3 Dec): blocked or cut-off mic, with how to fix it
+    micRefused: "Mic blocked. Allow it in Chrome's site settings.",
     micMissing: 'No microphone found. The song still plays.',
-    micFailed: 'The microphone would not start.',
-    micHeld: 'Another app is using the microphone.',
+    micFailed: "The mic didn't start. Reload the app.",
+    micHeld: 'Another app has the mic. Close it.',
     tryStart: 'Tap Start to try again.',
     micBrowser: "This browser won't share the microphone. Use Chrome.",
     useHeadphones: 'Use headphones.',
@@ -289,7 +294,7 @@ export const copy = {
       room: 'Small room', club: 'Small club', hall: 'Big hall',
     },
     /* Learn a song's say the song still plays; here there is none */
-    micRefused: 'No microphone, so nothing can be heard.',
+    micRefused: "Mic blocked. Allow it in Chrome's site settings.",
     micMissing: 'No microphone found, so nothing can be heard.',
   },
   /* Practise a line (Robert's song feature, approved 16 Nov): one line of
@@ -330,6 +335,8 @@ export const copy = {
      nothing is scored, and the app never says which sounds better */
   /* Library (Robert, 2 Dec): "Your takes", a second way in to every take kept */
   library: {
+    // draft words (3 Dec)
+    hearFx: 'Hear with effects',
     takes: 'Your takes',
     takesLine: 'Everything you have kept, by kind.',
     kinds: { free: 'Free sing', learn: 'Learn a song', train: 'Exercises', speak: 'Speak it, then sing it' },
@@ -545,6 +552,11 @@ export const copy = {
     pause: 'Pause',
     resume: 'Resume',
     restart: 'Restart',
+    // draft words (3 Dec): an exercise take left unsaved
+    draftWaiting: "Your last take here wasn't saved.",
+    draftThrow: 'Throw it away',
+    draftSaved: 'Take saved.',
+    draftGone: 'Take thrown away.',
     saveTake: 'Save take',
     takeSaved: 'Take saved',
     yourTakes: 'Your takes',

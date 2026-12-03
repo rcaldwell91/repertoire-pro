@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { closeness, cleanName, Follow, freeName, inView, readout, EDGE, FREE_KEY, GLIDE_S, ON_WITHIN, READ_S, STALE_S } from './freesing';
-import { lineResultRow, LINE_ID } from './results';
+import { lineResultRow, LINE_ID, LINE_VERSION } from './results';
 import { passCounts, passScores } from './practise';
 import { rightCount, rightPct, MIN_SCORED } from './takes';
 import { copy } from './copy';
@@ -188,12 +188,12 @@ describe('Practise a line: each step saved as a result (Robert, 1 Dec)', () => {
     const row = lineResultRow('Practise a line', { song: 'All of Me', line: { n: 10, to: 10, of: 48, start: 59.95, end: 64.45 }, step: 'sound', sound: 'mum' },
       [{ hit: 30, n: 40 }, { hit: 20, n: 40 }], 2)!;
     expect(row).toEqual({ kind: 'practice', label: 'Practise a line', app_ex_id: LINE_ID, score: 50, out_of: 80, pct: 63,
-      details: { song: 'All of Me', line: { n: 10, to: 10, of: 48, start: 59.95, end: 64.45 }, step: 'sound', sound: 'mum', passes: [75, 50] } });
+      details: { song: 'All of Me', line: { n: 10, to: 10, of: 48, start: 59.95, end: 64.45 }, step: 'sound', sound: 'mum', passes: [75, 50], v: LINE_VERSION } });
   });
 
   it('a time through not reached, or with too little sung, has no % and does not count', () => {
     const d = { song: 'S', line: { n: 1, to: 2, of: 5, start: 0, end: 9 }, step: 'notes' as const };
-    expect(lineResultRow('L', d, [{ hit: 10, n: 20 }], 1)!.details!.passes).toEqual([50, null]);
+    expect((lineResultRow('L', d, [{ hit: 10, n: 20 }], 1)!.details as { passes: unknown }).passes).toEqual([50, null]);
     expect(lineResultRow('L', d, [{ hit: 10, n: 20 }, null], 2)!.pct).toBe(50);
     expect(lineResultRow('L', d, [{ hit: 10, n: 20 }, { hit: 20, n: 20 }], 1)!.out_of).toBe(20);
     /* nothing scored (no mic, or too little sung): nothing saved */

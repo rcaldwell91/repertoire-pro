@@ -246,6 +246,16 @@ export function KindTakes(props: { kind: Kind }) {
         level: s.level?.[which], onLevel: (lv: number) => void keepLevel(s.id, which, lv), songParts: 2 }] };
     });
   }
+  /* any take through Free sing's effects as they are set now (Robert, 3 Dec):
+     the take alone, as sung; nothing about it is changed */
+  function hearWithFx(ev: SyntheticEvent, t: StoredTake) {
+    const url = urls.get(t.id);
+    if (!url) return;
+    hear(ev, t.id, () => {
+      c.setEffects(fxNow(fxFrom(localStore().get(FX_KEY))));
+      return { owner, steps: [{ kind: 'song', urls: [url], from: t.songAt, effects: true, gains: [1], starts: [t.songAt] }] };
+    });
+  }
   function hearPair(ev: SyntheticEvent, p: Pair) {
     hear(ev, 'pair:' + p.songId, () => ({ owner, steps: urlsOfPair(p).map((url) => ({ kind: 'note' as const, url })) }));
   }
@@ -394,6 +404,11 @@ export function KindTakes(props: { kind: Kind }) {
         {t && kind === 'learn' && song && (
           <button type="button" className="btn btn-quiet take-send" onClick={() => { setMenu(null); stopIf(t.id); navigate(sendRoute(t.songId, t.id), 'screen'); }}>
             {copy.takes.send}
+          </button>
+        )}
+        {t && kind !== 'free' && (
+          <button type="button" className="btn btn-quiet take-fx" disabled={!urls.has(t.id)} onClick={(ev) => { setMenu(null); hearWithFx(ev, t); }}>
+            {copy.library.hearFx}
           </button>
         )}
         {t && (

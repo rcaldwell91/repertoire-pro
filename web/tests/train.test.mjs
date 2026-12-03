@@ -42,7 +42,7 @@ const ALL = ['train-tab', 'today', 'tab-bar', 'category', 'routines-page', 'prev
   'content', 'interval', 'interval-view', 'interval-level', 'match', 'hold-note', 'long-soft', 'bay-results',
   'page-layout', 'levels', 'climb', 'line-only', 'cue-line', 'tension-ticks', 'tension-early', 'reminders',
   'next-moves-on', 'no-silent-taps', 'menu-everywhere', 'menu-leave', 'rounds-sung', 'stop-early', 'match-wait', 'match-window', 'match-blind', 'hold-map', 'match-tone',
-  'hiss-best', 'vfe-goal', 'cycle-grow', 'range-was', 'routine-review', 'interval-cue', 'on-notes', 'note-timing', 'rest-note', 'trill-advanced', 'new-four', 'own-tag', 'progress-phone', 'progress-online', 'level-online', 'ex-take-offline', 'ex-take-online', 'tension-online', 'vibrato', 'vibrato-again', 'vibrato-online', 'no-page-errors'];
+  'hiss-best', 'vfe-goal', 'cycle-grow', 'range-was', 'routine-review', 'interval-cue', 'on-notes', 'note-timing', 'rest-note', 'trill-advanced', 'new-four', 'own-tag', 'progress-phone', 'progress-online', 'level-online', 'ex-take-offline', 'ex-take-online', 'tension-online', 'vibrato', 'vibrato-again', 'vibrato-online', 'ex-draft-kept', 'ex-draft-save', 'ex-draft-throw', 'result-version', 'lib-fx-any', 'wireless-note', 'no-page-errors'];
 /* the old app's groups, and how many exercises each has (CHECKLIST 5) */
 const GROUPS = { warmup: 14, breath: 6, tone: 13, agility: 12, range: 6, words: 7, pitch: 5 };
 const COLOURS = { warmup: 'warmup', breath: 'breath', tone: 'tone', agility: 'pitch', range: 'pitch', words: 'words', pitch: 'pitch' };
@@ -1772,6 +1772,76 @@ try {
   /* 17. An exercise's take, signed in as the test singer (RP_ONLINE=1): saved
          with no signal it stays on the phone; back online it goes up, into
          the takes table with its kind set to exercise, private to the singer */
+  /* 3 Dec, Part 6: an exercise take left unsaved is kept on the phone until
+     saved or thrown away; every result carries the exercise's version; any
+     take can be heard through the effects; wireless headphones get a note */
+  if (want('ex-draft-kept', 'ex-draft-save', 'ex-draft-throw', 'result-version', 'lib-fx-any')) {
+    const singOnce = async () => {
+      await openMum();
+      await singer(sing(MUM));
+      await page.tap('#ex-start');
+      await page.waitFor(P('starts.some((x) => x.seconds > 1)'), 12000);
+      return result(exLength(MUM) * 1000 + 12000);
+    };
+    await go('/train');
+    const before = (await exTakes('mum')).length;
+    const sung = await singOnce();
+    const rs = await page.eval(`JSON.parse(localStorage.getItem('rp.results') || '[]')[0] ?? null`);
+    if (want('result-version')) check('result-version', sung && rs?.app_ex_id === 'mum' && /^[0-9a-f]{8}$/.test(rs?.details?.v ?? ''), JSON.stringify(rs?.details ?? null));
+    /* left without Save */
+    await go('/train');
+    await openEx('mum');
+    const kept = await page.waitFor(`!!document.querySelector('#ex-draft')`, 5000);
+    if (want('ex-draft-kept')) check('ex-draft-kept', sung && kept && (await text('#ex-draft .line')) === copy.train.draftWaiting);
+    if (kept) await page.tap('#ex-draft-save');
+    const saidSaved = kept && (await page.waitFor(`document.querySelector('#ex-draft-said')?.textContent === ${JSON.stringify(copy.train.draftSaved)}`, 5000));
+    await sleep(1500);
+    const after = await exTakes('mum');
+    await go('/train');
+    await openEx('mum');
+    await sleep(800);
+    const gone = !(await page.eval(`!!document.querySelector('#ex-draft')`));
+    if (want('ex-draft-save')) check('ex-draft-save', saidSaved && after.length === before + 1 && after[0]?.seconds > 1 && after[0]?.exercise?.id === 'mum' && gone,
+      `said "${saidSaved}"; takes ${before} -> ${after.length}; seconds ${after[0]?.seconds}; exercise ${after[0]?.exercise?.id}; asked again after saving: ${!gone}`);
+    /* any take through the effects: an exercise's take in Library */
+    if (want('lib-fx-any')) {
+      await go('/library/takes/train');
+      await page.waitFor(`document.querySelectorAll('.take-row').length > 0`, 8000);
+      await page.tap('.take-more');
+      const offered = await page.waitFor(`!!document.querySelector('.take-fx')`, 3000);
+      if (offered) await page.tap('.take-fx');
+      const heard = offered && (await page.waitFor(P('playing().some((p) => p.seconds > 1)'), 5000));
+      check('lib-fx-any', offered && heard, `offered ${offered}, heard ${heard}`);
+      await page.eval(`document.querySelector('.take-row')?.click()`);
+      await sleep(300);
+    }
+    /* thrown away */
+    const sung2 = await singOnce();
+    await go('/train');
+    await openEx('mum');
+    const kept2 = await page.waitFor(`!!document.querySelector('#ex-draft')`, 5000);
+    if (kept2) await page.tap('#ex-draft-throw');
+    const saidGone = kept2 && (await page.waitFor(`document.querySelector('#ex-draft-said')?.textContent === ${JSON.stringify(copy.train.draftGone)}`, 5000));
+    const n2 = (await exTakes('mum')).length;
+    await go('/train');
+    await openEx('mum');
+    await sleep(800);
+    const gone2 = !(await page.eval(`!!document.querySelector('#ex-draft')`));
+    if (want('ex-draft-throw')) check('ex-draft-throw', sung2 && saidGone && n2 === after.length && gone2, `kept ${kept2}; takes ${after.length} -> ${n2}; asked again: ${!gone2}`);
+  }
+  if (want('wireless-note')) {
+    /* the phone's list of devices, as a phone with Bluetooth headphones gives it */
+    await go('/profile/sound-check');
+    await sleep(500);
+    const without = await page.eval(`!!document.querySelector('#wireless-note')`);
+    await page.eval(`(() => { const real = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices);
+      navigator.mediaDevices.enumerateDevices = async () => [...await real(), { kind: 'audiooutput', label: 'Bluetooth headset', deviceId: 'bt', groupId: 'bt' }]; })()`);
+    await page.eval(`location.hash = '#/train'`);
+    await sleep(300);
+    await page.eval(`location.hash = '#/profile/sound-check'`);
+    const shown = await page.waitFor(`document.querySelector('#wireless-note')?.textContent === ${JSON.stringify(copy.sound.wireless)}`, 5000);
+    check('wireless-note', !without && shown, `without Bluetooth: ${without}; with: ${shown}`);
+  }
   if (want('ex-take-offline', 'ex-take-online') && ONLINE) {
     await signIn();
     await openMum();

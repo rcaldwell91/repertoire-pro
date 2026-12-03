@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { copy } from './copy';
 import { exercise, type Exercise } from './exercises';
-import { resultRow, wobbleLast } from './results';
+import { exerciseVersion, resultRow, wobbleLast } from './results';
 import type { Hold } from './vibrato';
 
 /* Robert, 25 Nov (his answer to the 24 Nov report): Vibrato's speed and
@@ -17,13 +17,13 @@ const held = (kind: Hold['kind'], rate: number | null, width: number | null, m =
 describe('Vibrato on the account (25 Nov)', () => {
   it('the result carries the speed (to two places) and width (whole cents) over the held notes that wobbled', () => {
     const row = resultRow(vib, { kind: 'wobble', holds: [held('wobble', 5.4871, 76.4), held('none', null, null), held('wobble', 5.8, 81.6), held('wobble', 6.02, 90)] });
-    expect(row).toEqual({ kind: 'practice', app_ex_id: 'vibrato', label: 'Vibrato', wobble_rate: 5.8, wobble_width: 82 });
+    expect(row).toEqual({ kind: 'practice', app_ex_id: 'vibrato', label: 'Vibrato', wobble_rate: 5.8, wobble_width: 82, details: { v: exerciseVersion('vibrato') } });
     expect(resultRow(vib, { kind: 'wobble', holds: [held('wobble', 5.4871, 76.4)] })).toMatchObject({ wobble_rate: 5.49, wobble_width: 76 });
   });
 
   it('no wobble, no numbers: the columns are left empty', () => {
     const row = resultRow(vib, { kind: 'wobble', holds: [held('none', null, null), held('turns', null, null)] });
-    expect(row).toEqual({ kind: 'practice', app_ex_id: 'vibrato', label: 'Vibrato' });
+    expect(row).toEqual({ kind: 'practice', app_ex_id: 'vibrato', label: 'Vibrato', details: { v: exerciseVersion('vibrato') } });
     expect('wobble_rate' in row || 'wobble_width' in row).toBe(false);
   });
 

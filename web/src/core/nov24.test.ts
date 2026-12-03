@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { copy } from './copy';
 import { exercise, measures, notesFor, stepsFor, wobbleHolds, wobbleNotes, SING_LAG, WOBBLE_HOLD, WOBBLE_SPEEDS, type Exercise } from './exercises';
 import { fitSecond, fitWave, hold, measures as wobbleMeasures, SETTLE, SPAN, TYPICAL_RATE, TYPICAL_WIDTH } from './vibrato';
-import { resultRow } from './results';
+import { exerciseVersion, resultRow } from './results';
 
 /* Vibrato (Robert approved it on 16 Nov; built 24 Nov). The measuring was
    proved on real voices in the lab (REPORTS, 24 Nov); these hold the rules
@@ -123,7 +123,7 @@ describe('Vibrato, the exercise (Robert, 16 Nov)', () => {
     expect(measures(e)).toBe('wobble');
     expect(e.levels).toBeUndefined();
     expect(copy.ex.vibrato.name).toBe('Vibrato');
-    expect(resultRow(e, { kind: 'wobble', holds: [] })).toEqual({ kind: 'practice', app_ex_id: 'vibrato', label: 'Vibrato' });
+    expect(resultRow(e, { kind: 'wobble', holds: [] })).toEqual({ kind: 'practice', app_ex_id: 'vibrato', label: 'Vibrato', details: { v: exerciseVersion('vibrato') } });
   });
 
   it('a round: the lower note alone, the two notes taking turns faster and faster, then the lower note held', () => {

@@ -1,3 +1,4 @@
+import { WirelessNote } from './WirelessNote';
 import type { ReactNode, SyntheticEvent } from 'react';
 import { Pause, Play, RotateCcw, Settings, X } from 'lucide-react';
 import { copy } from '../core/copy';
@@ -51,7 +52,7 @@ export function SingLayout(props: {
       {props.prompt != null && <div className="sing-prompt">{props.prompt}</div>}
       {props.map && <div className="sing-map">{props.map}</div>}
       {props.dots}
-      <div className="sing-body">{props.children}</div>
+      <div className="sing-body"><WirelessNote />{props.children}</div>
       <div className="sing-bar" role="toolbar" aria-label={copy.train.controls}>
         {k.paused ? (
           <button type="button" className="btn sing-btn" id="ex-pause" onClick={k.resume}>

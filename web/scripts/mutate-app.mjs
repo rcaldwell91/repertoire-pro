@@ -997,6 +997,19 @@ const MUTATIONS = [
     from: 'disabled={!count?.ok || busy}', to: 'disabled={busy}', checks: ['delete-cannot-start'] },
   { test: 'account', online: true, what: 'the delete screen does not say it is not ready', file: 'src/screens/DeleteAccount.tsx',
     from: "{count && !count.ok && count.why === 'not-ready' && <p", to: "{count && !count.ok && count.why === 'never' && <p", checks: ['delete-not-ready'] },
+  /* 3 Dec, Part 6 (tests/train.test.mjs) */
+  { test: 'train', what: 'an unsaved exercise take is not kept', file: 'src/screens/ExerciseScreen.tsx',
+    from: '      void keepDraft(owner, { ...joined, owner }, line,', to: '      void keepDraft; void (owner, { ...joined, owner }, line,', checks: ['ex-draft-kept'] },
+  { test: 'train', what: 'a saved draft is asked about again', file: 'src/screens/ExerciseScreen.tsx',
+    from: '    void dropDraft(owner);\n    setDraft(null);\n    setDraftSaid(rv ? copy.train.draftSaved : null);', to: '    setDraft(null);\n    setDraftSaid(rv ? copy.train.draftSaved : null);', checks: ['ex-draft-save'] },
+  { test: 'train', what: 'Throw it away keeps it', file: 'src/screens/ExerciseScreen.tsx',
+    from: '  function throwDraft() {\n    void dropDraft(owner);', to: '  function throwDraft() {', checks: ['ex-draft-throw'] },
+  { test: 'train', what: 'a result without its version', file: 'src/core/results.ts',
+    from: ", details: { v: exerciseVersion(e.id) } };", to: " };", checks: ['result-version'] },
+  { test: 'train', what: 'an exercise take cannot be heard with effects', file: 'src/screens/Library.tsx',
+    from: "        {t && kind !== 'free' && (", to: "        {t && kind === 'none' && (", checks: ['lib-fx-any'] },
+  { test: 'train', what: 'no note for wireless headphones', file: 'src/core/bluetooth.ts',
+    from: "  return names.some((n) => !!n && WIRELESS.test(n));", to: "  return names.some((n) => !!n && WIRELESS.test(n) && n === '');", checks: ['wireless-note'] },
 ];
 
 function edit(dir, { file, from, to }) {

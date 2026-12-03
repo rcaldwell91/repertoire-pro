@@ -25,6 +25,7 @@ import { BackButton } from '../ui/BackButton';
 import { NoteMap } from '../ui/NoteMap';
 import { Slider } from '../ui/Slider';
 import { SoundTrouble } from '../ui/SoundTrouble';
+import { WirelessNote } from '../ui/WirelessNote';
 import { TakesList } from './TakesList';
 
 /* Free sing (Robert, 1 Dec; the old app's Pitch Tracker). The singer sings
@@ -282,6 +283,7 @@ export function FreeSing() {
     <>
       <BackButton label={copy.free.back} onBack={() => back('/sing')} />
       <h1>{copy.free.title}</h1>
+      <WirelessNote />
       <p className="sub">{copy.free.goal}</p>
 
       {over && (
