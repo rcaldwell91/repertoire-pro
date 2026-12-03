@@ -23,8 +23,8 @@ const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
 const MIC = process.env.RP_MIC;
 const ONLINE = process.env.RP_ONLINE === '1';
 
-const ALL = ['offline-proved', 'download-offered', 'download-same-bytes', 'download-named', 'delete-signed-out',
-  ...(ONLINE ? ['delete-says-what', 'delete-offers-download', 'delete-not-ready', 'delete-cannot-start'] : [])];
+const ALL = ['offline-proved', 'download-offered', 'download-same-bytes', 'download-named', 'delete-signed-out', 'team-hidden',
+  ...(ONLINE ? ['delete-says-what', 'delete-offers-download', 'delete-not-ready', 'delete-cannot-start', 'team-no-role'] : [])];
 const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok });
@@ -82,6 +82,10 @@ try {
   check('delete-signed-out', (await page.eval(`document.querySelector('#del-signed-out')?.textContent`)) === copy.del.signedOut &&
     !(await page.eval(`!!document.querySelector('#del-start')`)));
 
+  /* Part 9: no Team entry unless the server says owner or admin (signed out here) */
+  await go('/profile', `!!document.querySelector('#tips')`);
+  await sleep(800);
+  check('team-hidden', !(await page.eval(`!!document.querySelector('#go-team')`)));
   if (ONLINE) {
     await env.close();
     env = await launch({ mic: MIC, allowMic: true, online: true });
@@ -101,6 +105,13 @@ try {
     check('delete-not-ready', (await page.eval(`document.querySelector('#del-not-ready')?.textContent`)) === copy.del.notReady,
       'while the delete function is held, the screen must say so');
     check('delete-cannot-start', await page.eval(`document.querySelector('#del-start')?.disabled === true`));
+    /* signed in as the outsider, who has no role: still no Team, and the screen offers nothing */
+    await go('/profile', `!!document.querySelector('#tips')`);
+    await sleep(1500);
+    const entry = await page.eval(`!!document.querySelector('#go-team')`);
+    await go('/profile/team', `!!document.querySelector('h1')`);
+    await sleep(1500);
+    check('team-no-role', !entry && (await page.eval(`!!document.querySelector('#team-none') && !document.querySelector('#team-tools')`)), `entry shown: ${entry}`);
   }
 } catch (e) {
   const why = 'the test stopped: ' + String(e.message || e).split('\n')[0];

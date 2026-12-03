@@ -1032,6 +1032,11 @@ const MUTATIONS = [
     from: "urls: parts.urls, from: 0, gains: [gainOf(voice), gainOf(music)], level: parts.level,", to: "urls: parts.urls, from: 0, gains: [gainOf(voice), gainOf(music)], loop: shown, level: parts.level,", checks: ['part-whole'] },
   { test: 'part', what: 'the lyrics are not kept', file: 'src/screens/PractisePart.tsx',
     from: '                keepLyrics(props.id, e.target.value);', to: '                void keepLyrics;', checks: ['part-lyrics'] },
+  /* 3 Dec, Part 9: roles, shown only as the server says (tests/account.test.mjs) */
+  { test: 'account', what: 'Team shown to everyone', file: 'src/core/roles.ts',
+    from: "  return me?.role === 'owner' || me?.role === 'admin';", to: "  return me !== undefined;", checks: ['team-hidden'] },
+  { test: 'account', online: true, what: 'every tool offered to anyone', file: 'src/core/roles.ts',
+    from: "  if (!me?.role) return [];\n  if (me.role === 'owner') return POWERS;", to: "  if (me?.role !== 'none') return POWERS;", checks: ['team-no-role'] },
 ];
 
 function edit(dir, { file, from, to }) {

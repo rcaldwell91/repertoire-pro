@@ -26,6 +26,7 @@ import { SetUpScreen } from '../screens/SetUpScreen';
 import { HomePage } from '../screens/HomePage';
 import { DeleteAccount } from '../screens/DeleteAccount';
 import { PartSongs, PractisePart } from '../screens/PractisePart';
+import { Team } from '../screens/Team';
 import { ConductorContext } from './conductor-context';
 import { CAT_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
 
@@ -50,6 +51,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/profile/setup': () => <SetUpScreen />,
   '/profile/account/delete': () => <DeleteAccount />,
   '/sing/part': () => <PartSongs />,
+  '/profile/team': () => <Team />,
 };
 
 function screenFor(route: Route): ReactNode {

@@ -23,6 +23,8 @@ export const ROUTES = [
   '/profile/welcome', '/profile/setup', '/profile/account/delete',
   /* Practise a part of a song (Robert, 3 Dec) */
   '/sing/part',
+  /* roles (Robert, 3 Dec) */
+  '/profile/team',
 ] as const;
 export type Route = string;
 export const SONG_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)$/;

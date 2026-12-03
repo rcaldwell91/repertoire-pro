@@ -1,8 +1,10 @@
 /* Goal: reach your account, set-up, tips, the look and the Sound check. */
 import { ChevronRight } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { copy } from '../core/copy';
 import { setTips, tipsOn } from '../data/setup';
+import { showsTeam, type MyRole } from '../core/roles';
+import { myRole } from '../data/roles';
 import { navigate, type Route } from '../shell/router';
 
 const ENTRIES: Array<[string, Route]> = [
@@ -14,6 +16,15 @@ const ENTRIES: Array<[string, Route]> = [
 
 export function ProfilePage() {
   const [tips, setT] = useState(tipsOn);
+  /* Team only when the server says this account is the owner or an admin (3 Dec) */
+  const [role, setRole] = useState<MyRole | null>(null);
+  useEffect(() => {
+    let live = true;
+    void myRole().then((r) => live && setRole(r));
+    return () => {
+      live = false;
+    };
+  }, []);
   return (
     <>
       <h1>{copy.tabs.profile}</h1>
@@ -24,6 +35,12 @@ export function ProfilePage() {
           <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
         </button>
       ))}
+      {showsTeam(role) && (
+        <button type="button" className="btn btn-quiet btn-row" id="go-team" onClick={() => navigate('/profile/team', 'screen')}>
+          <span>{copy.profile.team}</span>
+          <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
       {/* the walkthrough's tips stay reachable here (Robert, 3 Dec) */}
       <button type="button" className="btn btn-quiet btn-row" id="tips" role="switch" aria-checked={tips}
         onClick={() => {

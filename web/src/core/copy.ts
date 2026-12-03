@@ -27,6 +27,7 @@ export const copy = {
     look: 'Look',
     // draft words (3 Dec)
     setup: 'Your set-up',
+    team: 'Team',
     tipsOn: 'Tips: on',
     tipsOff: 'Tips: off',
   },
@@ -59,6 +60,29 @@ export const copy = {
     lyrics: 'Your lyrics',
     lyricsHint: 'Type or paste the words',
     lyricsYours: 'Lyrics typed by you.',
+  },
+  // draft words (3 Dec): roles
+  team: {
+    title: 'Team',
+    back: 'Profile',
+    none: 'Nothing here for your account.',
+    nobody: 'No name',
+    roles: { owner: 'Owner', content_designer: 'Content designer', admin: 'Admin' },
+    powers: { help_users: 'Help users', remove_users: 'Remove users', close_accounts: 'Close accounts', manage_helpers: 'Bring on or let go a helper' },
+    letGo: 'Let go',
+    email: "Their account's email",
+    bringOn: 'Bring on as a helper',
+    designer: 'Make content designer',
+    look: 'Look up to help',
+    stop: 'Stop them signing in',
+    close: 'Close their account',
+    closeSure: "Delete their account? This can't be undone.",
+    keep: 'Keep it',
+    closeYes: 'Yes, close it',
+    saved: 'Done. It is in the log.',
+    looked: 'Looked up. It is in the log.',
+    offline: "Can't reach the server. Try again soon.",
+    log: 'Log',
   },
   // draft words (3 Dec): the streak
   streak: {
