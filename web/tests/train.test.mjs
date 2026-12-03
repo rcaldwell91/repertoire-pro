@@ -20,7 +20,7 @@ import { copy, fill } from '../src/core/copy.ts';
 /** a list row's level: its own difficulty, then its level span (Robert, 22 Nov) */
 const ownSpan = (own, from, to) => fill(copy.train.ownAndSpan, { own: copy.levels[own], span: fill(copy.train.levelSpan, { from: copy.levels[from], to: copy.levels[to] }) });
 import { SUPABASE_KEY, SUPABASE_URL } from '../src/data/config.ts';
-import { COACH_EMAIL, EMAIL, password } from './test-account.mjs';
+import { COACH_EMAIL, EMAIL, clearTestResults, password } from './test-account.mjs';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
@@ -2657,6 +2657,7 @@ try {
           '--data', JSON.stringify({ prefixes: paths })]);
       }
       console.log(`cleaned up: ${mine.length} test take row(s) of exercises from this run`);
+      console.log(clearTestResults(SUPABASE_URL, SUPABASE_KEY, token, RUN_FROM).line);
     } catch (e) {
       console.log('FAIL cleanup: the test takes could not be deleted: ' + String(e.message || e).split('\n')[0]);
     }

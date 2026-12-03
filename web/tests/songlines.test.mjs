@@ -25,7 +25,7 @@ import { MIRROR, PROBE, serve } from './harness.mjs';
 import { strayWords } from './checks.mjs';
 import { copy, fill } from '../src/core/copy.ts';
 import { SUPABASE_KEY, SUPABASE_URL } from '../src/data/config.ts';
-import { COACH_EMAIL, EMAIL, password } from './test-account.mjs';
+import { COACH_EMAIL, EMAIL, clearTestResults, password } from './test-account.mjs';
 import { clearTestTakes } from './clear-test-takes.mjs';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
@@ -66,6 +66,7 @@ function rest(method, path, token, body, extra = []) {
 }
 const tokenOf = (email) => rest('POST', '/auth/v1/token?grant_type=password', null, { email, password: password(email) }).json.access_token;
 const singerToken = tokenOf(EMAIL);
+const RUN_FROM = new Date(Date.now() - 60000).toISOString();   // this run's results, removed at the end
 const coachToken = tokenOf(COACH_EMAIL);
 const singerId = JSON.parse(Buffer.from(singerToken.split('.')[1], 'base64url')).sub;
 const TITLE = 'Line test song';
@@ -630,6 +631,7 @@ try {
     clearBefores();
     const leftB = befores(singerToken).json?.length ?? -1;
     console.log(`cleaned up: ${t.rows} take rows and ${t.files} recordings of the test singer, and its Before (${leftB} left)`);
+    console.log(clearTestResults(SUPABASE_URL, SUPABASE_KEY, singerToken, RUN_FROM).line);
   } catch (e) {
     console.log('FAIL cleanup - ' + (e.message || e));
     results.push({ name: 'cleanup', ok: false });
