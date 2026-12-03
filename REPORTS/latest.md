@@ -506,4 +506,4 @@ Apply these four database scripts in order, on the live project, then run tests/
 | Security (new) | Fails, as it must until the Part 1 fixes are applied. It proves the holes. |
 | Separator | 31 of 31 here. Its worker checks can't run on this machine. |
 | Old app | 187 of 187 |
-| Live site | LIVESHA |
+| Live site | 29 files, 0 differ from this build (22:24 UTC) |
