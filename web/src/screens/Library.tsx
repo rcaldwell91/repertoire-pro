@@ -1,4 +1,5 @@
 /* Goal: find any take you kept, by kind, and hear it. */
+import { downloadTake } from '../data/download';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { AudioLines, Dumbbell, FolderOpen, MessageSquareText, MoreHorizontal, Music, Play } from 'lucide-react';
@@ -251,6 +252,8 @@ export function KindTakes(props: { kind: Kind }) {
 
   /* the menu, and Delete asked first */
   const [menu, setMenu] = useState<string | null>(null);
+  /* a take that couldn't be downloaded (3 Dec): said on its own row */
+  const [dlFail, setDlFail] = useState<string | null>(null);
   const [sure, setSure] = useState<string | null>(null);
   const [undo, setUndo] = useState<string | null>(null);
   const [gone, setGone] = useState(false);
@@ -348,6 +351,7 @@ export function KindTakes(props: { kind: Kind }) {
                   </button>
                 )}
                 {rowMenu(t.id, t)}
+                {dlFail === t.id && <span className="line problem take-dl-failed" role="status">{copy.download.failed}</span>}
               </li>
             );
           })}
@@ -390,6 +394,14 @@ export function KindTakes(props: { kind: Kind }) {
         {t && kind === 'learn' && song && (
           <button type="button" className="btn btn-quiet take-send" onClick={() => { setMenu(null); stopIf(t.id); navigate(sendRoute(t.songId, t.id), 'screen'); }}>
             {copy.takes.send}
+          </button>
+        )}
+        {t && (
+          <button type="button" className="btn btn-quiet take-download" onClick={() => {
+            setMenu(null);
+            void downloadTake(t).then((ok) => setDlFail(ok ? null : t.id));
+          }}>
+            {copy.download.button}
           </button>
         )}
         <button type="button" className="btn btn-quiet take-delete" onClick={() => { setMenu(null); setSure(id); }}>

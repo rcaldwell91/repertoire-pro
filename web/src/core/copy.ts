@@ -30,6 +30,31 @@ export const copy = {
     tipsOn: 'Tips: on',
     tipsOff: 'Tips: off',
   },
+  // draft words (3 Dec): deleting your own account
+  del: {
+    title: 'Delete my account',
+    back: 'Account',
+    signedOut: 'Sign in first.',
+    what: 'This deletes, for good:',
+    account: 'Your account and profile',
+    takes: 'Your {n} recordings saved online',
+    takesAll: 'Your recordings saved online',
+    results: 'Your {n} exercise results',
+    resultsAll: 'Your exercise results',
+    links: 'Your coaches, students and messages',
+    phone: 'Your songs and settings on this phone',
+    keepFirst: 'Want your takes? Download them first.',
+    download: 'Download my takes',
+    start: 'Delete my account',
+    sure: "Delete everything? This can't be undone.",
+    keep: 'Keep my account',
+    yes: 'Yes, delete it',
+    deleting: 'Deleting…',
+    done: 'Your account is deleted.',
+    notReady: "Deleting accounts isn't switched on yet.",
+    offline: "Can't reach your account. Try again soon.",
+    filesLeft: "Some recordings didn't delete. Try again.",
+  },
   // draft words (3 Dec): sign-up's first steps
   welcome: {
     title: 'Welcome',
@@ -88,6 +113,8 @@ export const copy = {
     linkSent: 'Check your email for the link.',
     signedInAs: 'Signed in as {email}',
     signOut: 'Sign out',
+    // draft words (3 Dec)
+    deleteAccount: 'Delete my account',
     wrong: 'Email or password is wrong.',
     noAccount: 'No account with that email.',
     needEmail: 'Type your email first.',
@@ -340,6 +367,11 @@ export const copy = {
     listen: 'Not scored. Just listen for the difference.',
     kept: 'Kept on this phone.',
     noMic: 'No microphone, so nothing was recorded.',
+  },
+  // draft words (3 Dec): saving a take to the phone
+  download: {
+    button: 'Download',
+    failed: "Couldn't download that take. Try again.",
   },
   takes: {
     title: 'Your takes',

@@ -96,6 +96,12 @@ export function Account() {
           <button type="button" className="btn btn-quiet" id="sign-out" onClick={() => void signOut()}>
             {copy.account.signOut}
           </button>
+          {/* away from the main action (standard 28), and it asks first */}
+          <div className="gap" />
+          <div className="gap" />
+          <button type="button" className="btn btn-quiet btn-danger" id="go-delete-account" onClick={() => navigate('/profile/account/delete', 'screen')}>
+            {copy.account.deleteAccount}
+          </button>
         </>
       ) : making ? (
         <form onSubmit={(e) => void make(e)} id="sign-up">

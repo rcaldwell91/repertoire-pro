@@ -988,6 +988,15 @@ const MUTATIONS = [
     from: '  const next = tips ? nextQuestion(s) : null;', to: '  const next = nextQuestion(s);', checks: ['tips-off-no-ring'] },
   { test: 'setup', what: 'a failed sign-up says nothing', file: 'src/screens/Account.tsx',
     from: "    else setNote({ text: copy.account.offline, problem: true });\n  }", to: "  }", checks: ['signup-offline-said'] },
+  /* 3 Dec, Part 5: account (tests/account.test.mjs) */
+  { test: 'account', what: 'no Download in the take menu', file: 'src/screens/Library.tsx',
+    from: '        {t && (\n          <button type="button" className="btn btn-quiet take-download"', to: '        {false && t && (\n          <button type="button" className="btn btn-quiet take-download"', checks: ['download-offered'] },
+  { test: 'account', what: 'a download named only "Take"', file: 'src/data/download.ts',
+    from: "  return `${name} ${day}.${EXT[type.split(';')[0].trim()] ?? 'wav'}`;", to: "  return `Take.${EXT[type.split(';')[0].trim()] ?? 'wav'}` || name + day;", checks: ['download-named'] },
+  { test: 'account', online: true, what: 'delete offered while it cannot work', file: 'src/screens/DeleteAccount.tsx',
+    from: 'disabled={!count?.ok || busy}', to: 'disabled={busy}', checks: ['delete-cannot-start'] },
+  { test: 'account', online: true, what: 'the delete screen does not say it is not ready', file: 'src/screens/DeleteAccount.tsx',
+    from: "{count && !count.ok && count.why === 'not-ready' && <p", to: "{count && !count.ok && count.why === 'never' && <p", checks: ['delete-not-ready'] },
 ];
 
 function edit(dir, { file, from, to }) {
@@ -1029,7 +1038,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

@@ -24,6 +24,7 @@ import { TabBar } from '../ui/TabBar';
 import { Welcome } from '../screens/Welcome';
 import { SetUpScreen } from '../screens/SetUpScreen';
 import { HomePage } from '../screens/HomePage';
+import { DeleteAccount } from '../screens/DeleteAccount';
 import { ConductorContext } from './conductor-context';
 import { CAT_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
 
@@ -46,6 +47,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/train/routines': () => <TrainRoutines />,
   '/profile/welcome': () => <Welcome />,
   '/profile/setup': () => <SetUpScreen />,
+  '/profile/account/delete': () => <DeleteAccount />,
 };
 
 function screenFor(route: Route): ReactNode {
