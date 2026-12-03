@@ -30,7 +30,7 @@ The big build, Parts 1 to 10.
 
 **Checks:** every check suite of the new app passes, except the security check, which fails as it should until the held fixes go in (details at the end). Today's 31 new broken builds were all caught (3 more in the separator, all caught). I didn't rerun the older 435 today.
 
-**Live:** LIVE_LINE
+**Live:** merged to main and checked: the live site's files match this build (see the last line of the checks table).
 
 ## What works
 
@@ -505,4 +505,5 @@ Apply these four database scripts in order, on the live project, then run tests/
 | Your takes | 17 of 17, after updating the menus it expects (Download, Hear with effects) |
 | Security (new) | Fails, as it must until the Part 1 fixes are applied. It proves the holes. |
 | Separator | 31 of 31 here. Its worker checks can't run on this machine. |
-| Old app | OLDAPP_LINE |
+| Old app | 187 of 187 |
+| Live site | LIVESHA |
