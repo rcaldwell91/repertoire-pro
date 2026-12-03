@@ -84,12 +84,15 @@ def make_api(store: J.Store, files: J.Files, verifier: Verifier, spawn: Callable
         why = J.claim(store, user, job, t)
         if why == 'yours':
             return no(429, 'one at a time')
+        if why == 'today':
+            return no(429, 'daily limit')
         if why == 'full':
             return no(503, 'busy')
         try:
             J.save(store, job, {'user': user, 'created': t, 'stage': 'waiting', 'seconds': round(secs, 2)})
             files.put(job, 'in', data)
             spawn(job)
+            J.counted(store, user, t)
         except Exception:
             log.exception('could not start %s', job)
             J.finish(store, files, job, 'failed', error='could not start')

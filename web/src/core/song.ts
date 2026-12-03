@@ -5,7 +5,7 @@ import { clock } from './time';
    screen says about it, which parts can play, and the small sums behind the
    controls. No browser, no sound: tested in song.test.ts. */
 
-export type Problem = 'signed-out' | 'offline' | 'too-big' | 'too-long' | 'not-audio' | 'busy' | 'one-at-a-time' | 'failed' | 'expired';
+export type Problem = 'signed-out' | 'offline' | 'too-big' | 'too-long' | 'not-audio' | 'busy' | 'one-at-a-time' | 'today' | 'failed' | 'expired';
 
 export type SplitPhase =
   | { phase: 'sending'; fraction: number }
@@ -40,6 +40,7 @@ const PROBLEM_TEXT: Record<Problem, string> = {
   'not-audio': copy.song.notAudio,
   busy: copy.song.busy,
   'one-at-a-time': copy.song.busy,
+  today: copy.song.today,
   failed: copy.song.failed,
   expired: copy.song.expired,
 };

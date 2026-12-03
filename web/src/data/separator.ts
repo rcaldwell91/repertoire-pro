@@ -22,11 +22,11 @@ export class SplitError extends Error {
   }
 }
 
-function problemFor(status: number, error: string | undefined): Problem {
+export function problemFor(status: number, error: string | undefined): Problem {
   if (status === 401) return 'signed-out';
   if (status === 413) return error === 'too long' ? 'too-long' : 'too-big';
   if (status === 415) return 'not-audio';
-  if (status === 429) return 'one-at-a-time';
+  if (status === 429) return error === 'daily limit' ? 'today' : 'one-at-a-time';
   if (status === 503) return 'busy';
   if (status === 404 || status === 410) return 'expired';
   return 'failed';

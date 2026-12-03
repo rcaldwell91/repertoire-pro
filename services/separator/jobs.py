@@ -9,6 +9,8 @@ it started, how far it has got, and which files it has made.
   slot:<n>     the simultaneous-jobs cap: a job holds one slot while running
   cancel:<id>  set when the person cancels
   got:<id>:<name>  set (once, atomically) when a result is handed over
+  day:<date>:<uid> how many songs this person has started that day (UTC)
+  day:<date>       how many songs everyone has started that day
 
 The audio itself is in Files (a modal.Volume in service), under the job id:
   in            the upload, deleted as soon as the worker has read it
@@ -20,6 +22,7 @@ SWEEP_S, so nothing outlives KEEP_S + SWEEP_S, under an hour.
 """
 from __future__ import annotations
 
+import os
 import secrets
 import time
 from typing import Iterable, Optional, Protocol
@@ -30,6 +33,10 @@ MAX_JOBS = 3                    # running at once, across everyone
 KEEP_S = 45 * 60                # results are kept at most this long...
 SWEEP_S = 10 * 60               # ...plus the sweep's interval: < 1 hour
 STUCK_S = 20 * 60               # a job not finished by now has died
+# Settings (3 Dec), read when the service starts; change them on Modal without
+# touching the code. 0 means no limit, and no limit is how it ships.
+DAILY_JOBS = int(os.environ.get('RP_DAILY_JOBS', '0') or 0)    # songs per person per day
+SPIKE_JOBS = int(os.environ.get('RP_SPIKE_JOBS', '0') or 0)    # songs per day, everyone, that counts as a spike
 
 RESULTS = ('voice', 'music')
 FIRST = ('voice30', 'music30')
@@ -76,10 +83,32 @@ def active(rec: Optional[dict], now: float) -> bool:
     return bool(rec) and rec.get('stage') in ACTIVE and now - rec.get('created', 0) < STUCK_S
 
 
-def claim(store: Store, user: str, job: str, now: float) -> Optional[str]:
+def today(now: float) -> str:
+    return time.strftime('%Y-%m-%d', time.gmtime(now))
+
+
+def used_today(store: Store, user: str, now: float) -> int:
+    return int(store.get(f'day:{today(now)}:{user}', 0) or 0)
+
+
+def total_today(store: Store, now: float) -> int:
+    return int(store.get(f'day:{today(now)}', 0) or 0)
+
+
+def counted(store: Store, user: str, now: float) -> None:
+    """A job has started: add it to the person's count and everyone's.
+    Safe without a lock for the person's own count: they hold their one turn."""
+    d = today(now)
+    store.put(f'day:{d}:{user}', used_today(store, user, now) + 1)
+    store.put(f'day:{d}', total_today(store, now) + 1)
+
+
+def claim(store: Store, user: str, job: str, now: float, daily: Optional[int] = None) -> Optional[str]:
     """Take this person's one turn and one of the shared slots for a new job.
     None if taken; otherwise why not: 'yours' (they already have one
-    running) or 'full' (every slot is busy)."""
+    running), 'today' (they have used today's songs) or 'full' (every slot
+    is busy). daily: songs per person per day (default DAILY_JOBS; 0 = no limit)."""
+    limit = DAILY_JOBS if daily is None else daily
     key = 'user:' + user
     if not store.put(key, job, skip_if_exists=True):
         held = store.get(key)
@@ -88,6 +117,9 @@ def claim(store: Store, user: str, job: str, now: float) -> Optional[str]:
         store.pop(key)                                   # left by a job that has ended
         if not store.put(key, job, skip_if_exists=True):
             return 'yours'
+    if limit > 0 and used_today(store, user, now) >= limit:
+        store.pop(key)
+        return 'today'
     for n in range(MAX_JOBS):
         s = f'slot:{n}'
         if store.put(s, job, skip_if_exists=True):
@@ -172,6 +204,11 @@ def sweep(store: Store, files: Files, now: float, keep_s: Optional[float] = None
             store.pop(key)
         elif key.startswith('got:') and record(store, key.split(':')[1]) is None:
             store.pop(key)
+        elif key.startswith('day:') and key.split(':')[1] < today(now - 2 * 86400):
+            store.pop(key)                               # counts older than two days
+    gone['today'] = total_today(store, now)
+    if SPIKE_JOBS > 0 and gone['today'] >= SPIKE_JOBS:
+        gone['spike'] = True
     return gone
 
 

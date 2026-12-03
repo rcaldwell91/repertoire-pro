@@ -32,6 +32,9 @@ MUTATIONS = [
     ('the music is not song minus voice', 'worker.py', 'music = mix - voice', 'music = mix', 'test_worker.py'),
     ('a cancel is ignored', 'sep_core.py', "                if should_stop():\n                    return None", "                pass", 'test_worker.py'),
     ('a result can be collected twice', 'jobs.py', "return store.put(f'got:{job}:{name}', True, skip_if_exists=True)", "store.put(f'got:{job}:{name}', True); return True", 'test_api.py'),
+    ('the daily limit is ignored', 'jobs.py', "if limit > 0 and used_today(store, user, now) >= limit:", "if False:", 'test_api.py'),
+    ('a job is not counted', 'api.py', "            J.counted(store, user, t)\n", "", 'test_api.py'),
+    ('a spike is not reported', 'jobs.py', "if SPIKE_JOBS > 0 and gone['today'] >= SPIKE_JOBS:", "if False:", 'test_api.py'),
     ('a stranger sees your job', 'api.py', "if not rec or rec.get('user') != user:", "if not rec:", 'test_api.py'),
 ]
 

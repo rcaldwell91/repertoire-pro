@@ -180,3 +180,41 @@ def test_two_collections_at_once_still_leave_nothing(world, songs, store, files)
     J.collected(store, files, job, 'voice')
     assert files.names(job) == []
     assert c.get(f'/jobs/{job}', headers=auth()).json()['ready'] == ['voice30', 'music30']
+
+
+def test_a_daily_limit_per_person_when_set_and_none_by_default(world, songs, store, files, monkeypatch):
+    """3 Dec: the per-person daily limit is a setting, 0 (no limit) as shipped."""
+    assert J.DAILY_JOBS == 0
+    c, spawned = world
+
+    def one(user):
+        r = up(c, songs['short'], auth(user))
+        if r.status_code == 202:
+            J.finish(store, files, r.json()['job'], 'done')      # ended: the person's turn is free again
+        return r
+
+    for _ in range(5):                                           # no limit: five in a day all start
+        assert one('user-1').status_code == 202
+    monkeypatch.setattr(J, 'DAILY_JOBS', 2)
+    assert one('user-2').status_code == 202
+    assert one('user-2').status_code == 202
+    r = one('user-2')
+    assert (r.status_code, r.json()['error']) == (429, 'daily limit')
+    assert store.get('user:user-2') is None                      # the refused try holds no turn
+    assert one('user-3').status_code == 202                      # someone else is not held back
+    assert J.used_today(store, 'user-2', time.time()) == 2
+    assert J.total_today(store, time.time()) == 8
+    # the next day (UTC) starts afresh
+    assert J.claim(store, 'user-2', 'later', time.time() + 86400) is None
+
+
+def test_the_sweep_reports_the_day_and_a_spike_and_drops_old_counts(store, files, monkeypatch):
+    now = time.time()
+    for _ in range(3):
+        J.counted(store, 'user-1', now)
+    J.counted(store, 'user-1', now - 3 * 86400)
+    out = J.sweep(store, files, now)
+    assert out['today'] == 3 and 'spike' not in out
+    assert store.get(f'day:{J.today(now - 3 * 86400)}') is None   # older than two days: gone
+    monkeypatch.setattr(J, 'SPIKE_JOBS', 3)
+    assert J.sweep(store, files, now)['spike'] is True
