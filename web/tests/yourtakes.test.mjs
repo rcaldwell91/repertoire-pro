@@ -304,8 +304,10 @@ try {
     await openKind('speak');
     m.pair = await menuOf('pair:' + SONG);
     const T = copy.takes;
-    const ok = singOver === copy.free.singOver && m.free.join() === T.delete && m.songB.join() === [T.compare, T.makeBefore, T.send, T.delete].join() &&
-      m.songA.join() === [T.send, T.delete].join() && m.ex.join() === T.delete && m.pair.join() === T.delete;
+    /* 3 Dec: every take also has Download, and song and exercise takes Hear with effects (Free sing's are always heard through them) */
+    const D = copy.download.button, FX = copy.library.hearFx;
+    const ok = singOver === copy.free.singOver && m.free.join() === [D, T.delete].join() && m.songB.join() === [T.compare, T.makeBefore, T.send, FX, D, T.delete].join() &&
+      m.songA.join() === [T.send, FX, D, T.delete].join() && m.ex.join() === [FX, D, T.delete].join() && m.pair.join() === T.delete;
     check('lib-choices', ok, `Free sing's take: "${singOver}" on its row, its menu ${m.free.join(', ')}; a song's take: ${m.songB.join(', ')}; ` +
       `the song's Before: ${m.songA.join(', ')}; an exercise's take: ${m.ex.join(', ')}; Speak it, then sing it: ${m.pair.join(', ')}`);
   }
