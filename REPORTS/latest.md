@@ -1,166 +1,449 @@
-# Report, 2 Dec 2026, commit d14fa0f
+# Report, 3 Dec 2026: the big build (Parts 1 to 10)
 
-While you were travelling, I built your 2 Dec list: Free sing's effects, volumes that top out at 100%, and a "Your takes" folder in Library. Main had moved since the last build (c7756c5) by one change only, my own 1 Dec report. Nothing that waits on your phone check was changed: the bubbles, the map's spacing and sliding, the lead note, Mum's gap between rounds, Vibrato, the 27 Nov song features, and Free sing as built on 1 Dec all work as before. Part 4, removing the old test results, is held: the database asked for your yes and no answer came (more under Held).
+## Short version
 
-## What works
+- **Built and checked:**
+  - sign-up and set-up;
+  - take downloads;
+  - the delete-my-account screen;
+  - exercise take drafts;
+  - effects on any take;
+  - exercise versions on results;
+  - the wireless note;
+  - plainer mic messages;
+  - the streak;
+  - Practise a part of a song (slower, other key, your lyrics);
+  - the Team screen;
+  - a daily song-split limit (left off).
+- **Held: every database change.** The database tool asked for your yes twice today and no answer came, so I didn't apply anything and didn't work around it. That holds four things:
+  - the security fixes (Part 1);
+  - the clean-up function for test results;
+  - the account-delete function;
+  - roles.
 
-1. **Free sing has the old app's effects, under Sound.** Tap Sound, and under "Effects" there are three rows of choices, each with a plain line under its name:
-   - **EQ** ("Makes your voice warmer or brighter"): As it is, Warmer, Brighter, Like a phone.
-   - **Echo** ("Repeats your voice, fading away"): Off, Quick, Bouncy, Long.
-   - **Reverb** ("Sounds like you're in a bigger room"): Off, Small room, Small club, Big hall.
+  Each is written and waiting. Apply them in one go and those parts work.
+- **The security holes are real and still open.** Until the Part 1 script is in, a coach can still link to someone without their yes. I proved it on the test accounts only.
+- **Done in the database with your 3 Dec yes:** I deleted 842 old test results from the test singer. I counted them, did a dry run, deleted, and read back 0.
+- **One mistake of mine:** a new check made one real account (`nobody@example.invalid`). I deleted it and read back 0. Details under Mistakes.
 
-   A choice is heard at once, and the phone remembers it for next time. The screen's job is still "sing and see if you're on the note": the effects stay tucked away under Sound.
-2. **What the effects apply to, as in the old app.** You hear them on yourself while you sing (with Hear yourself on), and on a take when you play it back. The take itself is kept as you sang it, with the settings beside it. Played back, it goes through the effects as they're set now, so you can change one and play the take again. The note reading comes straight from the mic, before any effect.
-3. **Every volume slider shows 100% at its top.** Half way shows 50%, and so on in proportion. That covers Learn a song's Voice, Music and Take, Practise a line, Speak it then sing it, Free sing's take, and every Hear yourself. Only the number changed: the sound at every place on every slider is exactly as before, and the volumes you set are kept.
-4. **Library has a "Your takes" folder.** Tap the Library tab, then Your takes. Inside is a folder for each kind of take, each saying how many it holds:
-   - Free sing.
-   - Learn a song.
-   - Exercises.
-   - Speak it, then sing it, its recordings marked "On this phone only".
+**Checks:** CHECKS_LINE
 
-   Open a folder to see its takes, newest first, by name or song, date and length. A song's Before is marked.
-5. **Tap a take to hear it,** the way it plays where it's kept:
-   - a song's over its music;
-   - an exercise's over its piano notes;
-   - a Free sing take through the effects as they're set now;
-   - Speak it, then sing it as both recordings, back to back.
+**Live:** LIVE_LINE
 
-   Tap again to stop.
-6. **The same choices as where each take is kept.** Free sing takes have "Sing over", which opens Free sing ready to sing over that take. A song's take has "Next to your Before" (opens the song with the two side by side), "Make this my Before" and "Send to a coach".
-7. **Delete in every take's menu, asked first.** "Delete this take?" with "Keep it" or "Delete". After a delete there's still an Undo for a few seconds. A deleted take goes from Library, from where it's kept, and from your account.
-8. **The takes stay where they are.** Library is a second way in, not a move: Free sing, each song, each exercise and Speak it, then sing it still list their own.
+---
 
-## What was measured
+## Held: waiting on your yes (nothing below is applied)
 
-![Free sing, Sound open: the effects, Big hall chosen](2026-12-02-library/1-effects.png)
-![The Library tab and its folder](2026-12-02-library/2-library.png)
-![Your takes: a folder for each kind, with how many each holds](2026-12-02-library/3-your-takes.png)
-![Free sing's takes in Library, Delete asked first](2026-12-02-library/4-delete-asked.png)
+| What | Where it is written | What it unlocks |
+|---|---|---|
+| Security fixes | web/scripts/db/2026-12-03-security.sql | Part 1: no link without a yes; lookups by sign-in email; each person changes only their parts; signed-out sees nothing |
+| Test-results clean-up | web/scripts/db/2026-12-02-test-results-cleanup.sql | Part 3: checks remove their own results (they already call it) |
+| Delete my account | web/scripts/db/2026-12-03-delete-account.sql | Part 5: the Delete button starts working |
+| Roles | web/scripts/db/2026-12-03-roles.sql | Part 9: owner, content designer, admin powers, the log (makes your account owner) |
+| Dry run of account delete on the test outsider | — | The database asked for a yes; none came |
 
-- **The effects, found in the old app.** The old Free Sing had four: Compressor, EQ, Echo and Reverb, each with four choices. It started on a moderate Compressor, EQ as it is, no Echo and a small room. It played them on what you hear of yourself, and on playback of the take, which it kept as sung. I carried all of it across unchanged, settings included, except the Compressor (see "Held").
-- **The delay, singing with effects on.** I recorded the mic and the headphone side together, with a real recorded voice, and measured how late the voice comes out.
-  - With the effects all off, your voice is in your headphones 2.9 thousandths of a second after it reaches the app. That's the app's own part: your phone adds its own on top, which I can't measure from here.
-  - EQ, Echo and Reverb add nothing, at every setting: the echoes and the room come after your voice, which stays on time.
-  - The Compressor adds 6 thousandths of a second at every setting. Shure, who make in-ear monitors for singers, recommend 5 or less for hearing yourself; other measurements put the point where people start to notice at around 10 to 15. Over 5 risks throwing a singer off, so I held it.
-- **No clipping.** With Hear yourself at its top and each effect in turn, then all at their strongest, the loudest peak, measured between samples too, stayed under −1 dB. The worst was −1.5 dB (Quick echo, and Big hall).
-- **Each effect does what its settings say, on a real voice.**
-  - The three EQ choices change the low, middle and high parts of the voice within half a dB of what the old app's settings should give. For example, "Like a phone" cuts the lows by 8 dB and the highs by 16 dB, and lifts the middle by 7 dB.
-  - Each echo and each room adds the loudness its settings should give, to within 1.5 dB. The rooms add, from the small room up to the big hall, sound 27, 21 and 17 dB below your voice: subtle to clear, as the old app's settings make them.
-- **The note reading, with every effect at its strongest** ("Like a phone", a long echo, a big hall) and Hear yourself at its top: the screen was 0.12 seconds behind the voice, the same as without them. It named every note right, with the same words.
-- **The volumes, proved the same.** I recorded the 1 Dec build's volumes at every end of every slider, the middle and either side of it (13 places on the 200% sliders, 9 on the others). On today's build, every one is the same to a millionth. The numbers shown are right at every place, 100% at every top. A Hear yourself volume kept from before (70) is still 70, shown as 70% and heard the same.
-- **Library.**
-  - Every kind listed in its own folder only, by the right name or song, date and length.
-  - Each plays as described above.
-  - Each choice opens the right place, and Back comes back to Library.
-  - Delete asks first, "Keep it" keeps it, and Undo brings it back. Once deleted, it's gone from the phone, from where it was kept, and from the account.
-  - Empty, every folder says "Nothing kept here yet." and "Takes you keep will show here."
-- **Who can read your takes is unchanged.** The linked coach sees none of your own takes and can't open their recordings. Signed out, no one can see or open anything. Library reads only what's on the phone.
-- **Every page** (Free sing with Sound open, Library, Your takes, each folder with its menu and Delete open) fits at 390 and 360 wide with nothing scrolling sideways. Every button is big enough to tap, and every word is from the app's own plain text.
-- **Checks:** all 428 quick checks pass. Every check in a browser made to behave like your phone passes: 275 of them, across all twelve groups. So do the old app's checks. The exceptions are Train's checks that use the test account online and 9 of Practise a line's, which save results, so I didn't run them (see Held). One more of Practise a line's also saves a result, and I ran it by mistake (see Mistakes).
-- **Broken builds:** I broke the app on purpose 768 ways, 39 of them new for this round (22 more were left out, as they'd save results). Examples:
-  - a slider whose loudness changed by 5%;
-  - a top still shown as 200%;
-  - an effect going past the ceiling and clipping;
-  - the Compressor sneaking back in;
-  - the effects putting your voice late, or slowing the note reading;
-  - "Brighter" doing nothing;
-  - a Free sing take listed under Learn a song;
-  - Delete without asking;
-  - a take written to the account twice.
+Tap to apply them (one message to a Code chat):
+```
+Apply these four database scripts in order, on the live project, then run tests/security.test.mjs and tests/account.test.mjs with RP_ONLINE=1 and report: web/scripts/db/2026-12-03-security.sql, 2026-12-02-test-results-cleanup.sql, 2026-12-03-delete-account.sql, 2026-12-03-roles.sql
+```
 
-  The checks caught every one. Getting there found four checks of mine that couldn't catch what they were meant to; they're under Mistakes.
-- **Test data:** no takes, recordings or Befores left on either test account. But 4 new results were left on the test singer's account (842 now), by two slips of mine (see Mistakes). They can't be removed while the clean-up waits on your yes. Your account and Briar's weren't read or changed.
+---
 
-## What I decided
+## Part 1. Close the security holes: HELD
 
-- **The Compressor is held, not offered.** It makes your own voice 6 thousandths of a second late. Keep it out, or offer it anyway.
-- **The effects' first choices are the old app's:** EQ as it is, no Echo, a small room (and the Compressor, when held, off). Keep, or start with everything off.
-- **Playback goes through the effects as they're set now, as in the old app,** not as they were when you sang. Keep, or play each take with its own settings.
-- **Delete in Library also covers exercise takes and Speak it, then sing it,** which have no Delete where they're kept today. Keep or drop.
-- **Delete asks first, then also offers Undo for a few seconds.** Keep, or the question only.
-- **Library's folders show how many each holds,** and Library shows the total. Keep or drop.
-- **Speak it, then sing it's recordings show their date from today on.** Older ones were kept without one, so they show just the song. Keep.
-- **Practise a line has no folder,** as it keeps no recordings, only scores.
-- **Library's lists put a take's ⋯ beside it, and Sing over on the line under it,** so the name, date and length keep the width on a phone. Keep or drop.
+**What works now**
+- Nothing has changed in the database yet.
+- A check now proves each hole, using the three test accounts only.
 
-## Held
+**What was measured** (before the fix; 10 of 11 checks fail, which proves the holes are open)
+- **Linking without a yes.** The outsider test account made itself a coach and linked to the test singer without the singer's yes. It then saw the singer's profile and results. Adding a link directly was also let in.
+- **Lookup by the editable email.** The singer changed the email on their profile to a made-up one. A coach's lookup by that made-up email then found the singer.
+- **Changing other people's parts of shared rows.** Each of these was accepted:
+  - a message's recipient changed its text and its sender;
+  - a singer changed an assignment's title and coach;
+  - a coach changed a request's note and singer;
+  - a coach moved a link to another singer.
+- **Signed out.** A signed-out visitor could ask who is linked, and could read the results, takes, messages, links, assignments, requests and exercises tables. Those tables answered without error; their rules may still return no rows. *Not proven* whether any rows came back.
 
-- **Removing the 838 old test results.** Before deleting, I recorded how many there were, by exercise and by month (all on the test singer's account, rp-test; nothing on any other account):
+**The fix (written, held)**
+- A coach can only send a request; the singer says yes in the app.
+- The old app's "Add a student by email" now explains instead. It is frozen, so it can't say "request sent".
+- Lookups use the account's sign-in email.
+- Each person may change only their own columns:
+  - read-receipts on messages;
+  - "done" on assignments;
+  - their own profile fields;
+  - a coach's level notes.
+- Signed-out visitors get nothing.
 
-  | Exercise | Oct | Nov | Dec (to 1 Dec) | All |
-  |---|---|---|---|---|
-  | Mum | 5 | 179 | 13 | 197 |
-  | "Ah" tension check | 0 | 101 | 7 | 108 |
-  | Vibrato | 0 | 67 | 21 | 88 |
-  | Match the note | 0 | 73 | 5 | 78 |
-  | Posture check | 0 | 44 | 3 | 47 |
-  | Breath pulses | 0 | 35 | 2 | 37 |
-  | Sing the interval | 0 | 31 | 2 | 33 |
-  | Farinelli breath | 0 | 30 | 2 | 32 |
-  | Range check | 0 | 29 | 2 | 31 |
-  | Match the tone | 0 | 24 | 2 | 26 |
-  | Straw phonation | 8 | 16 | 1 | 25 |
-  | Practise a line | 0 | 0 | 21 | 21 |
-  | Cheek puffs | 0 | 16 | 1 | 17 |
-  | Vocal Function Exercises | 0 | 16 | 1 | 17 |
-  | Chew and hum | 0 | 15 | 1 | 16 |
-  | Hold the note | 0 | 15 | 1 | 16 |
-  | Neck and shoulder release | 0 | 15 | 1 | 16 |
-  | Sirens | 0 | 15 | 1 | 16 |
-  | Find your resting note | 0 | 10 | 1 | 11 |
-  | Steady hiss | 0 | 6 | 0 | 6 |
-  | **All** | **13** | **737** | **88** | **838** |
+**Not done:** the check of the old app's coach screens for a properly linked test coach and singer. It only matters once the fix is in.
 
-  The database then asked for your yes before the delete, twice, and no answer came, so they're still there. **Your decision: yes to removing them**, answered when the question appears.
-- **Checks that save a result removing it afterwards.** Results can't be deleted by anyone, which is right for real accounts. So I wrote the smallest change: a database function that lets only the two test accounts remove their own results from the last six hours. It can't reach any other account, or the old 838. Its script is in the repo. The database asked for your yes for this too, and no answer came, so it isn't added. While it's held, I didn't run the few checks that save results online (Train's online checks and Practise a line's sung steps). That code is unchanged since they passed on 1 Dec. **Your decision: yes to adding it.** Then every check removes its results, and the 4 left today can go with the old 838.
-- **The Compressor.** See above.
+**Leaked-password protection:** your plan (Pro) allows it. In the Supabase dashboard, go to Authentication, then Sign In / Providers, then Email, then turn on "Prevent use of leaked passwords".
 
-## Not tried on a real phone
+**Decisions**
+- The old app's "Add a student by email" will show an error after the fix. Keep that, or hide the button? Hiding it would mean editing the frozen file.
 
-Everything above was run in Chrome made to behave like an Android phone, with a real recorded voice, not on your Samsung. In particular:
-- how the effects sound in your own wired headphones while you sing;
-- whether your phone's own delay, added to the app's 2.9 thousandths of a second, feels right with the effects on;
-- how Library feels to find your way around.
+**Draft words**
+- "Students now join you themselves: give them your pairing code, or ask them to send you a request."
+- "Request sent. If that email has an account, they will see it in the app. Nothing is shared until they say yes."
 
-## Mistakes of mine
+**Where to accept an invite** in the new app: there is no screen for it yet (the Coach tab is empty). Proposal: a "Coach requests" card on Home. Keep or drop.
 
-- **A fault in putting takes online, found by today's checks and fixed.** If the page was opened again during the moment a take was going online, its row on your account could be written again. One test take ended up with up to four copies. A copy is only ever yours, and the app shows each take once, so nothing you see was wrong. It's now written once. I haven't looked at whether your own account has copies, as I mustn't read it.
-- **I wrote "Compressor held" into the code before measuring it.** The measurement then confirmed it (6 thousandths of a second), but the order was wrong.
-- **My first three ways of measuring the EQ were too blunt.**
-  - The first missed most of the change.
-  - The second judged the lows by a band where the test voice has no sound, only the recording's hiss.
-  - The third took the first recording of each run before the page had settled.
+---
 
-  The fourth matches the old app's settings to within half a dB.
-- **Checks of mine with faults of their own, fixed:**
-  - a rounding error in the computer's arithmetic (0.14 − 0.12 came out just over 0.02);
-  - a check that closed the Sound panel by tapping it when it was already open;
-  - Library test takes I made from different parts of a song, which can't be compared;
-  - a line still saying "up to 200%".
-- **Moving lines broke the place 9 older broken builds and 1 core one look for.** I updated them, and all now apply.
-- **My effects change made three checks fail for the wrong reason.** Hear yourself is now unplugged and plugged in again to switch between the effects and the straight way. The checks' probe counted any unplugging as "off for good". The sound itself was right all along, as the loudness measures show. I fixed the probe, and all three pass.
-- **Two checks that only failed when the computer was busy, now fixed:** one ticked a coach before the coach list had arrived, and one gave Practise a line 10 seconds to read the singer's line, where everything else gives it 2 minutes.
-- **A layout fault the checks missed, found in the report's pictures.** In a Free sing row in Library, "Sing over" sat beside the take and squeezed its name and date into a thin column. It now sits under the take.
-- **Checks of mine that couldn't catch what they were for, found by breaking the app on purpose, now fixed:**
-  - the tone check allowed 3 dB either way, so "Like a phone" with its two cuts swapped got through; it now allows 1 dB, as its measure agrees to half a dB;
-  - the check that effects don't slow the note reading skipped itself when run alone;
-  - the "written twice" check only caught the fault if the page happened to be reopened at the wrong moment; it now sets that moment up itself;
-  - one broken build of mine ("the note read late") didn't break anything at first, so it proved nothing until I remade it.
-- **4 test results left on the test account today, despite my plan.**
-  - I ran a Practise a line check, "line-off", believing from its name that it was Practise a line without the mic. It's a singer singing seven seconds off time, so it saved one result.
-  - One Train broken build (Vibrato's last time) wasn't marked as signing in, but its check signs in and saves results. My filter went by the mark, not by what the check does, so it saved three.
+## Part 2. Bots
 
-  Both filters are fixed. The 4 results are on the test account only.
-- **Part 4: I tried to have the checks call the clean-up function while your yes was outstanding.** The permission check refused it, rightly, as it would have got around the hold. I removed it.
+**What works now**
+- **A per-person daily limit on song splits,** as a setting left off. Robert sets it on Modal; 0 means no limit, which is how it ships.
+- When a limit is set and reached, Learn a song will say "You've split today's songs. Try again tomorrow." instead of "busy".
+- The separator counts songs per person per day and for everyone. Its 10-minute sweep flags a spike over a second setting, also off.
 
-## Your taps
+**What was measured**
+- **Email confirmation is off today.** The newest test account was confirmed 0.05 seconds after it was made, with no email sent.
+- **Your plan is Pro.**
+- **Separator checks:**
+  - the separator's own checks pass (31 here);
+  - all 21 broken rules were caught, including the 3 new ones;
+  - the worker checks can't run on this machine because a library is missing. They fail the same way without today's change. *Not proven* either way.
 
-Add these to the end of your list (it ends at 20). Wired headphones on, as always. First, close Chrome fully, so you get today's version.
+**Blocked: each needs a step only you can take**
+1. **Email confirmation before the account works.**
+   - Supabase's built-in email sends only to your own team's addresses.
+   - So switching it on now would block every real sign-up.
+   - It first needs an email-sending account (your own).
+   - Then: Authentication, then Emails, then SMTP Settings; then Authentication, then Sign In / Providers, then Email, then "Confirm email".
+   - The new sign-up already says "Open the link in your email to finish." when confirmation is on.
+2. **Rate limits for sign-up and sign-in:** Authentication, then Rate Limits.
+   - Today's defaults (Supabase docs): sign-in 1,800 an hour per address, in bursts of 30; one sign-up confirmation a minute; verification 360 an hour.
+   - Proposal: sign-in down to 60 an hour per address.
+3. **A bot check at sign-up** needs an hCaptcha or Cloudflare Turnstile account (free tiers exist; the account is yours).
+   - Then: Authentication, then Bot and Abuse Protection, then "Enable CAPTCHA protection".
+   - Paste the secret key there, and give me the site key for the app.
 
-21. Sing, Free sing. Tap Sound. Turn Hear yourself on. Under Reverb, tap Big hall.
-22. Tap Start and sing a long note, then stop singing: listen for the room. Under Echo, tap Bouncy and sing again. Tap Stop.
-23. Under EQ, tap Like a phone and sing a little. Then tap As it is, Off and Small room to put them back.
-24. Learn a song, one of your songs. Voice and Music now show 50% where they used to show 100%. Tap Start: it should sound exactly as loud as yesterday.
-25. Library tab, Your takes. Open each folder.
-26. In Learn a song, tap a take to hear it over the song, then tap it again to stop.
-27. Tap ⋯ on a take, then Delete, then "Keep it". It should still be there.
+**Proposed daily limit: 10 songs per person per day.**
+- One song costs $0.018 to $0.032 on the A10 (the separator's own measurements, 4 Oct).
+- At 10 a day, one account's worst case is about $0.32 a day, or about $10 a month if it hit the limit every day.
+- A person learning songs rarely splits more than a few a day.
+
+**Spike alerts (proposal; not built):**
+- **Built:** the sweep already writes a "spike" line in Modal's log.
+- **The free way to tell you:** a daily scheduled GitHub job reads the sign-up and split counts and opens a GitHub issue when they jump. GitHub emails you about it.
+- **What it needs:**
+  - a read-only key you add to GitHub's secrets;
+  - one small database function (which would be held like the others).
+
+**Not deployed:** the separator change is in the code but not sent to Modal. Live splitting is unchanged.
+
+**Draft words**
+- "You've split today's songs. Try again tomorrow."
+
+---
+
+## Part 3. Test data: DONE (the clean-up function is held)
+
+**What was done**
+- **Counted** (by exercise and month): 842 results on the test singer, the same as 2 Dec. The test coach and outsider had none. The table is in REPORTS/2026-12-03-build/test-results-count.md.
+- **Dry run:** predicted 842, rolled back, then read back 842.
+- **Real delete:** deleted 842, read back 0 on all three test accounts.
+- **Checks wired:** the two checks that save results now call the clean-up at the end. Until its function is in, they print plainly that this run's results stay.
+
+---
+
+## Part 4. Sign-up and set-up in the new app
+
+**What works now**
+- **Account has "Make an account".** It asks for name, username, email, phone and password. Each box is checked where it is typed.
+- **Then Welcome, in this order:**
+  1. "Find my range" (the range test).
+  2. "How much singing have you done?" with three choices, each with a plain line. This saves to the same place the old app keeps experience.
+  3. "Go to Train".
+- **Home shows the next step:**
+  - "Finish setting up" until those are done;
+  - after the first exercise, a "A few questions" card, once, with "Not now".
+- **"Your set-up" in Profile.** Every question can be skipped there and changed later:
+  - goals: the old app's 9, pick any;
+  - voice type: suggested from your range, changeable;
+  - birthday;
+  - how often;
+  - two reminder times;
+  - when;
+  - where.
+- **Walkthrough:** a ring shows the next box to fill. "Tips: on/off" in Profile.
+- **The song library belongs to whoever is signed in.**
+  - A song added while signed in is theirs alone on that phone.
+  - Songs added before today have no owner, so they still show for anyone, and nothing was moved.
+
+**What was measured**
+- Browser check: 22 pass. The sign-in service was cut off and the cut proved first.
+- 6 of 6 broken builds caught.
+- Unit checks for the choices, the order, the voice suggestion and the walkthrough.
+
+**Not tried on a real phone:** all of it.
+
+**Not built**
+- **Google sign-in** needs a Google Cloud OAuth client (yours).
+- **Apple sign-in** needs an Apple Developer account ($99 a year).
+- **A unique username** needs a database rule (held).
+- **The phone number isn't verified,** because a text service costs money.
+- **Reminders aren't sent** (see Part 10). The screen says so.
+
+**Song files online, the cost**
+- All of Me (4:30) is 5.8 MB as picked, plus 21.6 MB for its voice and music, plus 2.4 MB for the first 30 seconds: about 30 MB a song.
+- 20 songs a person is about 0.6 GB.
+- Pro includes 100 GB, then $0.021 per GB a month (Supabase docs): about $0.013 a person a month beyond that.
+- Downloading them again to a new phone uses about 0.6 GB of the 250 GB included, then $0.09 per GB.
+
+**Copyright (flag)**
+- Storing people's song files online means we host copies of commercial recordings.
+- Even private to them, that needs a takedown process and terms. Ask a lawyer before doing it.
+- Files stay on the phone, as now.
+
+**Decisions**
+- Voice-type ranges are textbook ones (Bass E2 to E4 up to Soprano C4 to C6). Keep or change.
+
+**Draft words**
+- Welcome, First, find your range. About a minute., Find my range, How much singing have you done?, Beginner, You're new to singing, or only sing on your own., Some experience, You sing a lot, or you've had a few lessons., Experienced, You've trained, and you keep at it., You're set. Try your first exercise., Go to Train, Couldn't save that to your account. Try again.
+- New here?, Make an account, I have an account, Your name, Username, Phone, Password (8 or more characters), Making your account…, Open the link in your email to finish., That email has an account. Sign in., Couldn't make the account. Check each box., Type your name., 3 to 24 letters, numbers, dots or underscores., Type a whole email address., Type your phone number., Use 8 or more characters.
+- Your set-up, Skip, What do you want to work on?, Your voice type, Your range suggests {voice}., suggested, Birthday, How often will you practise?, Every day, Most days, A few times a week, Once a week, Reminder times, First reminder, Second reminder, Reminders aren't sent yet., When will you practise?, After work, Where will you practise?, In the car, Done, Saved., Saved on this phone., A few questions, Your goals and practice times. Skip any., Answer them, Not now, Finish setting up, Tips: on, Tips: off.
+
+**Taps you can do**
+- Profile, then Account, then "Make an account" (use a spare email of yours).
+- Then the range test, then pick a level, then Go to Train.
+- Do one exercise, then Home, then "Answer them".
+
+---
+
+## Part 5. Account
+
+**What works now**
+- **Download in Library.** Each take's menu (the … button) has "Download". It saves the recording exactly as kept, byte for byte, named by its name and the day.
+- **Delete my account.** It is in Account, away from Sign out. The screen:
+  - lists what goes (account and profile, recordings online with the count, results with the count, coaches/students/messages, songs and settings on this phone);
+  - offers "Download my takes" first;
+  - asks "Delete everything? This can't be undone." with "Keep my account" and "Yes, delete it".
+- **The delete order:** the server counts what goes, then the recordings go, then the account (every row with it), then this phone's copies.
+- **Held:** while the server function is held, the screen says "Deleting accounts isn't switched on yet." and the button can't be tapped. I checked this signed in as the test outsider.
+
+**What was measured**
+- 11 checks pass, the online part as the test outsider.
+- 6 of 6 broken builds caught, counting the 2 for Team.
+
+**Held:** the dry run on the test outsider (the database asked for a yes).
+
+**Not tried on a real phone:** downloads on iPhone. Safari may open the file rather than save it.
+
+**Draft words**
+- Delete my account, This deletes, for good:, Your account and profile, Your {n} recordings saved online, Your {n} exercise results, Your coaches, students and messages, Your songs and settings on this phone, Want your takes? Download them first., Download my takes, Delete everything? This can't be undone., Keep my account, Yes, delete it, Deleting…, Your account is deleted., Deleting accounts isn't switched on yet., Can't reach your account. Try again soon., Some recordings didn't delete. Try again.
+- Download, Couldn't download that take. Try again.
+
+**Taps you can do:** Library, then Your takes, then a folder, then …, then Download.
+
+---
+
+## Part 6. Takes and exercises
+
+**What works now**
+1. **Exercise take drafts.**
+   - An exercise take not saved stays on the phone.
+   - Next time the exercise opens: "Your last take here wasn't saved." with Save take or "Throw it away".
+   - **A crash mid-take is not protected.** The take exists only inside the sound engine until the singing stops. Keeping it while singing would mean a second reader on the live mic and writing to the phone while singing. That touches the sound set-up and can't be proved safe for timing without a real phone.
+2. **Effects on any take.**
+   - Song and exercise takes have "Hear with effects" in Library's menu. Free sing's were already heard through them.
+   - The take is never changed.
+   - A song's take is heard alone in this mode: the engine's effects would otherwise go on the music too.
+3. **Every result records the exercise's version.**
+   - It is an 8-character fingerprint of the exercise as listed (its notes, levels and scoring; not its words), so any change makes a new version by itself.
+   - Practise a line carries "line-1".
+   - It sits in the results' existing details box, so no database change was needed.
+4. **Wireless headphones.** When the phone names Bluetooth headphones, a note shows on exercises, Free sing and Sound check: "Wireless headphones add delay. Wired ones are better." How the mic is picked is unchanged. It is **not on Learn a song**, which stays as it is.
+5. **Blocked or cut-off mic.**
+   - The app already notices when another app takes the mic (the mic muted or ended).
+   - The words now say how to fix it:
+     - blocked: "Mic blocked. Allow it in Chrome's site settings." (was "No microphone. The song still plays.");
+     - taken: "Another app has the mic. Close it. Tap Start to try again.";
+     - failed: "The mic didn't start. Reload the app."
+   - **These lines are shared with Learn a song,** so its mic line changed too. Keep or drop.
+
+**What was measured**
+- Exercise check, the 7 new checks: draft kept, saved, thrown away, version on the result, effects on an exercise take, wireless note shown only when named, no page errors. All pass.
+- 6 of 6 broken builds caught.
+
+**Not tried on a real phone:** the wireless note with real Bluetooth headphones (the check fakes the phone's device list).
+
+**Draft words**
+- Your last take here wasn't saved., Throw it away, Take saved., Take thrown away., Hear with effects, Wireless headphones add delay. Wired ones are better., Mic blocked. Allow it in Chrome's site settings., Another app has the mic. Close it., The mic didn't start. Reload the app.
+
+**Taps you can do**
+- Sing an exercise, close it without saving, then open it again.
+- Library, then Exercises, then …, then Hear with effects.
+
+---
+
+## Part 7. Streak
+
+**What works now**
+- Home shows "N days of practice" and "Missed a day? That counts as rest."
+- Days count from this phone's exercise results and kept takes, using the phone's own days. Today never counts as missed while it is still today.
+- One missed day keeps the streak. Two in a row end it quietly: the next practice is day 1, and nothing says it was lost.
+- No minutes, no badges. Nothing shows at 0.
+
+**What was measured**
+- 6 unit checks and 3 browser checks.
+- 3 of 3 broken builds caught: a rest day ending it, two missed not ending it, a zero showing.
+
+**Decision**
+- It counts this phone only. A second phone has its own.
+- Counting from the account instead needs reading results online. Keep or change.
+
+**Draft words**
+- 1 day of practice, {n} days of practice, Missed a day? That counts as rest.
+
+---
+
+## Part 8. Practise a part of a song (new screen; Learn a song unchanged)
+
+**Where:** Sing, then "Practise a part", then a split song.
+
+**What works now**
+1. **Loop a part.**
+   - The first part is Learn a song's "Repeat this part" (ten seconds).
+   - Start and End sliders, in half seconds.
+   - "Start here" and "End here" while the whole song plays.
+   - A bar under the note map shows the part and where you are.
+   - Loops until Stop.
+2. **Slower without the pitch changing:** 100, 90, 80, 70, 60 or 50%. The part is made at that speed on the phone, then played normally.
+3. **Change key:** up to 6 half steps up or down, shown as "2 up", "Original key" and so on. The note map moves with it.
+4. **Your lyrics.**
+   - Type or paste them in "Your lyrics". They are saved as typed, marked as yours, and say "Lyrics typed by you."
+   - Nothing is fetched from the internet (checked).
+   - They show on the same screen while it plays, but not line by line in time with the song: the app doesn't know where each line falls.
+5. **"Sing the whole song":** start to finish, at its own speed and key.
+
+**Reused from Learn a song:** the split voice and music and their level, the Voice and Music sliders, the note map with the singer's line, "Repeat this part" (the first part), and the player's loop (as Practise a line uses it).
+
+**What was measured** (on a real voice: the separator's voice output for one song, 12 seconds; read by a separate pitch reader)
+
+| Speed and key | Pitch moved (wanted) | Length |
+|---|---|---|
+| 75%, same key | +1 cent (0) | exact |
+| 50%, same key | −2 cents (0) | exact |
+| Same speed, 2 up | +196 cents (+200) | same |
+| Same speed, 3 down | −299 cents (−300) | same |
+| 80%, 4 up | +401 cents (+400) | exact |
+
+- Buzz from the joins: under 2% of readings.
+- Time to make 12 s of one part on this machine: 0.4 to 1.1 s. A part is two files (voice and music).
+- **My first try buzzed.** It used 40 ms windows and a 10 ms search. The measuring caught it, and 100 ms windows with a 15 ms search fixed it.
+- **Browser check:** 9 pass:
+  - the door;
+  - the first part;
+  - the loop, checked at 30 to 40 s;
+  - half speed makes a 20 s part played at normal rate;
+  - 2 up keeps 10 s;
+  - the whole song runs start to finish with no loop;
+  - lyrics are kept and marked as yours;
+  - no outside fetch.
+- 7 of 7 broken builds caught, 3 of them on the real voice.
+
+**Limits**
+- A slowed or re-keyed part plays in mono.
+- There is no mic on this screen: nothing is recorded or scored.
+
+**Not tried on a real phone:** how long making a part takes there.
+
+**Decisions**
+- Lyrics timed to the song would need you to tap each line as it comes, once. Keep it as it is or add that.
+- Key and speed for the whole song: today they apply to the part only.
+
+**Draft words**
+- Practise a part, Loop one part, slower or in your key., Split a song in Learn a song first., Split this song in Learn a song first., The part: {from} to {to}, Start, End, Start here, End here, Speed, {n}%, Key, Original key, {n} up, {n} down, Key up, Key down, Play the part, Stop, Sing the whole song, Getting the part ready… {n}%, Couldn't get the part ready. Try again., Your lyrics, Type or paste the words, Lyrics typed by you.
+
+**Taps you can do:** Sing, then Practise a part, then a song. Pick 70%, then Play the part. Then 2 up, then Play.
+
+---
+
+## Part 9. Roles: written, HELD
+
+**The server side** (web/scripts/db/2026-12-03-roles.sql)
+- **Roles:**
+  - owner (your account);
+  - content designer;
+  - admin.
+- **Admin powers,** each switched on by the owner one by one:
+  - help users: look up one person's profile basics;
+  - remove users: stop them signing in, data kept; can let them back in;
+  - close accounts: delete;
+  - bring on or let go a helper. A new helper starts with no powers.
+- **Every admin action is logged:** who, when, what, to whom.
+- **Prices and getting paid can never be powers.** Any other power name is refused.
+- **The owner can't be stopped, closed or removed.**
+- **Nobody reads the role tables directly,** only through functions that check who is asking.
+
+**The app**
+- Profile shows "Team" only when the server says owner or admin.
+- The owner sees the team, a switch per power, and the log.
+- An admin sees only the tools for powers that are on.
+- "Close their account" asks first.
+
+**What was measured**
+- With no role (signed out, and signed in as the test outsider): no Team entry, and the screen offers nothing.
+- 2 of 2 broken builds caught.
+- Not tried with real roles (held).
+
+**Decisions:** these readings are mine; tell me if any are wrong.
+- "remove users" means stop signing in;
+- "close accounts" means delete;
+- "help users" means look up profile basics;
+- a "helper" is an admin.
+
+**Draft words**
+- Team, Nothing here for your account., Owner, Content designer, Admin, Help users, Remove users, Close accounts, Bring on or let go a helper, Let go, Their account's email, Bring on as a helper, Make content designer, Look up to help, Stop them signing in, Close their account, Delete their account? This can't be undone., Keep it, Yes, close it, Done. It is in the log., Looked up. It is in the log., Can't reach the server. Try again soon., Log, No name.
+
+---
+
+## Part 10. Reminders: researched; possible and free; not built (blocked)
+
+**What I found**
+- **Android Chrome:** reminders at chosen times need web push. A scheduled server job sends them, and the app's service worker shows them.
+  - Free here: Supabase Pro includes scheduled jobs and 2 million server-function calls a month, and the signing keys cost nothing.
+- **iPhone:** web push works only once the app is added to the Home Screen, on iOS 16.4 or later. Not in a Safari tab.
+- **Without a server:**
+  - Chrome's "Notification Triggers" (scheduled reminders with no server) shows only past trials. *Not proven* it ships today.
+  - Background sync runs when the phone decides, not at chosen times.
+
+**Why it isn't built**
+- It needs a database table for each phone's push address (held).
+- It needs a deployed server function with a secret key: a change to a live service.
+- At most once a day at the singer's chosen time fits this design.
+
+**Sources**
+- [WebKit: Web Push for Web Apps on iOS and iPadOS](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados)
+- [Chrome: Notification Triggers API](https://developer.chrome.com/docs/web-platform/notification-triggers)
+- [Supabase: Scheduling Edge Functions](https://supabase.com/docs/guides/functions/schedule-functions)
+
+---
+
+## Other bugs noticed (not fixed)
+
+1. **On a shared phone, one person's results count toward the other's streak.** The phone's kept results (and so the streak) aren't per person.
+2. **Take drafts aren't per person either.** Another account on the same phone would see a draft.
+3. **A hidden trap for new screens.** The song-parts helper hands back a new object on every screen update. It made my first Practise a part timer never fire (fixed there); any screen that waits on it would hit the same.
+4. **The old app's "Add a student by email"** will show an error once the security fix is in (it is frozen).
+5. **A leftover message between test accounts** (its sender was changed while proving the hole) can't be removed until the security script runs. The script removes it.
+6. **The separator's worker checks can't run on this machine** (a missing library). This is old; not new today.
+7. **The checks folder isn't linted.** The linter covers only the app's own code. An unused lint note remains in the exercise screen.
+
+## Mistakes (logged)
+
+- **Mine: a check that wasn't offline.**
+  - The new sign-up check assumed its browser was offline. It wasn't, and it made one real account, `nobody@example.invalid`, at 19:14 UTC.
+  - I found it because the screen said "That email has an account" on a rerun.
+  - Deleted: dry run 1, deleted 1, read back 0.
+  - The check now cuts off the sign-in service itself and proves the cut first. Since 19:00 there are 0 accounts from checks.
+  - Rule: a check that must not touch a live service blocks it and proves the block.
+- **Mine: four checks that could never fail.** They treated a timed-out wait as a pass. The broken-build run caught it, and I fixed them.
+- **Mine: a measure biased by filtering only one side.** My first pitch measure for Practise a part filtered the after-readings and not the before-readings. I caught it before trusting it.
+
+## All checks
+
+CHECKS_TABLE
