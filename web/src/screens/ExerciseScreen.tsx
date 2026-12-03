@@ -1108,15 +1108,6 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
       <div className="tags" id="ex-tags">
         <span className="tag" data-colour={cat.colour}>{copy.cats[e.category]}</span>
       </div>
-      {view === 'preview' && draft && (
-        <div className="card" id="ex-draft">
-          <p className="line">{copy.train.draftWaiting}</p>
-          <button type="button" className="btn" id="ex-draft-save" onClick={saveDraft}>{copy.train.saveTake}</button>
-          <div className="gap" />
-          <button type="button" className="btn btn-quiet" id="ex-draft-throw" onClick={throwDraft}>{copy.train.draftThrow}</button>
-        </div>
-      )}
-      {view === 'preview' && draftSaid && <p className="hint" id="ex-draft-said" role="status">{draftSaid}</p>}
 
       {sheet && view === 'preview' && (
         <SoundSheet {...sheetRows}
@@ -1247,6 +1238,16 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
             data-parts={inParts ? JSON.stringify(parts.map((p) => (p.kind === 'slide' ? null : p.m))) : undefined}>
             {copy.train.start}
           </button>
+          {/* a take left unsaved (3 Dec): under Start, so its late arrival never moves Start under a finger */}
+          {draft && (
+            <div className="card" id="ex-draft">
+              <p className="line">{copy.train.draftWaiting}</p>
+              <button type="button" className="btn" id="ex-draft-save" onClick={saveDraft}>{copy.train.saveTake}</button>
+              <div className="gap" />
+              <button type="button" className="btn btn-quiet" id="ex-draft-throw" onClick={throwDraft}>{copy.train.draftThrow}</button>
+            </div>
+          )}
+          {draftSaid && <p className="hint" id="ex-draft-said" role="status">{draftSaid}</p>}
           {!!takes?.length && (
             <button type="button" className="btn btn-quiet btn-link" id="ex-takes" onClick={() => navigate(exTakesRoute(e.id), 'screen')}>
               {copy.train.yourTakes}
