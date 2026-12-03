@@ -748,3 +748,13 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .btn-danger { color: var(--problem); border-color: currentColor; }
 .del-list { margin: 0 0 16px; padding-left: 1.2em; line-height: 1.6; }
 .streak-n { font-size: 1.4rem; font-weight: 800; margin: 0 0 4px; }
+/* Practise a part (3 Dec): the part marked by time under the note map */
+.part-bar { position: relative; height: 14px; margin: 8px 0 4px; border-radius: 7px; background: var(--track); }
+.part-span { position: absolute; top: 0; bottom: 0; border-radius: 7px; background: var(--accent); }
+.part-now { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--now); }
+.part-marks { display: flex; gap: 10px; margin: 8px 0; }
+.choices-row { flex-direction: row; flex-wrap: wrap; }
+.choices-row .choice { min-width: 64px; text-align: center; }
+.part-key { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.part-key span { min-width: 8rem; text-align: center; font-weight: 700; }
+.part-lyrics textarea { min-height: 8rem; resize: vertical; }

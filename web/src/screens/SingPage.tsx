@@ -1,5 +1,5 @@
 /* Goal: pick how to sing today. */
-import { AudioLines, ListMusic, Music } from 'lucide-react';
+import { AudioLines, ListMusic, Music, Repeat } from 'lucide-react';
 import { copy } from '../core/copy';
 import { navigate } from '../shell/router';
 
@@ -25,6 +25,12 @@ export function SingPage() {
           <AudioLines size={30} strokeWidth={2} aria-hidden="true" />
           <strong>{copy.sing.freeSing}</strong>
           <span className="chip">{copy.sing.freeSingLine}</span>
+        </button>
+        {/* Practise a part of a song (Robert, 3 Dec): its own door; Learn a song is unchanged */}
+        <button type="button" className="door" data-kind="songs" id="door-part" onClick={() => navigate('/sing/part', 'screen')}>
+          <Repeat size={30} strokeWidth={2} aria-hidden="true" />
+          <strong>{copy.part.title}</strong>
+          <span className="chip">{copy.part.door}</span>
         </button>
         {SOON.map(({ name, Icon, kind }) => (
           <div key={name} className="door" data-kind={kind} aria-disabled="true">

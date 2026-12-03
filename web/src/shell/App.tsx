@@ -25,8 +25,9 @@ import { Welcome } from '../screens/Welcome';
 import { SetUpScreen } from '../screens/SetUpScreen';
 import { HomePage } from '../screens/HomePage';
 import { DeleteAccount } from '../screens/DeleteAccount';
+import { PartSongs, PractisePart } from '../screens/PractisePart';
 import { ConductorContext } from './conductor-context';
-import { CAT_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
+import { CAT_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
 
 /* The one screen registry (RULEBOOK 4, Screens). */
 const SCREENS: Record<string, () => ReactNode> = {
@@ -48,6 +49,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/profile/welcome': () => <Welcome />,
   '/profile/setup': () => <SetUpScreen />,
   '/profile/account/delete': () => <DeleteAccount />,
+  '/sing/part': () => <PartSongs />,
 };
 
 function screenFor(route: Route): ReactNode {
@@ -65,6 +67,8 @@ function screenFor(route: Route): ReactNode {
   if (takes) return <ExerciseTakes id={takes[1]} />;
   const kind = KIND_ROUTE.exec(route);
   if (kind) return <KindTakes kind={kind[1] as Kind} />;
+  const partOf = PART_ROUTE.exec(route);
+  if (partOf) return <PractisePart id={partOf[1]} />;
   const cat = CAT_ROUTE.exec(route);
   if (cat) return <TrainCategory id={cat[1]} />;
   const step = ROUTINE_ROUTE.exec(route);

@@ -1017,6 +1017,21 @@ const MUTATIONS = [
     from: '    } else if (++missed >= 2) {', to: '    } else if (++missed >= 3) {', checks: ['streak-ends-quietly'] },
   { test: 'setup', what: 'no streak shows a zero', file: 'src/ui/Streak.tsx',
     from: '  if (n < 1) return null;', to: '  if (n < 0) return null;', checks: ['streak-none'] },
+  /* 3 Dec, Part 8: Practise a part (tests/part.test.mjs; the sound itself, tests/part-sound.test.mjs on a real voice) */
+  { test: 'part-sound', what: 'slowed by playing slower (the pitch drops)', file: 'src/core/stretch.ts',
+    from: '  if (Math.abs(tempo - 1) < 1e-6) return x.slice();', to: '  if (tempo > 0) return resample(x, tempo);', checks: ['slow-keeps-pitch'] },
+  { test: 'part-sound', what: 'the key is not changed', file: 'src/core/stretch.ts',
+    from: '  const f = ratioOf(semitones);', to: '  const f = ratioOf(semitones * 0);', checks: ['key-up-2'] },
+  { test: 'part-sound', what: 'the joins buzz (windows too short)', file: 'src/core/stretch.ts',
+    from: '  const N = 2 * Math.round(0.05 * rate);', to: '  const N = 2 * Math.round(0.006 * rate);', checks: ['half-speed-keeps-pitch'] },
+  { test: 'part', what: 'the part does not loop', file: 'src/screens/PractisePart.tsx',
+    from: 'from: shown.start, gains, loop: shown,', to: 'from: shown.start, gains,', checks: ['part-loop'] },
+  { test: 'part', what: 'the speed is not used', file: 'src/data/part-audio.ts',
+    from: '    const y = practisePart(cut(b, start, end), b.sampleRate, speed, semitones);', to: '    const y = practisePart(cut(b, start, end), b.sampleRate, 1 || speed, semitones);', checks: ['part-slow'] },
+  { test: 'part', what: 'the whole song loops the part', file: 'src/screens/PractisePart.tsx',
+    from: "urls: parts.urls, from: 0, gains: [gainOf(voice), gainOf(music)], level: parts.level,", to: "urls: parts.urls, from: 0, gains: [gainOf(voice), gainOf(music)], loop: shown, level: parts.level,", checks: ['part-whole'] },
+  { test: 'part', what: 'the lyrics are not kept', file: 'src/screens/PractisePart.tsx',
+    from: '                keepLyrics(props.id, e.target.value);', to: '                void keepLyrics;', checks: ['part-lyrics'] },
 ];
 
 function edit(dir, { file, from, to }) {
@@ -1058,7 +1073,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', 'part-sound': 'tests/part-sound.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',
