@@ -1,4 +1,4 @@
-/* Goal: see the next thing to do: finish setting up, or answer a few questions. */
+/* Goal: see the next thing to do, and how many days you have practised. */
 import { useEffect, useState } from 'react';
 import { copy } from '../core/copy';
 import { askTheRest, welcomeStep, type SetUp } from '../core/setup';
@@ -7,6 +7,7 @@ import { keptResults } from '../data/results';
 import { keptSetUp, loadExperience, loadSetUp, saveSetUp } from '../data/setup';
 import { useUser } from '../shell/hooks';
 import { navigate } from '../shell/router';
+import { Streak } from '../ui/Streak';
 
 /* Home (3 Dec): the next step on top. After sign-up, the welcome steps
    until they are done; after the first exercise, the rest of the set-up,
@@ -53,6 +54,7 @@ export function HomePage() {
             }}>{copy.setup.askLater}</button>
           </div>
         )}
+        <Streak />
       </div>
     </>
   );

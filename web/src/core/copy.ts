@@ -30,6 +30,12 @@ export const copy = {
     tipsOn: 'Tips: on',
     tipsOff: 'Tips: off',
   },
+  // draft words (3 Dec): the streak
+  streak: {
+    one: '1 day of practice',
+    many: '{n} days of practice',
+    rest: 'Missed a day? That counts as rest.',
+  },
   // draft words (3 Dec): wireless headphones
   sound: {
     wireless: 'Wireless headphones add delay. Wired ones are better.',

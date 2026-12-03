@@ -1010,6 +1010,13 @@ const MUTATIONS = [
     from: "        {t && kind !== 'free' && (", to: "        {t && kind === 'none' && (", checks: ['lib-fx-any'] },
   { test: 'train', what: 'no note for wireless headphones', file: 'src/core/bluetooth.ts',
     from: "  return names.some((n) => !!n && WIRELESS.test(n));", to: "  return names.some((n) => !!n && WIRELESS.test(n) && n === '');", checks: ['wireless-note'] },
+  /* 3 Dec, Part 7: the streak (tests/setup.test.mjs) */
+  { test: 'setup', what: 'a rest day ends the streak', file: 'src/core/streak.ts',
+    from: '    } else if (++missed >= 2) {', to: '    } else if (++missed >= 1) {', checks: ['streak-rest-day'] },
+  { test: 'setup', what: 'two missed days do not end the streak', file: 'src/core/streak.ts',
+    from: '    } else if (++missed >= 2) {', to: '    } else if (++missed >= 3) {', checks: ['streak-ends-quietly'] },
+  { test: 'setup', what: 'no streak shows a zero', file: 'src/ui/Streak.tsx',
+    from: '  if (n < 1) return null;', to: '  if (n < 0) return null;', checks: ['streak-none'] },
 ];
 
 function edit(dir, { file, from, to }) {

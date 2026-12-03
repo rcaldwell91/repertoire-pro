@@ -747,3 +747,4 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 /* deleting things: a word and the colour, never the colour alone */
 .btn-danger { color: var(--problem); border-color: currentColor; }
 .del-list { margin: 0 0 16px; padding-left: 1.2em; line-height: 1.6; }
+.streak-n { font-size: 1.4rem; font-weight: 800; margin: 0 0 4px; }
