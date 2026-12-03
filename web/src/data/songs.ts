@@ -1,9 +1,13 @@
 import type { Problem, SongHas, SongState } from '../core/song';
+import { user } from './auth';
 import { inStore } from './db';
 
 /* Songs live on the phone (IndexedDB): the file the singer picked, and the
    voice and music once split, so reopening a song never splits it again.
-   Saved straight away (RULEBOOK 3). */
+   Saved straight away (RULEBOOK 3). The library belongs to the signed-in
+   person (Robert, 3 Dec): a song added while signed in is theirs, and only
+   they see it on this phone. Songs added before 3 Dec have no owner and
+   stay shown to whoever uses the phone; nothing is moved or re-labelled. */
 
 export interface Song {
   readonly id: string;
@@ -25,6 +29,13 @@ export interface Song {
       at -1 dBFS, measured once the first time it plays; for the whole
       song, and for its first 30 seconds (Robert, 22 Oct) */
   readonly level?: { readonly full?: number; readonly first30?: number };
+  /** the account that added it (3 Dec); none for songs added before */
+  readonly owner?: string;
+}
+
+/** the songs this person sees: their own and the ones with no owner */
+export function visibleTo<T extends { owner?: string }>(songs: readonly T[], me: string | null | undefined): T[] {
+  return songs.filter((s) => !s.owner || s.owner === me);
 }
 
 export function hasOf(s: Song): SongHas {
@@ -51,7 +62,7 @@ export function onSongs(fn: () => void): () => void {
 
 export async function listSongs(): Promise<Song[]> {
   const all = await tx<Song[]>('readonly', (s) => s.getAll() as IDBRequest<Song[]>);
-  return all.sort((a, b) => b.created - a.created);
+  return visibleTo(all, user()?.id).sort((a, b) => b.created - a.created);
 }
 
 export async function getSong(id: string): Promise<Song | undefined> {
@@ -59,7 +70,8 @@ export async function getSong(id: string): Promise<Song | undefined> {
 }
 
 export async function addSong(file: File, title: string): Promise<Song> {
-  const song: Song = { id: crypto.randomUUID(), title, created: Date.now(), fileName: file.name, file, state: 'new' };
+  const me = user()?.id;
+  const song: Song = { id: crypto.randomUUID(), title, created: Date.now(), fileName: file.name, file, state: 'new', ...(me ? { owner: me } : {}) };
   await tx('readwrite', (s) => s.put(song));
   /* ask the phone to keep it, not clear it when space runs low */
   void navigator.storage?.persist?.().catch(() => false);

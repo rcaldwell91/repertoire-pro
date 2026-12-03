@@ -1,16 +1,32 @@
-/* Goal: sign in or out of your account. */
+/* Goal: sign in, make an account, or sign out. */
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { copy, fill } from '../core/copy';
+import { signUpProblem, type SignUpProblem } from '../core/setup';
 import { sendLink, signIn, signOut } from '../data/auth';
+import { signUp } from '../data/setup';
 import { useUser } from '../shell/hooks';
-import { back } from '../shell/router';
+import { back, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 
-/* Sign in to the existing Repertoire accounts: email and password, or a
-   link by email. */
+const BAD: Record<SignUpProblem, string> = {
+  name: copy.account.badName,
+  username: copy.account.badUsername,
+  email: copy.account.badEmail,
+  phone: copy.account.badPhone,
+  password: copy.account.badPassword,
+};
+
+/* Sign in: email and password, or a link by email. Or make an account
+   (Robert, 3 Dec): name, username, email, phone and password, each checked
+   where it is typed; then the welcome steps. */
 export function Account() {
   const me = useUser();
+  const [making, setMaking] = useState(false);
+  const [name, setName] = useState('');
+  const [username, setUsername] = useState('');
+  const [phone, setPhone] = useState('');
+  const [bad, setBad] = useState<SignUpProblem | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -26,6 +42,34 @@ export function Account() {
     if (r === 'offline') setNote({ text: copy.account.offline, problem: true });
     if (r === 'ok') setPassword('');
   }
+
+  async function make(e: FormEvent) {
+    e.preventDefault();
+    const form = { name, username, email, phone, password };
+    const problem = signUpProblem(form);
+    setBad(problem);
+    setNote(null);
+    if (problem) return;
+    setBusy(true);
+    const r = await signUp(form, location.origin + location.pathname + '#/profile/welcome');
+    setBusy(false);
+    if (r === 'signed-in') {
+      setPassword('');
+      navigate('/profile/welcome', 'screen');
+    } else if (r === 'check-email') setNote({ text: copy.account.checkEmail, problem: false });
+    else if (r === 'taken') setNote({ text: copy.account.taken, problem: true });
+    else if (r === 'refused') setNote({ text: copy.account.refused, problem: true });
+    else setNote({ text: copy.account.offline, problem: true });
+  }
+
+  const field = (id: SignUpProblem, label: string, value: string, set: (v: string) => void, type: string, auto: string) => (
+    <label className="field">
+      <span>{label}</span>
+      <input className="input" id={'new-' + id} type={type} autoComplete={auto} value={value} aria-invalid={bad === id}
+        onChange={(e) => set(e.target.value)} />
+      {bad === id && <span className="line problem" id={'bad-' + id}>{BAD[id]}</span>}
+    </label>
+  );
 
   async function link() {
     if (!email.trim()) {
@@ -53,6 +97,23 @@ export function Account() {
             {copy.account.signOut}
           </button>
         </>
+      ) : making ? (
+        <form onSubmit={(e) => void make(e)} id="sign-up">
+          {field('name', copy.account.name, name, setName, 'text', 'name')}
+          {field('username', copy.account.username, username, setUsername, 'text', 'username')}
+          {field('email', copy.account.email, email, setEmail, 'email', 'email')}
+          {field('phone', copy.account.phone, phone, setPhone, 'tel', 'tel')}
+          {field('password', copy.account.newPassword, password, setPassword, 'password', 'new-password')}
+          <button type="submit" className="btn" id="make-account" disabled={busy}>
+            {busy ? copy.account.making : copy.account.makeAccount}
+          </button>
+          <p className={'line' + (note?.problem ? ' problem' : '')} role="status">{note?.text}</p>
+          <button type="button" className="btn btn-quiet" id="have-account" onClick={() => {
+            setMaking(false);
+            setNote(null);
+            setBad(null);
+          }}>{copy.account.haveAccount}</button>
+        </form>
       ) : (
         <form onSubmit={(e) => void submit(e)}>
           <label className="field">
@@ -73,6 +134,11 @@ export function Account() {
             {copy.account.sendLink}
           </button>
           <p className={'line' + (note?.problem ? ' problem' : '')} role="status">{note?.text}</p>
+          <p className="line">{copy.account.newHere}</p>
+          <button type="button" className="btn btn-quiet" id="go-make-account" onClick={() => {
+            setMaking(true);
+            setNote(null);
+          }}>{copy.account.makeAccount}</button>
         </form>
       )}
     </>

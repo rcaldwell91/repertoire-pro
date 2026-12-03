@@ -11,6 +11,8 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
 
 export interface User {
   readonly email: string;
+  /** the account's id: whose songs these are (3 Dec) */
+  readonly id: string;
 }
 
 let current: User | null = null;
@@ -18,9 +20,9 @@ let known = false;
 const listeners = new Set<(u: User | null) => void>();
 
 function set(session: Session | null): void {
-  const next = session?.user?.email ? { email: session.user.email } : null;
+  const next = session?.user?.email ? { email: session.user.email, id: session.user.id } : null;
   known = true;
-  if (next?.email === current?.email) return;
+  if (next?.id === current?.id && next?.email === current?.email) return;
   current = next;
   listeners.forEach((f) => f(current));
 }

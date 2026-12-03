@@ -1,6 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { onUser, user, type User } from '../data/auth';
-import { getSong, listSongs, onSongs, type Song } from '../data/songs';
+import { getSong, listSongs, onSongs, visibleTo, type Song } from '../data/songs';
 import { onSplit, splitPhase } from '../data/split';
 import type { SplitPhase } from '../core/song';
 import { onTheme, themeChoice, type ThemeChoice } from './theme';
@@ -27,9 +27,11 @@ export function useSongs(): Song[] | null | false {
     const load = () => void listSongs().then((s) => live && setSongs(s), () => live && setSongs(false));
     load();
     const off = onSongs(load);
+    const offUser = onUser(load);          // the library is the signed-in person's (3 Dec)
     return () => {
       live = false;
       off();
+      offUser();
     };
   }, []);
   return songs;
@@ -40,7 +42,8 @@ export function useSong(id: string): Song | null | undefined {
   const [song, setSong] = useState<Song | null | undefined>(undefined);
   useEffect(() => {
     let live = true;
-    const load = () => void getSong(id).then((s) => live && setSong(s ?? null), () => live && setSong(null));
+    /* someone else's song on this phone looks like no song (3 Dec) */
+    const load = () => void getSong(id).then((s) => live && setSong(s && visibleTo([s], user()?.id).length ? s : null), () => live && setSong(null));
     load();
     const off = onSongs(load);
     return () => {

@@ -1,0 +1,69 @@
+/* Goal: right after sign-up, find your range first, then pick your experience. */
+import { useEffect, useState } from 'react';
+import { copy } from '../core/copy';
+import { EXPERIENCE, welcomeStep, type Experience } from '../core/setup';
+import { keptRange, onRange } from '../data/range';
+import { loadExperience, saveExperience } from '../data/setup';
+import { exRoute, navigate } from '../shell/router';
+
+/* Sign-up's first two steps, in order (Robert, 3 Dec): the range test, then
+   the experience level. The next step is the biggest thing on the screen. */
+export function Welcome() {
+  const [hasRange, setHasRange] = useState(() => keptRange() !== null);
+  const [exp, setExp] = useState<Experience | null | undefined>(undefined);
+  const [note, setNote] = useState<string | null>(null);
+
+  useEffect(() => onRange(() => setHasRange(keptRange() !== null)), []);
+  useEffect(() => {
+    let live = true;
+    void loadExperience().then((v) => live && setExp(v));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const step = welcomeStep(hasRange, exp);
+
+  async function pick(v: Experience) {
+    setExp(v);
+    setNote(null);
+    if (!(await saveExperience(v))) setNote(copy.welcome.notSaved);
+  }
+
+  return (
+    <>
+      <h1>{copy.welcome.title}</h1>
+      {step === 'range' && (
+        <section id="welcome-range">
+          <p className="line">{copy.welcome.rangeLine}</p>
+          <button type="button" className="btn" id="welcome-find-range" onClick={() => navigate(exRoute('rangecheck'), 'screen')}>
+            {copy.welcome.findRange}
+          </button>
+        </section>
+      )}
+      {step === 'experience' && (
+        <section id="welcome-experience">
+          <p className="line">{copy.welcome.expLine}</p>
+          <div className="choices" role="radiogroup" aria-label={copy.welcome.expLine}>
+            {EXPERIENCE.map((e) => (
+              <button key={e.value} type="button" className="choice choice-two" role="radio" aria-checked={exp === e.value}
+                id={'exp-' + e.value} onClick={() => void pick(e.value)}>
+                <span>{e.name}</span>
+                <span className="sub">{e.line}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      {step === 'done' && (
+        <section id="welcome-done">
+          <p className="line">{copy.welcome.doneLine}</p>
+          <button type="button" className="btn" id="welcome-first" onClick={() => navigate('/train', 'screen')}>
+            {copy.welcome.firstExercise}
+          </button>
+        </section>
+      )}
+      {note && <p className="line problem" role="status">{note}</p>}
+    </>
+  );
+}

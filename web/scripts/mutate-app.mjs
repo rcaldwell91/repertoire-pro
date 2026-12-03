@@ -975,6 +975,19 @@ const MUTATIONS = [
     from: "  await run('readwrite', (s) => s.delete(songId));", to: '  void songId;', checks: ['lib-delete-pair'] },
   { test: 'yourtakes', online: true, what: 'a take written online again when the page is reopened', file: 'src/data/takes.ts',
     from: '        if (!(await there(null))) {', to: '        if (true) {', checks: ['lib-private'] },
+  /* 3 Dec, Part 4: sign-up and set-up (tests/setup.test.mjs, offline) */
+  { test: 'setup', what: 'experience asked before the range test', file: 'src/core/setup.ts',
+    from: "  if (!hasRange) return 'range';\n  if (!experience) return 'experience';", to: "  if (!experience) return 'experience';\n  if (!hasRange) return 'range';", checks: ['welcome-range-first'] },
+  { test: 'setup', what: 'the username is not checked', file: 'src/core/setup.ts',
+    from: "  if (!/^[a-z0-9_.]{3,24}$/i.test(f.username.trim())) return 'username';\n", to: '', checks: ['signup-checks-username'] },
+  { test: 'setup', what: 'the walkthrough ring does not move on', file: 'src/core/setup.ts',
+    from: '  return QUESTIONS.find((q) => !answered(s, q) && !s.skipped?.includes(q)) ?? null;', to: '  return QUESTIONS.find((q) => !s.skipped?.includes(q) && (q === q || answered(s, q))) ?? null;', checks: ['walk-moves-on'] },
+  { test: 'setup', what: 'set-up answers kept only on screen', file: 'src/data/setup.ts',
+    from: '    localStorage.setItem(KEY, JSON.stringify(s));\n  } catch {\n    /* nothing to keep it in */\n  }\n  try {\n    if (!(await myId()))', to: '    void KEY;\n  } catch {\n    /* nothing to keep it in */\n  }\n  try {\n    if (!(await myId()))', checks: ['setup-kept-on-reload'] },
+  { test: 'setup', what: 'tips off still rings the next box', file: 'src/screens/SetUpScreen.tsx',
+    from: '  const next = tips ? nextQuestion(s) : null;', to: '  const next = nextQuestion(s);', checks: ['tips-off-no-ring'] },
+  { test: 'setup', what: 'a failed sign-up says nothing', file: 'src/screens/Account.tsx',
+    from: "    else setNote({ text: copy.account.offline, problem: true });\n  }", to: "  }", checks: ['signup-offline-said'] },
 ];
 
 function edit(dir, { file, from, to }) {
@@ -1016,7 +1029,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

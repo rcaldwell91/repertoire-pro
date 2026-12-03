@@ -735,3 +735,12 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .library-takes .take-more { order: 2; }
 .library-takes .take-sing-over { order: 3; margin-left: auto; }
 .library-takes .take-menu { order: 4; }
+
+/* sign-up and set-up (3 Dec) */
+.choice-two { display: flex; flex-direction: column; justify-content: center; padding: 10px 16px; }
+.choice-two .sub { font-weight: 400; color: var(--muted); font-size: 0.9rem; }
+.setup-box { padding: 12px; margin: 0 -12px 12px; border-radius: var(--radius); border: 2px solid transparent; }
+/* the walkthrough: the next box to fill is ringed (with words too: aria-current, and its Skip) */
+.next-box { border-color: var(--accent); }
+.btn-small { min-width: 0; min-height: var(--tap); padding: 6px 16px; }
+.home-cards { display: flex; flex-direction: column; gap: 12px; }

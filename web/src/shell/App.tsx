@@ -21,12 +21,15 @@ import { TrainRoutines } from '../screens/TrainRoutines';
 import { ExerciseScreen } from '../screens/ExerciseScreen';
 import { ExerciseTakes } from '../screens/ExerciseTakes';
 import { TabBar } from '../ui/TabBar';
+import { Welcome } from '../screens/Welcome';
+import { SetUpScreen } from '../screens/SetUpScreen';
+import { HomePage } from '../screens/HomePage';
 import { ConductorContext } from './conductor-context';
 import { CAT_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
 
 /* The one screen registry (RULEBOOK 4, Screens). */
 const SCREENS: Record<string, () => ReactNode> = {
-  '/home': () => <TabPage tab="home" />,
+  '/home': () => <HomePage />,
   '/train': () => <TrainPage />,
   '/sing': () => <SingPage />,
   '/coach': () => <TabPage tab="coach" />,
@@ -41,6 +44,8 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/sing/learn/add': () => <AddSong />,
   '/sing/free': () => <FreeSing />,
   '/train/routines': () => <TrainRoutines />,
+  '/profile/welcome': () => <Welcome />,
+  '/profile/setup': () => <SetUpScreen />,
 };
 
 function screenFor(route: Route): ReactNode {

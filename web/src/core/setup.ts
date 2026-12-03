@@ -1,0 +1,138 @@
+import type { Range } from './notemap';
+
+/* Sign-up and set-up (Robert, 3 Dec), as data: the choices, the order, and
+   the small rules behind them. No browser: tested in setup.test.ts.
+   Every line of words here is a draft; Robert writes the final words at
+   screen design. */
+
+/** the three experience choices, with the old app's own scale
+    (profiles.experience: 1 new, 2 some, 3 lots) */
+export const EXPERIENCE = [
+  { value: 1, name: 'Beginner', line: "You're new to singing, or only sing on your own." },
+  { value: 2, name: 'Some experience', line: "You sing a lot, or you've had a few lessons." },
+  { value: 3, name: 'Experienced', line: "You've trained, and you keep at it." },
+] as const;
+export type Experience = (typeof EXPERIENCE)[number]['value'];
+
+/** the old app's goals (next.html, RPGoals), each in its own words; pick any */
+export const GOALS = [
+  { id: 'high', name: 'Hit higher notes without it hurting' },
+  { id: 'runs', name: 'Sing runs and riffs' },
+  { id: 'vibrato', name: 'Get vibrato' },
+  { id: 'belt', name: 'Sing loud without shouting' },
+  { id: 'flat', name: 'Stop going flat' },
+  { id: 'steady', name: 'Hold a note without wobbling' },
+  { id: 'air', name: 'Not run out of air' },
+  { id: 'whistle', name: 'Whistle notes' },
+  { id: 'scream', name: 'Screams and growls' },
+] as const;
+
+/** the usual voice types and the notes each usually sings (MIDI: C4 = 60) */
+export const VOICES = [
+  { id: 'bass', name: 'Bass', lo: 40, hi: 64 },          // E2-E4
+  { id: 'baritone', name: 'Baritone', lo: 45, hi: 69 },  // A2-A4
+  { id: 'tenor', name: 'Tenor', lo: 48, hi: 72 },        // C3-C5
+  { id: 'alto', name: 'Alto', lo: 53, hi: 77 },          // F3-F5
+  { id: 'mezzo', name: 'Mezzo-soprano', lo: 57, hi: 81 }, // A3-A5
+  { id: 'soprano', name: 'Soprano', lo: 60, hi: 84 },    // C4-C6
+] as const;
+export type Voice = (typeof VOICES)[number]['id'];
+
+/** The voice type a found range suggests: the one whose usual notes the
+    range covers most of; on a tie, the one whose middle is nearest. Only a
+    suggestion: the singer can change it. */
+export function suggestVoice(r: Range): Voice {
+  const mid = (r.lo + r.hi) / 2;
+  let best: (typeof VOICES)[number] = VOICES[0];
+  let bestCover = -1;
+  let bestGap = Infinity;
+  for (const v of VOICES) {
+    const cover = Math.max(0, Math.min(r.hi, v.hi) - Math.max(r.lo, v.lo));
+    const gap = Math.abs(mid - (v.lo + v.hi) / 2);
+    if (cover > bestCover || (cover === bestCover && gap < bestGap)) {
+      best = v;
+      bestCover = cover;
+      bestGap = gap;
+    }
+  }
+  return best.id;
+}
+
+export const OFTEN = [
+  { id: 'daily', name: 'Every day' },
+  { id: 'most', name: 'Most days' },
+  { id: 'few', name: 'A few times a week' },
+  { id: 'weekly', name: 'Once a week' },
+] as const;
+export type Often = (typeof OFTEN)[number]['id'];
+
+/** What the singer told the set-up. Every part can be skipped and changed
+    later; nothing is required. */
+export interface SetUp {
+  readonly goals?: readonly string[];
+  readonly voice?: Voice;
+  /** YYYY-MM-DD */
+  readonly birthday?: string;
+  readonly often?: Often;
+  /** HH:MM, at most two */
+  readonly reminders?: readonly string[];
+  /** when and where, in their own words */
+  readonly when?: string;
+  readonly where?: string;
+  /** questions they chose to skip (so the walkthrough moves past them) */
+  readonly skipped?: readonly Question[];
+  /** they finished or closed the questions */
+  readonly done?: boolean;
+}
+
+export const QUESTIONS = ['goals', 'voice', 'birthday', 'often', 'reminders', 'when', 'where'] as const;
+export type Question = (typeof QUESTIONS)[number];
+
+function answered(s: SetUp, q: Question): boolean {
+  switch (q) {
+    case 'goals':
+      return !!s.goals?.length;
+    case 'reminders':
+      return !!s.reminders?.length;
+    default:
+      return !!s[q];
+  }
+}
+
+/** The walkthrough: the next box to fill, or null when none is left. */
+export function nextQuestion(s: SetUp): Question | null {
+  return QUESTIONS.find((q) => !answered(s, q) && !s.skipped?.includes(q)) ?? null;
+}
+
+/** Right after sign-up: the range test first, then the experience level. */
+export type WelcomeStep = 'range' | 'experience' | 'done';
+export function welcomeStep(hasRange: boolean, experience: number | null | undefined): WelcomeStep {
+  if (!hasRange) return 'range';
+  if (!experience) return 'experience';
+  return 'done';
+}
+
+/** After their first exercise, the rest is asked, once, until they finish
+    or close it (it stays in Profile either way). */
+export function askTheRest(signedIn: boolean, exercisesDone: number, s: SetUp): boolean {
+  return signedIn && exercisesDone > 0 && !s.done;
+}
+
+/** Sign-up's boxes, checked where they are typed (standard 21). */
+export interface SignUpForm {
+  readonly name: string;
+  readonly username: string;
+  readonly email: string;
+  readonly phone: string;
+  readonly password: string;
+}
+export type SignUpProblem = 'name' | 'username' | 'email' | 'phone' | 'password';
+
+export function signUpProblem(f: SignUpForm): SignUpProblem | null {
+  if (!f.name.trim()) return 'name';
+  if (!/^[a-z0-9_.]{3,24}$/i.test(f.username.trim())) return 'username';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) return 'email';
+  if (f.phone.replace(/[^\d]/g, '').length < 7) return 'phone';
+  if (f.password.length < 8) return 'password';
+  return null;
+}
