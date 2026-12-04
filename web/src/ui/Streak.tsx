@@ -2,18 +2,22 @@ import { useEffect, useState } from 'react';
 import { copy, fill } from '../core/copy';
 import { dayOf, streakDays } from '../core/streak';
 import { practisedDays } from '../data/streak';
+import { useUser } from '../shell/hooks';
 
 /* The streak on Home (Robert, 3 Dec): days practised, a missed day a rest
-   day. Nothing is shown when there is none: no "streak lost", no badge. */
+   day, counted from the signed-in account (4 Dec). Nothing is shown when
+   there is none, when signed out, or when the account can't be reached: no
+   "streak lost", no badge. */
 export function Streak() {
+  const me = useUser();
   const [n, setN] = useState(0);
   useEffect(() => {
     let live = true;
-    void practisedDays().then((d) => live && setN(streakDays(d, dayOf(Date.now()))));
+    void practisedDays().then((d) => live && setN(d ? streakDays(d, dayOf(Date.now())) : 0));
     return () => {
       live = false;
     };
-  }, []);
+  }, [me]);
   if (n < 1) return null;
   return (
     <div className="card" id="streak">

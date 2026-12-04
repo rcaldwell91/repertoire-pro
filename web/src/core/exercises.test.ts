@@ -645,7 +645,7 @@ describe('the 3 Nov Train update', () => {
     expect(stepsFor('laga')[5]).toBe(copy.stepLines.stopEasy);
     expect(stepsFor('tensioncheck')[0]).toBe('Prop your phone up at eye level.');
     expect(stepsFor('posture')[1]).toBe('If your head only reaches the wall by lifting your chin, stop just short.');
-    expect(stepsFor('posture').slice(-1)[0]).toBe('When you practise, prop your phone up at eye level so you\'re not looking down.');
+    expect(stepsFor('posture').slice(-1)[0]).toBe('When you practice, prop your phone up at eye level so you\'re not looking down.');
     expect(stepsFor('tonguefwd')[3]).toBe('Once that\'s easy, let your head drop forward and roll it loosely from side to side instead.');
     expect(stepsFor('nay')[4]).toBe('Overdo the brat, not the volume. Too bratty works better than halfway.');
     expect(stepsFor('tongueout')[2]).toBe('If your tongue keeps creeping back in, hold the tip with a clean cloth or paper towel and pull it gently out, just enough to feel a stretch at the back.');

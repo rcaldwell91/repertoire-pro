@@ -1,17 +1,27 @@
 import { dayOf } from '../core/streak';
-import { inStore } from './db';
+import { supabase } from './auth';
 import { keptResults } from './results';
-import type { StoredTake } from './takes';
 
-/* The days practised, from this phone: any exercise finished (its result is
-   kept on the phone, signed in or not) and any take kept. */
-export async function practisedDays(): Promise<Set<string>> {
-  const out = new Set<string>(keptResults().map((r) => dayOf(r.created_at)));
+/* The days practised (Robert, 3 Dec: the streak counts from the signed-in
+   account, not the phone): the account's own results and takes online, and
+   any result of theirs this phone kept that never reached the account.
+   Signed out: none, so no streak is shown. Null when the account can't be
+   reached (nothing is shown rather than a wrong number). */
+export async function practisedDays(): Promise<Set<string> | null> {
   try {
-    const takes = await inStore<StoredTake[]>('takes', 'readonly', (s) => s.getAll() as IDBRequest<StoredTake[]>);
-    for (const t of takes) out.add(dayOf(t.created));
+    const { data: s } = await supabase.auth.getSession();
+    const me = s.session?.user?.id;
+    if (!me) return new Set();
+    const since = new Date(Date.now() - 400 * 86400e3).toISOString();
+    const [r, t] = await Promise.all([
+      supabase.from('results').select('created_at').eq('student_id', me).gte('created_at', since).order('created_at', { ascending: false }).limit(5000),
+      supabase.from('takes').select('created_at').eq('student_id', me).gte('created_at', since).order('created_at', { ascending: false }).limit(5000),
+    ]);
+    if (r.error || t.error) return null;
+    const out = new Set<string>([...(r.data ?? []), ...(t.data ?? [])].map((x) => dayOf(x.created_at as string)));
+    for (const k of keptResults()) if (k.by === me && !k.online) out.add(dayOf(k.created_at));
+    return out;
   } catch {
-    /* no takes kept here */
+    return null;
   }
-  return out;
 }

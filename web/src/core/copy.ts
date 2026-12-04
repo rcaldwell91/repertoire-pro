@@ -33,9 +33,9 @@ export const copy = {
   },
   // draft words (3 Dec): Practise a part of a song
   part: {
-    title: 'Practise a part',
+    title: 'Practice a part',
     door: 'Loop one part, slower or in your key.',
-    back: 'Practise a part',
+    back: 'Practice a part',
     backSing: 'Sing',
     none: 'Split a song in Learn a song first.',
     needsSplit: 'Split this song in Learn a song first.',
@@ -139,14 +139,14 @@ export const copy = {
     voiceSuggested: 'Your range suggests {voice}.',
     suggested: 'suggested',
     birthday: 'Birthday',
-    often: 'How often will you practise?',
+    often: 'How often will you practice?',
     reminders: 'Reminder times',
     reminderFirst: 'First reminder',
     reminderSecond: 'Second reminder',
     remindersNotYet: "Reminders aren't sent yet.",
-    when: 'When will you practise?',
+    when: 'When will you practice?',
     whenHint: 'After work',
-    where: 'Where will you practise?',
+    where: 'Where will you practice?',
     whereHint: 'In the car',
     done: 'Done',
     savedOnline: 'Saved.',
@@ -340,7 +340,8 @@ export const copy = {
     effectsWhen: 'Heard with Hear yourself on, and on playback.',
     effectsDry: 'Your take is kept as you sang it.',
     comp: 'Compressor',
-    compLine: 'Evens out your loud and quiet parts.',
+    // draft words (4 Dec)
+    compLine: 'Evens your volume; slightly delays hearing yourself.',
     eq: 'EQ',
     eqLine: 'Makes your voice warmer or brighter.',
     echo: 'Echo',
@@ -360,8 +361,8 @@ export const copy = {
   /* Practise a line (Robert's song feature, approved 16 Nov): one line of
      the song, in three steps, each sung twice */
   line: {
-    open: 'Practise a line',
-    title: 'Practise a line',
+    open: 'Practice a line',
+    title: 'Practice a line',
     back: 'Back to the song',
     pick: 'Line {n} of {of} · {from}–{to}',
     picks: 'Lines {n} to {m} of {of} · {from}–{to}',
@@ -760,8 +761,8 @@ export const copy = {
         "Step away and keep your ears over your shoulders.",
         "Roll your shoulders back and let them drop.",
         "Tuck your chin in slightly, then relax there.",
-        "Check back in now and then while you practise.",
-        "When you practise, prop your phone up at eye level so you're not looking down.",
+        "Check back in now and then while you practice.",
+        "When you practice, prop your phone up at eye level so you're not looking down.",
       ],
       right: "All three points touch the wall without strain, and away from it nothing feels held.",
       why: "A forward head pulls on the muscles around your voice box, and the pull gets worse when you sing.",
@@ -1193,7 +1194,7 @@ export const copy = {
         "If you can't land every note, pick a slower level. Speed comes after accuracy.",
       ],
       right: "Every bubble fills, you can hear each note separately even at speed, and the top note is as light as the rest.",
-      why: "Runs need every note placed quickly and cleanly. Learning them slowly first, then speeding up, is how singers build them; rushing just practises the smear.",
+      why: "Runs need every note placed quickly and cleanly. Learning them slowly first, then speeding up, is how singers build them; rushing just practices the smear.",
       watch: "Notes smearing together, slowing down at the top, your jaw chopping on each note, and getting louder as you climb.",
     },
     /* Robert, 16 Nov */
@@ -1219,7 +1220,7 @@ export const copy = {
         "If you can't land every note, pick a slower level. Speed comes after accuracy.",
       ],
       right: "All three notes are clear on the way down and on the way up, with no slide between them.",
-      why: "Runs need every note placed quickly and cleanly. Learning them slowly first, then speeding up, is how singers build them; rushing just practises the smear.",
+      why: "Runs need every note placed quickly and cleanly. Learning them slowly first, then speeding up, is how singers build them; rushing just practices the smear.",
       watch: "Notes smearing together, slowing down at the top, your jaw chopping on each note, and getting louder as you climb.",
     },
     /* Robert, 16 Nov: Vibrato, in our own words. Never how to make the
@@ -1271,7 +1272,7 @@ export const copy = {
         "If you can't land every note, pick a slower level. Speed comes after accuracy.",
       ],
       right: "You land the darker note exactly, not the plain one out of habit; the line shows if you sing it high.",
-      why: "Runs need every note placed quickly and cleanly. Learning them slowly first, then speeding up, is how singers build them; rushing just practises the smear.",
+      why: "Runs need every note placed quickly and cleanly. Learning them slowly first, then speeding up, is how singers build them; rushing just practices the smear.",
       watch: "Notes smearing together, slowing down at the top, your jaw chopping on each note, and getting louder as you climb.",
     },
     penta: {
@@ -1283,7 +1284,7 @@ export const copy = {
         "If you can't land every note, pick a slower level. Speed comes after accuracy.",
       ],
       right: "The skips land right on their notes, with no sliding into them.",
-      why: "Runs need every note placed quickly and cleanly. Learning them slowly first, then speeding up, is how singers build them; rushing just practises the smear.",
+      why: "Runs need every note placed quickly and cleanly. Learning them slowly first, then speeding up, is how singers build them; rushing just practices the smear.",
       watch: "Notes smearing together, slowing down at the top, your jaw chopping on each note, and getting louder as you climb.",
     },
     chrom: {
@@ -1295,7 +1296,7 @@ export const copy = {
         "If you can't land every note, pick a slower level. Speed comes after accuracy.",
       ],
       right: "Every tiny step is its own note, not a smear.",
-      why: "Runs need every note placed quickly and cleanly. Learning them slowly first, then speeding up, is how singers build them; rushing just practises the smear.",
+      why: "Runs need every note placed quickly and cleanly. Learning them slowly first, then speeding up, is how singers build them; rushing just practices the smear.",
       watch: "Notes smearing together, slowing down at the top, your jaw chopping on each note, and getting louder as you climb. Half steps getting squashed together or skipped.",
     },
     turns: {
@@ -1307,7 +1308,7 @@ export const copy = {
         "If you can't land every note, pick a slower level. Speed comes after accuracy.",
       ],
       right: "Each little turn is clean and rolls straight into the next, without a gap.",
-      why: "Runs need every note placed quickly and cleanly. Learning them slowly first, then speeding up, is how singers build them; rushing just practises the smear.",
+      why: "Runs need every note placed quickly and cleanly. Learning them slowly first, then speeding up, is how singers build them; rushing just practices the smear.",
       watch: "Notes smearing together, slowing down at the top, your jaw chopping on each note, and getting louder as you climb.",
     },
     octleap: {

@@ -920,8 +920,6 @@ const MUTATIONS = [
   { test: 'loudness', what: 'an effect clips: the effects go straight to the speaker, past the ceiling', file: 'src/audio/engine-web/web-engine.ts',
     from: "    out.connect(which === 'mon' ? (this.last && this.last.context === ctx ? this.last : ctx.destination) : this.way(ctx));",
     to: "    out.gain.value = 2;\n    out.connect(ctx.destination);", checks: ['fx-peaks'] },
-  { test: 'loudness', what: 'the Compressor sneaks back in (6 ms late)', file: 'src/core/effects.ts',
-    from: 'export const COMP_HELD = true;', to: 'export const COMP_HELD = false;', checks: ['fx-delay'] },
   { test: 'loudness', what: 'the effects put your voice late (30 ms)', file: 'src/audio/engine-web/web-engine.ts',
     from: '    high.connect(dry);', to: '    const late = ctx.createDelay(0.1);\n    late.delayTime.value = 0.03;\n    high.connect(late);\n    late.connect(dry);', checks: ['fx-delay'] },
   { test: 'loudness', what: 'Brighter does nothing', file: 'src/core/effects.ts',
@@ -934,8 +932,6 @@ const MUTATIONS = [
     from: '  room: { secs: 0.9, decay: 3.2, wet: 0.2 },', to: '  room: { secs: 0.9, decay: 3.2, wet: 0 },', checks: ['fx-changes'] },
   { test: 'freesing', online: true, what: 'with the effects on, the note is read late (its last readings held back)', file: 'src/screens/FreeSing.tsx',
     from: '      setRead(t == null ? null : readout(you.t, you.m, t));', to: "      { const k = fx.echo !== 'off' ? 6 : 0; const tt = Array.prototype.slice.call(you.t, 0, Math.max(0, you.t.length - k)), mm = Array.prototype.slice.call(you.m, 0, Math.max(0, you.m.length - k));\n      setRead(t == null ? null : readout(tt, mm, t)); }", checks: ['free-fx-readout'] },
-  { test: 'freesing', online: true, what: 'the Compressor offered again', file: 'src/core/effects.ts',
-    from: 'export const COMP_HELD = true;', to: 'export const COMP_HELD = false;', checks: ['free-fx-sound'] },
   { test: 'freesing', online: true, what: 'an effect chosen is not kept on the phone', file: 'src/screens/FreeSing.tsx',
     from: '    localStore().set(FX_KEY, JSON.stringify(next));', to: '    void next;', checks: ['free-fx-sound'] },
   { test: 'freesing', online: true, what: 'an effect chosen is only heard next time', file: 'src/screens/FreeSing.tsx',
@@ -1011,13 +1007,23 @@ const MUTATIONS = [
     from: "        {t && kind !== 'free' && (", to: "        {t && kind === 'none' && (", checks: ['lib-fx-any'] },
   { test: 'train', what: 'no note for wireless headphones', file: 'src/core/bluetooth.ts',
     from: "  return names.some((n) => !!n && WIRELESS.test(n));", to: "  return names.some((n) => !!n && WIRELESS.test(n) && n === '');", checks: ['wireless-note'] },
+  /* 4 Dec, Part B: the Compressor offered (Robert, 3 Dec) */
+  { test: 'freesing', what: 'the Compressor hidden again', file: 'src/core/effects.ts',
+    from: 'export const COMP_HELD = false;', to: 'export const COMP_HELD = true;', checks: ['free-fx-sound'] },
   /* 3 Dec, Part 7: the streak (tests/setup.test.mjs) */
-  { test: 'setup', what: 'a rest day ends the streak', file: 'src/core/streak.ts',
-    from: '    } else if (++missed >= 2) {', to: '    } else if (++missed >= 1) {', checks: ['streak-rest-day'] },
-  { test: 'setup', what: 'two missed days do not end the streak', file: 'src/core/streak.ts',
+  { test: 'streak', online: true, what: 'a rest day ends the streak', file: 'src/core/streak.ts',
+    from: '    } else if (++missed >= 2) {', to: '    } else if (++missed >= 1) {', checks: ['streak-from-account'] },
+  { test: 'streak', online: true, what: 'two missed days do not end the streak', file: 'src/core/streak.ts',
     from: '    } else if (++missed >= 2) {', to: '    } else if (++missed >= 3) {', checks: ['streak-ends-quietly'] },
-  { test: 'setup', what: 'no streak shows a zero', file: 'src/ui/Streak.tsx',
-    from: '  if (n < 1) return null;', to: '  if (n < 0) return null;', checks: ['streak-none'] },
+  { test: 'streak', online: true, what: 'no streak shows a zero', file: 'src/ui/Streak.tsx',
+    from: '  if (n < 1) return null;', to: '  if (n < 0) return null;', checks: ['streak-signed-out'] },
+  /* 4 Dec, Part B: from the account; drafts per person */
+  { test: 'streak', online: true, what: "the phone's results for no one count", file: 'src/data/streak.ts',
+    from: '    for (const k of keptResults()) if (k.by === me && !k.online) out.add(dayOf(k.created_at));', to: '    for (const k of keptResults()) if (!k.online) out.add(dayOf(k.created_at));', checks: ['streak-phone-unowned'] },
+  { test: 'streak', online: true, what: "someone else's draft is offered", file: 'src/data/take-draft.ts',
+    from: "const keyFor = (songId: string) => songId + '|' + (user()?.id ?? 'signed-out');", to: "const keyFor = (songId: string) => songId + '|' + (user() ? 'signed-out' : 'x');", checks: ['draft-not-others'] },
+  { test: 'setup', what: 'a streak signed out', file: 'src/data/streak.ts',
+    from: '    if (!me) return new Set();', to: "    if (!me) return new Set(keptResults().map((k) => dayOf(k.created_at)));", checks: ['streak-none'] },
   /* 3 Dec, Part 8: Practise a part (tests/part.test.mjs; the sound itself, tests/part-sound.test.mjs on a real voice) */
   { test: 'part-sound', what: 'slowed by playing slower (the pitch drops)', file: 'src/core/stretch.ts',
     from: '  if (Math.abs(tempo - 1) < 1e-6) return x.slice();', to: '  if (tempo > 0) return resample(x, tempo);', checks: ['slow-keeps-pitch'] },
@@ -1079,7 +1085,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', 'part-sound': 'tests/part-sound.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

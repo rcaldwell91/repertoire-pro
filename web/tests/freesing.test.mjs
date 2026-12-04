@@ -128,7 +128,7 @@ const idb = (dbName, store, body) => page.eval(`(async () => {
   return (${body})(all);
 })()`);
 const freeTakes = () => idb('repertoire-app', 'takes', `(all) => all.filter((t) => t.free).map((t) => ({ id: t.id, name: t.songTitle, songId: t.songId, seconds: t.seconds, path: t.path || null, n: t.line.t.length, fx: t.fx }))`);
-const draft = () => idb('repertoire-drafts', 'drafts', `(all) => { const d = all.find((x) => x.songId === 'free'); return d ? { seconds: d.seconds, points: d.t.length } : null; }`);
+const draft = () => idb('repertoire-drafts', 'drafts', `(all) => { /* kept for the signed-in person since 4 Dec ("free|" and their id) */ const d = all.find((x) => x.songId === 'free' || x.songId.startsWith('free|')); return d ? { seconds: d.seconds, points: d.t.length } : null; }`);
 async function shot(name) {
   if (!SHOTS) return;
   await page.eval(`window.scrollTo(0, 0)`);
@@ -365,14 +365,15 @@ try {
       choices: [...g.querySelectorAll('.choice')].map((b) => ({ val: b.dataset.val, text: b.textContent, on: b.getAttribute('aria-checked') === 'true', h: b.getBoundingClientRect().height })) }))`);
     const head = await page.eval(`document.querySelector('#free-sound').textContent`);
     const F = copy.free, L = F.fx;
-    const wantGroups = [['eq', F.eq, F.eqLine, ['flat', 'warm', 'bright', 'telephone'], 'flat'], ['echo', F.echo, F.echoLine, ['off', 'slap', 'eighth', 'long'], 'off'],
+    /* 4 Dec: the Compressor offered too (Robert, 3 Dec), first, at the old app's Moderate */
+    const wantGroups = [['comp', F.comp, F.compLine, ['off', 'gentle', 'moderate', 'strong'], 'moderate'], ['eq', F.eq, F.eqLine, ['flat', 'warm', 'bright', 'telephone'], 'flat'], ['echo', F.echo, F.echoLine, ['off', 'slap', 'eighth', 'long'], 'off'],
       ['verb', F.verb, F.verbLine, ['off', 'room', 'club', 'hall'], 'room']];
-    const shapeOk = groups.length === 3 && wantGroups.every(([key, name, line, vals, first], k) => {
+    const shapeOk = groups.length === 4 && wantGroups.every(([key, name, line, vals, first], k) => {
       const g = groups[k];
       return g && g.key === key && g.text.includes(name) && g.text.includes(line) && g.choices.map((c) => c.val).join() === vals.join() &&
         g.choices.every((c) => c.text === L[c.val] && c.h >= 44) && g.choices.filter((c) => c.on).map((c) => c.val).join() === first;
     });
-    const noComp = !groups.some((g) => g.key === 'comp') && !head.includes(F.comp);
+    const noComp = groups.some((g) => g.key === 'comp');
     const words = head.includes(F.effectsWhen) && head.includes(F.effectsDry);
     /* a choice: the sound changes at once (Hear yourself's tone filters set to Brighter's),
        it is kept on the phone, and still chosen when the page is opened again */
@@ -401,7 +402,7 @@ try {
     try { keptFx = JSON.parse(kept); } catch { /* not kept */ }
     check('free-fx-sound', shapeOk && noComp && words && live && keptFx?.eq === 'bright' && again === 'bright',
       `under "${F.sound}", "${F.effects}": ${groups.map((g) => `${g.key} (${g.choices.map((c) => (c.on ? '[' + c.text + ']' : c.text)).join(' / ')})`).join('; ')}; ` +
-      `each with its line ${shapeOk}; the ${F.comp} not offered ${noComp}; "${F.effectsWhen} ${F.effectsDry}" ${words}; ` +
+      `each with its line ${shapeOk}; the ${F.comp} offered ${noComp}; "${F.effectsWhen} ${F.effectsDry}" ${words}; ` +
       `while singing, "${L.bright}" tapped: the tone of Hear yourself ${gains(before)} became ${gains(after)}; kept on the phone ${kept}; opened again, "${again}" still chosen`);
     await openSound();
     await page.tap('.fx-group[data-fx="eq"] .choice[data-val="flat"]');

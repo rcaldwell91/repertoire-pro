@@ -27,7 +27,7 @@ const MIC = process.env.RP_MIC;
 
 const ALL = ['offline-proved', 'signup-boxes', 'signup-checks-name', 'signup-checks-username', 'signup-checks-password', 'signup-offline-said', 'welcome-range-first',
   'welcome-range-opens-test', 'welcome-three-choices', 'welcome-then-train', 'welcome-not-saved-said', 'walk-starts-goals', 'voice-suggested', 'walk-moves-on',
-  'walk-skip', 'setup-kept-on-reload', 'profile-has-setup', 'tips-off-no-ring', 'tips-back-on', 'streak-none', 'streak-rest-day', 'streak-ends-quietly'];
+  'walk-skip', 'setup-kept-on-reload', 'profile-has-setup', 'tips-off-no-ring', 'tips-back-on', 'streak-none'];
 const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok });
@@ -126,22 +126,12 @@ try {
   await page.tap('#tips');
   await go('/profile/setup', `!!document.querySelector('#setup-goals')`);
   check('tips-back-on', (await ringed()).length === 1);
-  /* the streak on Home (Part 7): results kept on this phone, on these days */
+  /* the streak (Part 7; from the account since 4 Dec): signed out, results kept on this phone show none */
   const ago = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.toISOString(); };
-  const seedDays = (ns) => page.eval(`localStorage.setItem('rp.results', ${JSON.stringify(JSON.stringify(ns.map((n) => ({ kind: 'practice', label: 'Mum', app_ex_id: 'mum', created_at: ago(n), online: false }))))})`);
-  await seedDays([]);
+  await page.eval(`localStorage.setItem('rp.results', ${JSON.stringify(JSON.stringify([0, 1, 3, 4].map((n) => ({ kind: 'practice', label: 'Mum', app_ex_id: 'mum', created_at: ago(n), online: false }))))})`);
   await go('/home', `!!document.querySelector('h1')`);
-  await sleep(600);
+  await sleep(800);
   check('streak-none', !(await page.eval(`!!document.querySelector('#streak')`)));
-  /* today, yesterday, (rest), 3 and 4 days ago: 4 days */
-  await seedDays([0, 1, 3, 4]);
-  await go('/home', `!!document.querySelector('#streak')`);
-  check('streak-rest-day', (await text('#streak .streak-n')) === fill(copy.streak.many, { n: 4 }), await text('#streak'));
-  /* two missed in a row (1 and 2 days ago): it starts fresh, and nothing says it was lost */
-  await seedDays([0, 3, 4, 5]);
-  await go('/home', `!!document.querySelector('#streak')`);
-  const shown = await page.eval(`document.querySelector('main').textContent`);
-  check('streak-ends-quietly', (await text('#streak .streak-n')) === copy.streak.one && !/lost|broke|ended|missed out/i.test(shown), shown);
 } catch (e) {
   const why = 'the test stopped: ' + String(e.message || e).split('\n')[0];
   const said = new Set(results.map((r) => r.name));

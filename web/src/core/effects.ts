@@ -26,9 +26,10 @@
    and the room come after your voice, which stays on time); the Compressor
    adds 6.0 ms at every setting, as the browser's compressor always looks
    6 ms ahead. An effect that adds more than 5 ms, the most Shure gives for
-   a singer's in-ear monitoring, is held rather than offered: so the
-   Compressor is HELD (COMP_HELD), kept off, its settings here as the old
-   app had them for when Robert decides. */
+   a singer's in-ear monitoring, was held rather than offered (2 Dec). Robert
+   decided on 3 Dec to offer the Compressor anyway, its plain line saying it
+   slightly delays hearing yourself: COMP_HELD is false, and its settings are
+   the old app's, starting at Moderate as the old app did. */
 
 export interface CompSetting { readonly threshold: number; readonly ratio: number; readonly knee: number; readonly attack: number; readonly release: number }
 export const COMP = {
@@ -74,7 +75,7 @@ export interface Fx {
   readonly verb: VerbId;
 }
 /** held (2 Dec): not offered, and kept off, until Robert decides (see above) */
-export const COMP_HELD = true;
+export const COMP_HELD = false;
 /** what is played: the Compressor off while it is held */
 export function fxNow(f: Fx): FxSound {
   return fxSound(COMP_HELD ? { ...f, comp: 'off' } : f);

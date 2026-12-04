@@ -1,4 +1,5 @@
 import type { Take } from '../audio/conductor/conductor';
+import { user } from './auth';
 
 /* A take waiting to be decided on (Robert, 17 Nov: "I went to save a take
    and there was no save"). A take lived only in memory until Save or Try
@@ -61,6 +62,12 @@ function run<T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T
   }));
 }
 
+/* Drafts belong to the signed-in person (Robert, 3 Dec): each is kept under
+   the song and the person (signed out is a person of its own here), so another
+   account on this phone neither sees nor replaces it. Drafts kept before 4 Dec,
+   under the song alone, stay shown as before until saved or thrown away. */
+const keyFor = (songId: string) => songId + '|' + (user()?.id ?? 'signed-out');
+
 /** keep the take waiting on this song, with your line over it */
 export function keepDraft(songId: string, take: Take, line: { t: ArrayLike<number>; m: ArrayLike<number> }, ex?: Draft['ex']): Promise<void> {
   let n = 0;
@@ -73,19 +80,21 @@ export function keepDraft(songId: string, take: Take, line: { t: ArrayLike<numbe
   }
   const keep: number[] = [];
   for (let i = 0; i < line.t.length; i++) if (line.t[i] >= take.songAt && line.t[i] <= take.songAt + take.seconds) keep.push(i);
-  const d: Draft = { songId, owner: take.owner, rate: take.rate, samples, seconds: take.seconds, songAt: take.songAt,
+  const d: Draft = { songId: keyFor(songId), owner: take.owner, rate: take.rate, samples, seconds: take.seconds, songAt: take.songAt,
     t: Float32Array.from(keep, (i) => line.t[i]), m: Float32Array.from(keep, (i) => line.m[i]), created: Date.now(), ...(ex ? { ex } : {}) };
   return run('readwrite', (s) => s.put(d)).then(() => undefined, () => undefined);
 }
 
 /** the take waiting on this song, if one is */
-export function draftFor(songId: string): Promise<Draft | null> {
-  return run('readonly', (s) => s.get(songId) as IDBRequest<Draft | undefined>).then((d) => d ?? null, () => null);
+export async function draftFor(songId: string): Promise<Draft | null> {
+  const get = (k: string) => run('readonly', (s) => s.get(k) as IDBRequest<Draft | undefined>).then((d) => d ?? null, () => null);
+  return (await get(keyFor(songId))) ?? (await get(songId));
 }
 
 /** it was saved or thrown away: not waiting any more */
-export function dropDraft(songId: string): Promise<void> {
-  return run('readwrite', (s) => s.delete(songId)).then(() => undefined, () => undefined);
+export async function dropDraft(songId: string): Promise<void> {
+  await run('readwrite', (s) => s.delete(keyFor(songId))).then(() => undefined, () => undefined);
+  await run('readwrite', (s) => s.delete(songId)).then(() => undefined, () => undefined);
 }
 
 /** the draft as a take again, for the conductor */

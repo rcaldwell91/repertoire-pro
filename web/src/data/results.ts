@@ -14,6 +14,8 @@ export interface KeptResult extends ResultRow {
   readonly created_at: string;
   /** whether it reached the account too */
   readonly online: boolean;
+  /** the account signed in when it was saved (4 Dec), if any */
+  readonly by?: string;
 }
 
 export function keptResults(): KeptResult[] {
@@ -37,9 +39,11 @@ function keep(r: KeptResult): void {
     Says where it went. */
 export async function saveResult(row: ResultRow): Promise<'online' | 'phone'> {
   let online = false;
+  let by: string | undefined;
   try {
     const { data } = await supabase.auth.getSession();
     const id = data.session?.user?.id;
+    by = id;
     if (id) {
       /* the level in its own column (Robert, 22 Nov) */
       const { error } = await supabase.from('results').insert({ student_id: id, ...row });
@@ -48,7 +52,7 @@ export async function saveResult(row: ResultRow): Promise<'online' | 'phone'> {
   } catch {
     /* offline: kept on the phone */
   }
-  keep({ ...row, created_at: new Date().toISOString(), online });
+  keep({ ...row, created_at: new Date().toISOString(), online, ...(by ? { by } : {}) });
   return online ? 'online' : 'phone';
 }
 

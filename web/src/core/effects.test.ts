@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { COMP, COMP_HELD, ECHO, EQ, FX_START, VERB, fxFrom, fxNow, fxSound, roomImpulse } from './effects';
+import { COMP, COMP_HELD, ECHO, EQ, FX_START, VERB, fxFrom, fxNow, roomImpulse } from './effects';
 
 /* the old app's Free Sing effects (next.html, Free Sing), carried across unchanged */
 describe('the effects, as the old app had them', () => {
@@ -22,11 +22,11 @@ describe('the effects, as the old app had them', () => {
     expect(fxFrom('not json')).toEqual(FX_START);
     expect(fxFrom(null)).toEqual(FX_START);
   });
-  it('keeps the Compressor off while it is held (it would put your voice 6 ms late)', () => {
-    expect(COMP_HELD).toBe(true);
-    expect(fxNow({ comp: 'strong', eq: 'warm', echo: 'off', verb: 'off' }).comp).toBeNull();
-    expect(fxNow({ comp: 'strong', eq: 'warm', echo: 'off', verb: 'off' }).eq).toEqual(EQ.warm);
-    expect(fxSound({ comp: 'strong', eq: 'flat', echo: 'off', verb: 'off' }).comp).toEqual(COMP.strong);
+  it('offers the Compressor (Robert, 3 Dec), as the old app set it', () => {
+    expect(COMP_HELD).toBe(false);
+    expect(fxNow({ comp: 'strong', eq: 'warm', echo: 'off', verb: 'off' }).comp).toEqual(COMP.strong);
+    expect(fxNow({ comp: 'off', eq: 'warm', echo: 'off', verb: 'off' }).comp).toBeNull();
+    expect(FX_START.comp).toBe('moderate');
   });
   it('makes the same room every time, dying away', () => {
     const a = roomImpulse(48000, 0.9, 3.2), b = roomImpulse(48000, 0.9, 3.2);

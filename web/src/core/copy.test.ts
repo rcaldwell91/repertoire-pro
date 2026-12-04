@@ -88,6 +88,10 @@ describe('copy-lint', () => {
     expect(problems([{ at: 'x', text: 'Your system stemmed from here' }])).toEqual([]);
   });
 
+  it('says "practice" the American way on screen, everywhere (Robert, 3 Dec)', () => {
+    expect(allCopy().filter((l) => /practis/i.test(l.text)).map((l) => l.at + ': ' + l.text)).toEqual([]);
+  });
+
   it('has a name for every tab', () => {
     expect(Object.keys(copy.tabs)).toEqual(['home', 'train', 'sing', 'coach', 'learn', 'library', 'profile']);
   });
