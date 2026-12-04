@@ -1,236 +1,222 @@
-# Report, 4 Dec 2026, commit 817e7b0
+# Report, 4 Dec 2026, commit c791e46
 
-Big build 3: Parts 1, 2 and 3. Part 4 was not built, as asked.
+Big build 4: Parts 1 to 4, each its own save and checks.
 
 ## Short version
 
 - **Part 1, small fixes: done.**
-  - Finishing a Learn lesson's check counts as a practice day. A check proves it: the streak went from 1 day to 2.
-  - Finishing the whole of a day's program plan also counts.
-  - "Judging yourself" now says what the paper found, cites it, and no longer says "needs source".
-  - Test messages now have their own clean-up, for test accounts only.
-- **Part 2, the program rules: done.** Your rules are copied word for word into the app's folder (web/docs/programs.md). The app checks every program against them, and a check fails if a program breaks any rule.
-- **Part 3, programs in the app: built, no AI.**
-  - Two programs, both marked "Draft for review": **Pitch and top range** (30 days) and **Foundations** (60 days).
-  - Pick one from set-up or from Train. You must choose "By itself" or "Ask me first"; nothing is chosen for you.
-  - The Today card shows the day's plan in order, ticks each part off, and shows "Day 3 of 30".
-  - Each goal is tested on the first and last day. Progress shows the start, week 1, day 30 (and day 66 in a longer program), and now, at the same level only.
-  - An optional check-in comes after the day's plan. A sore throat or a bad day makes tomorrow easier.
-- **One database change is held.** A clean-up for the programs checks asked for your yes and got no answer. It is written and kept in the app's folder, not applied. Everything else went in.
-- **I could not find your 3 Dec test program.** I looked in the app's folder and in Google Drive. I built Pitch and top range from the description in your message instead. Every choice I made is listed under Part 3.
-- **Mistakes of mine, all caught and fixed:**
-  - the Part 2 save went in with a small code error;
-  - a check that could pass by luck of the clock;
-  - I didn't rerun the exercises check after Part 3, so it still expected the Train page without the Programs button.
-- **Checks:** every check of the new app passes on the final build, including 20 new programs checks (the table is at the end). Two older checks failed in the final run and pass now: the exercises check (it didn't know about the new Programs button) and Your takes (a test setting left over from an earlier run). Free sing stalled once in the full run and passed when rerun on its own. The old app's recorded-voice checks still fail on this machine, as in Build 2.
-- **Broken builds:** all 10 made today were caught. One got past its check at first, and I fixed the check.
-- **Live:** merged to main and checked: the live site's 29 files match this build, 0 differ (10:45 UTC, 4 Dec).
+  - The programs clean-up is in the database, after two dry runs. The programs check is back on the long-lived test accounts and cleans up after itself.
+  - Lesson sources stay stored with each lesson and never show on screen. They were already hidden; a new check now confirms it on all 63 lessons. The review pages (REPORTS/2026-12-03-learn) still list every source.
+  - "Judging yourself" is no longer its own lesson. Its point and its paper are now in "Sharp, flat or on" and "Working with a coach". No account had results for it, and no program used it.
+- **Part 2, the weekly wrap-up: built.** After each week, a card on Train offers it: Open it, or Not now. Inside:
+  - wins first;
+  - how they showed up, with missed days called rest days;
+  - their own 1 to 5 rating of the week;
+  - an easier next week after a hard one;
+  - a range retest about once a month.
+- **Part 3, month by month: built.** One page, reached from the wrap-up and from Your progress. It shows only what has enough data, like with like; otherwise it says "Not enough yet."
+- **Part 4, Day 1 versus now: built.** On day 1, the Today card asks for a first take. At week 1, day 30 and day 66 it asks for a new one, then plays both, one after the other, with both scores.
+- **Two database changes are held** (each asked for your yes and got no answer):
+  1. the table that keeps the weekly rating on the account; until then the rating stays on the singer's phone, and the page says so;
+  2. removing 63 old test results left on the test singer on 3 Dec.
+- **Four bugs found and fixed:**
+  - With "By itself", a move up sometimes happened without saying so (Build 3's code).
+  - The wrap-up could take a rating before it knew about the program. Then nothing eased, and for a moment it showed the wrong week.
+  - Month by month and the wrap-up dropped 0% scores, which raised averages.
+  - Day 1 versus now played nothing when a take had just gone up to the account.
+- **Checks:** every check of the new app passes on the final build, including 40 new ones (15 for the wrap-up, 13 for month by month, 11 for Day 1 versus now, and the sources check) (the table is at the end). The old app's recorded-voice checks still fail on this machine, as in Builds 2 and 3.
+- **Broken builds made today:** all 27 made today were caught: Part 1 has 1, Part 2 has 11, Part 3 has 8, Part 4 has 7. The 18 older Learn and programs ones were rerun after Part 1 and all caught. One wrap-up broken build couldn't work as first written, so I rewrote it. One month-by-month broken build got past its check at first, which led to the 0% bug fix.
+- **Live:** merged to main and checked: the live site's 29 files match this build, 0 differ (21:19 UTC, 4 Dec).
 
 ## What works
 
 - **Part 1:**
-  - a Learn lesson's check counts towards the streak;
-  - "Judging yourself" matches its paper;
-  - checks clear their own test messages.
-- **Part 2:** every rule is in one document, and the app checks each program against it.
+  - the programs clean-up;
+  - no lesson shows its sources;
+  - the folded lesson.
+- **Part 2:**
+  - the wrap-up card on Train, optional;
+  - wins first;
+  - days practiced against the plan, the rest called rest days;
+  - the 1 to 5 rating, kept on the phone for now;
+  - an easier week ("By itself" does it, "Ask me first" asks);
+  - the monthly range retest offer;
+  - weeks counted from sign-up when there's no program.
 - **Part 3:**
-  - choosing a program, with "By itself" or "Ask me first";
-  - the Today card, with its day counter and ticks;
-  - goal tests on the first and last day;
-  - progress at the same level only;
-  - the daily check-in, saved to your account;
-  - an easier day after "Sore" or "Bad";
-  - moving up offered (or done, with "By itself") after high scores on 3 sessions over 2 days;
-  - ending a program, with a question first;
-  - at the end of a 30-day program, an offer to start the next one.
+  - month by month for pitch, range, breath, days a week, ear and theory, song accuracy, and comfort and confidence;
+  - a month shows only with enough behind it.
+- **Part 4:**
+  - the first-take ask;
+  - the checkpoint compare on Today and on Your progress;
+  - both takes heard, one after the other.
 
 ## What was measured
 
-- **Streak:** a test account's streak went from 1 day to 2 after finishing one Learn lesson's check, with nothing else saved that day.
-- **The day is saved once.** The first version saved a finished day three times; the check found it, and now it's saved once.
-- **Program timing:** every day of both programs is 13 to 17 minutes by the times set on each part. Each day is body and breath, warm-up, focus, song and cool-down, in that order. The full list, block by block, is in REPORTS/2026-12-04-programs.md.
-- **Privacy:** the test singer's own coach can't read the singer's program or check-ins, and can't add a check-in for them. Nor can it read another account's. Signed out, nothing can be read.
-- **Phone width:** the program pages fit at 360 pixels wide with nothing cut off.
+- **Programs clean-up dry runs:**
+  1. As it stood, it removed nothing, because the leftovers were 9 hours old and it only reaches back 6.
+  2. With a fresh test run and check-in added, it removed exactly those 2, refused rows over 6 hours old, and refused a non-test account.
+
+  Then it went in and was read back. The 5 old program runs and 1 check-in were removed once by hand, after a dry run predicting 5 and 1 down to 0 and 0, which matched.
+- **Sources:** all 63 lessons keep their sources; none shows on screen.
+- **Wrap-up:** in the check, a best of 85% against 60% before, at Beginner. The higher Intermediate score wasn't compared. "You practiced on 3 of 7 days. The other 4 were rest days."
+- **The easier week:** offered only for a low rating together with low scores (at least 3 scores, averaging under 60%). It wasn't offered for:
+  - a good rating with good scores;
+  - a low rating with good scores;
+  - a good rating with low scores.
+- **Month by month:**
+  - Match the note at Beginner showed 60% then 75%; Intermediate was listed on its own.
+  - A month with only 2 sessions showed no number.
+  - Signed out, with nothing kept, all 7 measures said "Not enough yet" and showed no value.
+- **Day 1 versus now:** "Day 1: 62% right notes" and "Now: 78% right notes". Both recordings (2.25 s and 3.5 s) played, one after the other, each over its piano notes. Opening the exercise from the card kept no take until Save take was tapped.
 
 ## Not tried on a real phone
 
 Nothing from today has been tried on a real phone:
-- picking a program and starting it;
-- the Today card's Start button, which runs the day's parts one after another;
-- the check-in;
-- the progress page.
+- the wrap-up card and page;
+- the 1 to 5 taps (five buttons in a row at 360 wide; set to at least 44 px each, not measured on a phone);
+- month by month;
+- keeping a first take, and hearing both takes, one after the other, through headphones.
 
 ## Your taps
 
-1. Open the app and tap **Train**, then **Programs**.
-2. Read both programs. Tap **Choose this one** on Pitch and top range.
-3. Tap **By itself** or **Ask me first**, then **Start this program**.
-4. Back on Train, the Today card shows **Day 1 of 30**. Tap **Start** to begin the day.
-5. When every part is ticked, the check-in appears: tap one of each, then **Save**.
-6. Tap **Your progress** on the card to see the goals.
-7. Read the programs block by block in REPORTS/2026-12-04-programs.md. It's easier there than on the phone.
+1. Open the app, tap **Train**. If a week has passed since you started a program (or since you signed up), there's a card: **Your week … wrap-up**. Tap **Open it**.
+2. Read **Your wins**, then **How you showed up**. Tap a number for each of the two questions, then **Save**.
+3. Tap **Month by month** at the bottom.
+4. Back on Train: **Programs**, start one, then on the Today card tap **Sing Match the note**, sing, and tap **Save take**. A week later, the card asks for another take, then lets you hear both.
 
 ---
 
 ## Part 1. Small fixes
 
 **What works now**
-- **Lessons count as practice.** The streak already counted every saved result, and a lesson's check is saved as one, so it already counted. Now a check proves it, and a broken build that leaves lessons out gets caught.
-- **The day's plan counts as practice.** When every part of the day's plan is done, the day is saved once as a result, whatever the plan held. "One session keeps the day" is unchanged.
-- **"Judging yourself"** now says:
-  - in one study, trained sopranos judged how in tune recordings of themselves and others were, and most rated their own singing as more in tune than it was;
-  - the singers who sang most in tune were also better at judging themselves.
+- **Programs clean-up: applied.** Checks can now remove the program runs, check-ins (and, once its table is in, weekly ratings) that they save on the three test accounts, from the last 6 hours, and nothing else. The programs check is back on the long-lived test singer, coach and outsider. It passes 20 of 20 and leaves nothing behind. All 9 of its broken builds were caught again on those accounts.
+- **Sources: kept, hidden.** The app never showed them; the new check visits every lesson to make sure. A broken build that shows them is caught. The review pages keep each lesson's Source line, with a note that it isn't shown in the app.
+- **"Judging yourself": folded in.**
+  - "Sharp, flat or on" now says: "Even trained singers misjudge **their own** tuning: in one study, most professional sopranos rated their own singing as more in tune than it was. So trust the note map for where a note landed, and a coach's ears for the rest."
+  - "Working with a coach" now says: "Your own ears are not the whole picture either. Even trained singers misjudge their own tuning, so the note map shows where each note landed, and a coach hears the rest."
+  - Both list the paper (Larrouy-Maestri et al. 2021, Journal of Voice) in their hidden sources.
+  - 63 lessons now.
 
-  Its two check questions ask exactly that. The citation is in its sources: Larrouy-Maestri, Wang, Vairo Nunes & Poeppel (2021), "Are you your own best judge? On the self-evaluation of singing", Journal of Voice. "Needs source" is gone. 11 other lessons still have no source.
-- **Test messages:** checks now remove their own test messages. This only works between two test accounts, and only for messages from the last 6 hours. The database change went in and was read back.
+**Not seen from here:** a Judging yourself result kept only on someone's phone and never sent would still be there. No account has one.
 
-**What was measured**
-- The streak, 1 day to 2, as above.
-- The message clean-up refuses anyone signed out, refuses anything older than 6 hours, and removes the check's own message.
+## Part 2. The weekly wrap-up
 
-**Not proven**
-- I checked the paper against its summary and the publisher's news posts only; the full paper is behind a paywall. The Max Planck Institute's own record lists the print issue as 2023, volume 37, issue 4. The lesson gives 2021, the year it appeared online.
-
-## Part 2. The program rules
-
-**What works now**
-- Your Part 2 is in web/docs/programs.md, word for word, along with your description of Pitch and top range.
-- Every rule the app can check is a check on each program: goals, length, blocks, lighter blocks, steady steps up, the day's order and minutes, warm-up order, no big leaps or belting early, at most 4 choices, no minutes rewarded.
-- The numbers you may want to tune are kept in one setting:
-  - move up after 90% or more at the same level, on 3 sessions over 2 separate days;
-  - after 3 "good" check-ins in a row, 2 sessions on 1 day is enough;
-  - a day of 13 to 17 minutes;
-  - a lighter block at least every 4 blocks;
-  - a lesson on the 2nd and 5th day of each week.
-
-**Choices I made (keep or drop)**
-- **90% for "high scores".** From the research report's mark for moving up.
-- **13 to 17 minutes for "about 15".** Each part may be up to 1.5 minutes off its time.
-- **"ONE focus" allows up to 2 exercises for that one focus** (for example, a pitch slide and Match the note).
-- **"Use it in a song" doesn't exist in the app.** The song part opens **Practice a line** or **Practice a part** instead, as your message allowed.
-
-## Part 3. Programs in the app
-
-**What works now:** see "What works" above.
-
-**Choices I made for Pitch and top range (keep or drop)**
-- "Lip-trill slides" is **Lip trills** at Beginner.
-- "Mum five-note" is **Mum**, in the warm-up every day.
-- "Falling 5-4-3-2-1 on noo" is **Descending five-tone**.
-- The "1-3-5-8 arpeggio" (week 2) is **Lip trills** at Intermediate plus **Sing the interval** at Intermediate.
-- "Top range" (week 3) is **Lip trills** at Advanced and **Bratty Nay**, kept light, with **Sirens** in that week's warm-up.
-- "Held-note drill" (week 4) is **Hold the note**.
-- The song is **Practice a line** (its steps go from "mum" to the words), and **Practice a part** for the longer section in week 4.
-- **Body and breath** is Posture check and Steady hiss (your rules ask for 2 minutes of it).
-- **Cool-down** is Humming. Straw work would need the singer to have a straw.
-- **The weeks fall roughly on blocks:** week 2's additions start on day 7, week 3's on day 13, and week 4's on day 22. Days 18 to 21 are the lighter block.
-- **Moving up is offered from day 15**, matching "week 3 offers moving up".
-- **Theory, twice a week:** Note names; Half steps and whole steps; The major scale; Numbers 1 to 7; Jumps inside a key; What "this song is in C" means. Then three more: 1-3-5-8; Your range versus where your voice is comfortable; Choosing a key that fits your voice.
-- **Goals:** more notes hit in Match the note at Beginner; a higher top note in the range check; 1-3-5-8 in tune in Sing the interval at Intermediate.
-
-**Choices I made for Foundations (keep or drop)**
-- 12 blocks of 5 days. Blocks 4, 8 and 12 are lighter.
-- **In order:**
-  - breath (Sustain);
-  - clean starts (Wah and Mum);
-  - your gears (Descending five-tone, Noo and Mee, with Sirens in the warm-up);
-  - pitch (Match the note and the three-note run);
-  - words (Vowels, Red leather, Peter Piper);
-  - pitch and words together.
-- **Goals:** a longer steady hiss; more of Mum landed; more notes hit in Match the note; the notes kept while saying Red leather.
-- 17 lessons, about twice a week.
-
-**Other choices (keep or drop)**
-- The check-in is **two questions of three answers on one screen** (6 buttons). Your rule says at most 4 choices at once; I read the check-in as two choices of 3. Say if you want two screens.
-- **A part ticks off from any result for that exercise today**, even one sung outside the plan.
-- **The finished day shows in the coach's results** as "practice", like other results.
-- **A program started signed out stays on that phone.** It doesn't move to the account on sign-in.
-- **The plan's level for Sing the interval** is used only inside the plan; the singer's own choice stays for when they open it alone.
-- **"By itself" moves you up and says so**, with no question. "Ask me first" offers 2 choices: "Move up" or "Keep at it".
-- **When a goal isn't met at a checkpoint**, the next block brings that exercise back as a second focus.
-- **After "Sore" or "Bad"**, the next day's focus drops one level, and no big leaps or belting are planned.
+**What works now:** see "What works". Choices I made (keep or drop):
+- **When:** the card shows on Train once 7 days have passed since the program's first day, or since sign-up with no program. Signed out with no program, the weeks count from the first day the phone kept anything. Only the week just finished is offered; Not now puts it off until the next week ends.
+- **Wins:**
+  - **A new best:** better than every earlier score at the same exercise and level.
+  - **Up from last week:** this week's average beat last week's, with at least 2 sessions in each.
+  - Scored by pitch (%), or by seconds for Steady hiss and Long soft notes.
+- **Planned days:** a program plans every day it runs, so a full program week is 7. With no program it says "of 7 days" and leaves out the plan line.
+- **A hard week:** comfort or confidence at 2 or less, and the week's scores averaging under 60% over at least 3 sessions. Then the next program week is easier: the focus is a level lower, with no big leaps or belting. "By itself" does it and says "Next week will be easier."; "Ask me first" asks, with 2 choices. On the Today card that week: "An easier week, after last week."
+- **The range retest:** offered when the last range test is 28 or more days old (or there's none), at most once every 28 days. It opens the range check; the test itself is unchanged.
+- **Every number is in one setting** (the tuning file) to adjust.
 
 **Decisions needed**
-1. Send me your 3 Dec test program if it exists somewhere I can't see, and I'll match it.
-2. The check-in on one screen or two (above).
-3. Your yes for the held programs clean-up (below).
+1. **The 1 to 5 rating is 5 choices.** Your program rules say never more than 4 choices at once, and this brief says 1 to 5. I followed the brief. Say if you want 1 to 4, or words.
+2. **Your yes for the held weekly ratings table.** Until it's in, a rating lives only on that phone.
 
-**Held: the programs clean-up**
-- It lets the checks remove the programs and check-ins they save on the three long-lived test accounts. It is for test accounts only, like the other clean-ups.
-- It asked for your yes and got no answer, so it is written but not applied (web/scripts/db/2026-12-04-test-programs-cleanup.sql).
-- Meanwhile, the programs checks run on a throwaway account that is deleted at the end, so nothing builds up.
-- 5 ended programs and 1 check-in from my first runs stay on the test singer until it goes in.
+**Held: the weekly ratings table** (web/scripts/db/2026-12-04-weekly-ratings.sql). The dry run asked for your yes and no answer came. The table is private to each singer: no coach, and nobody signed out, can read it. Read the file to see the rest.
+
+## Part 3. Month by month
+
+**What works now:** see "What works". Choices I made (keep or drop):
+- **Months are calendar months**, the last 6.
+- **An average needs 3 sessions in that month** (the same setting): pitch, ear and theory, and song accuracy. A range test or a timed hold is one sure number, so one is enough.
+- **Pitch** is one list per exercise and level.
+- **Range** is the last range test of each month. Range tests didn't keep a history before today, so each range test now also saves its notes as a "Range check" result. It shows from now on.
+- **Breath** is the longest Steady hiss or Long soft notes hold of each month, per exercise.
+- **Days a week** counts only months with a full week to count (from sign-up).
+- **Ear and theory** is the Learn checks in those two areas only.
+- **Comfort and confidence** average the weekly ratings.
+
+## Part 4. Day 1 versus now
+
+**What works now:** see "What works". Choices I made (keep or drop):
+- **The day-1 exercise** is each program's first goal scored by pitch: Match the note in Pitch and top range, Mum in Foundations.
+- **The ask shows in the first week** until a first take of it is kept. A take is kept only when the singer taps Save take.
+- **At each checkpoint day** (7, 30 and 66), the card asks for a new take of the same exercise, then shows both scores and plays both. Your progress shows the same at each checkpoint reached.
+- **What I reused from Library:** the way Library plays an exercise take over its own piano notes, the stored take and its score, and playing two recordings one after the other (as for Speak it, then sing it). **What I didn't reuse:** the song page's "Next to your Before", because it lines a take up against a song inside Learn a song, which this build doesn't touch.
 
 ## Draft words
 
 All new words are drafts.
 
-**Picking a program:** "Pick a program" · "A plan for each day, or your way." · "Draft for review" · "Its goals:" · "Choose this one" / "Chosen" · "Browse exercises yourself" · "No plan: pick what you like." · "When the plan should change:" · "By itself: Moves you up when ready, and says so." · "Ask me first: It offers to move you up." · "Pick one to start." · "A plan, not a coach." · "Start this program" · "Started. Saved to your account."
+**Wrap-up:** "Your week {n} wrap-up" · "Your week in one place, if you like." · "Open it" · "Not now" · "Week {n}" · "Your wins" · "A new best: 85%" · "Your best before: 60%" · "Up from last week: 75% on average" · "No new bests this week." · "Beat an earlier score, same level." · "How you showed up" · "You practiced on 3 of 7 days." · "The other 4 were rest days." · "Exercises done: 4. Lessons done: 1." · "Whole plan done: 1 of 7 days." · "How did this week feel?" · "How comfortable did your voice feel?" · "How confident do you feel?" · "1 is not at all, 5 is very." · "A note, if you like" · "Tap one of each to save." · "Saved to your account." / "Kept on this phone." · "A hard week. Make next week easier?" · "Easier next week" · "Keep the plan" · "Next week will be easier." · "The plan stays as it is." · "About a month on. Retest your range?" · "Retest my range" · "Month by month" · "Nothing yet. Check back after your first week." · "An easier week, after last week."
 
-**Goals:**
-- Pitch and top range: "Hit more notes, reach a little higher, and hear 1-3-5-8."
-  - "By the end, you can hit more notes in Match the note, at the same level."
-  - "By the end, you can sing a higher top note in the range check."
-  - "By the end, you can sing 1-3-5-8 back in tune in Sing the interval."
-- Foundations: "Breath, clean starts, your gears, pitch and words: one at a time."
-  - "By the end, you can hold a steady hiss for longer."
-  - "By the end, you can land more of the notes in Mum, at the same level."
-  - "By the end, you can hit more notes in Match the note, at the same level."
-  - "By the end, you can keep the notes while saying the words in Red leather."
+**Month by month:** "Month by month" · "Month against month. Same exercise, same level." · "Pitch accuracy" / "Share of notes hit." · "Range" / "Lowest and highest note, from your range tests." · "Breath" / "Your longest, each month." · "Days practiced" / "Days a week, on average." · "Ear and theory" / "Your Learn check scores." · "Song accuracy" / "From Practice a line." · "Comfort and confidence" / "Your own weekly ratings, out of 5." · "Not enough yet." · "Shows after 3 sessions at one level." · "This shows after a range test." · "This shows after a timed hold." · "This shows after a full week." · "This shows after you rate a week." · "One month so far. Change shows next month." · "Nov 2026: 75%" · "C3 to G4" · "2.5 days a week" · "Comfort 2.5, confidence 3.5" · "Account not reached: this phone only."
 
-**Today card:** "Day 3 of 30" · "Focus: Pitch" · "Today includes your goal tests." · "Easier today, after yesterday." · "Start" · "Start the cool-down" · "Your hardest line: Practice a line" · "A longer section: Practice a part" · "I've done this" · "Lesson: Note names" · "✓ Done" · "Done for today." · "Later, if you like: a quiet set." · "Pitch: move up to Intermediate, or keep going?" · "Move up" / "Keep at it" · "Program finished." · "Next: Foundations?"
+**Day 1 versus now:** "Day 1: keep a take of Match the note." · "Sing it, then tap Save take." · "Sing Match the note" · "✓ Your first take is kept." · "Day 1 versus now" · "Sing Match the note again, and keep it." · "Day 1: 62% right notes" · "Now: 78% right notes" · "Hear both, one after the other" · "Stop" · "A take couldn't be loaded. Try again."
 
-**Check-in:** "How was today?" · "Today felt: Good / Okay / Bad" · "Your throat: Fine / A bit tired / Sore" · "A note, if you like" · "Save" · "Not today" · "Tap one of each to save." · "Rest it today. Tomorrow will be easier."
+**Lessons:** the two new paragraphs are under Part 1.
 
-**Progress:** "Your progress" · "At the same level, start against now." · "At the start" · "Week 1" · "Day 30" · "Now" · "Not measured yet" · "End this program" · "End it? Your results stay." · "End it" / "Keep going"
+## Held, waiting for your yes
 
-## Part 4. Not built
-
-As asked: no AI-built plans, no AI assistant, no AI help answers, no weekly wrap-up or monthly measure screens, no reminders, no rewards.
+1. **The weekly ratings table:** Part 2.
+2. **Removing 63 old test results** on the test singer, from 3 Dec, 21:01 to 21:54 UTC. They're too old for the 6-hour clean-up.
+   - What they are:
+     - Tension check 7, Posture 4, Range check 4;
+     - Straw 3, Chew and hum 3, Cheek puffs 3;
+     - Practice a line 7;
+     - Mum (Intermediate) 11;
+     - Sing the interval 2;
+     - Match the note 5 (at three levels);
+     - Match the tone 2;
+     - Farinelli 2, Breath pulses 2, Vibrato 3;
+     - Hold the note, Long soft notes, Siren, Neck release and Resting note, 1 each.
+   - Which run left them: *not proven*. The exercise names look like the exercises check's and Practice a line's, from Build 2's final run.
+   - Until they go, the month-by-month check compares only the months it set up (October and November), and checks "Not enough yet" signed out.
 
 ## Other bugs noticed (not fixed)
 
-1. **The Delete my account screen doesn't list programs and check-ins.** They are deleted with the account. The programs check proves it on its throwaway account, which is deleted at the end with its program and check-ins. But the list of what goes doesn't name them. It's a one-line words change; I left it for your yes, since that screen's words were settled in Build 1.
-2. **The old app's recorded-voice checks fail on this machine.** This is the same as in Build 2. The old app is frozen and unchanged since 22 Oct. The likely cause is this machine's newer browser; *not proven*.
-3. **The readout delay check moves from run to run** (from Build 2): it passed again today.
-4. **Free sing's check stalled once in the full run, then passed 22 of 22 on its own.** In the full run it stopped at the Sound panel: the panel hadn't opened 5 seconds after the tap. The same stop happened once in Build 2. Free sing hasn't changed in this build. The cause is *not proven*. The check also doesn't say "the panel didn't open"; it stops with a vague error, so it should say so plainly.
+1. **The old app's recorded-voice checks fail on this machine** (singer 3, placement 7, mic flow 3), the same as in Builds 2 and 3. The old app is frozen and unchanged. The likely cause is this machine's newer browser; *not proven*.
+2. **A check left 63 results on the test singer on 3 Dec** (held, above). Which one is *not proven*.
+3. **The Delete my account screen doesn't name programs, check-ins or (once in) weekly ratings**, though they go with the account. This was listed in Build 3, and its words still wait for your yes.
+4. **The weekly wrap-up card shows every week for every signed-in singer**, including those who never practice. That's what the brief asks ("from sign-up if no program"), but you may want it only after a week with some practice.
 5. **The checks folder isn't linted**, and one old lint note remains in the exercise screen. Both are old.
 
 ## Mistakes (logged)
 
-- **Mine: the Part 2 save went in with a small code error** in its own check file. The command that saved it didn't stop when the type check failed. I fixed it in the next save. Rule: stop the chain on the first failure.
-- **Mine: a check that could pass by luck of the clock.** The progress check's test scores were timed from the clock, so which score was newest depended on when it ran, and a broken build ("progress compares across levels") passed. The test scores are now seconds apart in a fixed order, and the broken build is caught.
-- **Mine: the exercises check wasn't rerun after Part 3.** Part 3 put a Programs button on the Train page, and that check expects only the Today card and the categories there, so it failed in the final run. The check now expects the button. It's the same slip as in Build 2: I reran only the new checks after a part, not every older check that looks at a changed page.
-- **Found by a check, not me: the finished day was saved three times.** Fixed before saving the part.
-- **A check that left something behind (older, found today).** The Your takes check failed because a run on 4 Dec at 02:10 UTC stopped partway, after choosing a different take as a test song's "Before" on the test account. The check never cleared that choice, so the next run started with the wrong Before. The checks' take clean-up now clears the test singer's Before choices too, for that test account only and through its own sign-in.
+- **Mine: a crashed Learn check.** My new sources check reused a name already in that file, so the first run stopped before any check ran. Renamed; it now passes. Rule: run the file's syntax check before a long run (now done each time).
+- **Mine: a sources check that first flagged ordinary words.** Short source names like "major" also appear in lesson text. I narrowed it to real source text, and the broken build that shows sources is caught.
+- **Mine: lesson text with stray backslashes** in the new paper lines (a lint error). Fixed before saving.
+- **Mine: the first database dry run failed** (it read accounts under the wrong role). The second, written properly, is the one that asked for your yes.
+- **Mine: a broken build that couldn't work** ("wins not first" changed a style, not the order). Rewritten to really swap the cards; caught.
+- **Mine: 0% scores dropped** in my own month and week sums. Found because a broken build got past its check. Fixed, with a unit test that fails without the fix.
+- **Mine: the wrap-up took a rating before it knew the program**, and **Day 1 versus now lost its takes' addresses on a reload.** Both found by their own checks; both fixed and rechecked.
+- **Mine: a process search that matched itself.** I thought a broken build was running when it wasn't, and held a save for nothing. No harm done.
+- **Mine: a broken-build count of 37 in my draft report.** The right count is 27 made today, plus 18 older ones rerun. Caught while writing it.
 
 ## All checks
 
 | Check | Result |
 |---|---|
-| Quick checks (types, lint, 504 unit checks) | Pass (1 old lint note) |
-| Programs (new) | 20 of 20 |
-| Learn tab | 21 of 21 |
+| Quick checks (types, lint, 518 unit checks) | Pass (1 old lint note) |
+| Programs | 20 of 20 (now on the long-lived test accounts) |
+| Weekly wrap-up (new) | 15 of 15 |
+| Month by month (new) | 13 of 13 |
+| Day 1 versus now (new) | 11 of 11 |
+| Learn tab | 22 of 22 (1 new: sources never shown) |
 | Main browser | 15 of 15 |
 | Android | 28 of 28 |
 | Library | 7 of 7 |
 | Note map | 14 of 14 |
 | Learn a song | 19 of 19 |
-| Takes | 21 of 21 (rerun after the clean-up fix) |
+| Takes | 21 of 21 |
 | Volume | 13 of 13 |
-| Free sing | 22 of 22 when rerun on its own; it stalled at 4 of 22 in the full run (Other bugs 4) |
+| Free sing | 22 of 22 |
 | Sign-up and set-up | 20 of 20 |
 | Account, downloads, Team | 11 of 11 |
 | Practice a part | 9 of 9 |
 | Practice a part on a real voice | 6 of 6 |
-| Streak and drafts | 7 of 7 (1 new: a lesson day) |
+| Streak and drafts | 7 of 7 |
 | Old app's coach screens | 4 of 4 |
-| Exercises | 94 of 95 in the full run; the 1 (the Train page) passes after the fix, 4 of 4 rerun |
-| Practice a line | 29 of 29 (rerun after the clean-up fix: 29 of 29) |
-| Your takes | 17 of 17 after the clean-up fix (6 of 17 before) |
-| Security | 11 of 11 (1 new: test messages cleared) |
+| Exercises | 95 of 95 |
+| Practice a line | 29 of 29 |
+| Your takes | 17 of 17 |
+| Security | 11 of 11 |
 | Loudness | 16 of 16 |
-| Old app | File check, tour, taps, map pass; Learn a song, scoring and reading pass. Singer 3 failed, placement 7 failed, mic flow 3 failed: the same as Build 2 (Other bugs 2) |
-| Broken builds made today | 10 of 10 caught (one only after its check was fixed) |
-| Test data left | 0 throwaway accounts, 0 test messages, 0 test Before choices; 5 ended programs and 1 check-in on the test singer (held clean-up); you hold the only role |
-| Live site | 29 files, 0 differ from this build (10:45 UTC) |
+| Old app | File check, tour, taps and map pass; Learn a song, scoring and reading pass. Singer 3 failed, placement 7 failed, mic flow 3 failed: the same as Builds 2 and 3 (Other bugs 1) |
+| Broken builds | 27 made today, all caught (one only after the 0% fix); the 18 older Learn and programs ones rerun and caught |
+| Test data left | 0 throwaway accounts, 0 program runs or check-ins, 0 test results or takes from today, 0 Before choices; the 63 old results from 3 Dec (held); you hold the only role |
+| Live site | 29 files, 0 differ from this build (21:19 UTC) |
