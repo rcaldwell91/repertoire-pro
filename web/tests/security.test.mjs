@@ -40,6 +40,7 @@ function signIn(email) {
   return { token: r.json.access_token, id: r.json.user.id };
 }
 
+const T0 = new Date(Date.now() - 1000).toISOString();
 const S = signIn(EMAIL), C = signIn(COACH_EMAIL), O = signIn(OUTSIDER_EMAIL);
 const FAKE = 'lookup-check@example.invalid';
 const undo = [];
@@ -142,6 +143,19 @@ try {
     const tabs = ['profiles', 'results', 'takes', 'messages', 'coach_students', 'assignments', 'coach_requests', 'exercises', 'coach_levels'].map((t) => [t, rest('GET', `/rest/v1/${t}?select=*&limit=1`, null).status]);
     check('signed-out-nothing', !ok2(rb) && tabs.every(([, s]) => !ok2(s)),
       `signed out: request_between ${rb.status}; tables ${tabs.map(([t, s]) => `${t} ${s}`).join(', ')}`);
+  }
+  /* 5. the check removes the test messages it left (Robert, 4 Dec, Big build 3, Part 1.3):
+     only the test accounts, only the last six hours, never signed out */
+  if (want('messages-cleared')) {
+    const anon = rest('POST', '/rest/v1/rpc/clear_my_test_messages', null, { since: T0 });
+    const tooOld = rest('POST', '/rest/v1/rpc/clear_my_test_messages', C.token, { since: new Date(Date.now() - 7 * 3600e3).toISOString() });
+    const left = () => [C, S].flatMap((a) => rest('GET', `/rest/v1/messages?select=id&created_at=gte.${encodeURIComponent(T0)}&or=(from_id.eq.${a.id},to_id.eq.${a.id})`, a.token).json ?? []);
+    const before = new Set(left().map((m) => m.id)).size;
+    const byC = rest('POST', '/rest/v1/rpc/clear_my_test_messages', C.token, { since: T0 });
+    const byS = rest('POST', '/rest/v1/rpc/clear_my_test_messages', S.token, { since: T0 });
+    const after = new Set(left().map((m) => m.id)).size;
+    check('messages-cleared', !ok2(anon) && !ok2(tooOld) && ok2(byC) && ok2(byS) && after === 0 && (!want('message-text-fixed') || before >= 1),
+      `test messages from this check: ${before} before, removed ${byC.json} by the coach and ${byS.json} by the singer, ${after} after; signed out: ${anon.status}; older than six hours: ${tooOld.status}`);
   }
 } catch (e) {
   check('setup', false, String(e.message || e));

@@ -17,6 +17,7 @@ import { launch, sleep } from './chrome.mjs';
 import { serve } from './harness.mjs';
 import { copy, fill } from '../src/core/copy.ts';
 import { dayOf, streakDays } from '../src/core/streak.ts';
+import { LESSONS } from '../src/core/lessons.ts';
 import { SUPABASE_KEY, SUPABASE_URL } from '../src/data/config.ts';
 import { EMAIL, password } from './test-account.mjs';
 
@@ -24,7 +25,7 @@ const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
 const MIC = process.env.RP_MIC;
-const ALL = ['streak-from-account', 'streak-phone-unowned', 'streak-ends-quietly', 'streak-signed-out', 'draft-not-others', 'draft-own'];
+const ALL = ['streak-lesson-day', 'streak-from-account', 'streak-phone-unowned', 'streak-ends-quietly', 'streak-signed-out', 'draft-not-others', 'draft-own'];
 const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok });
@@ -77,6 +78,33 @@ try {
   await page.type(password(EMAIL));
   await page.tap('#sign-in');
   if (!(await page.waitFor(`!!document.querySelector('#sign-out')`, 15000))) throw new Error('could not sign in');
+
+  /* Robert, 4 Dec: finishing a Learn lesson's check counts as a practice day. Today is
+     emptied first (the test singer's own results of the last six hours, by the clean-up
+     function), so the lesson is what makes today a practice day */
+  {
+    await page.eval(`localStorage.removeItem('rp.results')`);
+    const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
+    const since = new Date(Math.max(midnight.getTime(), Date.now() - 6 * 3600e3 + 60e3)).toISOString();
+    rest('POST', '/rest/v1/rpc/clear_my_test_results', TOKEN, { since });
+    const today = dayOf(Date.now());
+    const empty = !accountDays().includes(today);
+    const before = await streakNow();
+    const L = LESSONS.find((l) => l.id === 'form');
+    await go('/learn/lesson/form', `!!document.querySelector('#check-q')`);
+    for (const q of L.check) {
+      await page.waitFor(`document.querySelector('#check-q')?.textContent === ${JSON.stringify(q.q)}`, 5000);
+      await page.tap(`.lesson-options .choice[data-i="${q.answer}"]`);
+      await page.waitFor(`!!document.querySelector('#check-next')`, 5000);
+      await page.tap('#check-next');
+    }
+    const saved = await page.waitFor(`document.querySelector('#check-saved')?.textContent === ${JSON.stringify(copy.learn.savedOnline)}`, 15000);
+    const nowDays = accountDays();
+    const after = await streakNow();
+    check('streak-lesson-day', saved && empty && nowDays.includes(today) && after === said(streakDays(new Set(nowDays), today)) && after !== before,
+      `today had no practice: ${empty} (emptied since ${since.slice(11, 16)} UTC${empty ? '' : '; results older than six hours today can\'t be emptied, so this proves less'}); ` +
+      `the streak before the lesson "${before}", after its check was saved to the account (${saved}) "${after}"`);
+  }
 
   /* the singer's own phone-kept days 0, 1, 3, 4 (a rest day at 2) */
   await page.eval(`localStorage.setItem('rp.results', ${JSON.stringify(phone([[0, ME], [1, ME], [3, ME], [4, ME]]))})`);

@@ -20,7 +20,7 @@ const LISTEN = {
 const tryName = (id) => (id === 'free' ? 'Free sing' : id.startsWith('routine:') ? 'Routines (' + id.slice(8) + ')' : id === 'song:line' ? 'Learn a song (Practice a line)'
   : id === 'song:part' ? 'Practice a part' : copy.ex[id].name);
 const source = (f) => f.replace(/^old:(\d+)/, 'old app lesson $1').replace(/^old-game:/, 'old app game: ').replace(/^old-drill:/, 'old app ear drill: ')
-  .replace(/^research:/, 'research report, part ').replace(/^body-research:/, 'body research, section ').replace(/^brief:/, '');
+  .replace(/^paper:/, '').replace(/^research:/, 'research report, part ').replace(/^body-research:/, 'body research, section ').replace(/^brief:/, '');
 
 function lessonText(l) {
   const out = [`### ${l.title}`, '', `*${l.line}*`, ''];

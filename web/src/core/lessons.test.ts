@@ -122,7 +122,7 @@ describe('the Learn tab (Robert, 3 Dec)', () => {
       if (!l.from.length) expect(l.needsSource, l.id).toBeTruthy();
     }
     expect(LESSONS.filter((l) => l.needsSource).map((l) => l.id)).toEqual(['howsound', 'cracks', 'vowels', 'stop', 'doctor', 'habits', 'cold', 'recorded',
-      'judging', 'learnsong', 'perform', 'mic']);
+      'learnsong', 'perform', 'mic']);
   });
 
   it('spells notes by the key, as the old app learned to (B♭ in D minor and F major, never A♯)', () => {
@@ -130,6 +130,15 @@ describe('the Learn tab (Robert, 3 Dec)', () => {
     expect(all).not.toMatch(/A♯/);
     expect(text(LESSONS.find((l) => l.id === 'dminor')!).join(' ')).toMatch(/D E F G A B♭ C/);
     expect(text(LESSONS.find((l) => l.id === 'relative')!).join(' ')).toMatch(/F G A B♭ C D E/);
+  });
+
+  it('Judging yourself says what its paper found, and cites it (Robert, 4 Dec)', () => {
+    const l = LESSONS.find((x) => x.id === 'judging')!;
+    expect(l.needsSource).toBeUndefined();
+    expect(l.from.some((f) => /Larrouy-Maestri.*2021.*Are you your own best judge.*Journal of Voice/.test(f))).toBe(true);
+    const all = text(l).join(' ');
+    expect(all).toMatch(/rated their own singing as more in tune than it was/);
+    expect(all).toMatch(/better singers.*better at judging themselves/);
   });
 
   it('ids are unique and fit the address', () => {

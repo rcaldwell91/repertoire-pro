@@ -1036,6 +1036,9 @@ const MUTATIONS = [
     from: '    } else if (++missed >= 2) {', to: '    } else if (++missed >= 3) {', checks: ['streak-ends-quietly'] },
   { test: 'streak', online: true, what: 'no streak shows a zero', file: 'src/ui/Streak.tsx',
     from: '  if (n < 1) return null;', to: '  if (n < 0) return null;', checks: ['streak-signed-out'] },
+  /* 4 Dec, Big build 3, Part 1: a Learn lesson's check counts as a practice day */
+  { test: 'streak', online: true, what: 'a lesson check does not count as practice', file: 'src/data/streak.ts',
+    from: "supabase.from('results').select('created_at').eq('student_id', me)", to: "supabase.from('results').select('created_at').eq('student_id', me).not('app_ex_id', 'like', 'lesson-%')", checks: ['streak-lesson-day'] },
   /* 4 Dec, Part B: from the account; drafts per person */
   { test: 'streak', online: true, what: "the phone's results for no one count", file: 'src/data/streak.ts',
     from: '    for (const k of keptResults()) if (k.by === me && !k.online) out.add(dayOf(k.created_at));', to: '    for (const k of keptResults()) if (!k.online) out.add(dayOf(k.created_at));', checks: ['streak-phone-unowned'] },

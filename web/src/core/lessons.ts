@@ -931,19 +931,19 @@ const MIND: Lesson[] = [
     tryEx: ['routine:quiet'], scored: true, from: ['research:F (the embarrassment barrier)'],
   },
   {
-    id: 'judging', area: 'mind', title: 'Judging yourself', line: 'Even experts misjudge tuning.',
+    id: 'judging', area: 'mind', title: 'Judging yourself', line: 'Even professionals misjudge their own tuning.',
     blocks: [
-      p('In one study, ten expert singing teachers rated recorded scales. Even scales corrected to perfect tuning were often rated as out of tune. Tone colour and vibrato changed what they heard.'),
-      p('So your own sense of "that was flat" can be wrong too, in either direction.'),
-      ex('You feel a note was flat.', 'Free sing showed "On the note" all the way through.', 'Trust the reading for the note; trust your ear for the feel.'),
-      p('This is why the app gives you a number for the note (how far off, in plain terms) and never a verdict like "out of tune".'),
-      say('Listen back, look at the numbers, and be kind to yourself.'),
+      p('In one study, highly trained sopranos listened to recordings of themselves and of other singers, and judged how in tune each one was. Most of them **rated their own singing as more in tune than it was**.'),
+      p('The better singers, the ones who sang most in tune, were also **better at judging themselves**. Judging yourself is a skill, and it grows with the singing.'),
+      p('In another study, expert teachers rated scales that had been corrected to perfect tuning, and still heard many as out of tune. Tone and vibrato changed what they heard.'),
+      ex('You feel a note was right on.', 'Free sing showed "A bit low" for most of it.', 'Trust the reading for the note; trust your ear for the feel. Listening back helps both.'),
+      say('This is why the app gives you a reading for the note, never a verdict. Listen back, look, and be kind to yourself.'),
     ],
     check: [
-      q('Expert teachers rating perfectly tuned scales...', ['always heard them as in tune', 'often rated them out of tune'], 1, 'Tone and vibrato changed what they heard.'),
+      q('Professional sopranos judging their own tuning mostly...', ['judged it exactly right', 'rated themselves as more in tune than they were', 'rated themselves too harshly'], 1, 'Most overestimated their own pitch accuracy.'),
+      q('Which singers judged themselves best?', ['the ones who sang most in tune', 'the ones who sang least in tune'], 0, 'The better singers were also better judges of themselves.'),
     ],
-    scored: true, from: ['research:finding 2 (Michael & Gilman)', 'research:E (no verdicts)'],
-    needsSource: 'the study is about experts judging other singers\' recordings; "even professionals misjudge their own tuning" is Robert\'s wording, not directly in the repo docs',
+    scored: true, from: ['paper:Larrouy-Maestri, Wang, Vairo Nunes & Poeppel (2021), "Are you your own best judge? On the self-evaluation of singing", Journal of Voice (doi 10.1016/j.jvoice.2021.03.028)', 'research:finding 2 (Michael & Gilman)', 'research:E (no verdicts)'],
   },
 ];
 

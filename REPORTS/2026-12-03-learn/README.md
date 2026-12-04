@@ -34,7 +34,6 @@ Written 4 Dec 2026 for Robert's 3 Dec brief. 64 lessons in six areas. Every word
 - **Water and everyday habits** (Voice care): nothing in the repo docs covers water, hydration or daily habits; this is a short, plain version for Robert or a voice specialist to check
 - **Singing with a cold** (Voice care): nothing in the repo docs covers singing with a cold; this is plain caution for Robert or a voice specialist to check
 - **Why your recorded voice sounds strange** (The mind): why recordings sound strange is not in the repo docs; the lesson gives only the common explanation, with no numbers or studies
-- **Judging yourself** (The mind): the study is about experts judging other singers' recordings; "even professionals misjudge their own tuning" is Robert's wording, not directly in the repo docs
 - **How to learn a song** (Practicing and performing): how to learn a song in steps is the app's own design (Practice a line, Practice a part); speaking the words first has no source in the repo docs
 - **Getting ready for a performance** (Practicing and performing): performance day advice beyond the warm-up and exposure ladder is not in the repo docs
 - **Using a mic and hearing yourself** (Practicing and performing): microphone technique is not in the repo docs; the lesson only describes Hear yourself and the wireless delay the app already warns about
