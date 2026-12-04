@@ -439,7 +439,9 @@ try {
       await sleep(500);
     }
     const coachRows = rest('GET', `/rest/v1/takes?select=id&student_id=eq.${tok.user.id}`, coach.access_token).json ?? [];
-    const anon = rest('GET', `/rest/v1/takes?select=id&student_id=eq.${tok.user.id}`, null).json ?? [];
+    /* signed out: no rows (since the 3 Dec security fix the table refuses outright, 401, rather than answering with none) */
+    const anonRes = rest('GET', `/rest/v1/takes?select=id&student_id=eq.${tok.user.id}`, null);
+    const anon = Array.isArray(anonRes.json) ? anonRes.json : [];
     const files = rowsMine.map((r) => rest('POST', `/storage/v1/object/sign/takes/${r.audio_path}`, coach.access_token, { expiresIn: 60 }).status);
     const anonFiles = rowsMine.map((r) => rest('POST', `/storage/v1/object/sign/takes/${r.audio_path}`, null, { expiresIn: 60 }).status);
     /* the Library itself reads nothing online: everything it lists is on the phone;
@@ -462,7 +464,7 @@ try {
     check('lib-private', rowsMine.length >= 3 && paths.size === rowsMine.length && !!lost && again === true && rowsMine.every((r) => r.coach_id === null) && coachRows.length === 0 && anon.length === 0 &&
       files.every((s) => s >= 400) && anonFiles.every((s) => s >= 400),
       `the singer's takes online: ${rowsMine.map((r) => `${r.kind} "${r.title}"`).join(', ')} (${paths.size} recordings in ${rowsMine.length} rows, after a take whose row was online but not noted on the phone was opened again: noted now ${again}), none sent; the linked coach sees ${coachRows.length} of them and can open ` +
-      `${files.filter((s) => s < 400).length} recordings; signed out: ${anon.length} rows, ${anonFiles.filter((s) => s < 400).length} recordings`);
+      `${files.filter((s) => s < 400).length} recordings; signed out: ${anon.length} rows (${anonRes.status}), ${anonFiles.filter((s) => s < 400).length} recordings`);
   }
 
   if (want('pages-360', 'pages-words')) {
