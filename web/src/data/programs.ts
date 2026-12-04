@@ -1,0 +1,188 @@
+import type { Level } from '../core/exercises';
+import { programById, type Checkin, type DayPlan, type PlannedPart } from '../core/programs';
+import { LINE_ID } from '../core/results';
+import { dayOf } from '../core/streak';
+import { lessonResultId } from '../core/lessons';
+import { supabase, user } from './auth';
+import { keptRange } from './range';
+import { keptResults, saveResult } from './results';
+
+/* A singer's program and daily check-ins (Robert, Big build 3, Part 3),
+   kept per account: signed in, on the account (program_runs, checkins:
+   only the owner can read them; scripts/db/2026-12-04-programs.sql), with a
+   copy on the phone so Train shows it at once; signed out, on the phone
+   only, under "signed-out". */
+
+export interface Run {
+  readonly id?: string;
+  readonly program: string;
+  /** the first day, on the phone's calendar */
+  readonly started_on: string;
+  /** "changes by itself" or "asks first": the singer's own pick, no default */
+  readonly adjust: 'auto' | 'ask';
+  readonly moves: Readonly<Record<string, Level>>;
+  /** the top note when it started (for "a higher top note") */
+  readonly baseline: { readonly top?: number | null };
+  readonly ended_at?: string | null;
+}
+
+const who = () => user()?.id ?? 'signed-out';
+const RUN_KEY = () => 'rp.program.' + who();
+const CHECK_KEY = () => 'rp.checkins.' + who();
+const TICK_KEY = () => 'rp.ticks.' + who();
+
+function readLocal<T>(key: string, fallback: T): T {
+  try {
+    const v = JSON.parse(localStorage.getItem(key) || 'null');
+    return v ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+function writeLocal(key: string, v: unknown): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(v));
+  } catch {
+    /* nowhere to keep it on this phone */
+  }
+}
+const listeners = new Set<() => void>();
+export function onProgram(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+const told = () => listeners.forEach((f) => f());
+
+/** the program under way, as this phone knows it now */
+export function keptRun(): Run | null {
+  const r = readLocal<Run | null>(RUN_KEY(), null);
+  return r && !r.ended_at && programById(r.program) ? r : null;
+}
+
+/** the program under way: from the account when signed in (kept on the phone too) */
+export async function pullRun(): Promise<Run | null> {
+  const me = user()?.id;
+  if (!me) return keptRun();
+  const { data, error } = await supabase.from('program_runs').select('id,program,started_on,adjust,moves,baseline,ended_at')
+    .eq('student_id', me).is('ended_at', null).order('created_at', { ascending: false }).limit(1);
+  if (error) return keptRun();
+  const r = (data?.[0] as Run | undefined) ?? null;
+  writeLocal(RUN_KEY(), r);
+  told();
+  return r;
+}
+
+/** start a program today; whether it changes by itself or asks first is the singer's pick */
+export async function startRun(program: string, adjust: Run['adjust']): Promise<{ run: Run; where: 'online' | 'phone' }> {
+  const run: Run = { program, started_on: dayOf(Date.now()), adjust, moves: {}, baseline: { top: keptRange()?.hi ?? null } };
+  const me = user()?.id;
+  let saved: Run = run;
+  let where: 'online' | 'phone' = 'phone';
+  if (me) {
+    const was = keptRun();
+    if (was?.id) await supabase.from('program_runs').update({ ended_at: new Date().toISOString() }).eq('id', was.id);
+    const { data, error } = await supabase.from('program_runs').insert({ student_id: me, ...run }).select('id,program,started_on,adjust,moves,baseline,ended_at').single();
+    if (!error && data) {
+      saved = data as Run;
+      where = 'online';
+    }
+  }
+  writeLocal(RUN_KEY(), saved);
+  told();
+  return { run: saved, where };
+}
+
+/** change the run under way: a level moved, the start measure, or its end */
+export async function changeRun(patch: Partial<Pick<Run, 'moves' | 'baseline' | 'adjust' | 'ended_at'>>): Promise<Run | null> {
+  const r = keptRun();
+  if (!r) return null;
+  const next = { ...r, ...patch };
+  if (r.id && user()) await supabase.from('program_runs').update(patch).eq('id', r.id);
+  writeLocal(RUN_KEY(), next.ended_at ? null : next);
+  told();
+  return next.ended_at ? null : next;
+}
+
+export const endRun = () => changeRun({ ended_at: new Date().toISOString() });
+
+/* ---------------- check-ins ---------------- */
+
+export function keptCheckins(): Checkin[] {
+  return readLocal<Checkin[]>(CHECK_KEY(), []);
+}
+
+/** the account's check-ins (the last 60 days), with any this phone kept that never reached it */
+export async function pullCheckins(): Promise<Checkin[]> {
+  const me = user()?.id;
+  const phone = keptCheckins();
+  if (!me) return phone;
+  const since = dayOf(Date.now() - 60 * 86400e3);
+  const { data, error } = await supabase.from('checkins').select('day,felt,throat,note').eq('student_id', me).gte('day', since).order('day', { ascending: false });
+  if (error) return phone;
+  const all = [...(data as Checkin[]), ...phone.filter((c) => !(data as Checkin[]).some((d) => d.day === c.day))];
+  writeLocal(CHECK_KEY(), all);
+  return all;
+}
+
+/** save today's check-in: kept on the phone at once, and on the account when signed in */
+export async function saveCheckin(c: Checkin): Promise<'online' | 'phone'> {
+  writeLocal(CHECK_KEY(), [c, ...keptCheckins().filter((x) => x.day !== c.day)]);
+  const me = user()?.id;
+  if (!me) return 'phone';
+  const { error } = await supabase.from('checkins').insert({ student_id: me, day: c.day, felt: c.felt, throat: c.throat, note: c.note?.trim() || null });
+  return error ? 'phone' : 'online';
+}
+
+/** the check-in from the day before a day, if any */
+export function checkinBefore(day: string, all: readonly Checkin[] = keptCheckins()): Checkin | null {
+  const [y, m, d] = day.split('-').map(Number);
+  const before = dayOf(new Date(y, m - 1, d - 1, 12));
+  return all.find((c) => c.day === before) ?? null;
+}
+
+/* ---------------- today's ticks ---------------- */
+
+/** today's results kept on this phone for the signed-in person (or for no one, signed out) */
+function todayResults(): string[] {
+  const me = user()?.id ?? null;
+  const today = dayOf(Date.now());
+  return keptResults().filter((r) => (r.by ?? null) === me && dayOf(r.created_at) === today).map((r) => r.app_ex_id);
+}
+
+/** parts ticked by hand today (Practice a part keeps no result: the singer says it is done) */
+function handTicks(): string[] {
+  const t = readLocal<{ day: string; keys: string[] } | null>(TICK_KEY(), null);
+  return t && t.day === dayOf(Date.now()) ? t.keys : [];
+}
+export function tickByHand(key: string): void {
+  writeLocal(TICK_KEY(), { day: dayOf(Date.now()), keys: [...new Set([...handTicks(), key])] });
+  told();
+}
+
+/** whether a part of today's plan is done: a result saved today for it (an exercise, Practice a line, a lesson's check), or ticked by hand */
+export function partDone(p: PlannedPart): boolean {
+  const got = todayResults();
+  if (p.kind === 'ex') return got.includes(p.id);
+  if (p.kind === 'lesson') return got.includes(lessonResultId(p.id));
+  if (p.to === 'line' && got.includes(LINE_ID)) return true;
+  return handTicks().includes(p.key);
+}
+
+export const PROGRAM_DAY_ID = 'program-day';
+
+/** whether today's plan has been marked done (saved as a result, so it counts as a practice day) */
+export const dayMarked = () => todayResults().includes(PROGRAM_DAY_ID);
+
+/** the whole of today's plan done: kept as a result (it counts as a practice day, whatever the plan held), once */
+let marking: string | null = null;
+export async function markDay(plan: DayPlan, name: string): Promise<'online' | 'phone' | null> {
+  /* once a day, even when asked again before the first save has answered */
+  const key = who() + ':' + dayOf(Date.now());
+  if (dayMarked() || marking === key) return null;
+  marking = key;
+  const where = await saveResult({ kind: 'practice', label: name, app_ex_id: PROGRAM_DAY_ID, score: plan.day, out_of: plan.of });
+  told();
+  return where;
+}

@@ -775,3 +775,18 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .lesson-said { margin: 8px 0; }
 .lesson-score { font-weight: 700; font-size: 1.15rem; }
 .lesson-done { color: var(--accent); }
+
+/* programs (4 Dec, Big build 3) */
+.program-goals { margin: 4px 0 12px; padding-left: 20px; }
+.program-card[data-chosen='true'] { border-color: var(--accent); }
+.day-count { font-weight: 700; font-size: 1.1rem; margin: 4px 0; }
+.plan-parts { list-style: none; padding: 0; margin: 12px 0; }
+.plan-part { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.plan-part .plan-name { flex: 1 1 10rem; }
+.plan-tick[data-done='true'] { color: var(--accent); font-weight: 700; }
+.plan-acts { display: flex; gap: 8px; flex-wrap: wrap; }
+.checkin-group { border: 0; padding: 0; margin: 8px 0; }
+.checkin-group .choice { flex: 1 1 5.5rem; text-align: center; }
+.checkin-note textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.goal-start, .goal-mark, .goal-now { margin: 4px 0; }
+.goal-label { display: block; }

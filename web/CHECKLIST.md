@@ -451,6 +451,20 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ Fits at 390 and 360, every word from the copy or the lessons — test: `learn:pages-360`, `learn:pages-words`
 - ✓ Never the seven claims; the doctor and nerves lessons say what Robert asked — test: `unit:core/lessons.test.ts:the doctor lesson says what Robert asked (US NIDCD), and the nerves lesson too`
 
+## 7. Programs (Robert, Big build 3, 4 Dec; spec web/docs/programs.md; the old app had no programs: read next.html 17020-17240, its "Test me and see where I'm at")
+
+- ✓ Only results after the start count (the old test's rule: "an old ear drill from last week cannot stand in"): goal measures and move-up offers count from the program's first day — test: `unit:core/programs.test.ts:offers a move up after high scores on 3 sessions over 2 separate days, at the same level`, `unit:core/programs.test.ts:progress: the first measure and the latest`
+- ✓ Nothing invents a score: every goal is measured by an exercise the app already scores — test: `unit:core/program-rules.test.ts:catches each rule broken (it can fail)`, `unit:core/programs.test.ts:use only exercises and lessons in the app, by their real ids`
+- ✓ It hands you to each exercise and waits; nothing runs by itself — test: `programs:goals-not-on-exercise`
+- ✓ Every program keeps the rules (goals, length, blocks, the day's order, warm-up order, lessons twice a week) — test: `unit:core/programs.test.ts:both keep every program rule, and are drafts`
+- ✓ Picking: two presets marked draft, or browse yourself; "by itself or asks first" with no default — test: `programs:pick-shows`, `programs:pick-few-choices`, `programs:adjust-no-default`
+- ✓ Today: day counter, the plan in order, ticked as done; the day kept once (a practice day) — test: `programs:today-card`, `programs:ticks`, `programs:day-kept`
+- ✓ The check-in: optional, one screen, after the day's plan, private to the singer — test: `programs:checkin-one-screen`, `programs:checkin-saved`, `programs:checkin-private`
+- ✓ A sore throat or a bad day eases tomorrow, with no big leaps or belting — test: `programs:eased-after-sore`, `unit:core/programs.test.ts:after a bad day or a sore throat`
+- ✓ Moving up: an offer with two choices, or done and said — test: `programs:offer-ask`, `programs:offer-auto`
+- ✓ Progress like with like at the same level; checkpoints at week 1, day 30, day 66 — test: `programs:progress-like-with-like`
+- — AI-built plans, the assistant, weekly wrap-up and monthly measure screens, reminders, rewards: Not in this build (Robert, 4 Dec, Part 4).
+
 ## Decided by Robert, 13 Oct
 
 1. A mic another app holds: no automatic retry. The Start tap lets go and asks once more, and if it is still held the app says "Another app is using the microphone. Tap Start to try again."

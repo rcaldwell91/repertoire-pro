@@ -4,7 +4,7 @@ import { copy, fill } from '../core/copy';
 import { GOALS, nextQuestion, OFTEN, suggestVoice, VOICES, type Question, type SetUp } from '../core/setup';
 import { keptRange } from '../data/range';
 import { keptSetUp, loadSetUp, saveSetUp, tipsOn } from '../data/setup';
-import { back } from '../shell/router';
+import { back, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 
 /* The rest of the set-up, asked after the first exercise and kept in
@@ -134,6 +134,12 @@ export function SetUpScreen() {
             onChange={(e) => change({ ...s, where: e.target.value || undefined })} />
         </label>
         {skipBtn('where')}
+      </section>
+
+      {/* a program, picked here or later from Train (Robert, Big build 3) */}
+      <section className="card" id="setup-program">
+        <p>{copy.program.pickLine}</p>
+        <button type="button" className="btn btn-quiet" id="setup-go-programs" onClick={() => navigate('/train/programs', 'screen')}>{copy.program.pick}</button>
       </section>
 
       <button type="button" className="btn" id="setup-done" onClick={() => {

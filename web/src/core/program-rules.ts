@@ -1,36 +1,13 @@
 import { exercise, measures, type Level } from './exercises';
 import { lessonById } from './lessons';
+import { BELT, BIG, BODY, CLOSED, DOWNWARD, lessonDays, PROGRAM_TUNING } from './program-tuning.ts';
+
+export { BELT, BIG, BODY, CLOSED, DOWNWARD, lessonDays, PROGRAM_TUNING };
 
 /* The program rules (Robert, Big build 3, 4 Dec; the spec, word for word, is
    web/docs/programs.md). A program is data; every program, preset or later
    built, must pass `programProblems` before the app offers it. Each rule
    below names the line of the spec it holds. */
-
-/** every number the rules tune, in one place (spec: "Put the numbers in one
-    setting so they can be tuned"). The move-up numbers are the starting rule
-    to test; 90% is the research report's advancement mark (part D:
-    "≥90% across 3 sessions on ≥2 separate days"). */
-export const PROGRAM_TUNING = {
-  /** a move up is offered after this score (%), at the same level ... */
-  moveUpPct: 90,
-  /** ... on this many sessions ... */
-  moveUpSessions: 3,
-  /** ... over this many separate days */
-  moveUpDays: 2,
-  /** three "good" check-ins in a row can bring the offer forward: then this many sessions, on this many days */
-  goodDaysToBringForward: 3,
-  broughtForwardSessions: 2,
-  broughtForwardDays: 1,
-  /** a Learn lesson about twice a week */
-  lessonsPerWeek: 2,
-  /** a day is about 15 minutes */
-  dayMins: { min: 13, max: 17 },
-  /** each part of the day, about (minutes), and how far from it is still "about" */
-  roleMins: { body: 2, warmup: 3, focus: 4, song: 4, cooldown: 2 } as Record<'body' | 'warmup' | 'focus' | 'song' | 'cooldown', number>,
-  roleSlack: 1.5,
-  /** at most this many blocks in a row before a lighter one */
-  blocksBeforeLight: 3,
-} as const;
 
 /** the day's parts, in the spec's order */
 export const ROLES = ['body', 'warmup', 'focus', 'song', 'cooldown'] as const;
@@ -90,23 +67,7 @@ export interface Program {
   readonly next?: string;
 }
 
-/** semi-occluded sounds: straw, trills and hums (and the "ng" siren): before open sounds in a warm-up */
-export const CLOSED = ['straw', 'liptrill', 'buzz', 'raspberry', 'tonguetrill', 'cheekpuffs', 'chewhum', 'hum', 'siren'];
-/** body and breath: before the voice */
-export const BODY = ['posture', 'neckrelease', 'tensioncheck', 'hiss', 'farinelli', 'pulses'];
-/** big leaps and belting: last, never early in a session, never the day after a sore throat */
-export const BIG = ['octleap', 'octrep', 'arp19', 'bwoop'];
-/** sounds that come down: before those that go up, in a warm-up */
-export const DOWNWARD = ['descend', 'wah'];
-
 const measureFor = { pct: 'pitch', seconds: 'time', top: 'range' } as const;
-
-/** the days, from the first (0), that bring a Learn lesson: about twice a week */
-export function lessonDays(days: number): number[] {
-  const out: number[] = [];
-  for (let d = 0; d < days; d++) if (d % 7 === 1 || d % 7 === 4) out.push(d);
-  return out;
-}
 
 const minsOf = (parts: readonly Part[], role?: Role) => parts.filter((p) => !role || p.role === role).reduce((a, p) => a + p.mins, 0);
 
@@ -143,12 +104,12 @@ export function programProblems(p: Program): string[] {
     const prev = p.blocks[i - 1], b = p.blocks[i];
     for (const x of b.parts) {
       if (x.kind !== 'ex') continue;
-      const was = prev.parts.find((y) => y.kind === 'ex' && y.id === x.id) as ExPart | undefined;
+      const was = prev.parts.find((y) => y.kind === 'ex' && y.id === x.id && y.role === x.role) as ExPart | undefined;
       if (was && x.level - was.level > 1) out.push(`${p.id}: block ${i + 1} moves ${x.id} up ${x.level - was.level} levels at once`);
     }
     if (b.light) {
-      const heavier = b.parts.some((x) => x.kind === 'ex' && x.role === 'focus' && prev.parts.some((y) => y.kind === 'ex' && y.id === x.id && x.level > y.level));
-      if (heavier || b.parts.some((x) => x.kind === 'ex' && BIG.includes(x.id))) out.push(`${p.id}: block ${i + 1} is marked lighter but is not`);
+      const heavier = b.parts.some((x) => x.kind === 'ex' && x.role === 'focus' && prev.parts.some((y) => y.kind === 'ex' && y.id === x.id && y.role === x.role && x.level > y.level));
+      if (heavier || b.parts.some((x) => x.kind === 'ex' && (BIG.includes(x.id) || BELT.includes(x.id)))) out.push(`${p.id}: block ${i + 1} is marked lighter but is not`);
     }
   }
   /* the day: its order, its length, ONE focus, a song the same day */
@@ -200,9 +161,9 @@ export function warmUpProblems(parts: readonly Part[], at: string): string[] {
   /* slow before fast: a warm-up step at a higher level than the one after it */
   if (warm.some((x, i) => i > 0 && x.level < warm[i - 1].level)) out.push(`${at}: fast before slow in the warm-up`);
   /* middle before the edges; big leaps and belting last */
-  if (warm.some((x) => BIG.includes(x.id))) out.push(`${at}: big leaps in the warm-up`);
-  const big = idx((x) => BIG.includes(x.id));
+  if (warm.some((x) => BIG.includes(x.id) || BELT.includes(x.id))) out.push(`${at}: big leaps or belting in the warm-up`);
+  const big = idx((x) => BIG.includes(x.id) || BELT.includes(x.id));
   const lastFocus = Math.max(-1, ...idx((x) => x.role === 'focus'));
-  if (big.some((i) => i < lastFocus)) out.push(`${at}: a big leap before the rest of the focus`);
+  if (big.some((i) => i < lastFocus)) out.push(`${at}: a big leap or belting before the rest of the focus`);
   return out;
 }

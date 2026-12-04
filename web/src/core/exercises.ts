@@ -385,7 +385,7 @@ export function measures(e: Exercise): 'pitch' | 'time' | 'range' | 'wobble' | '
     the routine's own level (Beginner for the daily, quiet and cool-down
     ones), except the Advanced warm-up's straw and lip trills, at Beginner,
     so it starts easy and builds. */
-export type RoutineId = 'daily' | 'intermediate' | 'advanced' | 'quiet' | 'cooldown';
+export type RoutineId = 'daily' | 'intermediate' | 'advanced' | 'quiet' | 'cooldown' | 'today' | 'todaycool';
 export interface RoutineStep {
   readonly id: Exercise['id'];
   readonly level: Level;
@@ -400,7 +400,13 @@ export const ROUTINES: Record<RoutineId, { readonly steps: readonly RoutineStep[
   quiet: { steps: at(1, 'hiss', 'farinelli', 'liptrill', 'hum', 'siren', 'mum', 'noo', 'tongueout') },
   /* the cool-down steps down from the middle of your range (Robert, 4 Nov) */
   cooldown: { steps: at(1, 'straw', 'hum', 'descend'), down: true },
+  /* a program's day (Robert, Big build 3): its steps are the day's plan, set when the
+     Today card starts them (shell/routine-session), never listed with the routines above */
+  today: { steps: [] },
+  todaycool: { steps: [], down: true },
 };
+/** the routines whose steps a program's day plan sets */
+export const PLANNED: readonly RoutineId[] = ['today', 'todaycool'];
 /** the short daily routine at the top of Train (1b): the old app's beginner warm-up */
 export const DAILY: RoutineId = 'daily';
 

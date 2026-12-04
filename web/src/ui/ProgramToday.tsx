@@ -1,0 +1,255 @@
+import { useEffect, useMemo, useState } from 'react';
+import { copy, fill } from '../core/copy';
+import type { Level, RoutineStep } from '../core/exercises';
+import { lessonById } from '../core/lessons';
+import { blockAt, dayIndex, goalMet, goalProgress, goodRun, moveUpDue, OFFERS_FROM, planFor, programById, type Checkin, type Felt,
+  type PlannedPart, type Scored, type Throat } from '../core/programs';
+import { dayOf } from '../core/streak';
+import { changeRun, checkinBefore, dayMarked, keptCheckins, markDay, partDone, pullCheckins, saveCheckin, startRun, tickByHand,
+  type Run } from '../data/programs';
+import { myResults } from '../data/results';
+import { useUser } from '../shell/hooks';
+import { beginPlanned, beginRoutine } from '../shell/routine-session';
+import { lessonRoute, navigate, routineRoute } from '../shell/router';
+
+/* The Today card for a program's day (Robert, Big build 3, Part 3). The
+   day counter; today's plan in the spec's order, each part ticked off as
+   it is done (a result saved for it today, or "I've done this" for Practice
+   a part, which keeps none); Start runs the next part not done. When it is
+   all done, the day is kept as a result (it counts as a practice day,
+   whatever the plan held), then the optional check-in, one screen, never
+   during singing. Moving up is an offer with two choices, or, if the singer
+   picked "by itself", it is done and said. */
+
+type ExPlanned = Extract<PlannedPart, { kind: 'ex' }>;
+const KEEP_KEY = (me: string) => 'rp.keepat.' + me;
+const SKIP_KEY = (me: string) => 'rp.checkin.skip.' + me;
+const readDay = (k: string) => {
+  try {
+    return localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+};
+const writeDay = (k: string, v: string) => {
+  try {
+    localStorage.setItem(k, v);
+  } catch {
+    /* nowhere to keep it */
+  }
+};
+
+export function ProgramToday(props: { run: Run }) {
+  const run = props.run;
+  const p = programById(run.program)!;
+  const me = useUser()?.id ?? 'signed-out';
+  const [today] = useState(() => dayOf(Date.now()));
+  const index = dayIndex(run.started_on, today);
+  const [checkins, setCheckins] = useState<Checkin[]>(keptCheckins);
+  const [rows, setRows] = useState<Scored[]>([]);
+  const [, setTick] = useState(0);
+  const [moved, setMoved] = useState<string | null>(null);
+  const [keptAt, setKeptAt] = useState<string | null>(() => readDay(KEEP_KEY(me)));
+  const refresh = () => setTick((x) => x + 1);
+
+  useEffect(() => {
+    let live = true;
+    void pullCheckins().then((c) => live && setCheckins(c));
+    const ids = [...new Set([...p.goals.map((g) => g.test.ex), ...p.blocks.flatMap((b) => b.parts.filter((x) => x.kind === 'ex' && x.role === 'focus').map((x) => (x as ExPlanned).id))])];
+    void Promise.all(ids.map((id) => myResults(id))).then((all) => live && setRows(all.flat() as Scored[]));
+    window.addEventListener('focus', refresh);
+    return () => {
+      live = false;
+      window.removeEventListener('focus', refresh);
+    };
+  }, [p]);
+
+  /* goals not met when this block began bring their exercise back */
+  const unmet = useMemo(() => {
+    const { index: b, start } = blockAt(p, Math.min(index, p.days - 1));
+    if (b === 0) return [];
+    const [y, m, d] = run.started_on.split('-').map(Number);
+    const until = dayOf(new Date(y, m - 1, d + start - 1, 12));
+    return p.goals.filter((g) => g.test.by === 'pct' && !goalMet(goalProgress(g, rows, run.started_on, until))).map((g) => g.id);
+  }, [p, rows, index, run.started_on]);
+  const plan = useMemo(() => planFor(p, index, { yesterday: checkinBefore(today, checkins), moves: run.moves, unmet }), [p, index, today, checkins, run.moves, unmet]);
+
+  /* a move up: offered (two choices), or done and said ("by itself") */
+  const offer = useMemo(() => {
+    if (index < (OFFERS_FROM[p.id] ?? 0) || plan.eased) return null;
+    const good = goodRun(checkins);
+    for (const x of plan.parts) {
+      if (x.kind !== 'ex' || x.role !== 'focus' || x.test) continue;
+      if (keptAt === today + ':' + x.id + ':' + x.level) continue;
+      if (moveUpDue(rows, x.id, x.level, run.started_on, good)) return x as ExPlanned;
+    }
+    return null;
+  }, [plan, rows, checkins, keptAt, index, p.id, run.started_on, today]);
+  const moveUp = async (x: ExPlanned) => {
+    const to = Math.min(3, x.level + 1) as Level;
+    await changeRun({ moves: { ...run.moves, [x.id]: to } });
+    setMoved(fill(copy.program.moved, { name: copy.ex[x.id as keyof typeof copy.ex].name, level: copy.levels[to] }));
+  };
+  useEffect(() => {
+    if (!offer || run.adjust !== 'auto') return;
+    const to = Math.min(3, offer.level + 1) as Level;
+    let live = true;
+    void changeRun({ moves: { ...run.moves, [offer.id]: to } }).then(() => {
+      if (live) setMoved(fill(copy.program.moved, { name: copy.ex[offer.id as keyof typeof copy.ex].name, level: copy.levels[to] }));
+    });
+    return () => {
+      live = false;
+    };
+  }, [offer, run.adjust, run.moves]);
+
+  const parts = plan.parts;
+  const done = parts.map(partDone);
+  const allDone = done.every(Boolean);
+  useEffect(() => {
+    if (allDone && !plan.over && !dayMarked()) void markDay(plan, p.name).then(refresh);
+  }, [allDone, plan, p.name]);
+
+  if (plan.over) {
+    const next = programById(p.next);
+    return (
+      <section className="card routine" id="today" data-from="program">
+        <p className="ex-label">{copy.train.today}</p>
+        <h2 id="today-name">{p.name}</h2>
+        <p id="program-over">{copy.program.over}</p>
+        {next && (
+          <>
+            <p>{fill(copy.program.next, { name: next.name })}</p>
+            <button type="button" className="btn btn-start" id="program-next" onClick={() => void startRun(next.id, run.adjust)}>{fill(copy.program.nextGo, { name: next.name })}</button>
+          </>
+        )}
+        <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/train/program', 'screen')}>{copy.program.progress}</button>
+      </section>
+    );
+  }
+
+  const before = parts.filter((x) => x.kind === 'ex' && x.role !== 'cooldown') as ExPlanned[];
+  const cool = parts.filter((x) => x.kind === 'ex' && x.role === 'cooldown') as ExPlanned[];
+  const runFrom = (list: ExPlanned[], key: 'today' | 'todaycool') => {
+    beginPlanned(key, list.map((x) => ({ id: x.id as RoutineStep['id'], level: x.level })));
+    const first = list.findIndex((x) => !partDone(x));
+    navigate(routineRoute(key, Math.max(0, first)), 'screen');
+  };
+  const tick = (x: PlannedPart) => (partDone(x) ? <span className="plan-tick" data-done="true">{copy.program.done}</span> : <span className="plan-tick hint" data-done="false">{copy.program.toDo}</span>);
+  const nameOf = (x: PlannedPart) => (x.kind === 'ex' ? copy.ex[x.id as keyof typeof copy.ex].name : x.kind === 'lesson' ? fill(copy.program.lesson, { name: lessonById(x.id)?.title ?? x.id })
+    : x.to === 'line' ? copy.program.songLine : copy.program.songPart);
+
+  return (
+    <section className="card routine" id="today" data-from="program">
+      <p className="ex-label">{copy.train.today}</p>
+      <h2 id="today-name">{p.name}</h2>
+      <p className="day-count" id="program-day">{fill(copy.program.dayOf, { n: plan.day, all: plan.of })}</p>
+      <p className="hint" id="program-focus">{fill(copy.program.focus, { focus: plan.focus })}</p>
+      {plan.eased && <p className="hint" id="program-eased">{copy.program.eased}</p>}
+      {plan.tests.length > 0 && <p className="hint" id="program-tests">{copy.program.tests}</p>}
+      {moved && <p role="status" id="program-moved">{moved}</p>}
+      {offer && run.adjust === 'ask' && !moved && (
+        <div className="card" id="program-offer">
+          <p>{fill(copy.program.moveUp, { name: copy.ex[offer.id as keyof typeof copy.ex].name, level: copy.levels[Math.min(3, offer.level + 1) as Level] })}</p>
+          <button type="button" className="btn" id="offer-up" onClick={() => void moveUp(offer)}>{copy.program.moveYes}</button>
+          <div className="gap" />
+          <button type="button" className="btn btn-quiet" id="offer-keep" onClick={() => {
+            const k = today + ':' + offer.id + ':' + offer.level;
+            writeDay(KEEP_KEY(me), k);
+            setKeptAt(k);
+          }}>{copy.program.moveKeep}</button>
+        </div>
+      )}
+      <ol className="plan-parts" id="plan-parts">
+        {parts.map((x, i) => (
+          <li key={x.key} className="plan-part" data-key={x.key} data-role={x.role} data-done={done[i]}>
+            <span className="plan-name">{nameOf(x)}</span> {tick(x)}
+            {x.kind === 'song' && !done[i] && (
+              <span className="plan-acts">
+                <button type="button" className="btn btn-quiet btn-small" data-go="song" onClick={() => navigate(x.to === 'line' ? '/sing/learn' : '/sing/part', 'screen')}>{copy.program.songGo}</button>
+                {x.to === 'part' && <button type="button" className="btn btn-quiet btn-small" data-hand={x.key} onClick={() => {
+                  tickByHand(x.key);
+                  refresh();
+                }}>{copy.program.handDone}</button>}
+              </span>
+            )}
+            {x.kind === 'lesson' && !done[i] && (
+              <button type="button" className="btn btn-quiet btn-small" data-go="lesson" onClick={() => navigate(lessonRoute(x.id), 'screen')}>{copy.program.lessonGo}</button>
+            )}
+          </li>
+        ))}
+      </ol>
+      {!allDone && before.some((x) => !partDone(x)) && (
+        <button type="button" className="btn btn-start" id="today-start" onClick={() => runFrom(before, 'today')}>{copy.program.run}</button>
+      )}
+      {!allDone && !before.some((x) => !partDone(x)) && cool.some((x) => !partDone(x)) && (
+        <button type="button" className="btn btn-start" id="today-cool" onClick={() => runFrom(cool, 'todaycool')}>{copy.program.runCool}</button>
+      )}
+      {allDone && (
+        <>
+          <p id="program-day-done"><strong>{copy.program.dayDone}</strong></p>
+          <CheckIn me={me} today={today} checkins={checkins} onSaved={(c) => setCheckins([c, ...checkins.filter((x) => x.day !== c.day)])} />
+          <p className="hint">{copy.program.extras}</p>
+          <button type="button" className="btn btn-quiet btn-link" id="program-extras" onClick={() => {
+            beginRoutine('quiet');
+            navigate(routineRoute('quiet', 0), 'screen');
+          }}>{copy.program.extrasGo}</button>
+        </>
+      )}
+      <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/train/program', 'screen')}>{copy.program.progress}</button>
+    </section>
+  );
+}
+
+/** the daily check-in: one tap for how today felt, one for the throat, an optional note; optional, one screen */
+function CheckIn(props: { me: string; today: string; checkins: readonly Checkin[]; onSaved: (c: Checkin) => void }) {
+  const had = props.checkins.find((c) => c.day === props.today);
+  const [skipped, setSkipped] = useState(() => readDay(SKIP_KEY(props.me)) === props.today);
+  const [felt, setFelt] = useState<Felt | null>(null);
+  const [throat, setThroat] = useState<Throat | null>(null);
+  const [note, setNote] = useState('');
+  const [where, setWhere] = useState<'online' | 'phone' | null>(null);
+  if (skipped) return null;
+  if (had || where) {
+    const c = had ?? { throat };
+    return (
+      <div className="card" id="checkin-saved">
+        {where && <p role="status">{where === 'online' ? copy.checkin.savedOnline : copy.checkin.savedPhone}</p>}
+        {c.throat === 'sore' && <p id="checkin-sore">{copy.checkin.sore2}</p>}
+      </div>
+    );
+  }
+  const save = async () => {
+    if (!felt || !throat) return;
+    const c: Checkin = { day: props.today, felt, throat, ...(note.trim() ? { note: note.trim().slice(0, 500) } : {}) };
+    setWhere(await saveCheckin(c));
+    props.onSaved(c);
+  };
+  const group = <T extends string>(id: string, label: string, vals: readonly T[], value: T | null, set: (v: T) => void) => (
+    <fieldset className="checkin-group" id={id}>
+      <legend>{label}</legend>
+      <div className="fx-choices" role="radiogroup">
+        {vals.map((v) => (
+          <button key={v} type="button" className="choice" role="radio" data-val={v} aria-checked={value === v} onClick={() => set(v)}>{copy.checkin[v as keyof typeof copy.checkin]}</button>
+        ))}
+      </div>
+    </fieldset>
+  );
+  return (
+    <div className="card" id="checkin">
+      <h3>{copy.checkin.title}</h3>
+      {group('checkin-felt', copy.checkin.felt, ['good', 'okay', 'bad'] as const, felt, setFelt)}
+      {group('checkin-throat', copy.checkin.throat, ['fine', 'tired', 'sore'] as const, throat, setThroat)}
+      <label className="checkin-note">
+        <span className="hint">{copy.checkin.note}</span>
+        <textarea id="checkin-note" maxLength={500} rows={2} value={note} onChange={(ev) => setNote(ev.target.value)} />
+      </label>
+      {(!felt || !throat) && <p className="hint" id="checkin-pick">{copy.checkin.pickBoth}</p>}
+      <button type="button" className="btn" id="checkin-save" disabled={!felt || !throat} onClick={() => void save()}>{copy.checkin.save}</button>
+      <div className="gap" />
+      <button type="button" className="btn btn-quiet" id="checkin-skip" onClick={() => {
+        writeDay(SKIP_KEY(props.me), props.today);
+        setSkipped(true);
+      }}>{copy.checkin.skip}</button>
+    </div>
+  );
+}

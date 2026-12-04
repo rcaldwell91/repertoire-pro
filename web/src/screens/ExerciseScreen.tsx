@@ -4,7 +4,7 @@ import type { SyntheticEvent } from 'react';
 import { Settings } from 'lucide-react';
 import { copy, fill } from '../core/copy';
 import {
-  CATEGORIES, ROUTINES, atLevel, bandAt, bandOf, bubbleScore, exercise, firstRung, levelsOf, measures, nextInGroup, notesFor, rungAt, rungStarts,
+  CATEGORIES, PLANNED, ROUTINES, atLevel, bandAt, bandOf, bubbleScore, exercise, firstRung, levelsOf, measures, nextInGroup, notesFor, rungAt, rungStarts,
   rightFor, stepsFor, sylOf, wobbleHolds, type Exercise, type Level, type Note, type RoutineId,
 } from '../core/exercises';
 import { hold as wobbleHold, measures as wobbleMeasures, type Part as WobblePart } from '../core/vibrato';
@@ -144,7 +144,8 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   const [range, setRange] = useState<Range>(rangeNow);
   useEffect(() => onRange(() => setRange(rangeNow())), []);
   /* Sing the interval's level, remembered; a round's notes drawn once a visit */
-  const [level, setLevelNow] = useState<JumpLevel>(jumpLevel);
+  /* in a program's day, the plan's own level for it (Robert, Big build 3: 1-3-5-8 is at the middle level) */
+  const [level, setLevelNow] = useState<JumpLevel>(() => (routine && PLANNED.includes(routine) && stepLevel ? (stepLevel as JumpLevel) : jumpLevel()));
   const setLevel = (v: JumpLevel) => {
     setLevelNow(v);
     setJumpLevel(v);

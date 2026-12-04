@@ -78,8 +78,8 @@ describe('the program rules (Robert, 4 Dec)', () => {
     /* fast before slow */
     one(broken({ blocks: [{ ...day(), parts: [...day().parts.slice(0, 2), { ...(day().parts[2] as ExPart), level: 2 } as ExPart, day().parts[3], ...day().parts.slice(4)] }, ...GOOD.blocks.slice(1)] }), /fast before slow/);
     /* big leaps in the warm-up, and before the rest of the focus */
-    one(broken({ blocks: [{ ...day(), parts: [...day().parts.slice(0, 3), { kind: 'ex', role: 'warmup', id: 'octleap', level: 1, mins: 1.5 }, ...day().parts.slice(4)] }, ...GOOD.blocks.slice(1)] }), /big leaps in the warm-up/);
-    one(broken({ blocks: [{ ...day(), parts: [...day().parts.slice(0, 4), { kind: 'ex', role: 'focus', id: 'octrep', level: 1, mins: 2 }, { kind: 'ex', role: 'focus', id: 'match', level: 1, mins: 2 }, ...day().parts.slice(5)] }, ...GOOD.blocks.slice(1)] }), /big leap before the rest of the focus/);
+    one(broken({ blocks: [{ ...day(), parts: [...day().parts.slice(0, 3), { kind: 'ex', role: 'warmup', id: 'octleap', level: 1, mins: 1.5 }, ...day().parts.slice(4)] }, ...GOOD.blocks.slice(1)] }), /big leaps or belting in the warm-up/);
+    one(broken({ blocks: [{ ...day(), parts: [...day().parts.slice(0, 4), { kind: 'ex', role: 'focus', id: 'octrep', level: 1, mins: 2 }, { kind: 'ex', role: 'focus', id: 'match', level: 1, mins: 2 }, ...day().parts.slice(5)] }, ...GOOD.blocks.slice(1)] }), /big leap or belting before the rest of the focus/);
   });
 
   it('a Learn lesson about twice a week; the move-up numbers in one setting', () => {

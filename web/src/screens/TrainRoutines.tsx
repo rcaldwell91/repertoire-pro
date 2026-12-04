@@ -1,7 +1,7 @@
 /* Goal: start one of the other routines. */
 import { ChevronRight } from 'lucide-react';
 import { copy, fill } from '../core/copy';
-import { DAILY, ROUTINES, routineMins, routineSteps, type RoutineId } from '../core/exercises';
+import { DAILY, PLANNED, ROUTINES, routineMins, routineSteps, type RoutineId } from '../core/exercises';
 import { rangeNow } from '../data/range';
 import { tensionEverDone } from '../data/tension';
 import { beginRoutine } from '../shell/routine-session';
@@ -11,7 +11,7 @@ import { BackButton } from '../ui/BackButton';
 /* The routines other than the daily warm-up, and the cool-down (Robert,
    24 Oct): each a row with its length, opening its first step paused. */
 export function TrainRoutines() {
-  const more = (Object.keys(ROUTINES) as RoutineId[]).filter((k) => k !== DAILY);
+  const more = (Object.keys(ROUTINES) as RoutineId[]).filter((k) => k !== DAILY && !PLANNED.includes(k));
   /* each one's length worked out from its exercises, for your range (Robert, 4 Nov) */
   const range = rangeNow();
   const stepsOf = (k: RoutineId) => routineSteps(k, tensionEverDone());

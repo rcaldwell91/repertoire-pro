@@ -1036,6 +1036,25 @@ const MUTATIONS = [
     from: '    } else if (++missed >= 2) {', to: '    } else if (++missed >= 3) {', checks: ['streak-ends-quietly'] },
   { test: 'streak', online: true, what: 'no streak shows a zero', file: 'src/ui/Streak.tsx',
     from: '  if (n < 1) return null;', to: '  if (n < 0) return null;', checks: ['streak-signed-out'] },
+  /* 4 Dec, Big build 3, Part 3: programs (tests/programs.test.mjs, online, on a throwaway account) */
+  { test: 'programs', online: true, what: 'the day saved more than once', file: 'src/data/programs.ts',
+    from: '  if (dayMarked() || marking === key) return null;', to: '  if (dayMarked()) return null;', checks: ['day-kept'] },
+  { test: 'programs', online: true, what: '"by itself or asks first" has a default', file: 'src/screens/Programs.tsx',
+    from: "useState<Run['adjust'] | null>(null);", to: "useState<Run['adjust'] | null>('ask');", checks: ['adjust-no-default'] },
+  { test: 'programs', online: true, what: 'a sore throat does not ease the next day', file: 'src/core/programs.ts',
+    from: "export const easesAfter = (c: Checkin | null | undefined) => !!c && (c.felt === 'bad' || c.throat === 'sore');", to: "export const easesAfter = (c: Checkin | null | undefined) => !!c && c.felt === 'bad';", checks: ['eased-after-sore'] },
+  { test: 'programs', online: true, what: 'a move up offered after one day', file: 'src/core/program-tuning.ts',
+    from: '  moveUpDays: 2,', to: '  moveUpDays: 1,', checks: ['offer-ask'] },
+  { test: 'programs', online: true, what: '"by itself" asks instead', file: 'src/ui/ProgramToday.tsx',
+    from: "    if (!offer || run.adjust !== 'auto') return;", to: '    if (offer || !offer) return;', checks: ['offer-auto'] },
+  { test: 'programs', online: true, what: 'a part ticked with nothing done', file: 'src/data/programs.ts',
+    from: '  if (p.kind === \'ex\') return got.includes(p.id);', to: '  if (p.kind === \'ex\') return true;', checks: ['today-card'] },
+  { test: 'programs', online: true, what: 'the check-in before the day is done', file: 'src/ui/ProgramToday.tsx',
+    from: '          <CheckIn me={me}', to: '          {null}\n        </>\n      )}\n      {!allDone && (\n        <>\n          <CheckIn me={me}', checks: ['today-card'] },
+  { test: 'programs', online: true, what: 'progress compares across levels', file: 'src/core/programs.ts',
+    from: "  const mine = rows.filter((r) => r.app_ex_id === g.test.ex && (r.level ?? 1) === g.test.level && ", to: "  const mine = rows.filter((r) => r.app_ex_id === g.test.ex && ", checks: ['progress-like-with-like'] },
+  { test: 'programs', online: true, what: 'ending the program does not end it', file: 'src/data/programs.ts',
+    from: "export const endRun = () => changeRun({ ended_at: new Date().toISOString() });", to: "export const endRun = () => changeRun({});", checks: ['end-program'] },
   /* 4 Dec, Big build 3, Part 1: a Learn lesson's check counts as a practice day */
   { test: 'streak', online: true, what: 'a lesson check does not count as practice', file: 'src/data/streak.ts',
     from: "supabase.from('results').select('created_at').eq('student_id', me)", to: "supabase.from('results').select('created_at').eq('student_id', me).not('app_ex_id', 'like', 'lesson-%')", checks: ['streak-lesson-day'] },
@@ -1107,7 +1126,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

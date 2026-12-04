@@ -15,6 +15,7 @@ import { SendTake } from '../screens/SendTake';
 import { SoundCheck } from '../screens/SoundCheck';
 import { TabPage } from '../screens/TabPage';
 import { LearnArea, LearnPage, LessonScreen } from '../screens/Learn';
+import { ProgramPick, ProgramProgress } from '../screens/Programs';
 import { KindTakes, LibraryPage, TakeFolders, type Kind } from '../screens/Library';
 import { TrainPage } from '../screens/TrainPage';
 import { TrainCategory } from '../screens/TrainCategory';
@@ -54,6 +55,8 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/profile/account/delete': () => <DeleteAccount />,
   '/sing/part': () => <PartSongs />,
   '/profile/team': () => <Team />,
+  '/train/programs': () => <ProgramPick />,
+  '/train/program': () => <ProgramProgress />,
 };
 
 function screenFor(route: Route): ReactNode {
