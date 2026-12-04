@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { lessonDays, PROGRAM_TUNING, programProblems, type Block, type Program } from './program-rules';
+import { lessonDays, PROGRAM_TUNING, programProblems, type Block, type ExPart, type Program } from './program-rules';
 
 /* Robert, Big build 3, Part 2: the program rules (web/docs/programs.md).
    A program that keeps every rule passes; each rule broken on purpose is
@@ -68,7 +68,7 @@ describe('the program rules (Robert, 4 Dec)', () => {
   it('catches the warm-up out of order (it can fail)', () => {
     const one = (p: string[], what: RegExp) => expect(p.some((x) => what.test(x)), p.join(' | ')).toBe(true);
     /* breath after the voice */
-    one(broken({ blocks: [{ ...day(), parts: [day().parts[0], day().parts[2], { ...day().parts[1], role: 'warmup' }, ...day().parts.slice(3)] }, ...GOOD.blocks.slice(1)] }), /body or breath after the voice|out of order/);
+    one(broken({ blocks: [{ ...day(), parts: [day().parts[0], day().parts[2], { ...(day().parts[1] as ExPart), role: 'warmup' } as ExPart, ...day().parts.slice(3)] }, ...GOOD.blocks.slice(1)] }), /body or breath after the voice|out of order/);
     /* an open sound before the trills */
     one(broken({ blocks: [{ ...day(), parts: [...day().parts.slice(0, 2), day().parts[3], day().parts[2], ...day().parts.slice(4)] }, ...GOOD.blocks.slice(1)] }), /open sound before straw/);
     /* up before down */
@@ -76,7 +76,7 @@ describe('the program rules (Robert, 4 Dec)', () => {
     /* loud before quiet */
     one(broken({ blocks: [{ ...day(), parts: [...day().parts.slice(0, 3), { kind: 'ex', role: 'warmup', id: 'nay', level: 1, mins: 0.75 }, { kind: 'ex', role: 'warmup', id: 'mum', level: 1, mins: 0.75 }, ...day().parts.slice(4)] }, ...GOOD.blocks.slice(1)] }), /loud before quiet/);
     /* fast before slow */
-    one(broken({ blocks: [{ ...day(), parts: [...day().parts.slice(0, 2), { ...day().parts[2], level: 2 }, day().parts[3], ...day().parts.slice(4)] }, ...GOOD.blocks.slice(1)] }), /fast before slow/);
+    one(broken({ blocks: [{ ...day(), parts: [...day().parts.slice(0, 2), { ...(day().parts[2] as ExPart), level: 2 } as ExPart, day().parts[3], ...day().parts.slice(4)] }, ...GOOD.blocks.slice(1)] }), /fast before slow/);
     /* big leaps in the warm-up, and before the rest of the focus */
     one(broken({ blocks: [{ ...day(), parts: [...day().parts.slice(0, 3), { kind: 'ex', role: 'warmup', id: 'octleap', level: 1, mins: 1.5 }, ...day().parts.slice(4)] }, ...GOOD.blocks.slice(1)] }), /big leaps in the warm-up/);
     one(broken({ blocks: [{ ...day(), parts: [...day().parts.slice(0, 4), { kind: 'ex', role: 'focus', id: 'octrep', level: 1, mins: 2 }, { kind: 'ex', role: 'focus', id: 'match', level: 1, mins: 2 }, ...day().parts.slice(5)] }, ...GOOD.blocks.slice(1)] }), /big leap before the rest of the focus/);
