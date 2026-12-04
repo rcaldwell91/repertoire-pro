@@ -1078,6 +1078,25 @@ const MUTATIONS = [
     from: '  return (!lastTest || daysBetween(lastTest, today) >= T) && (!lastOffer || daysBetween(lastOffer, today) >= T);', to: '  return (!lastTest || daysBetween(lastTest, today) >= T) && (!lastOffer || lastOffer !== null);', checks: ['range-offer'] },
   { test: 'weeks', online: true, what: 'no program: weeks not counted from sign-up', file: 'src/data/weeks.ts',
     from: '  if (u?.since) return dayOf(u.since);', to: '  if (u?.since) return dayOf(Date.now() - 9 * 86400e3);', checks: ['no-program-weeks'] },
+  /* 4 Dec, Big build 4, Part 3: month by month (tests/months.test.mjs, online) */
+  { test: 'months', online: true, what: 'pitch months mix levels', file: 'src/core/weeks.ts',
+    from: "    if (byOf(r.app_ex_id) !== 'pct' || r.app_ex_id.startsWith('lesson-') || r.app_ex_id === 'practise-line') continue;\n    const k = r.app_ex_id + '|' + (r.level ?? '');",
+    to: "    if (byOf(r.app_ex_id) !== 'pct' || r.app_ex_id.startsWith('lesson-') || r.app_ex_id === 'practise-line') continue;\n    const k = r.app_ex_id;", checks: ['pitch-like-with-like'] },
+  { test: 'months', online: true, what: 'a month shown on too few sessions', file: 'src/core/weeks.ts',
+    from: '    return v.length >= min ? [{ month: mo, value: Math.round(avg(v)), n: v.length }] : [];', to: '    return v.length >= 1 ? [{ month: mo, value: Math.round(avg(v)), n: v.length }] : [];', checks: ['pitch-sure-only'] },
+  { test: 'months', online: true, what: 'range: the first test of the month, not the last', file: 'src/core/weeks.ts',
+    from: '.sort((a, b) => b.at.localeCompare(a.at))[0];', to: '.sort((a, b) => a.at.localeCompare(b.at))[0];', checks: ['range-months'] },
+  { test: 'months', online: true, what: 'breath: the average, not the longest', file: 'src/core/weeks.ts',
+    from: '    return v.length ? [{ month: mo, value: Math.round(Math.max(...v) * 10) / 10, n: v.length }] : [];', to: '    return v.length ? [{ month: mo, value: Math.round(avg(v) * 10) / 10, n: v.length }] : [];', checks: ['breath-months'] },
+  { test: 'months', online: true, what: 'other lessons counted as ear and theory', file: 'src/screens/Months.tsx',
+    from: "['ear', 'theory'].includes(", to: "['ear', 'theory', 'voice'].includes(", checks: ['learn-months'] },
+  { test: 'months', online: true, what: 'nothing yet shown as a number', file: 'src/screens/Months.tsx',
+    from: "          <p className=\"month-not-yet\">{copy.month.notYet}</p>", to: "          <p>{fill(copy.month.pct, { v: 0 })}</p>", checks: ['not-enough'] },
+  { test: 'months', online: true, what: 'no way in from the progress page', file: 'src/screens/Programs.tsx',
+    from: "      <button type=\"button\" className=\"btn btn-quiet btn-link\" id=\"go-months\" onClick={() => navigate('/train/months', 'screen')}>{copy.week.months}</button>\n      {!sure ? (",
+    to: "      {!sure ? (", checks: ['months-doors'] },
+  { test: 'months', online: true, what: 'comfort and confidence swapped', file: 'src/screens/Months.tsx',
+    from: "fill(copy.month.feelV, { c: x.comfort, f: x.confidence })", to: "fill(copy.month.feelV, { c: x.confidence, f: x.comfort })", checks: ['feel-months'] },
   /* 4 Dec, Big build 4, Part 1: a lesson's sources kept with it, never shown (Robert, 4 Dec) */
   { test: 'learn', what: 'a lesson shows its sources', file: 'src/screens/Learn.tsx',
     from: '      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>', to: '      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>\n      <p className="hint">{l.from.join(\'; \')}</p>', checks: ['sources-hidden'] },
@@ -1152,7 +1171,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

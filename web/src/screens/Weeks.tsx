@@ -170,6 +170,7 @@ export function WeekWrapUp() {
         <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
         <h1>{copy.week.heading}</h1>
         <p id="week-none">{copy.week.none}</p>
+        <button type="button" className="btn btn-quiet btn-link" id="go-months" onClick={() => navigate('/train/months', 'screen')}>{copy.week.months}</button>
       </section>
     );
   }
@@ -233,6 +234,7 @@ export function WeekWrapUp() {
           <button type="button" className="btn btn-quiet" id="week-range-go" onClick={() => navigate(exRoute('rangecheck'), 'screen')}>{copy.week.rangeGo}</button>
         </div>
       )}
+      <button type="button" className="btn btn-quiet btn-link" id="go-months" onClick={() => navigate('/train/months', 'screen')}>{copy.week.months}</button>
     </section>
   );
 }

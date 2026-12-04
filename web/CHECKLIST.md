@@ -476,6 +476,14 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ A range retest offered about once a month, never forced — test: `weeks:range-offer`, `unit:core/weeks.test.ts:a range retest is offered about once a month, never more`
 - ✓ No program: the weeks count from sign-up — test: `weeks:no-program-weeks`
 
+## 9. Month by month (Robert, Big build 4, 4 Dec; the old app had none)
+
+- ✓ Reached from the weekly wrap-up and from the program's progress page — test: `months:months-doors`
+- ✓ Only what has data; "Not enough yet" said plainly, with no number — test: `months:not-enough`
+- ✓ Pitch accuracy like with like (one exercise, one level), a month only with enough sessions behind it — test: `months:pitch-like-with-like`, `months:pitch-sure-only`, `unit:core/weeks.test.ts:a month shows only with enough sessions behind it; each exercise and level on its own`
+- ✓ Range from range tests (each now keeps its notes); breath the longest timed hold — test: `months:range-months`, `months:breath-months`, `unit:core/weeks.test.ts:breath: the longest each month; range: the last test each month`
+- ✓ Days a week; ear and theory checks; Practice a line; comfort and confidence — test: `months:days-a-week`, `months:learn-months`, `months:song-months`, `months:feel-months`, `unit:core/weeks.test.ts:days a week, each month: only months with a full week to count`
+
 ## Decided by Robert, 13 Oct
 
 1. A mic another app holds: no automatic retry. The Start tap lets go and asks once more, and if it is still held the app says "Another app is using the microphone. Tap Start to try again."

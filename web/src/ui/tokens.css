@@ -791,6 +791,12 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .goal-start, .goal-mark, .goal-now { margin: 4px 0; }
 .goal-label { display: block; }
 
+/* month by month (Big build 4) */
+.month-rows { list-style: none; margin: 4px 0; padding: 0; }
+.month-row { padding: 2px 0; }
+.month-group { margin: 8px 0; }
+.month-group p { margin: 2px 0; }
+
 /* the weekly wrap-up (Big build 4): wins first; the 1 to 5 in one row, each at least 44 px */
 .wins { list-style: none; margin: 0; padding: 0; }
 .wins .win { padding: 8px 0; border-bottom: 1px solid var(--line, rgba(127, 127, 127, 0.25)); }

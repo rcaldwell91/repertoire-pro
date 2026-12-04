@@ -163,6 +163,7 @@ export function ProgramProgress() {
           </div>
         );
       })}
+      <button type="button" className="btn btn-quiet btn-link" id="go-months" onClick={() => navigate('/train/months', 'screen')}>{copy.week.months}</button>
       {!sure ? (
         <button type="button" className="btn btn-quiet btn-danger" id="program-end" onClick={() => setSure(true)}>{copy.program.end}</button>
       ) : (

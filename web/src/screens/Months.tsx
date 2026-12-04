@@ -1,0 +1,130 @@
+/* Goal: see how things changed, month to month. */
+import { useEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import { copy, fill } from '../core/copy';
+import { keyName } from '../core/notemap';
+import { lessonById } from '../core/lessons';
+import { WEEK_TUNING } from '../core/program-tuning';
+import { dayOf } from '../core/streak';
+import {
+  averageByMonth, daysAWeekByMonth, feelByMonth, longestByMonth, monthsTo, pitchByMonth, rangeByMonth, type MonthValue, type Rating, type Row,
+} from '../core/weeks';
+import { byOf, keptRatings, myRows, pullRatings, rangesFound, type Mine } from '../data/weeks';
+import { useUser } from '../shell/hooks';
+import { back } from '../shell/router';
+import { BackButton } from '../ui/BackButton';
+import { exName } from './Weeks';
+
+/* Month by month (Robert, Big build 4, Part 3): one page, reached from the
+   weekly wrap-up and from the program's progress page, showing change month
+   to month, never day to day. Each measure only where there is data, and
+   only a number the app is sure of: an average needs enough sessions behind
+   it (WEEK_TUNING.minPerMonth); pitch is like with like (one exercise, one
+   level); range is from range tests; breath is the longest timed hold; days
+   a week counts only months with a full week to count. When there is not
+   enough yet, it says so plainly. */
+
+/** a month as "Nov 2026" */
+export const monthName = (mo: string): string => {
+  const [y, m] = mo.split('-').map(Number);
+  return new Date(y, m - 1, 15).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+};
+
+function Metric(props: { id: string; title: string; line: string; months: number; need: string; children: ReactNode }) {
+  return (
+    <section className="card month-metric" id={props.id} data-months={props.months}>
+      <h2>{props.title}</h2>
+      <p className="hint">{props.line}</p>
+      {props.months === 0 ? (
+        <>
+          <p className="month-not-yet">{copy.month.notYet}</p>
+          <p className="hint">{props.need}</p>
+        </>
+      ) : (
+        <>
+          {props.children}
+          {props.months === 1 && <p className="hint month-one">{copy.month.oneMonth}</p>}
+        </>
+      )}
+    </section>
+  );
+}
+
+const Rows = (props: { values: ReadonlyArray<{ month: string; v: string }> }) => (
+  <ul className="month-rows">
+    {props.values.map((x) => <li key={x.month} className="month-row" data-month={x.month}>{fill(copy.month.row, { month: monthName(x.month), v: x.v })}</li>)}
+  </ul>
+);
+const pct = (m: readonly MonthValue[]) => m.map((x) => ({ month: x.month, v: fill(copy.month.pct, { v: x.value }) }));
+
+export function MonthByMonth() {
+  const me = useUser();
+  const [today] = useState(() => dayOf(Date.now()));
+  const months = useMemo(() => monthsTo(today), [today]);
+  const [mine, setMine] = useState<Mine | null>(null);
+  const [ratings, setRatings] = useState<Rating[]>(keptRatings);
+  useEffect(() => {
+    let live = true;
+    void myRows(months[0] + '-01').then((m) => live && setMine(m));
+    void pullRatings().then((r) => live && setRatings(r));
+    return () => {
+      live = false;
+    };
+  }, [months, me]);
+  const rows: Row[] = useMemo(() => mine?.rows ?? [], [mine]);
+  if (!mine) return <section className="months" id="months"><BackButton label={copy.tabs.train} onBack={() => back('/train')} /></section>;
+
+  const pitch = pitchByMonth(rows, byOf, months);
+  const range = rangeByMonth(rangesFound(rows), months);
+  const breathIds = [...new Set(rows.filter((r) => byOf(r.app_ex_id) === 'seconds').map((r) => r.app_ex_id))].sort();
+  const breath = breathIds.map((id) => ({ id, months: longestByMonth(rows.filter((r) => r.app_ex_id === id), months) })).filter((b) => b.months.length);
+  const days = new Set(rows.map((r) => dayOf(r.created_at)));
+  const first = [me?.since ? dayOf(me.since) : null, [...days].sort()[0] ?? null].filter((x): x is string => !!x).sort()[0] ?? today;
+  const perWeek = daysAWeekByMonth(days, first, today, months);
+  const learn = averageByMonth(rows.filter((r) => r.app_ex_id.startsWith('lesson-') && ['ear', 'theory'].includes(lessonById(r.app_ex_id.slice(7))?.area ?? '')), 'pct', months);
+  const song = averageByMonth(rows.filter((r) => r.app_ex_id === 'practise-line'), 'pct', months);
+  const feel = feelByMonth(ratings, months);
+  const most = (xs: ReadonlyArray<{ months: readonly unknown[] }>) => Math.max(0, ...xs.map((x) => x.months.length));
+  const need = fill(copy.month.needSessions, { n: WEEK_TUNING.minPerMonth });
+
+  return (
+    <section className="months" id="months">
+      <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+      <h1>{copy.month.title}</h1>
+      <p className="hint">{copy.month.line}</p>
+      {mine.from === 'unreached' && <p className="hint" id="months-unreached">{copy.month.unreached}</p>}
+
+      <Metric id="m-pitch" title={copy.month.pitch} line={copy.month.pitchLine} months={most(pitch)} need={need}>
+        {pitch.map((g) => (
+          <div key={g.id + ':' + g.level} className="month-group" data-ex={g.id} data-level={g.level ?? ''}>
+            <p><strong>{exName(g.id, g.level)}</strong></p>
+            <Rows values={pct(g.months)} />
+          </div>
+        ))}
+      </Metric>
+      <Metric id="m-range" title={copy.month.range} line={copy.month.rangeLine} months={range.length} need={copy.month.needRange}>
+        <Rows values={range.map((x) => ({ month: x.month, v: fill(copy.month.rangeV, { lo: keyName(x.lo), hi: keyName(x.hi) }) }))} />
+      </Metric>
+      <Metric id="m-breath" title={copy.month.breath} line={copy.month.breathLine} months={most(breath)} need={copy.month.needBreath}>
+        {breath.map((b) => (
+          <div key={b.id} className="month-group" data-ex={b.id}>
+            <p><strong>{exName(b.id, null)}</strong></p>
+            <Rows values={b.months.map((x) => ({ month: x.month, v: fill(copy.month.secs, { v: x.value }) }))} />
+          </div>
+        ))}
+      </Metric>
+      <Metric id="m-days" title={copy.month.days} line={copy.month.daysLine} months={perWeek.length} need={copy.month.needWeek}>
+        <Rows values={perWeek.map((x) => ({ month: x.month, v: fill(copy.month.perWeek, { v: x.value }) }))} />
+      </Metric>
+      <Metric id="m-learn" title={copy.month.learn} line={copy.month.learnLine} months={learn.length} need={need}>
+        <Rows values={pct(learn)} />
+      </Metric>
+      <Metric id="m-song" title={copy.month.song} line={copy.month.songLine} months={song.length} need={need}>
+        <Rows values={pct(song)} />
+      </Metric>
+      <Metric id="m-feel" title={copy.month.feel} line={copy.month.feelLine} months={feel.length} need={copy.month.needRating}>
+        <Rows values={feel.map((x) => ({ month: x.month, v: fill(copy.month.feelV, { c: x.comfort, f: x.confidence }) }))} />
+      </Metric>
+    </section>
+  );
+}
