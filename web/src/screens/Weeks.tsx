@@ -5,7 +5,7 @@ import { exercise } from '../core/exercises';
 import { programById } from '../core/programs';
 import { dayOf } from '../core/streak';
 import { addDays, daysBetween, hardWeek, rangeRetestDue, showedUpIn, weekSpan, weeksDone, winsOf, wrapUpDue, type Rating, type Span, type Win } from '../core/weeks';
-import { changeRun, type Run } from '../data/programs';
+import { changeRun, pullRun, type Run } from '../data/programs';
 import { keptRange } from '../data/range';
 import { keptResults } from '../data/results';
 import {
@@ -131,8 +131,12 @@ export function WeekWrapUp() {
   const [said, setSaid] = useState<string | null>(null);
   const [offerEase, setOfferEase] = useState(false);
   const [eased, setEased] = useState<string | null>(null);
+  /* the program under way must be known first: the weeks count from it, and a hard week eases it
+     (Build 4: rated before it was known, nothing eased, and the week shown was sign-up's) */
+  const [runKnown, setRunKnown] = useState(false);
   useEffect(() => {
     let live = true;
+    void pullRun().finally(() => live && setRunKnown(true));
     void myRows(addDays(today, -400)).then((m) => live && setMine(m));
     void pullRatings().then((r) => live && setRatings(r));
     return () => {
@@ -140,7 +144,7 @@ export function WeekWrapUp() {
     };
   }, [today, me]);
   const rows = useMemo(() => mine?.rows ?? [], [mine]);
-  const anchor = mine ? anchorDay(run, rows) : null;
+  const anchor = mine && runKnown ? anchorDay(run, rows) : null;
   const n = anchor ? weeksDone(anchor, today) : 0;
   const w = anchor && n >= 1 ? weekSpan(anchor, n) : null;
   /* opened: the card on Train goes for this week */
@@ -163,7 +167,7 @@ export function WeekWrapUp() {
     if (showRange && rangeOffer !== today) markRangeOffered(today);
   }, [showRange, rangeOffer, today]);
 
-  if (!mine) return <section className="week-wrapup" id="week-wrapup"><BackButton label={copy.tabs.train} onBack={() => back('/train')} /></section>;
+  if (!mine || !runKnown) return <section className="week-wrapup" id="week-wrapup"><BackButton label={copy.tabs.train} onBack={() => back('/train')} /></section>;
   if (!w) {
     return (
       <section className="week-wrapup" id="week-wrapup">

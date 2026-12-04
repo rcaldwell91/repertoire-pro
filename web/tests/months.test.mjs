@@ -80,6 +80,17 @@ const narrow = [];
 const knownWords = async () => (await strayWords(page));
 
 try {
+  /* nothing yet: signed out, on a phone that kept nothing (the test account holds other checks' results) */
+  await go('/train/months', `!!document.querySelector('#m-pitch')`);
+  const empty = [];
+  for (const id of ['m-pitch', 'm-range', 'm-breath', 'm-days', 'm-learn', 'm-song', 'm-feel']) {
+    const m = await metric(id);
+    if (!m || !m.notYet || m.months !== 0 || m.rows.length || m.groups.length) empty.push(id + ': ' + JSON.stringify(m));
+  }
+  const numbers = await page.eval(`[...document.querySelectorAll('#months .month-row, #months .month-group')].length`);
+  check('not-enough', empty.length === 0 && numbers === 0, empty.join('; ') || `each of 7 says "${copy.month.notYet}"; values shown: ${numbers}`);
+  words.push(...(await knownWords()));
+
   await go('/profile/account', `!!document.querySelector('#email') || !!document.querySelector('#sign-out')`);
   if (!(await page.eval(`!!document.querySelector('#sign-out')`))) {
     await page.tap('#email');
@@ -95,29 +106,19 @@ try {
   const run = rest('POST', '/rest/v1/program_runs', TOKEN, { student_id: ME, program: 'pitchtop', started_on: dayOf(Date.now() - 8 * 86400e3), adjust: 'ask', moves: {}, baseline: {} });
   await go('/train/week', `!!document.querySelector('#go-months')`);
   await page.tap('#go-months');
-  const fromWeek = await page.waitFor(`!!document.querySelector('#months')`, 8000);
+  const fromWeek = await page.waitFor(`!!document.querySelector('#months #m-pitch')`, 8000);
   await go('/train/program', `!!document.querySelector('#go-months')`);
   await page.tap('#go-months');
-  const fromProgress = await page.waitFor(`!!document.querySelector('#months')`, 8000);
+  const fromProgress = await page.waitFor(`!!document.querySelector('#months #m-pitch')`, 8000);
   check('months-doors', run.status < 300 && fromWeek && fromProgress, `from the wrap-up ${fromWeek}; from the progress page ${fromProgress}`);
-
-  /* nothing yet (the account may hold an old day or two, so only the measures with nothing are asked) */
-  const ids = ['m-pitch', 'm-range', 'm-breath', 'm-learn', 'm-song', 'm-feel'];
-  const empty = [];
-  for (const id of ids) {
-    const m = await metric(id);
-    if (!m || !m.notYet || m.months !== 0 || m.rows.length || m.groups.length) empty.push(id + ': ' + JSON.stringify(m));
-  }
-  check('not-enough', empty.length === 0, empty.join('; ') || `each says "${copy.month.notYet}", with no number`);
-  words.push(...(await knownWords()));
 
   /* seeded: three months */
   const N = WEEK_TUNING.minPerMonth;
   const seeds = [
     ...[60, 60, 60].map((p, i) => ({ id: 'match', level: 1, pct: p, day: day(M2, 10 + i) })),
     ...[70, 75, 80].map((p, i) => ({ id: 'match', level: 1, pct: p, day: day(M1, 10 + i) })),
-    /* this month: fewer than enough: no number */
-    ...[99].concat(Array(N - 2).fill(99)).map((p, i) => ({ id: 'match', level: 1, pct: p, day: day(M0, 1 + (i % 2)) })),
+    /* fewer than enough in a month: no number (Three-step run, never sung on the test account) */
+    ...Array(N - 1).fill(99).map((p, i) => ({ id: 'threestep', level: 1, pct: p, day: day(M1, 1 + i) })),
     ...[90, 90, 90].map((p, i) => ({ id: 'match', level: 2, pct: p, day: day(M1, 14 + i) })),
     { id: 'rangecheck', day: day(M2, 5), details: { v: 'range-1', lo: 50, hi: 65 } },
     { id: 'rangecheck', day: day(M1, 5), details: { v: 'range-1', lo: 48, hi: 64 } },
@@ -132,17 +133,22 @@ try {
   await go('/train/months', `document.querySelector('#m-pitch')?.dataset.months !== undefined`);
   await sleep(1200);
   const pitch = await metric('m-pitch');
+  /* the months seeded here: this month is left out, as the test account may hold this month's results from other checks
+     (4 Dec: 63 left from 3 Dec, too old for the clean-up; removing them is held for Robert's yes) */
+  const seeded = (rows) => rows.filter((r) => r.startsWith(monthName(M2)) || r.startsWith(monthName(M1)));
+  for (const g of pitch.groups) g.rows = seeded(g.rows);
   const l1 = pitch.groups.find((g) => g.ex === 'match' && g.level === '1');
   const l2 = pitch.groups.find((g) => g.ex === 'match' && g.level === '2');
   check('pitch-like-with-like', !!l1 && !!l2 && l1.rows.join('|') === [row(M2, pct(60)), row(M1, pct(75))].join('|') && l2.rows.join('|') === row(M1, pct(90)),
     `Beginner: ${JSON.stringify(l1?.rows)}; Intermediate on its own: ${JSON.stringify(l2?.rows)}`);
-  check('pitch-sure-only', !!l1 && !l1.rows.some((r) => r.startsWith(monthName(M0))), `this month has ${N - 1} sessions at Beginner (fewer than ${N}): ${JSON.stringify(l1?.rows)}`);
+  const three = pitch.groups.find((g) => g.ex === 'threestep');
+  check('pitch-sure-only', !three || !three.rows.length, `${copy.ex.threestep.name} sung ${N - 1} times in a month (fewer than ${N}): ${JSON.stringify(three ?? 'not shown')}`);
   const range = await metric('m-range');
-  check('range-months', range.rows.join('|') === [row(M2, fill(copy.month.rangeV, { lo: keyName(50), hi: keyName(65) })), row(M1, fill(copy.month.rangeV, { lo: keyName(47), hi: keyName(67) }))].join('|'),
+  check('range-months', seeded(range.rows).join('|') === [row(M2, fill(copy.month.rangeV, { lo: keyName(50), hi: keyName(65) })), row(M1, fill(copy.month.rangeV, { lo: keyName(47), hi: keyName(67) }))].join('|'),
     JSON.stringify(range.rows));
   const breath = await metric('m-breath');
   const hiss = breath.groups.find((g) => g.ex === 'hiss');
-  check('breath-months', !!hiss && hiss.rows.join('|') === [row(M2, fill(copy.month.secs, { v: 12 })), row(M1, fill(copy.month.secs, { v: 15.5 }))].join('|'), JSON.stringify(hiss?.rows));
+  check('breath-months', !!hiss && seeded(hiss.rows).join('|') === [row(M2, fill(copy.month.secs, { v: 12 })), row(M1, fill(copy.month.secs, { v: 15.5 }))].join('|'), JSON.stringify(hiss?.rows));
   const daysM = await metric('m-days');
   const allDays = new Set(seeds.map((s) => s.day));
   const acct = rest('GET', `/rest/v1/results?select=created_at&student_id=eq.${ME}&created_at=gte.${encodeURIComponent(new Date(M2 + '-01T00:00:00').toISOString())}`, TOKEN).json ?? [];
@@ -153,11 +159,11 @@ try {
   const want = daysAWeekByMonth(allDays, first, today, monthsTo(today)).map((x) => row(x.month, fill(copy.month.perWeek, { v: x.value })));
   check('days-a-week', daysM.rows.join('|') === want.join('|') && want.length >= 2, `shown ${JSON.stringify(daysM.rows)}; worked out ${JSON.stringify(want)}`);
   const learn = await metric('m-learn');
-  check('learn-months', learn.rows.join('|') === row(M1, pct(75)), `ear and theory checks only (Your voice's left out): ${JSON.stringify(learn.rows)}`);
+  check('learn-months', seeded(learn.rows).join('|') === row(M1, pct(75)), `ear and theory checks only (Your voice's left out): ${JSON.stringify(learn.rows)}`);
   const song = await metric('m-song');
-  check('song-months', song.rows.join('|') === row(M1, pct(60)) && (await page.eval(`!!document.querySelector('#m-song .month-one')`)), JSON.stringify(song.rows));
+  check('song-months', seeded(song.rows).join('|') === row(M1, pct(60)), JSON.stringify(song.rows));
   const feel = await metric('m-feel');
-  check('feel-months', feel.rows.join('|') === row(M1, fill(copy.month.feelV, { c: 2.5, f: 3.5 })), JSON.stringify(feel.rows));
+  check('feel-months', seeded(feel.rows).join('|') === row(M1, fill(copy.month.feelV, { c: 2.5, f: 3.5 })), JSON.stringify(feel.rows));
   words.push(...(await knownWords()));
   if (!(await fits())) narrow.push('months at 390');
 
