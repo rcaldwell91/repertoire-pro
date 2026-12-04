@@ -101,6 +101,12 @@ describe('month by month', () => {
     ]);
   });
 
+  it('a score of 0% counts (no notes hit is a score); a hold of 0 seconds does not', () => {
+    const rows = [r('match', '2026-11-02', { level: 1, pct: 0 }), r('match', '2026-11-03', { level: 1, pct: 60 }), r('match', '2026-11-04', { level: 1, pct: 90 })];
+    expect(averageByMonth(rows, 'pct', months)).toEqual([{ month: '2026-11', value: 50, n: 3 }]);
+    expect(longestByMonth([r('hiss', '2026-11-02', { seconds: 0 })], months)).toEqual([]);
+  });
+
   it('breath: the longest each month; range: the last test each month', () => {
     expect(longestByMonth([r('hiss', '2026-11-02', { seconds: 12 }), r('hiss', '2026-11-20', { seconds: 15.25 }), r('hiss', '2026-12-01', { seconds: 14 })], months))
       .toEqual([{ month: '2026-11', value: 15.3, n: 2 }, { month: '2026-12', value: 14, n: 1 }]);

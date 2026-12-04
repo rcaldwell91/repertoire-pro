@@ -65,9 +65,10 @@ const inSpan = (r: Row, s: { from: string; to: string }) => {
   const d = dayOf(r.created_at);
   return d >= s.from && d <= s.to;
 };
+/* a score of 0% is a score (no notes hit) and counts; a hold of 0 seconds was not timed */
 const value = (r: Row, by: Exclude<By, null>): number | null => {
   const v = by === 'pct' ? r.pct : r.seconds;
-  return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : null;
+  return typeof v === 'number' && Number.isFinite(v) && (by === 'pct' ? v >= 0 : v > 0) ? v : null;
 };
 const avg = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
