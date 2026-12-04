@@ -293,7 +293,7 @@ try {
       /* one colour means one thing: five colours for seven groups, Range and Pitch sharing Agility's blue (blue is pitch) and no other two alike */
       const [warm, breath, tone, agility, range, words, pitch] = t.shades;
       const distinct = new Set([warm, breath, tone, agility, words]).size === 5 && range === agility && pitch === agility;
-      check('train-tab', JSON.stringify(t.order) === JSON.stringify(['h1', 'today', 'cat-cards']) && t.label === copy.train.today && t.name === copy.routineNames.daily &&
+      check('train-tab', JSON.stringify(t.order) === JSON.stringify(['h1', 'today', 'go-programs', 'cat-cards'] /* the Programs door (Big build 3, Part 3) */) && t.label === copy.train.today && t.name === copy.routineNames.daily &&
         /* a first visit: the tension check not yet done, so it opens the daily warm-up */
         t.length === fill(copy.train.minsSteps, { mins: minsOf('daily', false), n: 9 }) && t.start === copy.train.start && t.more === copy.train.routines &&
         JSON.stringify(t.cats) === JSON.stringify(Object.keys(GROUPS)) && JSON.stringify(t.colours) === JSON.stringify(Object.values(COLOURS)) &&
