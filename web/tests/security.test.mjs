@@ -82,14 +82,16 @@ try {
     const pe = rest('PATCH', `/rest/v1/profiles?id=eq.${S.id}`, S.token, { email: FAKE }, 'return=representation');
     undo.push(() => rest('PATCH', `/rest/v1/profiles?id=eq.${S.id}`, S.token, { email: EMAIL }));
     const before = rest('GET', `/rest/v1/coach_requests?select=id&coach_id=eq.${O.id}&student_id=eq.${S.id}&status=eq.pending`, S.token).json ?? [];
+    /* a link the singer said yes to in the check before stays; the lookup must add none */
+    const linkBefore = rest('GET', `/rest/v1/coach_students?select=id&coach_id=eq.${O.id}&student_id=eq.${S.id}`, O.token).json ?? [];
     const look = rest('POST', '/rest/v1/rpc/invite_student_by_email', O.token, { p_email: FAKE });
     const msg = look.json?.message ?? JSON.stringify(look.json);
     const afterReq = rest('GET', `/rest/v1/coach_requests?select=id&coach_id=eq.${O.id}&student_id=eq.${S.id}&status=eq.pending`, S.token).json ?? [];
     const afterLink = rest('GET', `/rest/v1/coach_students?select=id&coach_id=eq.${O.id}&student_id=eq.${S.id}`, O.token).json ?? [];
     const changed = Array.isArray(pe.json) && pe.json[0]?.email === FAKE;
     rest('PATCH', `/rest/v1/profiles?id=eq.${S.id}`, S.token, { email: EMAIL });
-    check('lookup-sign-in-email', !changed && afterReq.length === before.length && afterLink.length === 0 && !/Test singer|rp-test/i.test(msg),
-      `the singer sets its profile's email to ${FAKE}: ${changed ? 'changed' : 'refused (' + pe.status + ')'}; looking that email up finds: "${msg}"; new requests ${afterReq.length - before.length}, links ${afterLink.length}`);
+    check('lookup-sign-in-email', !changed && afterReq.length === before.length && afterLink.length === linkBefore.length && !/Test singer|rp-test/i.test(msg),
+      `the singer sets its profile's email to ${FAKE}: ${changed ? 'changed' : 'refused (' + pe.status + ')'}; looking that email up finds: "${msg}"; new requests ${afterReq.length - before.length}, new links ${afterLink.length - linkBefore.length}`);
   }
   /* 3. each person changes only their own parts of shared rows */
   if (want('message-text-fixed')) {

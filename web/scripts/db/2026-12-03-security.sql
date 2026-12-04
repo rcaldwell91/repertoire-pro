@@ -1,3 +1,4 @@
+-- APPLIED 3 Dec 2026 (late evening UTC) on the live project, with Robert tapping yes; read back afterwards.
 -- NOT APPLIED (3 Dec): the database asked for Robert's yes and no answer came; held. Proof the holes are open: REPORTS/2026-12-03-build/security-before.txt
 -- 3 Dec 2026, Part 1: close the holes found in the 3 Dec read-only check.
 -- Both apps share this database. Proven open first, and refused after, on

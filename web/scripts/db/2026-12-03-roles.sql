@@ -1,3 +1,4 @@
+-- APPLIED 3 Dec 2026 (late evening UTC) on the live project, with Robert tapping yes; read back afterwards.
 -- NOT APPLIED (3 Dec): held with the other database changes (the database asked for Robert's yes;
 -- none came). Robert applying it is his yes; the owner line at the end names his account by email
 -- at that moment (this script was written without reading or changing his rows).

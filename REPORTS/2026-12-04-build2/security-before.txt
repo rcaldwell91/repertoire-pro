@@ -1,0 +1,12 @@
+FAIL link-needs-yes - an outsider who made itself a coach adds the singer by email: "Repertoire Test"; linked 1; it sees the singer's profile 1 rows, results 1
+FAIL link-direct-refused - the same coach writing the link itself: 409; linked 1
+FAIL coach-cant-accept-own - the singer sees the invite: none; the coach accepting it for them: 0; linked 1
+FAIL invite-yes-works - no invite to answer
+FAIL lookup-sign-in-email - the singer sets its profile's email to lookup-check@example.invalid: changed; looking that email up finds: ""Repertoire Test""; new requests 0, links 1
+FAIL message-text-fixed - a message from the coach: the singer changing its text 200, its sender 200, marking it read 200; now "changed by the recipient", from the coach false, read true
+FAIL assignment-fixed - an assignment from the coach: the singer changing its title 200, its coach 200, marking it done 200; now "changed by the singer", the same coach false, done true
+FAIL request-fixed - a request to the coach: the coach changing its note 200, whose it is 200; now "undefined", still the asker's false; answering it the right way 200
+FAIL link-fixed - the coach moving its link to another person: 200 (moved, put back); setting its level note, the right way: 204
+FAIL signed-out-nothing - signed out: request_between 200; tables profiles 401, results 200, takes 200, messages 200, coach_students 200, assignments 200, coach_requests 200, exercises 200, coach_levels 401
+PASS signed-in-no-truncate - a signed-in singer asking to delete results: 200
+10 of 11 checks failed

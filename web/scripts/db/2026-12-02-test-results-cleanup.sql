@@ -1,3 +1,4 @@
+-- APPLIED 3 Dec 2026 (late evening UTC) on the live project, with Robert tapping yes; read back afterwards.
 -- NOT APPLIED (2 Dec): the database asked for Robert's yes and no answer came; held.
 -- 3 Dec: still NOT APPLIED (the database change waits on the same yes as Part 1). The old test results
 -- themselves were deleted on 3 Dec with Robert's yes: 842 counted, 842 predicted in a rolled-back

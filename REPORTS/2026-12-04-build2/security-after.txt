@@ -1,0 +1,11 @@
+PASS link-needs-yes - an outsider who made itself a coach adds the singer by email (the old app's way): "Students now join you themselves: give them your pairing code, or ask them to send you a request."; invites them (the new way): "Request sent. If that email has an account, they will see it in the app. Nothing is shared until they say yes."; linked 0; it sees the singer's profile 0 rows, results 0
+PASS link-direct-refused - the same coach writing the link itself: 403; linked 0
+PASS coach-cant-accept-own - the singer sees the invite: pending; the coach accepting it for them: 400; linked 0
+PASS invite-yes-works - the singer says yes: 200; linked 1; the coach now sees the singer 1
+PASS lookup-sign-in-email - the singer sets its profile's email to lookup-check@example.invalid: refused (403); looking that email up finds: ""Request sent. If that email has an account, they will see it in the app. Nothing is shared until they say yes.""; new requests 0, new links 0
+PASS message-text-fixed - a message from the coach: the singer changing its text 403, its sender 403, marking it read 200; now "security check message", from the coach true, read true
+PASS assignment-fixed - an assignment from the coach: the singer changing its title 403, its coach 403, marking it done 200; now "security check", the same coach true, done true
+PASS request-fixed - a request to the coach: the coach changing its note 403, whose it is 403; now "security check", still the asker's true; answering it the right way 200
+PASS link-fixed - the coach moving its link to another person: 403; setting its level note, the right way: 204
+PASS signed-out-nothing - signed out: request_between 401; tables profiles 401, results 401, takes 401, messages 401, coach_students 401, assignments 401, coach_requests 401, exercises 401, coach_levels 401
+all 10 checks passed

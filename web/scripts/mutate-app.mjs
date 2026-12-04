@@ -993,10 +993,11 @@ const MUTATIONS = [
     from: '        {t && (\n          <button type="button" className="btn btn-quiet take-download"', to: '        {false && t && (\n          <button type="button" className="btn btn-quiet take-download"', checks: ['download-offered'] },
   { test: 'account', what: 'a download named only "Take"', file: 'src/data/download.ts',
     from: "  return `${name} ${day}.${EXT[type.split(';')[0].trim()] ?? 'wav'}`;", to: "  return `Take.${EXT[type.split(';')[0].trim()] ?? 'wav'}` || name + day;", checks: ['download-named'] },
-  { test: 'account', online: true, what: 'delete offered while it cannot work', file: 'src/screens/DeleteAccount.tsx',
-    from: 'disabled={!count?.ok || busy}', to: 'disabled={busy}', checks: ['delete-cannot-start'] },
-  { test: 'account', online: true, what: 'the delete screen does not say it is not ready', file: 'src/screens/DeleteAccount.tsx',
-    from: "{count && !count.ok && count.why === 'not-ready' && <p", to: "{count && !count.ok && count.why === 'never' && <p", checks: ['delete-not-ready'] },
+  /* 4 Dec: the delete function is in; the screen asks first and really deletes */
+  { test: 'account', online: true, what: 'Delete my account without asking', file: 'src/screens/DeleteAccount.tsx',
+    from: 'disabled={!count?.ok || busy} onClick={() => setSure(true)}>', to: 'disabled={!count?.ok || busy} onClick={() => void go()}>', checks: ['delete-asks-first'] },
+  { test: 'account', online: true, what: 'the recordings are not deleted first', file: 'src/data/account.ts',
+    from: '      if (!data.length) break;', to: '      if (data.length >= 0) break;', checks: ['delete-real'] },
   /* 3 Dec, Part 6 (tests/train.test.mjs) */
   { test: 'train', what: 'an unsaved exercise take is not kept', file: 'src/screens/ExerciseScreen.tsx',
     from: '      void keepDraft(owner, { ...joined, owner }, line,', to: '      void keepDraft; void (owner, { ...joined, owner }, line,', checks: ['ex-draft-kept'] },

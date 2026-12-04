@@ -1,3 +1,4 @@
+-- APPLIED 3 Dec 2026 (late evening UTC) on the live project, with Robert tapping yes; read back afterwards.
 -- NOT APPLIED (3 Dec): held with the other database changes (the database asked for Robert's yes;
 -- none came). The dry run on the test outsider (rp-test2) was held too, for the same reason.
 -- 3 Dec 2026, Part 5: a singer deletes their own account from the app.

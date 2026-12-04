@@ -5,16 +5,19 @@
    - Delete my account, signed out: says to sign in; nothing can be deleted.
    Online (RP_ONLINE=1), signed in as the test outsider (rp-test2) only:
    - the delete screen says plainly what will go and offers the download
-     first; while the delete function is not in the database it says so,
-     and the delete button can't be tapped. Nothing is deleted by this check.
+     first, and asks before anything goes (Keep my account keeps it);
+   then a fresh test account made here (rp-test3-<time>), with one result and
+   one recording, is deleted for real through the screen: it can't sign in
+   afterwards and its recording is gone.
    Prints one line per check; exits 1 if any fails. */
 import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
 import { serve } from './harness.mjs';
-import { copy } from '../src/core/copy.ts';
-import { SUPABASE_URL } from '../src/data/config.ts';
+import { copy, fill } from '../src/core/copy.ts';
+import { SUPABASE_KEY, SUPABASE_URL } from '../src/data/config.ts';
 import { OUTSIDER_EMAIL, password } from './test-account.mjs';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
@@ -24,8 +27,17 @@ const MIC = process.env.RP_MIC;
 const ONLINE = process.env.RP_ONLINE === '1';
 
 const ALL = ['offline-proved', 'download-offered', 'download-same-bytes', 'download-named', 'delete-signed-out', 'team-hidden',
-  ...(ONLINE ? ['delete-says-what', 'delete-offers-download', 'delete-not-ready', 'delete-cannot-start', 'team-no-role'] : [])];
+  ...(ONLINE ? ['delete-says-what', 'delete-offers-download', 'delete-asks-first', 'team-no-role', 'delete-real'] : [])];
 const results = [];
+/* the sign-in service and the database, as the app reaches them */
+function rest(method, path, token, body) {
+  const out = execFileSync('curl', ['-sS', '-w', '\\n%{http_code}', '-X', method, SUPABASE_URL + path, '-H', 'apikey: ' + SUPABASE_KEY,
+    ...(token ? ['-H', 'authorization: Bearer ' + token] : []), '-H', 'content-type: application/json', ...(body ? ['--data', JSON.stringify(body)] : [])], { encoding: 'utf8' });
+  const i = out.lastIndexOf('\n');
+  let json = null;
+  try { json = JSON.parse(out.slice(0, i)); } catch { /* not json */ }
+  return { status: Number(out.slice(i + 1)), json };
+}
 function check(name, ok, detail) {
   results.push({ name, ok });
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' - ' + detail : ''));
@@ -90,28 +102,65 @@ try {
     await env.close();
     env = await launch({ mic: MIC, allowMic: true, online: true });
     page = env.page;
-    await go('/profile/account', `!!document.querySelector('#sign-in')`);
-    await page.tap('#email');
-    await page.type(OUTSIDER_EMAIL);
-    await page.tap('#password');
-    await page.type(password(OUTSIDER_EMAIL));
-    await page.tap('#sign-in');
-    if (!(await page.waitFor(`!!document.querySelector('#go-delete-account')`, 15000))) throw new Error('could not sign in as the test outsider');
+    const signInAs = async (email) => {
+      await go('/profile/account', `!!document.querySelector('#sign-in') || !!document.querySelector('#sign-out')`);
+      if (await page.eval(`!!document.querySelector('#sign-out')`)) {
+        await page.tap('#sign-out');
+        await page.waitFor(`!!document.querySelector('#sign-in')`, 8000);
+      }
+      await page.tap('#email');
+      await page.type(email);
+      await page.tap('#password');
+      await page.type(password(email));
+      await page.tap('#sign-in');
+      if (!(await page.waitFor(`!!document.querySelector('#go-delete-account')`, 15000))) throw new Error('could not sign in as ' + email);
+    };
+    /* the test outsider (never deleted here): the screen says what would go and offers the download */
+    await signInAs(OUTSIDER_EMAIL);
     await page.tap('#go-delete-account');
-    await page.waitFor(`!!document.querySelector('#del-list') && (!!document.querySelector('#del-not-ready') || !document.querySelector('#del-start')?.disabled)`, 15000);
+    await page.waitFor(`!!document.querySelector('#del-list') && document.querySelector('#del-start')?.disabled === false`, 15000);
     const list = await page.eval(`[...document.querySelectorAll('#del-list li')].map((l) => l.textContent)`);
-    check('delete-says-what', list.length === 5 && list[0] === copy.del.account && list.at(-1) === copy.del.phone, JSON.stringify(list));
+    check('delete-says-what', list.length === 5 && list[0] === copy.del.account && list[1] === fill(copy.del.takes, { n: 0 }) && list.at(-1) === copy.del.phone, JSON.stringify(list));
     check('delete-offers-download', (await page.eval(`document.querySelector('#del-download')?.textContent`)) === copy.del.download);
-    check('delete-not-ready', (await page.eval(`document.querySelector('#del-not-ready')?.textContent`)) === copy.del.notReady,
-      'while the delete function is held, the screen must say so');
-    check('delete-cannot-start', await page.eval(`document.querySelector('#del-start')?.disabled === true`));
-    /* signed in as the outsider, who has no role: still no Team, and the screen offers nothing */
+    /* the outsider has no role: no Team, and the screen offers nothing */
     await go('/profile', `!!document.querySelector('#tips')`);
     await sleep(1500);
     const entry = await page.eval(`!!document.querySelector('#go-team')`);
     await go('/profile/team', `!!document.querySelector('h1')`);
     await sleep(1500);
     check('team-no-role', !entry && (await page.eval(`!!document.querySelector('#team-none') && !document.querySelector('#team-tools')`)), `entry shown: ${entry}`);
+
+    /* a fresh test account, made here, with a result and a recording, deleted for real through the screen */
+    const FRESH = `rp-test3-${Date.now()}@example.com`;
+    const made = rest('POST', '/auth/v1/signup', null, { email: FRESH, password: password(FRESH), data: { display_name: 'Delete check' } });
+    const tok = made.json?.access_token, id = made.json?.user?.id;
+    if (!tok || !id) throw new Error('could not make the fresh test account: ' + made.status);
+    rest('POST', '/rest/v1/results', tok, { student_id: id, kind: 'practice', label: 'Mum', app_ex_id: 'mum', score: 1, out_of: 2, pct: 50 });
+    const wav = readFileSync(MIC).subarray(0, 48044);
+    const up = execFileSync('curl', ['-sS', '-o', '/dev/null', '-w', '%{http_code}', '-X', 'POST', `${SUPABASE_URL}/storage/v1/object/takes/${id}/delete-check.wav`,
+      '-H', 'apikey: ' + SUPABASE_KEY, '-H', 'authorization: Bearer ' + tok, '-H', 'content-type: audio/wav', '--data-binary', '@-'], { input: wav, encoding: 'utf8' });
+    rest('POST', '/rest/v1/takes', tok, { student_id: id, title: 'Delete check', audio_path: `${id}/delete-check.wav`, kind: 'song' });
+    await signInAs(FRESH);
+    await page.tap('#go-delete-account');
+    await page.waitFor(`document.querySelector('#del-start')?.disabled === false`, 15000);
+    const shown = await page.eval(`[...document.querySelectorAll('#del-list li')].map((l) => l.textContent)`);
+    /* it asks first; Keep my account keeps it (on this throwaway account, so a broken build that skips the question costs nothing) */
+    await page.tap('#del-start');
+    const asked = await page.waitFor(`document.querySelector('#del-sure .line')?.textContent === ${JSON.stringify(copy.del.sure)}`, 3000);
+    if (asked) await page.tap('#del-keep');
+    await sleep(800);
+    const kept = rest('POST', '/auth/v1/token?grant_type=password', null, { email: FRESH, password: password(FRESH) }).status;
+    check('delete-asks-first', asked && kept === 200 && (await page.eval(`!!document.querySelector('#del-start')`)), `asked "${copy.del.sure}": ${asked}; Keep my account kept it (sign-in ${kept})`);
+    if (!(await page.eval(`!!document.querySelector('#del-start')`))) throw new Error('the account went without asking');
+    await page.tap('#del-start');
+    await page.waitFor(`!!document.querySelector('#del-yes')`, 3000);
+    await page.tap('#del-yes');
+    const done = await page.waitFor(`document.querySelector('#del-done')?.textContent === ${JSON.stringify(copy.del.done)}`, 20000);
+    const after = rest('POST', '/auth/v1/token?grant_type=password', null, { email: FRESH, password: password(FRESH) }).status;
+    const file = execFileSync('curl', ['-sS', '-o', '/dev/null', '-w', '%{http_code}', `${SUPABASE_URL}/storage/v1/object/authenticated/takes/${id}/delete-check.wav`,
+      '-H', 'apikey: ' + SUPABASE_KEY, '-H', 'authorization: Bearer ' + tok], { encoding: 'utf8' });
+    check('delete-real', up === '200' && shown[1] === fill(copy.del.takes, { n: 1 }) && shown[2] === fill(copy.del.results, { n: 1 }) && done && after !== 200 && file !== '200',
+      `${FRESH}: recording uploaded ${up}; the screen said ${JSON.stringify(shown.slice(1, 3))}; "${copy.del.done}" ${done}; signing in afterwards ${after}; the recording afterwards ${file}`);
   }
 } catch (e) {
   const why = 'the test stopped: ' + String(e.message || e).split('\n')[0];
