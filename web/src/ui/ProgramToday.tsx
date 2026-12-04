@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { copy, fill } from '../core/copy';
 import type { Level, RoutineStep } from '../core/exercises';
 import { lessonById } from '../core/lessons';
@@ -90,16 +90,24 @@ export function ProgramToday(props: { run: Run }) {
     await changeRun({ moves: { ...run.moves, [x.id]: to } });
     setMoved(fill(copy.program.moved, { name: copy.ex[x.id as keyof typeof copy.ex].name, level: copy.levels[to] }));
   };
+  /* by itself: moved, then said. Saving the move changes the run, which re-runs
+     this effect; the line is said once the move is saved, whatever re-ran in
+     between (Build 4: it was said only sometimes, when the save came back
+     before the re-run) */
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   useEffect(() => {
     if (!offer || run.adjust !== 'auto') return;
     const to = Math.min(3, offer.level + 1) as Level;
-    let live = true;
-    void changeRun({ moves: { ...run.moves, [offer.id]: to } }).then(() => {
-      if (live) setMoved(fill(copy.program.moved, { name: copy.ex[offer.id as keyof typeof copy.ex].name, level: copy.levels[to] }));
+    const said = fill(copy.program.moved, { name: copy.ex[offer.id as keyof typeof copy.ex].name, level: copy.levels[to] });
+    void changeRun({ moves: { ...run.moves, [offer.id]: to } }).then((r) => {
+      if (mounted.current && r?.moves?.[offer.id] === to) setMoved(said);
     });
-    return () => {
-      live = false;
-    };
   }, [offer, run.adjust, run.moves]);
 
   const parts = plan.parts;
