@@ -62,7 +62,13 @@ const coachId = JSON.parse(Buffer.from(coachToken.split('.')[1], 'base64url')).s
 const singerId = JSON.parse(Buffer.from(tokenOf(EMAIL).split('.')[1], 'base64url')).sub;
 /* the coach-singer link, as the coach removes it and adds it back (the old app's own ways) */
 const unlink = () => rest('DELETE', `/rest/v1/coach_students?coach_id=eq.${coachId}&student_id=eq.${singerId}`, coachToken).status;
-const relink = () => rest('POST', '/rest/v1/rpc/add_student_by_email', coachToken, { p_email: EMAIL }).status;
+/* since the 3 Dec security fix (applied 4 Dec) a coach only invites, and the singer says yes */
+const relink = () => {
+  rest('POST', '/rest/v1/rpc/invite_student_by_email', coachToken, { p_email: EMAIL });
+  const t = tokenOf(EMAIL);
+  const inv = (rest('GET', `/rest/v1/coach_requests?select=id&coach_id=eq.${coachId}&student_id=eq.${singerId}&status=eq.pending&order=created_at.desc`, t).json || [])[0];
+  return inv ? rest('POST', '/rest/v1/rpc/answer_invite', t, { p_id: inv.id, p_yes: true }).status : 0;
+};
 const linked = () => (rest('GET', `/rest/v1/coach_students?select=id&coach_id=eq.${coachId}&student_id=eq.${singerId}`, coachToken).json || []).length === 1;
 /** what the coach can see of a take: its rows, and whether its sound opens */
 function asCoach(path) {
