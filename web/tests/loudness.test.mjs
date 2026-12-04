@@ -811,10 +811,12 @@ try {
         `Hear yourself at its top, the voice loud: the loudest peak, between the samples, ${out.map((r) => `${r.name} ${r.truePeak.toFixed(1)} dB`).join('; ')} (never over -1 dB)`);
     }
     if (want('fx-delay')) {
-      /* your own voice on time with every effect offered: EQ, Echo and Reverb add nothing,
-         and the Compressor (6 ms: held, 2 Dec) stays off even when a setting kept from
-         before says otherwise; each matched clearly (the voice, not its echo) */
-      check('fx-delay', out.every((r) => r.lag && r.lag.match > 0.3) && out.every((r) => Math.abs(added(r)) < 0.5) && off < 5,
+      /* your own voice on time: EQ, Echo and Reverb add nothing; the Compressor, offered
+         since Robert's 3 Dec decision (starting at Moderate), adds its own 6 ms (measured
+         2 Dec, at every setting) and no more, as its line says; each matched clearly (the
+         voice, not its echo) */
+      const comp = (r) => !!r.fx.comp && r.fx.comp !== 'off';
+      check('fx-delay', out.every((r) => r.lag && r.lag.match > 0.3) && out.every((r) => (comp(r) ? added(r) > 5 && added(r) < 7 : Math.abs(added(r)) < 0.5)) && off < 5,
         `the voice comes out ${off.toFixed(1)} ms after the mic with the effects all off (the app's own part); added by each: ` +
         out.slice(1).map((r) => `${r.name} ${added(r) >= 0 ? '+' : ''}${added(r).toFixed(1)} ms`).join('; '));
     }
