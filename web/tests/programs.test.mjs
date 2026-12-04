@@ -62,6 +62,7 @@ if (!F?.access_token) { console.log('FAIL setup: could not make the throwaway ac
 const ME = F.user.id, TOKEN = F.access_token;
 const T0 = new Date(Date.now() - 1000).toISOString();
 const today = dayOf(Date.now());
+const sec = (n) => new Date(Date.now() - n * 1000);
 const ago = (n, h = 12) => { const d = new Date(); d.setHours(h, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
 const runs = () => rest('GET', `/rest/v1/program_runs?select=id,program,started_on,adjust,moves,baseline,ended_at&student_id=eq.${ME}&created_at=gte.${encodeURIComponent(T0)}&order=created_at.desc`, TOKEN).json ?? [];
 const endAll = () => { for (const r of runs().filter((x) => !x.ended_at)) rest('PATCH', `/rest/v1/program_runs?id=eq.${r.id}`, TOKEN, { ended_at: new Date().toISOString() }); };
@@ -197,10 +198,10 @@ try {
   await page.tap('#adjust-ask');
   await page.tap('#program-start');
   await page.waitFor(`!!document.querySelector('#program-day')`, 15000);
-  await keep([{ id: 'sustain', level: 1, pct: 95, at: ago(0, 9) }, { id: 'sustain', level: 1, pct: 92, at: ago(0, 10) }, { id: 'sustain', level: 1, pct: 91, at: new Date() }]);
+  await keep([{ id: 'sustain', level: 1, pct: 95, at: sec(30) }, { id: 'sustain', level: 1, pct: 92, at: sec(20) }, { id: 'sustain', level: 1, pct: 91, at: sec(10) }]);
   await go('/train', `!!document.querySelector('#program-day')`);
   const noOfferOneDay = !(await page.waitFor(`!!document.querySelector('#program-offer')`, 4000));
-  await keep([{ id: 'sustain', level: 1, pct: 95, at: ago(1) }, { id: 'sustain', level: 1, pct: 92, at: ago(0, 9) }, { id: 'sustain', level: 1, pct: 91, at: new Date() }]);
+  await keep([{ id: 'sustain', level: 1, pct: 95, at: ago(1) }, { id: 'sustain', level: 1, pct: 92, at: sec(20) }, { id: 'sustain', level: 1, pct: 91, at: sec(10) }]);
   /* yesterday is before the run started: the offer counts only from the start, so the run is started a day earlier here, as a real one begun yesterday would be */
   const fr = runs()[0];
   rest('PATCH', `/rest/v1/program_runs?id=eq.${fr.id}`, TOKEN, { ended_at: new Date().toISOString() });
@@ -226,7 +227,8 @@ try {
 
   /* progress: like with like, at the goal's level */
   /* the newest is at another level: it must not count */
-  await keep([{ id: 'match', level: 1, pct: 50, at: ago(0, 8) }, { id: 'match', level: 1, pct: 70, at: ago(0, 9) }, { id: 'match', level: 2, pct: 99, at: new Date() }]);
+  /* seconds apart, just now (4 Dec: set at 8am and 9am, a run before 9am had the order wrong and proved nothing) */
+  await keep([{ id: 'match', level: 1, pct: 50, at: sec(30) }, { id: 'match', level: 1, pct: 70, at: sec(20) }, { id: 'match', level: 2, pct: 99, at: sec(10) }]);
   await go('/train/program', `!!document.querySelector('#goal-notes')`);
   await page.waitFor(`document.querySelector('#goal-notes .goal-start')?.textContent.includes('50%')`, 10000);
   const g = await page.eval(`({ start: document.querySelector('#goal-notes .goal-start').textContent, now: document.querySelector('#goal-notes .goal-now').textContent,
