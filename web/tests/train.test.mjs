@@ -2647,7 +2647,13 @@ try {
       rest('DELETE', `coach_students?coach_id=eq.${coach.user.id}&student_id=eq.${me.user.id}`, coach.access_token);
       unlinkedRead = rest('GET', q, coach.access_token);
     } finally {
-      if (wasLinked) rest('POST', 'rpc/add_student_by_email', coach.access_token, { p_email: EMAIL });
+      /* since the 3 Dec security fix (applied 4 Dec): the coach invites, and the singer says yes */
+      if (wasLinked) {
+        rest('POST', 'rpc/invite_student_by_email', coach.access_token, { p_email: EMAIL });
+        const inv = rest('GET', `coach_requests?select=id&coach_id=eq.${coach.user.id}&student_id=eq.${me.user.id}&status=eq.pending&order=created_at.desc`, me.access_token);
+        const id = Array.isArray(inv.data) && inv.data[0] ? inv.data[0].id : null;
+        if (id) rest('POST', 'rpc/answer_invite', me.access_token, { p_id: id, p_yes: true });
+      }
       relinked = Array.isArray(link().data) && link().data.length === 1;
     }
     const after = rest('GET', q, me.access_token);
