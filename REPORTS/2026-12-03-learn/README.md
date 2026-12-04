@@ -1,6 +1,8 @@
 # The Learn tab: every lesson, full text (DRAFT for review)
 
-Written 4 Dec 2026 for Robert's 3 Dec brief. 64 lessons in six areas. Every word here is generated from the app's own lesson file (web/src/core/lessons.ts), so this is exactly what a singer reads. Every lesson is a draft for Robert and his singers to review.
+Written 4 Dec 2026 for Robert's 3 Dec brief. 63 lessons in six areas. Every word here is generated from the app's own lesson file (web/src/core/lessons.ts), so this is exactly what a singer reads. Every lesson is a draft for Robert and his singers to review.
+
+Each lesson's **Source** line is kept with the lesson in the app but never shown on screen (Robert, 4 Dec: there to back us up if anyone asks). "Judging yourself" was folded into Sharp, flat or on and Working with a coach (Robert, 4 Dec).
 
 ## Areas
 
@@ -8,13 +10,13 @@ Written 4 Dec 2026 for Robert's 3 Dec brief. 64 lessons in six areas. Every word
 - [Music theory](theory.md): 24 lessons
 - [Your voice](voice.md): 10 lessons
 - [Voice care](care.md): 8 lessons
-- [The mind](mind.md): 7 lessons
+- [The mind](mind.md): 6 lessons
 - [Practicing and performing](practice.md): 7 lessons
 
 ## Carried from the old app, or written new
 
 - Carried (old app lessons, games or drills, words kept): 35 lessons — High or low; Echo a note; Jumps inside a key; 1-3-5-8; Major or minor; Spot the wrong note; Note names; Half steps and whole steps; The major scale; Numbers 1 to 7; What "this song is in C" means; Counting in and bars; Parts of a song; "Sing the third"; Choosing a key that fits your voice; Moving a key; "This is in D minor"; "The and of 4"; Relative minor; Intervals by number; The chords of a key, in numbers; Home, away, and the pull back; Seventh chords; The 12-bar blues; Talking to a band; Singing harmony; Following a click; Modes (scale types); Pentatonic and blues scales; The Nashville Number System; Chest voice and head voice; Why notes crack; Your range versus where your voice is comfortable; Picking a song that fits your voice; Getting ready for a performance
-- Written new (from the research report, or no source): 29 lessons — Sharp, flat or on; Echo a short phrase; How your voice makes sound; Breath: what "support" really means; How a note starts; Why vowels change on high notes; Tone; Vibrato; Things you'll hear that aren't true; Why warm up; Rest and recovery; How much is too much; Signs to stop for today; When to see a doctor; Water and everyday habits; Singing with a cold; Cooling down; Why your recorded voice sounds strange; Why progress feels slow; Building the habit; A when-and-where plan; Nerves before singing in front of people; Being heard at home; Judging yourself; How to practice so it sticks; How to learn a song; From exercise to song; Using a mic and hearing yourself; Working with a coach
+- Written new (from the research report, or no source): 28 lessons — Sharp, flat or on; Echo a short phrase; How your voice makes sound; Breath: what "support" really means; How a note starts; Why vowels change on high notes; Tone; Vibrato; Things you'll hear that aren't true; Why warm up; Rest and recovery; How much is too much; Signs to stop for today; When to see a doctor; Water and everyday habits; Singing with a cold; Cooling down; Why your recorded voice sounds strange; Why progress feels slow; Building the habit; A when-and-where plan; Nerves before singing in front of people; Being heard at home; How to practice so it sticks; How to learn a song; From exercise to song; Using a mic and hearing yourself; Working with a coach
 
 ## Not carried, and why
 

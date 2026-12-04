@@ -18,7 +18,7 @@ const LISTED: Record<string, string[]> = {
   care: ['Why warm up', 'Rest and recovery', 'How much is too much', 'Signs to stop for today', 'When to see a doctor', 'Water and everyday habits',
     'Singing with a cold', 'Cooling down'],
   mind: ['Why your recorded voice sounds strange', 'Why progress feels slow', 'Building the habit', 'A when-and-where plan',
-    'Nerves before singing in front of people', 'Being heard at home', 'Judging yourself'],
+    'Nerves before singing in front of people', 'Being heard at home'], /* 'Judging yourself' dropped (Robert, 4 Dec): folded into Sharp, flat or on and Working with a coach */
   practice: ['How to practice so it sticks', 'How to learn a song', 'Picking a song that fits your voice', 'From exercise to song',
     'Getting ready for a performance', 'Using a mic and hearing yourself', 'Working with a coach'],
 };
@@ -132,13 +132,16 @@ describe('the Learn tab (Robert, 3 Dec)', () => {
     expect(text(LESSONS.find((l) => l.id === 'relative')!).join(' ')).toMatch(/F G A B♭ C D E/);
   });
 
-  it('Judging yourself says what its paper found, and cites it (Robert, 4 Dec)', () => {
-    const l = LESSONS.find((x) => x.id === 'judging')!;
-    expect(l.needsSource).toBeUndefined();
-    expect(l.from.some((f) => /Larrouy-Maestri.*2021.*Are you your own best judge.*Journal of Voice/.test(f))).toBe(true);
-    const all = text(l).join(' ');
-    expect(all).toMatch(/rated their own singing as more in tune than it was/);
-    expect(all).toMatch(/better singers.*better at judging themselves/);
+  it('Judging yourself is folded into Sharp, flat or on and Working with a coach, its paper kept with each (Robert, 4 Dec)', () => {
+    expect(LESSONS.some((x) => x.id === 'judging' || x.title === 'Judging yourself')).toBe(false);
+    for (const id of ['sharpflat', 'coach']) {
+      const l = LESSONS.find((x) => x.id === id)!;
+      expect(l.from.some((f) => /^paper:Larrouy-Maestri.*2021.*Are you your own best judge.*Journal of Voice/.test(f))).toBe(true);
+      const all = text(l).join(' ').replace(/\*\*/g, '');
+      expect(all).toMatch(/trained singers misjudge (their own|their own) tuning/);
+      expect(all).toMatch(/note map/);
+      expect(all).toMatch(/coach/);
+    }
   });
 
   it('ids are unique and fit the address', () => {

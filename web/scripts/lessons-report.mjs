@@ -46,6 +46,7 @@ function lessonText(l) {
 const carried = (l) => l.from.some((f) => f.startsWith('old:') || f.startsWith('old-game:') || f.startsWith('old-drill:'));
 const index = ['# The Learn tab: every lesson, full text (DRAFT for review)', '',
   `Written 4 Dec 2026 for Robert's 3 Dec brief. ${LESSONS.length} lessons in six areas. Every word here is generated from the app's own lesson file (web/src/core/lessons.ts), so this is exactly what a singer reads. Every lesson is a draft for Robert and his singers to review.`, '',
+  'Each lesson\'s **Source** line is kept with the lesson in the app but never shown on screen (Robert, 4 Dec: there to back us up if anyone asks). "Judging yourself" was folded into Sharp, flat or on and Working with a coach (Robert, 4 Dec).', '',
   '## Areas', '', ...AREAS.map((a) => `- [${a.name}](${a.id}.md): ${lessonsIn(a.id).length} lessons`), '',
   '## Carried from the old app, or written new', '',
   `- Carried (old app lessons, games or drills, words kept): ${LESSONS.filter(carried).length} lessons — ` + LESSONS.filter(carried).map((l) => l.title).join('; '),

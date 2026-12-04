@@ -65,11 +65,13 @@ These are small misses, smaller than the step to the next note. They are the mis
 
 Even trained listeners find this hard. A guess that is wrong is how the ear learns.
 
+Even trained singers misjudge **their own** tuning: in one study, most professional sopranos rated their own singing as more in tune than it was. So trust the **note map** for where a note landed, and a coach's ears for the rest.
+
 > Tap your guess before you see the answer.
 
 **Check (played, 5 questions):** Played: a note, then the same note on, or 50 cents (a quarter step) sharp or flat; the singer taps Flat, On or Sharp before anything is shown. Answers: Flat / On / Sharp.
 
-**Source:** research report, part E (pitch thresholds; experts misjudge tuning)
+**Source:** research report, part E (pitch thresholds; experts misjudge tuning); Larrouy-Maestri, Wang, Vairo Nunes & Poeppel (2021), "Are you your own best judge? On the self-evaluation of singing", Journal of Voice (doi 10.1016/j.jvoice.2021.03.028)
 
 ### Echo a short phrase
 

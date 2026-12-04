@@ -31,7 +31,7 @@ const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
 const ALL = ['offline-proved', 'learn-areas', 'area-lists', 'area-back', 'lesson-reads', 'check-wrong', 'check-right', 'check-score-kept', 'lesson-done',
   'listen-play-first', 'listen-plays', 'sharpflat-guess-first', 'sharpflat-really-off', 'sung-opens', 'sung-back', 'try-opens', 'bars-no-check',
-  'leave-silences', 'pages-360', 'pages-words', 'no-page-errors'];
+  'leave-silences', 'sources-hidden', 'pages-360', 'pages-words', 'no-page-errors'];
 const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok });
@@ -200,6 +200,20 @@ try {
   await page.tap('#tab-home');
   const quiet = await page.waitFor(`window.__probe.quietAt !== null`, 3000);
   check('leave-silences', quiet, `silent ${await page.eval(`window.__probe.quietAt - window.__probe.actionAt`)} ms after the tab`);
+
+  /* every lesson's sources stay with it but never show (Robert, 4 Dec: "there to back us up if anyone asks") */
+  const shownSources = [];
+  const withSources = LESSONS.filter((l) => l.from.length > 0 || !!l.needsSource).length;
+  for (const l of LESSONS) {
+    await hashTo('/learn/lesson/' + l.id, `document.querySelector('h1')?.textContent === ${JSON.stringify(l.title)}`);
+    const all = await page.eval(`document.querySelector('main').textContent`);
+    /* each source in full, and its text without the kind in front when that is long enough to be the source itself, and the kinds' own markers */
+    const bits = [...l.from.flatMap((f) => [f, f.slice(f.indexOf(':') + 1)]), ...(l.needsSource ? [l.needsSource] : []), 'Source:', 'Needs source', 'Larrouy', 'doi 10.', 'paper:', 'old:', 'old-game:', 'old-drill:', 'research:B', 'research:E', 'research:finding']
+      .filter((b) => b.length >= 12 || /:|Larrouy|doi/.test(b));
+    for (const b of bits) if (all.includes(b)) shownSources.push(`${l.id}: "${b}"`);
+  }
+  check('sources-hidden', withSources === LESSONS.length && shownSources.length === 0,
+    `${withSources} of ${LESSONS.length} lessons keep their sources; shown on screen: ${shownSources.length ? shownSources.slice(0, 6).join(', ') : 'none'}`);
 
   /* 360 wide */
   await page.c.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 2, mobile: true });

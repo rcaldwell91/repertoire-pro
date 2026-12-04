@@ -1,4 +1,5 @@
--- NOT APPLIED (4 Dec 2026, about 04:30 UTC): the database asked for Robert's yes and no answer came; held, as the brief says. Until it is in, the program check leaves its ended runs and check-ins on the test singer.
+-- APPLIED 4 Dec 2026, 18:20 UTC (Big build 4, Part 1), after a dry run in a rolled-back transaction: it removed a fresh test run and check-in (2 rows), refused rows older than six hours, and refused a non-test account. Read back: security definer, signed-in only, anon cannot run it. Held earlier (about 04:30 UTC) for want of Robert's yes; Build 4 asks for it to go in.
+-- The 5 ended runs and 1 check-in left on rp-test from 08:50 UTC were older than six hours, so they were removed once by hand (test singer only, after a dry run predicting 5 and 1 -> 0 and 0).
 -- 4 Dec 2026 (Big build 3, Part 3): like the test-results and test-messages
 -- clean-ups. The program and check-in checks save rows on the test accounts that
 -- no one can delete through the app. This adds one function and nothing else:

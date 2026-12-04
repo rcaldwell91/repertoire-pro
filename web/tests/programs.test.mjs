@@ -26,7 +26,7 @@ import { FOUNDATIONS, PITCH_TOP, PROGRAMS, planFor } from '../src/core/programs.
 import { LESSONS } from '../src/core/lessons.ts';
 import { dayOf } from '../src/core/streak.ts';
 import { SUPABASE_KEY, SUPABASE_URL } from '../src/data/config.ts';
-import { COACH_EMAIL, EMAIL, password } from './test-account.mjs';
+import { clearTestResults, COACH_EMAIL, EMAIL, OUTSIDER_EMAIL, password } from './test-account.mjs';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
@@ -52,14 +52,13 @@ function rest(method, path, token, body) {
   return { status: Number(out.slice(i + 1)), json };
 }
 const signIn = (email) => rest('POST', '/auth/v1/token?grant_type=password', null, { email, password: password(email) }).json;
-/* the flow runs on a throwaway test account, made here and deleted at the end (its
-   program runs and check-ins go with it); the linked test singer only for privacy */
-const S = signIn(EMAIL), C = signIn(COACH_EMAIL);
-const FRESH = `rp-test3-${Date.now()}@example.com`;
-const made = rest('POST', '/auth/v1/signup', null, { email: FRESH, password: password(FRESH), data: { display_name: 'Program check' } });
-const F = signIn(FRESH);
-if (!F?.access_token) { console.log('FAIL setup: could not make the throwaway account: ' + made.status); process.exit(1); }
-const ME = F.user.id, TOKEN = F.access_token;
+/* the flow runs on the long-lived test singer (Build 4: the clean-up is in, so its
+   program runs and check-ins go at the end, through clear_my_test_programs and
+   clear_my_test_results); the linked coach and the outsider for privacy */
+const S = signIn(EMAIL), C = signIn(COACH_EMAIL), O = signIn(OUTSIDER_EMAIL);
+if (!S?.access_token || !C?.access_token || !O?.access_token) { console.log('FAIL setup: could not sign in as the test accounts'); process.exit(1); }
+const ME = S.user.id, TOKEN = S.access_token;
+const clearPrograms = (since) => rest('POST', '/rest/v1/rpc/clear_my_test_programs', TOKEN, { since });
 const T0 = new Date(Date.now() - 1000).toISOString();
 const today = dayOf(Date.now());
 const sec = (n) => new Date(Date.now() - n * 1000);
@@ -88,12 +87,13 @@ const words = [];
 const narrow = [];
 
 try {
-  endAll();
+  clearPrograms(new Date(Date.now() - 6 * 3600e3 + 60e3).toISOString());
+  for (const r of rest('GET', `/rest/v1/program_runs?select=id&student_id=eq.${ME}&ended_at=is.null`, TOKEN).json ?? []) rest('PATCH', `/rest/v1/program_runs?id=eq.${r.id}`, TOKEN, { ended_at: new Date().toISOString() });
   await go('/profile/account', `!!document.querySelector('#email') || !!document.querySelector('#sign-out')`);
   await page.tap('#email');
-  await page.type(FRESH);
+  await page.type(EMAIL);
   await page.tap('#password');
-  await page.type(password(FRESH));
+  await page.type(password(EMAIL));
   await page.tap('#sign-in');
   if (!(await page.waitFor(`!!document.querySelector('#sign-out')`, 15000))) throw new Error('could not sign in');
   await page.eval(`localStorage.removeItem('rp.results'); Object.keys(localStorage).filter((k) => k.startsWith('rp.program.') || k.startsWith('rp.checkins.') || k.startsWith('rp.keepat.') || k.startsWith('rp.checkin.skip.') || k.startsWith('rp.ticks.')).forEach((k) => localStorage.removeItem(k))`);
@@ -168,18 +168,18 @@ try {
   const savedSaid = await page.waitFor(`document.querySelector('#checkin-saved')?.textContent.includes(${JSON.stringify(copy.checkin.savedOnline)})`, 10000);
   const ciRows = rest('GET', `/rest/v1/checkins?select=day,felt,throat,note&student_id=eq.${ME}&created_at=gte.${encodeURIComponent(T0)}`, TOKEN).json ?? [];
   check('checkin-saved', savedSaid && ciRows.length === 1 && ciRows[0].felt === 'good' && ciRows[0].throat === 'fine' && ciRows[0].note === 'test check-in' && ciRows[0].day === today, JSON.stringify(ciRows));
-  /* private: the linked test coach reads none of the linked test singer's check-ins or program runs, though the singer has some; nor anyone else's */
-  const SID = S.user.id;
+  /* private: the linked test coach reads none of the test singer's check-ins or program runs, though the singer has some; nor does the outsider */
+  const SID = ME;
   const ownCi = (rest('GET', `/rest/v1/checkins?select=id&student_id=eq.${SID}`, S.access_token).json ?? []).length;
   const ownRuns = (rest('GET', `/rest/v1/program_runs?select=id&student_id=eq.${SID}`, S.access_token).json ?? []).length;
   const coachSees = rest('GET', `/rest/v1/checkins?select=id&student_id=eq.${SID}`, C.access_token);
   const coachRuns = rest('GET', `/rest/v1/program_runs?select=id&student_id=eq.${SID}`, C.access_token);
-  const coachFresh = rest('GET', `/rest/v1/checkins?select=id&student_id=eq.${ME}`, C.access_token);
+  const coachFresh = rest('GET', `/rest/v1/checkins?select=id&student_id=eq.${SID}`, O.access_token);
   const anon = rest('GET', `/rest/v1/checkins?select=id&limit=1`, null);
   const coachAdds = rest('POST', '/rest/v1/checkins', C.access_token, { student_id: SID, day: today, felt: 'bad', throat: 'sore' });
   check('checkin-private', ownCi > 0 && ownRuns > 0 && (coachSees.json ?? []).length === 0 && (coachRuns.json ?? []).length === 0 && (coachFresh.json ?? []).length === 0 &&
     anon.status >= 400 && coachAdds.status >= 400,
-    `the linked singer has ${ownCi} check-ins and ${ownRuns} program runs; the linked coach reads ${(coachSees.json ?? []).length} and ${(coachRuns.json ?? []).length}, and adding one for the singer: ${coachAdds.status}; another account's: ${(coachFresh.json ?? []).length}; signed out: ${anon.status}`);
+    `the linked singer has ${ownCi} check-ins and ${ownRuns} program runs; the linked coach reads ${(coachSees.json ?? []).length} and ${(coachRuns.json ?? []).length}, and adding one for the singer: ${coachAdds.status}; the outsider reads: ${(coachFresh.json ?? []).length}; signed out: ${anon.status}`);
   words.push(...(await stray()));
 
   /* a sore throat yesterday eases today */
@@ -263,10 +263,13 @@ try {
   for (const n of ALL) if (!done.has(n)) check(n, false, why);
 } finally {
   try {
-    /* the throwaway account deleted, and with it its results, program runs and check-ins */
-    const del = rest('POST', '/rest/v1/rpc/delete_my_account', TOKEN, { p_check: false });
-    const after = rest('POST', '/auth/v1/token?grant_type=password', null, { email: FRESH, password: password(FRESH) }).status;
-    console.log(`cleaned up: ${FRESH} deleted (${del.status}); signing in afterwards ${after}`);
+    /* what this run saved on the test singer goes: its program runs and check-ins, and its results (the finished day) */
+    const gone = clearPrograms(T0);
+    const res = clearTestResults(SUPABASE_URL, SUPABASE_KEY, TOKEN, T0);
+    const left = (rest('GET', `/rest/v1/program_runs?select=id&student_id=eq.${ME}&created_at=gte.${encodeURIComponent(T0)}`, TOKEN).json ?? []).length +
+      (rest('GET', `/rest/v1/checkins?select=id&student_id=eq.${ME}&created_at=gte.${encodeURIComponent(T0)}`, TOKEN).json ?? []).length;
+    console.log(`cleaned up: ${gone.json} program runs and check-ins (${gone.status}), ${res.line}; left from this run: ${left}`);
+    if (gone.status >= 300 || left || res.removed < 0) results.push({ name: 'cleanup', ok: false });
   } catch { /* best effort */ }
   await env.close();
   server.close();

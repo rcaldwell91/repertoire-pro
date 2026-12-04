@@ -1055,6 +1055,9 @@ const MUTATIONS = [
     from: "  const mine = rows.filter((r) => r.app_ex_id === g.test.ex && (r.level ?? 1) === g.test.level && ", to: "  const mine = rows.filter((r) => r.app_ex_id === g.test.ex && ", checks: ['progress-like-with-like'] },
   { test: 'programs', online: true, what: 'ending the program does not end it', file: 'src/data/programs.ts',
     from: "export const endRun = () => changeRun({ ended_at: new Date().toISOString() });", to: "export const endRun = () => changeRun({});", checks: ['end-program'] },
+  /* 4 Dec, Big build 4, Part 1: a lesson's sources kept with it, never shown (Robert, 4 Dec) */
+  { test: 'learn', what: 'a lesson shows its sources', file: 'src/screens/Learn.tsx',
+    from: '      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>', to: '      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>\n      <p className="hint">{l.from.join(\'; \')}</p>', checks: ['sources-hidden'] },
   /* 4 Dec, Big build 3, Part 1: a Learn lesson's check counts as a practice day */
   { test: 'streak', online: true, what: 'a lesson check does not count as practice', file: 'src/data/streak.ts',
     from: "supabase.from('results').select('created_at').eq('student_id', me)", to: "supabase.from('results').select('created_at').eq('student_id', me).not('app_ex_id', 'like', 'lesson-%')", checks: ['streak-lesson-day'] },

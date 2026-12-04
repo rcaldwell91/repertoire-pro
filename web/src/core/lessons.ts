@@ -138,10 +138,11 @@ const EAR: Lesson[] = [
       p('These are small misses, smaller than the step to the next note. They are the misses a coach points out most.'),
       ex('A note plays, then the same note again.', 'The second one is either the same, a little higher, or a little lower.', 'Tap your guess first. Then the answer shows.'),
       p('Even trained listeners find this hard. A guess that is wrong is how the ear learns.'),
+      p('Even trained singers misjudge **their own** tuning: in one study, most professional sopranos rated their own singing as more in tune than it was. So trust the **note map** for where a note landed, and a coach\'s ears for the rest.'),
       say('Tap your guess before you see the answer.'),
     ],
     listen: 'sharpflat', scored: true,
-    from: ['research:E (pitch thresholds; experts misjudge tuning)'],
+    from: ['research:E (pitch thresholds; experts misjudge tuning)', 'paper:Larrouy-Maestri, Wang, Vairo Nunes & Poeppel (2021), "Are you your own best judge? On the self-evaluation of singing", Journal of Voice (doi 10.1016/j.jvoice.2021.03.028)'],
   },
   {
     id: 'phrase', area: 'ear', title: 'Echo a short phrase', line: 'Hear a few notes, and their shape.',
@@ -930,21 +931,6 @@ const MIND: Lesson[] = [
     ],
     tryEx: ['routine:quiet'], scored: true, from: ['research:F (the embarrassment barrier)'],
   },
-  {
-    id: 'judging', area: 'mind', title: 'Judging yourself', line: 'Even professionals misjudge their own tuning.',
-    blocks: [
-      p('In one study, highly trained sopranos listened to recordings of themselves and of other singers, and judged how in tune each one was. Most of them **rated their own singing as more in tune than it was**.'),
-      p('The better singers, the ones who sang most in tune, were also **better at judging themselves**. Judging yourself is a skill, and it grows with the singing.'),
-      p('In another study, expert teachers rated scales that had been corrected to perfect tuning, and still heard many as out of tune. Tone and vibrato changed what they heard.'),
-      ex('You feel a note was right on.', 'Free sing showed "A bit low" for most of it.', 'Trust the reading for the note; trust your ear for the feel. Listening back helps both.'),
-      say('This is why the app gives you a reading for the note, never a verdict. Listen back, look, and be kind to yourself.'),
-    ],
-    check: [
-      q('Professional sopranos judging their own tuning mostly...', ['judged it exactly right', 'rated themselves as more in tune than they were', 'rated themselves too harshly'], 1, 'Most overestimated their own pitch accuracy.'),
-      q('Which singers judged themselves best?', ['the ones who sang most in tune', 'the ones who sang least in tune'], 0, 'The better singers were also better judges of themselves.'),
-    ],
-    scored: true, from: ['paper:Larrouy-Maestri, Wang, Vairo Nunes & Poeppel (2021), "Are you your own best judge? On the self-evaluation of singing", Journal of Voice (doi 10.1016/j.jvoice.2021.03.028)', 'research:finding 2 (Michael & Gilman)', 'research:E (no verdicts)'],
-  },
 ];
 
 /* ======================= PRACTICING AND PERFORMING ======================= */
@@ -1038,13 +1024,14 @@ const PRACTICE: Lesson[] = [
       p('The app measures the **sound**: which note, how far off, how long you held it. It cannot judge the **singing**.'),
       p('A coach can hear things a phone cannot: how you start a note, whether you are tense, how your breath is working, which gear you are in, and whether it sounds good.'),
       ex('The app: "held for 6.2 seconds, on the note most of the time".', 'Your coach: "your jaw tightens on the way up".', 'Both are useful, and different.'),
+      p('Your own ears are not the whole picture either. Even trained singers misjudge their own tuning, so the note map shows where each note landed, and a coach hears the rest.'),
       p('Send your coach a recording, and say what you worked on. Sending a recording to a person is a big step; it gets easier.'),
       say('We measure the sound, not the singing. That part is yours, and your coach\'s.'),
     ],
     check: [
       q('Which of these can a coach hear that the app can\'t?', ['which note you sang', 'whether you are tense'], 1, 'The app measures notes; tension needs a person.'),
     ],
-    scored: true, from: ['research:finding 7', 'research:E (red: never claim)', 'research:F (the embarrassment barrier: first coach submission)'],
+    scored: true, from: ['research:finding 7', 'research:E (red: never claim)', 'research:F (the embarrassment barrier: first coach submission)', 'paper:Larrouy-Maestri, Wang, Vairo Nunes & Poeppel (2021), "Are you your own best judge? On the self-evaluation of singing", Journal of Voice (doi 10.1016/j.jvoice.2021.03.028)'],
   },
 ];
 

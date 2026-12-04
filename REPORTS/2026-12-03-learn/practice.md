@@ -159,6 +159,8 @@ A coach can hear things a phone cannot: how you start a note, whether you are te
 - Your coach: "your jaw tightens on the way up".
 - Both are useful, and different.
 
+Your own ears are not the whole picture either. Even trained singers misjudge their own tuning, so the note map shows where each note landed, and a coach hears the rest.
+
 Send your coach a recording, and say what you worked on. Sending a recording to a person is a big step; it gets easier.
 
 > We measure the sound, not the singing. That part is yours, and your coach's.
@@ -167,4 +169,4 @@ Send your coach a recording, and say what you worked on. Sending a recording to 
 
 1. Which of these can a coach hear that the app can't? which note you sang / **[whether you are tense]** — *The app measures notes; tension needs a person.*
 
-**Source:** research report, part finding 7; research report, part E (red: never claim); research report, part F (the embarrassment barrier: first coach submission)
+**Source:** research report, part finding 7; research report, part E (red: never claim); research report, part F (the embarrassment barrier: first coach submission); Larrouy-Maestri, Wang, Vairo Nunes & Poeppel (2021), "Are you your own best judge? On the self-evaluation of singing", Journal of Voice (doi 10.1016/j.jvoice.2021.03.028)
