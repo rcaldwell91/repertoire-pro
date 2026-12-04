@@ -72,7 +72,7 @@ export function ProgramToday(props: { run: Run }) {
     const until = dayOf(new Date(y, m - 1, d + start - 1, 12));
     return p.goals.filter((g) => g.test.by === 'pct' && !goalMet(goalProgress(g, rows, run.started_on, until))).map((g) => g.id);
   }, [p, rows, index, run.started_on]);
-  const plan = useMemo(() => planFor(p, index, { yesterday: checkinBefore(today, checkins), moves: run.moves, unmet }), [p, index, today, checkins, run.moves, unmet]);
+  const plan = useMemo(() => planFor(p, index, { yesterday: checkinBefore(today, checkins), moves: run.moves, unmet, easyWeeks: run.baseline.easyWeeks }), [p, index, today, checkins, run.moves, unmet, run.baseline.easyWeeks]);
 
   /* a move up: offered (two choices), or done and said ("by itself") */
   const offer = useMemo(() => {
@@ -144,7 +144,7 @@ export function ProgramToday(props: { run: Run }) {
       <h2 id="today-name">{p.name}</h2>
       <p className="day-count" id="program-day">{fill(copy.program.dayOf, { n: plan.day, all: plan.of })}</p>
       <p className="hint" id="program-focus">{fill(copy.program.focus, { focus: plan.focus })}</p>
-      {plan.eased && <p className="hint" id="program-eased">{copy.program.eased}</p>}
+      {plan.eased && <p className="hint" id="program-eased">{plan.easedFor === 'week' ? copy.program.easedWeek : copy.program.eased}</p>}
       {plan.tests.length > 0 && <p className="hint" id="program-tests">{copy.program.tests}</p>}
       {moved && <p role="status" id="program-moved">{moved}</p>}
       {offer && run.adjust === 'ask' && !moved && (

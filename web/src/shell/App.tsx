@@ -16,6 +16,7 @@ import { SoundCheck } from '../screens/SoundCheck';
 import { TabPage } from '../screens/TabPage';
 import { LearnArea, LearnPage, LessonScreen } from '../screens/Learn';
 import { ProgramPick, ProgramProgress } from '../screens/Programs';
+import { WeekWrapUp } from '../screens/Weeks';
 import { KindTakes, LibraryPage, TakeFolders, type Kind } from '../screens/Library';
 import { TrainPage } from '../screens/TrainPage';
 import { TrainCategory } from '../screens/TrainCategory';
@@ -57,6 +58,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/profile/team': () => <Team />,
   '/train/programs': () => <ProgramPick />,
   '/train/program': () => <ProgramProgress />,
+  '/train/week': () => <WeekWrapUp />,
 };
 
 function screenFor(route: Route): ReactNode {

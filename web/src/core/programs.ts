@@ -107,8 +107,10 @@ export interface DayPlan {
   readonly block: number;
   readonly focus: string;
   readonly parts: readonly PlannedPart[];
-  /** eased after yesterday's check-in */
+  /** eased after yesterday's check-in, or for the whole week after a hard one (Build 4) */
   readonly eased: boolean;
+  /** why: yesterday's check-in, or the week */
+  readonly easedFor: 'yesterday' | 'week' | null;
   /** the goals tested today (the first day and the last) */
   readonly tests: readonly string[];
   /** past the last day: the program is done */
@@ -122,7 +124,12 @@ export interface PlanContext {
   readonly moves?: Readonly<Record<string, Level>>;
   /** goals not met at the last block's end: their exercise comes back in the next block */
   readonly unmet?: readonly string[];
+  /** weeks of the program made easier after a hard one (the weekly wrap-up, Build 4), from 1 */
+  readonly easyWeeks?: readonly number[];
 }
+
+/** the program's week a day (0-based) falls in, from 1 */
+export const weekOfDay = (day: number): number => Math.floor(Math.max(0, day) / 7) + 1;
 
 /** days since the start, on the phone's calendar (the start day is 0) */
 export function dayIndex(started: string, today: string = dayOf(Date.now())): number {
@@ -152,7 +159,9 @@ export function planFor(p: Program, day: number, ctx: PlanContext = {}): DayPlan
   const d = Math.min(Math.max(day, 0), p.days - 1);
   const { index, start } = blockAt(p, d);
   const b = p.blocks[index];
-  const eased = easesAfter(ctx.yesterday);
+  const afterYesterday = easesAfter(ctx.yesterday);
+  const easyWeek = (ctx.easyWeeks ?? []).includes(weekOfDay(d));
+  const eased = afterYesterday || easyWeek;
   const moves = ctx.moves ?? {};
   let parts: PlannedPart[] = b.parts.map((x, k) => {
     if (x.kind !== 'ex') return { ...x, key: 'song' };
@@ -185,7 +194,7 @@ export function planFor(p: Program, day: number, ctx: PlanContext = {}): DayPlan
   const li = ld.indexOf(d);
   if (li >= 0 && p.lessons[li]) parts.push({ kind: 'lesson', role: 'lesson', id: p.lessons[li], key: 'lesson:' + p.lessons[li] });
   void start;
-  return { day: d + 1, of: p.days, block: index + 1, focus: b.focus, parts, eased, tests, over };
+  return { day: d + 1, of: p.days, block: index + 1, focus: b.focus, parts, eased, easedFor: afterYesterday ? 'yesterday' : easyWeek ? 'week' : null, tests, over };
 }
 
 /* ---------------- moving up: an offer, never a gate ---------------- */

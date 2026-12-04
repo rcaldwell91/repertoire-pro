@@ -790,3 +790,10 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .checkin-note textarea { width: 100%; box-sizing: border-box; font: inherit; }
 .goal-start, .goal-mark, .goal-now { margin: 4px 0; }
 .goal-label { display: block; }
+
+/* the weekly wrap-up (Big build 4): wins first; the 1 to 5 in one row, each at least 44 px */
+.wins { list-style: none; margin: 0; padding: 0; }
+.wins .win { padding: 8px 0; border-bottom: 1px solid var(--line, rgba(127, 127, 127, 0.25)); }
+.wins .win:last-child { border-bottom: 0; }
+.wins .win p { margin: 2px 0; }
+.checkin-group .rate-scale .choice { flex: 1 1 0; min-width: 44px; min-height: 44px; }

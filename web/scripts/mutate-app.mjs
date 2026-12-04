@@ -1055,6 +1055,29 @@ const MUTATIONS = [
     from: "  const mine = rows.filter((r) => r.app_ex_id === g.test.ex && (r.level ?? 1) === g.test.level && ", to: "  const mine = rows.filter((r) => r.app_ex_id === g.test.ex && ", checks: ['progress-like-with-like'] },
   { test: 'programs', online: true, what: 'ending the program does not end it', file: 'src/data/programs.ts',
     from: "export const endRun = () => changeRun({ ended_at: new Date().toISOString() });", to: "export const endRun = () => changeRun({});", checks: ['end-program'] },
+  /* 4 Dec, Big build 4, Part 2: the weekly wrap-up (tests/weeks.test.mjs, online) */
+  { test: 'weeks', online: true, what: 'wins compared across levels', file: 'src/core/weeks.ts',
+    from: "    const k = r.app_ex_id + '|' + (r.level ?? '');\n    groups.set(k, [...(groups.get(k) ?? []), r]);\n  }\n  const prev", to: "    const k = r.app_ex_id;\n    groups.set(k, [...(groups.get(k) ?? []), r]);\n  }\n  const prev", checks: ['wins-first'] },
+  { test: 'weeks', online: true, what: 'wins not first on the page', file: 'src/screens/Weeks.tsx',
+    from: "      <div className=\"card\" id=\"week-wins\">\n        <h2>{copy.week.wins}</h2>\n        {wins.length ? <ul className=\"wins\">{wins.map((x) => <WinRow key={x.id + ':' + x.level} w={x} />)}</ul> : <><p id=\"week-no-wins\">{copy.week.noWins}</p><p className=\"hint\">{copy.week.noWinsHow}</p></>}\n      </div>\n\n      <div className=\"card\" id=\"week-showed\">\n        <h2>{copy.week.showed}</h2>\n        <p id=\"week-days\">{fill(copy.week.days, { n: s.practiced, of })}</p>\n        {s.rest > 0 && <p className=\"hint\" id=\"week-rest\">{s.rest === 1 ? copy.week.restOne : fill(copy.week.rest, { n: s.rest })}</p>}\n        <p id=\"week-done\">{fill(copy.week.done, { n: s.exercises, m: s.lessons })}</p>\n        {planned != null && <p id=\"week-plan\">{fill(copy.week.plan, { n: s.planDays, of })}</p>}\n      </div>\n\n", to: "      <div className=\"card\" id=\"week-showed\">\n        <h2>{copy.week.showed}</h2>\n        <p id=\"week-days\">{fill(copy.week.days, { n: s.practiced, of })}</p>\n        {s.rest > 0 && <p className=\"hint\" id=\"week-rest\">{s.rest === 1 ? copy.week.restOne : fill(copy.week.rest, { n: s.rest })}</p>}\n        <p id=\"week-done\">{fill(copy.week.done, { n: s.exercises, m: s.lessons })}</p>\n        {planned != null && <p id=\"week-plan\">{fill(copy.week.plan, { n: s.planDays, of })}</p>}\n      </div>\n\n      <div className=\"card\" id=\"week-wins\">\n        <h2>{copy.week.wins}</h2>\n        {wins.length ? <ul className=\"wins\">{wins.map((x) => <WinRow key={x.id + ':' + x.level} w={x} />)}</ul> : <><p id=\"week-no-wins\">{copy.week.noWins}</p><p className=\"hint\">{copy.week.noWinsHow}</p></>}\n      </div>\n\n", checks: ['wins-first'] },
+  { test: 'weeks', online: true, what: '"Not now" does not put it off', file: 'src/screens/Weeks.tsx',
+    from: "onClick={() => markSeen(due.from)}>{copy.week.later}</button>", to: "onClick={() => void due.from}>{copy.week.later}</button>", checks: ['wrapup-later'] },
+  { test: 'weeks', online: true, what: 'a rest day called missed', file: 'src/core/copy.ts',
+    from: "    rest: 'The other {n} were rest days.',", to: "    rest: 'You missed the other {n} days.',", checks: ['never-words'] },
+  { test: 'weeks', online: true, what: 'the rating saved with one tap', file: 'src/screens/Weeks.tsx',
+    from: 'disabled={!comfort || !confidence || busy}', to: 'disabled={!comfort || busy}', checks: ['rate-saved'] },
+  { test: 'weeks', online: true, what: 'a good rating still eases the week', file: 'src/core/weeks.ts',
+    from: '  if (rating.comfort > T.lowRating && rating.confidence > T.lowRating) return false;', to: '  if (rating.comfort > 9) return false;', checks: ['good-week-no-offer'] },
+  { test: 'weeks', online: true, what: 'good scores still ease the week', file: 'src/core/weeks.ts',
+    from: '  return pcts.length >= T.lowScoreMin && avg(pcts) < T.lowScorePct;', to: '  return pcts.length >= 0;', checks: ['good-week-no-offer'] },
+  { test: 'weeks', online: true, what: '"By itself" asks instead', file: 'src/screens/Weeks.tsx',
+    from: "      if (run.adjust === 'auto') {\n        await changeRun(", to: "      if (run.adjust === 'never') {\n        await changeRun(", checks: ['ease-auto'] },
+  { test: 'weeks', online: true, what: 'the eased week not eased in the plan', file: 'src/core/programs.ts',
+    from: '  const easyWeek = (ctx.easyWeeks ?? []).includes(weekOfDay(d));', to: '  const easyWeek = (ctx.easyWeeks ?? []).includes(-1);', checks: ['ease-week-plan'] },
+  { test: 'weeks', online: true, what: 'the range retest offered every week', file: 'src/core/weeks.ts',
+    from: '  return (!lastTest || daysBetween(lastTest, today) >= T) && (!lastOffer || daysBetween(lastOffer, today) >= T);', to: '  return (!lastTest || daysBetween(lastTest, today) >= T) && (!lastOffer || lastOffer !== null);', checks: ['range-offer'] },
+  { test: 'weeks', online: true, what: 'no program: weeks not counted from sign-up', file: 'src/data/weeks.ts',
+    from: '  if (u?.since) return dayOf(u.since);', to: '  if (u?.since) return dayOf(Date.now() - 9 * 86400e3);', checks: ['no-program-weeks'] },
   /* 4 Dec, Big build 4, Part 1: a lesson's sources kept with it, never shown (Robert, 4 Dec) */
   { test: 'learn', what: 'a lesson shows its sources', file: 'src/screens/Learn.tsx',
     from: '      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>', to: '      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>\n      <p className="hint">{l.from.join(\'; \')}</p>', checks: ['sources-hidden'] },
@@ -1129,7 +1152,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

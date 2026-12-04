@@ -46,3 +46,24 @@ export function lessonDays(days: number): number[] {
   return out;
 }
 
+
+/** the weekly wrap-up's and the monthly page's numbers (Big build 4), in one
+    place to tune; none of them was measured on real singers yet */
+export const WEEK_TUNING = {
+  /** a rating this low or lower (of 5), comfort or confidence, is a low one */
+  lowRating: 2,
+  /** with the week's average score (%) under this ... */
+  lowScorePct: 60,
+  /** ... over at least this many scored sessions, so it is sure */
+  lowScoreMin: 3,
+  /** "better than last week": this many sessions in each week, at least */
+  betterMinEach: 2,
+  /** a range retest is offered from the wrap-up once this many days have passed since the last test, and since the last offer */
+  rangeEveryDays: 28,
+  /** a month's average is shown only with this many sessions behind it */
+  minPerMonth: 3,
+  /** months shown on the monthly page */
+  monthsShown: 6,
+  /** a month's days-a-week counts only with this many days of it to count */
+  minDaysForWeekRate: 7,
+} as const;

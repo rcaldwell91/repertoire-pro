@@ -13,6 +13,8 @@ export interface User {
   readonly email: string;
   /** the account's id: whose songs these are (3 Dec) */
   readonly id: string;
+  /** when the account was made: the weeks count from it with no program (Big build 4) */
+  readonly since?: string;
 }
 
 let current: User | null = null;
@@ -20,7 +22,7 @@ let known = false;
 const listeners = new Set<(u: User | null) => void>();
 
 function set(session: Session | null): void {
-  const next = session?.user?.email ? { email: session.user.email, id: session.user.id } : null;
+  const next = session?.user?.email ? { email: session.user.email, id: session.user.id, since: session.user.created_at } : null;
   known = true;
   if (next?.id === current?.id && next?.email === current?.email) return;
   current = next;

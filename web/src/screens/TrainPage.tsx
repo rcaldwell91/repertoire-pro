@@ -12,6 +12,7 @@ import { catRoute, exRoute, navigate, routineRoute } from '../shell/router';
 import { QuickRun } from '../ui/icons';
 import { ProgramToday } from '../ui/ProgramToday';
 import { useRun } from './Programs';
+import { WrapUpReady } from './Weeks';
 
 /* Train (RULEBOOK 1b, 3; Robert, 24 and 27 Oct). Tier one: the Today card
    (what to sing next, its length and Start, with one line to the other
@@ -63,6 +64,8 @@ export function TrainPage() {
         </button>
       </section>
       )}
+      {/* the week's wrap-up, when one is ready (Big build 4): optional */}
+      <WrapUpReady />
       <button type="button" className="btn btn-quiet btn-link" id="go-programs" onClick={() => navigate('/train/programs', 'screen')}>
         {copy.program.door}
       </button>

@@ -1,6 +1,8 @@
 import type { Range } from '../core/notemap';
 import { DEFAULT_RANGE, type KeptRange } from '../core/range';
+import { copy } from '../core/copy';
 import { supabase } from './auth';
+import { saveResult } from './results';
 
 /* Your range, the one source of truth (RULEBOOK 4, Screens). Kept as the
    old app kept it (rp-range.js): on the phone, so it survives a reload;
@@ -68,6 +70,9 @@ export async function saveRange(r: Range, by: KeptRange['by']): Promise<KeptRang
     /* nothing to keep it in */
   }
   listeners.forEach((f) => f());
+  /* a range test also keeps its notes as the Range check's result, so the
+     monthly page can show range month by month (Big build 4, Part 3) */
+  if (by === 'test') void saveResult({ kind: 'practice', label: copy.ex.rangecheck.name, app_ex_id: 'rangecheck', details: { v: 'range-1', lo: v.lo, hi: v.hi } });
   const id = await me();
   if (id) {
     try {

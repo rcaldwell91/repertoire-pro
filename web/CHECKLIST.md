@@ -463,7 +463,18 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ A sore throat or a bad day eases tomorrow, with no big leaps or belting — test: `programs:eased-after-sore`, `unit:core/programs.test.ts:after a bad day or a sore throat`
 - ✓ Moving up: an offer with two choices, or done and said — test: `programs:offer-ask`, `programs:offer-auto`
 - ✓ Progress like with like at the same level; checkpoints at week 1, day 30, day 66 — test: `programs:progress-like-with-like`
-- — AI-built plans, the assistant, weekly wrap-up and monthly measure screens, reminders, rewards: Not in this build (Robert, 4 Dec, Part 4).
+- — AI-built plans, the assistant, reminders, rewards: Not built (Robert, 4 Dec). The weekly wrap-up and month by month came in Big build 4 (sections 8 and 9).
+
+## 8. The weekly wrap-up (Robert, Big build 4, 4 Dec; the Path Map decisions, 30 Nov to 3 Dec; the old app had none)
+
+- ✓ Offered once a week is over (7 days from the program's first day, or sign-up), optional: Open it or Not now — test: `weeks:wrapup-card`, `weeks:wrapup-later`, `unit:core/weeks.test.ts:a week is 7 days from the first day; its wrap-up is offered once it is over, until opened or put off`
+- ✓ Wins first: personal bests and improvements, same exercise, same level — test: `weeks:wins-first`, `unit:core/weeks.test.ts:wins: a personal best at the same exercise and level; another level is not compared`, `unit:core/weeks.test.ts:wins: better than last week, on average, with enough sessions in each`
+- ✓ Days practiced against days planned; a missed day is a rest day; exercises, lessons, whole-plan days — test: `weeks:showed-up`, `unit:core/weeks.test.ts:showing up: days against the plan, the rest counted as rest; exercises, lessons, whole plan days`
+- ✓ Never other singers, shame, money or minutes — test: `weeks:never-words`
+- ✓ Their own rating, comfort and confidence 1 to 5, a note; kept per account (on the phone while the table is held) — test: `weeks:rate-saved`
+- ✓ A low rating with low scores eases next week, by itself or asked; anything else offers nothing — test: `weeks:ease-ask`, `weeks:ease-week-plan`, `weeks:ease-auto`, `weeks:good-week-no-offer`, `unit:core/weeks.test.ts:a hard week: a low rating of their own and low scores, enough of them to be sure`
+- ✓ A range retest offered about once a month, never forced — test: `weeks:range-offer`, `unit:core/weeks.test.ts:a range retest is offered about once a month, never more`
+- ✓ No program: the weeks count from sign-up — test: `weeks:no-program-weeks`
 
 ## Decided by Robert, 13 Oct
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { exercise } from './exercises';
 import { lessonById } from './lessons';
 import { BELT, BIG, lessonDays, programProblems } from './program-rules';
-import { checkpoints, dayIndex, FOUNDATIONS, goalMet, goalProgress, goodRun, moveUpDue, PITCH_TOP, planFor, PROGRAMS, type Checkin, type Scored } from './programs';
+import { checkpoints, dayIndex, FOUNDATIONS, goalMet, goalProgress, goodRun, moveUpDue, PITCH_TOP, planFor, PROGRAMS, weekOfDay, type Checkin, type Scored } from './programs';
 
 /* Robert, Big build 3, Part 3: the two presets, and a day of a program. */
 const exIds = (plan: ReturnType<typeof planFor>) => plan.parts.filter((x) => x.kind === 'ex').map((x) => (x as { id: string; level: number }).id + '@' + (x as { level: number }).level);
@@ -123,5 +123,21 @@ describe('moving up and progress', () => {
     expect(checkpoints(PITCH_TOP)).toEqual([7, 30]);
     expect(checkpoints(FOUNDATIONS)).toEqual([7, 30]);
     expect(checkpoints({ ...FOUNDATIONS, days: 90 })).toEqual([7, 30, 66]);
+  });
+
+  it('a week made easier after a hard one (Build 4): every day of that week, and no other', () => {
+    expect([0, 6, 7, 13, 14].map(weekOfDay)).toEqual([1, 1, 2, 2, 3]);
+    for (const d of [7, 10, 13]) {
+      const plan = planFor(PITCH_TOP, d, { easyWeeks: [2] });
+      expect(plan.eased).toBe(true);
+      expect(plan.easedFor).toBe('week');
+      const plain = planFor(PITCH_TOP, d);
+      const focus = (x: typeof plan) => x.parts.filter((y) => y.role === 'focus' && y.kind === 'ex').map((y) => (y.kind === 'ex' ? y.level : 0));
+      expect(focus(plan).every((l, i) => l === Math.max(1, focus(plain)[i] - 1))).toBe(true);
+    }
+    expect(planFor(PITCH_TOP, 6, { easyWeeks: [2] }).eased).toBe(false);
+    expect(planFor(PITCH_TOP, 14, { easyWeeks: [2] }).eased).toBe(false);
+    /* yesterday's sore throat says so first */
+    expect(planFor(PITCH_TOP, 8, { easyWeeks: [2], yesterday: { day: '2026-12-01', felt: 'okay', throat: 'sore' } }).easedFor).toBe('yesterday');
   });
 });

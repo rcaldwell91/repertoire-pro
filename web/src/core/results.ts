@@ -43,7 +43,14 @@ export interface ResultRow {
   readonly wobble_width?: number;
   /** Practise a line (Robert, 1 Dec): what was practised, in the results
       table's own details column (scripts/db/2026-12-01-results-details.sql) */
-  readonly details?: LineDetails | { readonly v: string };
+  readonly details?: LineDetails | { readonly v: string } | RangeDetails;
+}
+
+/** a range test's notes, kept with the Range check's result (Big build 4: the monthly page's range, month by month) */
+export interface RangeDetails {
+  readonly v: 'range-1';
+  readonly lo: number;
+  readonly hi: number;
 }
 
 /** Practise a line's result (Robert, 1 Dec: "the step, the line, the song,

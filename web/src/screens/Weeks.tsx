@@ -1,0 +1,238 @@
+/* Goal: see the week just finished, wins first, and say how it felt. */
+import { useEffect, useMemo, useState } from 'react';
+import { copy, fill } from '../core/copy';
+import { exercise } from '../core/exercises';
+import { programById } from '../core/programs';
+import { dayOf } from '../core/streak';
+import { addDays, daysBetween, hardWeek, rangeRetestDue, showedUpIn, weekSpan, weeksDone, winsOf, wrapUpDue, type Rating, type Span, type Win } from '../core/weeks';
+import { changeRun, type Run } from '../data/programs';
+import { keptRange } from '../data/range';
+import { keptResults } from '../data/results';
+import {
+  anchorDay, byOf, isExercise, keptRatings, lastRangeOffer, markRangeOffered, markSeen, myRows, onWeeks, pullRatings, rangesFound, saveRating, seenWeeks, type Mine,
+} from '../data/weeks';
+import { useUser } from '../shell/hooks';
+import { back, exRoute, navigate } from '../shell/router';
+import { BackButton } from '../ui/BackButton';
+import { useRun } from './Programs';
+
+/* The weekly wrap-up (Robert, Big build 4, Part 2; the Path Map decisions,
+   30 Nov to 3 Dec). Offered at the end of each week (7 days from the
+   program's first day, or from sign-up with no program) as a card on Train,
+   and optional: Open it or Not now. One place to see the week:
+   1. wins first: personal bests and improvements, same exercise, same level;
+   2. how they showed up: days practiced against days planned (a missed day
+      is a rest day), exercises and lessons done, days the whole plan was done;
+   3. their own rating: comfort and confidence, 1 to 5, and a note; a low
+      rating with low scores eases next week ("By itself") or offers it
+      ("Ask me first");
+   4. a range retest, about once a month, never forced.
+   Never: other singers, shame, money, minutes as a goal. */
+
+/** a day as "Dec 1" */
+export const shortDay = (d: string): string => {
+  const [y, m, dd] = d.split('-').map(Number);
+  return new Date(y, m - 1, dd, 12).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+};
+export const exName = (id: string, level: number | null | undefined): string => {
+  const name = (copy.ex as Record<string, { name: string } | undefined>)[id]?.name ?? id;
+  return level && exercise(id) ? fill(copy.week.exLevel, { name, level: copy.levels[level as 1 | 2 | 3] }) : name;
+};
+const measure = (v: number, by: 'pct' | 'seconds') => fill(by === 'pct' ? copy.week.pct : copy.week.secs, { v });
+
+/** the days the program planned in a week (it plans every day it runs); null with no program */
+function plannedIn(run: Run | null, w: Span): number | null {
+  const p = run ? programById(run.program) : null;
+  if (!run || !p) return null;
+  const last = addDays(run.started_on, p.days - 1);
+  const from = w.from > run.started_on ? w.from : run.started_on;
+  const to = w.to < last ? w.to : last;
+  return to < from ? 0 : daysBetween(from, to) + 1;
+}
+
+/** the card on Train when a wrap-up is ready: optional, Open it or Not now */
+export function WrapUpReady() {
+  const run = useRun();
+  const me = useUser();
+  const [, bump] = useState(0);
+  useEffect(() => onWeeks(() => bump((n) => n + 1)), []);
+  const [today] = useState(() => dayOf(Date.now()));
+  const phone = useMemo(() => keptResults().filter((r) => (r.by ?? null) === (me?.id ?? null)), [me]);
+  const anchor = anchorDay(run, phone);
+  const due = anchor ? wrapUpDue(anchor, today, seenWeeks()) : null;
+  if (!due) return null;
+  return (
+    <section className="card wrapup-ready" id="wrapup-ready">
+      <h2>{fill(copy.week.ready, { n: due.n })}</h2>
+      <p className="hint">{copy.week.readyLine}</p>
+      <button type="button" className="btn" id="wrapup-open" onClick={() => navigate('/train/week', 'screen')}>{copy.week.open}</button>
+      <div className="gap" />
+      <button type="button" className="btn btn-quiet" id="wrapup-later" onClick={() => markSeen(due.from)}>{copy.week.later}</button>
+    </section>
+  );
+}
+
+function WinRow(props: { w: Win }) {
+  const { w } = props;
+  return (
+    <li className="win" data-ex={w.id} data-kind={w.kind}>
+      <p><strong>{exName(w.id, w.level)}</strong></p>
+      <p className="win-now">{fill(w.kind === 'best' ? copy.week.best : copy.week.better, { v: measure(w.now, w.by) })}</p>
+      <p className="hint win-was">{fill(w.kind === 'best' ? copy.week.before : copy.week.lastWeek, { v: measure(w.was, w.by) })}</p>
+    </li>
+  );
+}
+
+function Rate(props: { week: Span; had: Rating | null; onSaved: (r: Rating, where: 'online' | 'phone') => void }) {
+  const [comfort, setComfort] = useState<number | null>(props.had?.comfort ?? null);
+  const [confidence, setConfidence] = useState<number | null>(props.had?.confidence ?? null);
+  const [note, setNote] = useState(props.had?.note ?? '');
+  const [busy, setBusy] = useState(false);
+  const save = async () => {
+    if (!comfort || !confidence) return;
+    setBusy(true);
+    const r: Rating = { week: props.week.from, comfort, confidence, ...(note.trim() ? { note: note.trim().slice(0, 500) } : {}) };
+    const where = await saveRating(r);
+    setBusy(false);
+    props.onSaved(r, where);
+  };
+  const scale = (id: string, label: string, value: number | null, set: (v: number) => void) => (
+    <fieldset className="checkin-group" id={id}>
+      <legend>{label}</legend>
+      <div className="fx-choices rate-scale" role="radiogroup">
+        {[1, 2, 3, 4, 5].map((v) => (
+          <button key={v} type="button" className="choice" role="radio" data-val={v} aria-checked={value === v} onClick={() => set(v)}>{v}</button>
+        ))}
+      </div>
+    </fieldset>
+  );
+  return (
+    <div className="card" id="week-rate">
+      <h2>{copy.week.rate}</h2>
+      <p className="hint">{copy.week.scale}</p>
+      {scale('rate-comfort', copy.week.comfort, comfort, setComfort)}
+      {scale('rate-confidence', copy.week.confidence, confidence, setConfidence)}
+      <label className="checkin-note">
+        <span className="hint">{copy.week.note}</span>
+        <textarea id="rate-note" maxLength={500} rows={2} value={note} onChange={(ev) => setNote(ev.target.value)} />
+      </label>
+      {(!comfort || !confidence) && <p className="hint" id="rate-pick">{copy.week.pickBoth}</p>}
+      <button type="button" className="btn" id="rate-save" disabled={!comfort || !confidence || busy} onClick={() => void save()}>{copy.week.save}</button>
+    </div>
+  );
+}
+
+export function WeekWrapUp() {
+  const run = useRun();
+  const me = useUser();
+  const [today] = useState(() => dayOf(Date.now()));
+  const [mine, setMine] = useState<Mine | null>(null);
+  const [ratings, setRatings] = useState<Rating[]>(keptRatings);
+  const [said, setSaid] = useState<string | null>(null);
+  const [offerEase, setOfferEase] = useState(false);
+  const [eased, setEased] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    void myRows(addDays(today, -400)).then((m) => live && setMine(m));
+    void pullRatings().then((r) => live && setRatings(r));
+    return () => {
+      live = false;
+    };
+  }, [today, me]);
+  const rows = useMemo(() => mine?.rows ?? [], [mine]);
+  const anchor = mine ? anchorDay(run, rows) : null;
+  const n = anchor ? weeksDone(anchor, today) : 0;
+  const w = anchor && n >= 1 ? weekSpan(anchor, n) : null;
+  /* opened: the card on Train goes for this week */
+  useEffect(() => {
+    if (w) markSeen(w.from);
+  }, [w?.from]); // eslint-disable-line react-hooks/exhaustive-deps
+  /* the range retest: about once a month, kept on screen for the week it was offered in */
+  const [rangeOffer] = useState(() => {
+    const last = lastRangeOffer();
+    return last;
+  });
+  const lastTest = useMemo(() => {
+    const found = rangesFound(rows).map((f) => dayOf(f.at)).sort().at(-1) ?? null;
+    const k = keptRange();
+    const kept = k && k.by === 'test' && k.at ? dayOf(k.at) : null;
+    return [found, kept].filter((x): x is string => !!x).sort().at(-1) ?? null;
+  }, [rows]);
+  const showRange = !!w && (rangeOffer === today || rangeRetestDue(lastTest, rangeOffer, today));
+  useEffect(() => {
+    if (showRange && rangeOffer !== today) markRangeOffered(today);
+  }, [showRange, rangeOffer, today]);
+
+  if (!mine) return <section className="week-wrapup" id="week-wrapup"><BackButton label={copy.tabs.train} onBack={() => back('/train')} /></section>;
+  if (!w) {
+    return (
+      <section className="week-wrapup" id="week-wrapup">
+        <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+        <h1>{copy.week.heading}</h1>
+        <p id="week-none">{copy.week.none}</p>
+      </section>
+    );
+  }
+  const wins = winsOf(rows, w, byOf);
+  const planned = plannedIn(run, w);
+  const s = showedUpIn(rows, w, planned, isExercise);
+  const of = planned ?? 7;
+  const had = ratings.find((r) => r.week === w.from) ?? null;
+  const onSaved = async (r: Rating, where: 'online' | 'phone') => {
+    setRatings((all) => [r, ...all.filter((x) => x.week !== r.week)]);
+    setSaid(where === 'online' ? copy.week.savedOnline : copy.week.savedPhone);
+    /* a hard week (a low rating of their own, and low scores): next week easier, by itself or asked */
+    if (run && hardWeek(r, rows, w, byOf) && !(run.baseline.easyWeeks ?? []).includes(w.n + 1)) {
+      if (run.adjust === 'auto') {
+        await changeRun({ baseline: { ...run.baseline, easyWeeks: [...(run.baseline.easyWeeks ?? []), w.n + 1] } });
+        setEased(copy.week.eased);
+      } else {
+        setOfferEase(true);
+      }
+    }
+  };
+  return (
+    <section className="week-wrapup" id="week-wrapup" data-week={w.n} data-from={w.from}>
+      <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+      <h1>{fill(copy.week.title, { n: w.n })}</h1>
+      <p className="hint" id="week-dates">{fill(copy.week.dates, { from: shortDay(w.from), to: shortDay(w.to) })}</p>
+      {mine.from === 'unreached' && <p className="hint" id="week-unreached">{copy.week.unreached}</p>}
+
+      <div className="card" id="week-wins">
+        <h2>{copy.week.wins}</h2>
+        {wins.length ? <ul className="wins">{wins.map((x) => <WinRow key={x.id + ':' + x.level} w={x} />)}</ul> : <><p id="week-no-wins">{copy.week.noWins}</p><p className="hint">{copy.week.noWinsHow}</p></>}
+      </div>
+
+      <div className="card" id="week-showed">
+        <h2>{copy.week.showed}</h2>
+        <p id="week-days">{fill(copy.week.days, { n: s.practiced, of })}</p>
+        {s.rest > 0 && <p className="hint" id="week-rest">{s.rest === 1 ? copy.week.restOne : fill(copy.week.rest, { n: s.rest })}</p>}
+        <p id="week-done">{fill(copy.week.done, { n: s.exercises, m: s.lessons })}</p>
+        {planned != null && <p id="week-plan">{fill(copy.week.plan, { n: s.planDays, of })}</p>}
+      </div>
+
+      <Rate key={w.from + (had ? ':had' : '')} week={w} had={had} onSaved={(r, where) => void onSaved(r, where)} />
+      {said && <p className="hint" role="status" id="rate-saved">{said}</p>}
+      {offerEase && !eased && (
+        <div className="card" id="week-ease">
+          <p>{copy.week.easeQ}</p>
+          <button type="button" className="btn" id="ease-yes" onClick={() => void (async () => {
+            if (!run) return;
+            await changeRun({ baseline: { ...run.baseline, easyWeeks: [...(run.baseline.easyWeeks ?? []), w.n + 1] } });
+            setEased(copy.week.eased);
+          })()}>{copy.week.easeYes}</button>
+          <div className="gap" />
+          <button type="button" className="btn btn-quiet" id="ease-no" onClick={() => setEased(copy.week.kept)}>{copy.week.easeNo}</button>
+        </div>
+      )}
+      {eased && <p role="status" id="week-eased">{eased}</p>}
+
+      {showRange && (
+        <div className="card" id="week-range">
+          <p>{copy.week.range}</p>
+          <button type="button" className="btn btn-quiet" id="week-range-go" onClick={() => navigate(exRoute('rangecheck'), 'screen')}>{copy.week.rangeGo}</button>
+        </div>
+      )}
+    </section>
+  );
+}
