@@ -10,6 +10,7 @@ import { keptRange } from '../data/range';
 import { myResults } from '../data/results';
 import { back, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
+import { DayOneAtMark } from '../ui/DayOne';
 
 /* Programs (Robert, Big build 3, Part 3). Picking: the two presets, each
    marked draft, with its goals ("By the end, you can ...": here and in the
@@ -163,6 +164,7 @@ export function ProgramProgress() {
           </div>
         );
       })}
+      {marks.map((d) => <DayOneAtMark key={'day1:' + d} run={run} p={p} mark={d} label={d === 7 ? copy.program.week1 : fill(copy.program.checkpoint, { n: d })} />)}
       <button type="button" className="btn btn-quiet btn-link" id="go-months" onClick={() => navigate('/train/months', 'screen')}>{copy.week.months}</button>
       {!sure ? (
         <button type="button" className="btn btn-quiet btn-danger" id="program-end" onClick={() => setSure(true)}>{copy.program.end}</button>

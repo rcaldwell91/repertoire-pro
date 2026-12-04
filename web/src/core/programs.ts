@@ -197,6 +197,12 @@ export function planFor(p: Program, day: number, ctx: PlanContext = {}): DayPlan
   return { day: d + 1, of: p.days, block: index + 1, focus: b.focus, parts, eased, easedFor: afterYesterday ? 'yesterday' : easyWeek ? 'week' : null, tests, over };
 }
 
+/** Day 1 versus now (Big build 4): the exercise whose first take is kept on day 1, the program's first goal scored by pitch */
+export function dayOneEx(p: Program): { ex: string; level: Level } {
+  const g = p.goals.find((x) => x.test.by === 'pct') ?? p.goals[0];
+  return { ex: g.test.ex, level: g.test.level };
+}
+
 /* ---------------- moving up: an offer, never a gate ---------------- */
 
 export interface Scored {

@@ -141,6 +141,23 @@ export const copy = {
     pct: '{v}%',
     secs: '{v} s',
   },
+  /* Day 1 versus now (Big build 4, Part 4; draft words): a take is kept
+     only when the singer taps Save take */
+  dayone: {
+    save: 'Day 1: keep a take of {ex}.',
+    saveHow: 'Sing it, then tap {save}.',
+    go: 'Sing {ex}',
+    kept: '✓ Your first take is kept.',
+    title: 'Day 1 versus now',
+    again: 'Sing {ex} again, and keep it.',
+    first: 'Day 1: {v}',
+    now: 'Now: {v}',
+    pct: '{v}% right notes',
+    noScore: 'not scored',
+    hear: 'Hear both, one after the other',
+    stop: 'Stop',
+    cant: 'A take couldn\'t be loaded. Try again.',
+  },
   /* month by month (Big build 4, Part 3; draft words). Only what has enough
      data; like with like */
   month: {

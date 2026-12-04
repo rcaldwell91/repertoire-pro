@@ -791,6 +791,9 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .goal-start, .goal-mark, .goal-now { margin: 4px 0; }
 .goal-label { display: block; }
 
+/* Day 1 versus now (Big build 4) */
+.day1-both p { margin: 4px 0; }
+
 /* month by month (Big build 4) */
 .month-rows { list-style: none; margin: 4px 0; padding: 0; }
 .month-row { padding: 2px 0; }

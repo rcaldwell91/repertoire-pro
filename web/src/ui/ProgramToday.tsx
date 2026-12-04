@@ -9,6 +9,7 @@ import { changeRun, checkinBefore, dayMarked, keptCheckins, markDay, partDone, p
   type Run } from '../data/programs';
 import { myResults } from '../data/results';
 import { useUser } from '../shell/hooks';
+import { DayOneCard } from './DayOne';
 import { beginPlanned, beginRoutine } from '../shell/routine-session';
 import { lessonRoute, navigate, routineRoute } from '../shell/router';
 
@@ -167,6 +168,8 @@ export function ProgramToday(props: { run: Run }) {
           }}>{copy.program.moveKeep}</button>
         </div>
       )}
+      {/* Day 1 versus now (Big build 4): keep a first take; at a checkpoint, hear it next to a new one */}
+      <DayOneCard run={run} p={p} index={index} />
       <ol className="plan-parts" id="plan-parts">
         {parts.map((x, i) => (
           <li key={x.key} className="plan-part" data-key={x.key} data-role={x.role} data-done={done[i]}>

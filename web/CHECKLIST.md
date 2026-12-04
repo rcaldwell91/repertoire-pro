@@ -484,6 +484,13 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ Range from range tests (each now keeps its notes); breath the longest timed hold — test: `months:range-months`, `months:breath-months`, `unit:core/weeks.test.ts:breath: the longest each month; range: the last test each month`
 - ✓ Days a week; ear and theory checks; Practice a line; comfort and confidence — test: `months:days-a-week`, `months:learn-months`, `months:song-months`, `months:feel-months`, `unit:core/weeks.test.ts:days a week, each month: only months with a full week to count`
 
+## 10. Day 1 versus now (Robert, Big build 4, 4 Dec; reuses Library's way of hearing an exercise's take)
+
+- ✓ A program's first week asks for a first take of its day-1 exercise, with a way to sing it — test: `dayone:day1-asks`, `unit:core/programs.test.ts:Day 1 versus now (Build 4): the first take is of the first goal scored by pitch, an exercise that keeps takes`
+- ✓ A take is kept only when the singer saves it; another exercise's take is not the first — test: `dayone:day1-no-auto-keep`, `dayone:day1-other-ex`, `dayone:day1-kept`
+- ✓ At a checkpoint: a new take asked for, then both scores and both takes, one after the other — test: `dayone:mark-asks-again`, `dayone:mark-both-scores`, `dayone:mark-hears-both`
+- ✓ On the progress page at the checkpoint reached — test: `dayone:progress-mark`
+
 ## Decided by Robert, 13 Oct
 
 1. A mic another app holds: no automatic retry. The Start tap lets go and asks once more, and if it is still held the app says "Another app is using the microphone. Tap Start to try again."

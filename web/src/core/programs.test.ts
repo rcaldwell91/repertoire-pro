@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { exercise } from './exercises';
 import { lessonById } from './lessons';
 import { BELT, BIG, lessonDays, programProblems } from './program-rules';
-import { checkpoints, dayIndex, FOUNDATIONS, goalMet, goalProgress, goodRun, moveUpDue, PITCH_TOP, planFor, PROGRAMS, weekOfDay, type Checkin, type Scored } from './programs';
+import { checkpoints, dayIndex, FOUNDATIONS, goalMet, goalProgress, goodRun, moveUpDue, PITCH_TOP, planFor, PROGRAMS, weekOfDay, dayOneEx, type Checkin, type Scored } from './programs';
 
 /* Robert, Big build 3, Part 3: the two presets, and a day of a program. */
 const exIds = (plan: ReturnType<typeof planFor>) => plan.parts.filter((x) => x.kind === 'ex').map((x) => (x as { id: string; level: number }).id + '@' + (x as { level: number }).level);
@@ -139,5 +139,11 @@ describe('moving up and progress', () => {
     expect(planFor(PITCH_TOP, 14, { easyWeeks: [2] }).eased).toBe(false);
     /* yesterday's sore throat says so first */
     expect(planFor(PITCH_TOP, 8, { easyWeeks: [2], yesterday: { day: '2026-12-01', felt: 'okay', throat: 'sore' } }).easedFor).toBe('yesterday');
+  });
+
+  it('Day 1 versus now (Build 4): the first take is of the first goal scored by pitch, an exercise that keeps takes', () => {
+    expect(dayOneEx(PITCH_TOP)).toEqual({ ex: 'match', level: 1 });
+    expect(dayOneEx(FOUNDATIONS)).toEqual({ ex: 'mum', level: 1 });
+    for (const p of PROGRAMS) expect(exercise(dayOneEx(p).ex)).toBeTruthy();
   });
 });

@@ -1097,6 +1097,21 @@ const MUTATIONS = [
     to: "      {!sure ? (", checks: ['months-doors'] },
   { test: 'months', online: true, what: 'comfort and confidence swapped', file: 'src/screens/Months.tsx',
     from: "fill(copy.month.feelV, { c: x.comfort, f: x.confidence })", to: "fill(copy.month.feelV, { c: x.confidence, f: x.comfort })", checks: ['feel-months'] },
+  /* 4 Dec, Big build 4, Part 4: Day 1 versus now (tests/dayone.test.mjs, online) */
+  { test: 'dayone', online: true, what: 'day 1 does not ask for a first take', file: 'src/ui/DayOne.tsx',
+    from: '  if (!first && day <= 7) {', to: '  if (!first && day <= 0) {', checks: ['day1-asks'] },
+  { test: 'dayone', online: true, what: 'another exercise\'s take counted as the first', file: 'src/ui/DayOne.tsx',
+    from: '    const load = () => void takesFor(exerciseKey(ex.ex))', to: "    const load = () => void takesFor(exerciseKey('mum'))", checks: ['day1-other-ex'] },
+  { test: 'dayone', online: true, what: 'the newest take taken as the first', file: 'src/ui/DayOne.tsx',
+    from: '  const first = takes[0] ?? null;', to: '  const first = takes.at(-1) ?? null;', checks: ['mark-both-scores'] },
+  { test: 'dayone', online: true, what: 'a checkpoint does not ask again', file: 'src/ui/DayOne.tsx',
+    from: '  const mark = useMemo(() => (checkpoints(p).includes(day) ? day : null), [p, day]);', to: '  const mark = useMemo(() => (checkpoints(p).includes(-day) ? day : null), [p, day]);', checks: ['mark-asks-again'] },
+  { test: 'dayone', online: true, what: 'the two scores swapped', file: 'src/ui/DayOne.tsx',
+    from: '      <p className="day1-first">{fill(copy.dayone.first, { v: score(props.a) })}</p>', to: '      <p className="day1-first">{fill(copy.dayone.first, { v: score(props.b) })}</p>', checks: ['mark-both-scores'] },
+  { test: 'dayone', online: true, what: 'only the new take heard', file: 'src/ui/DayOne.tsx',
+    from: '      steps: [pianoStep(notesOf(props.a), { take: { url: urls[0], songAt: props.a.songAt } }), ', to: '      steps: [', checks: ['mark-hears-both'] },
+  { test: 'dayone', online: true, what: 'the progress page leaves Day 1 versus now out', file: 'src/ui/DayOne.tsx',
+    from: '  if (!first || !now) return null;\n  return (\n    <div className="card day1-mark"', to: '  if (first || now) return null;\n  return (\n    <div className="card day1-mark"', checks: ['progress-mark'] },
   /* 4 Dec, Big build 4, Part 1: a lesson's sources kept with it, never shown (Robert, 4 Dec) */
   { test: 'learn', what: 'a lesson shows its sources', file: 'src/screens/Learn.tsx',
     from: '      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>', to: '      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>\n      <p className="hint">{l.from.join(\'; \')}</p>', checks: ['sources-hidden'] },
@@ -1171,7 +1186,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',
