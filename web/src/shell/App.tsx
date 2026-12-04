@@ -14,6 +14,7 @@ import { FreeSing } from '../screens/FreeSing';
 import { SendTake } from '../screens/SendTake';
 import { SoundCheck } from '../screens/SoundCheck';
 import { TabPage } from '../screens/TabPage';
+import { LearnArea, LearnPage, LessonScreen } from '../screens/Learn';
 import { KindTakes, LibraryPage, TakeFolders, type Kind } from '../screens/Library';
 import { TrainPage } from '../screens/TrainPage';
 import { TrainCategory } from '../screens/TrainCategory';
@@ -27,8 +28,9 @@ import { HomePage } from '../screens/HomePage';
 import { DeleteAccount } from '../screens/DeleteAccount';
 import { PartSongs, PractisePart } from '../screens/PractisePart';
 import { Team } from '../screens/Team';
+import type { AreaId } from '../core/lessons';
 import { ConductorContext } from './conductor-context';
-import { CAT_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
+import { CAT_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
 
 /* The one screen registry (RULEBOOK 4, Screens). */
 const SCREENS: Record<string, () => ReactNode> = {
@@ -36,7 +38,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/train': () => <TrainPage />,
   '/sing': () => <SingPage />,
   '/coach': () => <TabPage tab="coach" />,
-  '/learn': () => <TabPage tab="learn" />,
+  '/learn': () => <LearnPage />,
   '/library': () => <LibraryPage />,
   '/library/takes': () => <TakeFolders />,
   '/profile': () => <ProfilePage />,
@@ -71,6 +73,10 @@ function screenFor(route: Route): ReactNode {
   if (kind) return <KindTakes kind={kind[1] as Kind} />;
   const partOf = PART_ROUTE.exec(route);
   if (partOf) return <PractisePart id={partOf[1]} />;
+  const area = LEARN_AREA_ROUTE.exec(route);
+  if (area) return <LearnArea id={area[1] as AreaId} />;
+  const lesson = LESSON_ROUTE.exec(route);
+  if (lesson) return <LessonScreen id={lesson[1]} />;
   const cat = CAT_ROUTE.exec(route);
   if (cat) return <TrainCategory id={cat[1]} />;
   const step = ROUTINE_ROUTE.exec(route);

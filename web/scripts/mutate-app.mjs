@@ -1007,6 +1007,25 @@ const MUTATIONS = [
     from: "        {t && kind !== 'free' && (", to: "        {t && kind === 'none' && (", checks: ['lib-fx-any'] },
   { test: 'train', what: 'no note for wireless headphones', file: 'src/core/bluetooth.ts',
     from: "  return names.some((n) => !!n && WIRELESS.test(n));", to: "  return names.some((n) => !!n && WIRELESS.test(n) && n === '');", checks: ['wireless-note'] },
+  /* 4 Dec, Part C: the Learn tab (tests/learn.test.mjs) */
+  { test: 'learn', what: 'the areas out of order', file: 'src/screens/Learn.tsx',
+    from: '      {AREAS.map((a) => (', to: '      {[...AREAS].reverse().map((a) => (', checks: ['learn-areas'] },
+  { test: 'learn', what: 'a wrong answer said to be right', file: 'src/screens/Learn.tsx',
+    from: '<strong>{picked === q.answer ? copy.learn.right : copy.learn.wrong}</strong>', to: '<strong>{copy.learn.right}</strong>', checks: ['check-wrong'] },
+  { test: 'learn', what: 'a check\'s score not kept', file: 'src/screens/Learn.tsx',
+    from: '      void saveResult({', to: '      void (async (_: unknown) => \'phone\' as const)({', checks: ['check-score-kept'] },
+  { test: 'learn', what: 'a played check answered before it is played', file: 'src/screens/Learn.tsx',
+    from: 'disabled={picked !== null || (!!q.sound && !heard)}', to: 'disabled={picked !== null}', checks: ['listen-play-first'] },
+  { test: 'learn', what: 'the answer shown before the guess', file: 'src/screens/Learn.tsx',
+    from: "data-right={picked !== null && i === q.answer ? 'yes' : undefined}", to: "data-right={i === q.answer ? 'yes' : undefined}", checks: ['sharpflat-guess-first'] },
+  { test: 'learn', what: 'a sharp or flat note played on the note', file: 'src/shell/learn-step.ts',
+    from: 'rate: k.rate * Math.pow(2, (n.cents ?? 0) / 1200)', to: 'rate: k.rate', checks: ['sharpflat-really-off'] },
+  { test: 'learn', what: 'the sung check opens another exercise', file: 'src/screens/Learn.tsx',
+    from: "onClick={() => navigate(exRoute(l.sung!), 'screen')}", to: "onClick={() => navigate(exRoute('holdnote'), 'screen')}", checks: ['sung-opens'] },
+  { test: 'learn', what: 'Counting in and bars gets a check', file: 'src/screens/Learn.tsx',
+    from: '      {l.scored && !l.sung && <Check lesson={l} />}', to: '      {!l.sung && <Check lesson={l} />}', checks: ['bars-no-check'] },
+  { test: 'learn', what: 'the done mark missing', file: 'src/screens/Learn.tsx',
+    from: "  return keptResults().some((r) => r.app_ex_id === lessonResultId(id) && (r.by ?? null) === me);", to: "  return keptResults().some((r) => r.app_ex_id === lessonResultId(id) && r.by === 'x' && !me);", checks: ['lesson-done'] },
   /* 4 Dec, Part B: the Compressor offered (Robert, 3 Dec) */
   { test: 'freesing', what: 'the Compressor hidden again', file: 'src/core/effects.ts',
     from: 'export const COMP_HELD = false;', to: 'export const COMP_HELD = true;', checks: ['free-fx-sound'] },
@@ -1085,7 +1104,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

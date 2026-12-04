@@ -53,9 +53,19 @@ export function partRoute(id: string): Route {
   return '/sing/part/' + id;
 }
 
+/** the Learn tab (Robert, 3 Dec, Part C): an area's lessons, and one lesson */
+export const LEARN_AREA_ROUTE = /^\/learn\/(ear|theory|voice|care|mind|practice)$/;
+export const LESSON_ROUTE = /^\/learn\/lesson\/([a-z0-9]+)$/;
+export function learnAreaRoute(id: string): Route {
+  return '/learn/' + id;
+}
+export function lessonRoute(id: string): Route {
+  return '/learn/lesson/' + id;
+}
+
 export function isRoute(r: string): boolean {
   return (ROUTES as readonly string[]).includes(r) || SONG_ROUTE.test(r) || SEND_ROUTE.test(r) || EX_ROUTE.test(r) || EX_TAKES_ROUTE.test(r) || ROUTINE_ROUTE.test(r) ||
-    CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r);
+    CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r);
 }
 
 export function exRoute(id: string): Route {

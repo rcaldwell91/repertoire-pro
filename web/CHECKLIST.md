@@ -424,6 +424,33 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ Only what was measured: notes hit of notes and the %, or seconds held of the target; otherwise only that it was done (rp-score.js 1-10) — test: `unit:core/exercises.test.ts:a sung exercise: notes hit of notes`, `unit:core/exercises.test.ts:anything not measured`, `train:progress-phone`
 - ✓ The microphone refused: the exercise still plays, "Carry on without it", nothing scored (RULEBOOK 3) — test: `train:mic-refused`
 
+## 6. Learn (read 4 Dec: next.html 8141-8676 the lessons, 9600-9720 the Learn tab, 10516-11020 the theory games, 8959-8985 the ear drills)
+
+### The old app's rules, and the guard on each
+- ✓ Every lesson opens with what the coach said that it explains (the old "unlocks" line), where it has one — test: `learn:lesson-reads`
+- ✓ About four new ideas a lesson, a short read; a worked example before anything is asked — test: `unit:core/lessons.test.ts:each lesson is a short read with a worked example before any question`, `learn:lesson-reads`
+- ✓ Relative, not absolute: numbers 1 to 7 rather than interval names first; intervals as words added later, in a key — test: `unit:core/lessons.test.ts:has every lesson he listed, in his order, first in its area`
+- ✓ The old app does not claim theory makes you sing better, and neither does the new — test: `unit:core/lessons.test.ts:never promises better singing or perfect pitch, and no banned words`
+- ✓ Reading is not doing: a lesson ends in something to do (a check, or a sung exercise), as the old app attached its games to eleven lessons — test: `unit:core/lessons.test.ts:each lesson ends in a check: a tap check, a played one, or a sung one; only Counting in and bars is explain only`
+- ✓ Games: you tap, every answer is heard, a wrong answer shows the right one and moves on, no lives — test: `learn:listen-plays`, `learn:check-wrong`, `learn:check-right`
+- ✓ Notes spelled by the key (B♭ in D minor, not A♯) — test: `unit:core/lessons.test.ts:spells notes by the key, as the old app learned to`
+- ✓ Easy questions stay on the white notes — test: `unit:core/learn-games.test.ts:starts every question on a white note`
+- ✓ A lesson marked done in its list — test: `learn:lesson-done`
+- ✓ The ear drills ask you to sing back, not only tap (Echo a note, Jumps inside a key, 1-3-5-8 open the exercise that scores by pitch) — test: `learn:sung-opens`, `unit:core/lessons.test.ts:an ear lesson with an engine in the app ends with it, sung and scored by pitch`
+- ✓ Every old lesson, game and drill carried or named with the reason — test: `unit:core/lessons.test.ts:carries every one of the old app's 48 lessons, and every game and drill or says why not`
+- — Stars that unlock the next game. Not in this build: Robert, 3 Dec, no rewards or levels that unlock things.
+- — The "Play the note you hear" and "Play the interval you hear" keyboard games. Not in the new app yet: it has no on-screen keyboard.
+- — "Sing the home note" and "Sing the degree". Not in this build: the home-note lesson waits (Robert, 3 Dec).
+
+### Robert's 3 Dec Learn tab (built 4 Dec while he was away)
+- ✓ Six areas in his order; each lists its lessons; Back goes back — test: `learn:learn-areas`, `learn:area-lists`, `learn:area-back`
+- ✓ A tap check is right or wrong and says why; the score is kept like an exercise result — test: `learn:check-wrong`, `learn:check-right`, `learn:check-score-kept`
+- ✓ A played check plays first; Sharp, flat or on is really off, and says nothing before the guess — test: `learn:listen-play-first`, `learn:sharpflat-guess-first`, `learn:sharpflat-really-off`
+- ✓ Counting in and bars explains only — test: `learn:bars-no-check`
+- ✓ Leaving by a tab silences a played check — test: `learn:leave-silences`
+- ✓ Fits at 390 and 360, every word from the copy or the lessons — test: `learn:pages-360`, `learn:pages-words`
+- ✓ Never the seven claims; the doctor and nerves lessons say what Robert asked — test: `unit:core/lessons.test.ts:the doctor lesson says what Robert asked (US NIDCD), and the nerves lesson too`
+
 ## Decided by Robert, 13 Oct
 
 1. A mic another app holds: no automatic retry. The Start tap lets go and asks once more, and if it is still held the app says "Another app is using the microphone. Tap Start to try again."
