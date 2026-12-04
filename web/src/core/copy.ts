@@ -34,6 +34,14 @@ export const copy = {
   // draft words (4 Dec): the Learn tab; the lessons' own words are in core/lessons
   learn: {
     line: 'What singers learn, a few minutes each.',
+    areas: {
+      ear: { name: 'Ear', line: 'Hearing notes before you sing them.' },
+      theory: { name: 'Music theory', line: 'What your coach means.' },
+      voice: { name: 'Your voice', line: 'How it works, and why.' },
+      care: { name: 'Voice care', line: 'Looking after it.' },
+      mind: { name: 'The mind', line: 'Habits, nerves and hearing yourself.' },
+      practice: { name: 'Practicing and performing', line: 'Making it stick, and singing for people.' },
+    },
     lessons: '{n} lessons',
     done: '✓ Done',
     draft: 'Draft for review',

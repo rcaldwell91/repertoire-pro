@@ -21,17 +21,13 @@
    and scored by pitch. Never a score the app is not sure of: a tap is right
    or wrong, and that is all that is counted. */
 
+import { copy } from './copy.ts';
+
 export type AreaId = 'ear' | 'theory' | 'voice' | 'care' | 'mind' | 'practice';
 
-/** the six areas, in Robert's order */
-export const AREAS: ReadonlyArray<{ readonly id: AreaId; readonly name: string; readonly line: string }> = [
-  { id: 'ear', name: 'Ear', line: 'Hearing notes before you sing them.' },
-  { id: 'theory', name: 'Music theory', line: 'What your coach means.' },
-  { id: 'voice', name: 'Your voice', line: 'How it works, and why.' },
-  { id: 'care', name: 'Voice care', line: 'Looking after it.' },
-  { id: 'mind', name: 'The mind', line: 'Habits, nerves and hearing yourself.' },
-  { id: 'practice', name: 'Practicing and performing', line: 'Making it stick, and singing for people.' },
-];
+/** the six areas, in Robert's order; their words are screen words, in core/copy */
+const AREA_IDS: readonly AreaId[] = ['ear', 'theory', 'voice', 'care', 'mind', 'practice'];
+export const AREAS: ReadonlyArray<{ readonly id: AreaId; readonly name: string; readonly line: string }> = AREA_IDS.map((id) => ({ id, ...copy.learn.areas[id] }));
 
 /** a paragraph; **bold** marks a word to stand out */
 export type Block =
