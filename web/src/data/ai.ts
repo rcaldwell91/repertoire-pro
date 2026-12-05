@@ -1,0 +1,55 @@
+import { SUPABASE_KEY, SUPABASE_URL } from './config';
+import { accessToken, supabase, user } from './auth';
+
+/* The app's AI (Big build 5). Every call goes to the server function "ai"
+   (web/supabase/functions/ai), which holds the key, checks the account and
+   the daily limits, and keeps no content. The app never holds a key. */
+
+export type AiError = 'signed_out' | 'not_confirmed' | 'bad_request' | 'off' | 'not_ready' | 'daily' | 'plans' | 'burst' | 'failed' | 'offline';
+const KNOWN: readonly AiError[] = ['signed_out', 'not_confirmed', 'bad_request', 'off', 'not_ready', 'daily', 'plans', 'burst', 'failed'];
+
+export type AiResult<T> = { ok: true; data: T } | { ok: false; why: AiError };
+
+export async function askAi<T>(body: Record<string, unknown>): Promise<AiResult<T>> {
+  const token = user() ? await accessToken() : null;
+  if (!token) return { ok: false, why: 'signed_out' };
+  try {
+    const r = await fetch(SUPABASE_URL + '/functions/v1/ai', {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + token, apikey: SUPABASE_KEY, 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const json = (await r.json().catch(() => null)) as (T & { error?: string }) | null;
+    if (r.ok && json && !json.error) return { ok: true, data: json };
+    const why = json?.error as AiError | undefined;
+    return { ok: false, why: why && KNOWN.includes(why) ? why : r.status === 401 ? 'signed_out' : 'failed' };
+  } catch {
+    return { ok: false, why: 'offline' };
+  }
+}
+
+/* ---------------- help requests: a question for a person ---------------- */
+
+export interface HelpRequest {
+  readonly id: string;
+  readonly question: string;
+  readonly status: 'open' | 'answered' | 'closed';
+  readonly reply: string | null;
+  readonly created_at: string;
+}
+
+/** the singer's own questions to a person, newest first */
+export async function myHelpRequests(): Promise<HelpRequest[] | null> {
+  const me = user()?.id;
+  if (!me) return null;
+  const { data, error } = await supabase.from('help_requests').select('id,question,status,reply,created_at').eq('student_id', me).order('created_at', { ascending: false }).limit(20);
+  return error ? null : (data as HelpRequest[]);
+}
+
+/** ask a person straight away (no AI): kept for the owner and admins with "help users" */
+export async function askPerson(question: string): Promise<boolean> {
+  const q = question.trim().slice(0, 1000);
+  if (!q || !user()) return false;
+  const { error } = await supabase.from('help_requests').insert({ question: q, reason: 'asked_person' });
+  return !error;
+}

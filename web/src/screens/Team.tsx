@@ -5,6 +5,7 @@ import { POWERS, toolsFor, type MyRole, type Power } from '../core/roles';
 import { adminCall, myRole } from '../data/roles';
 import { back } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
+import { AiUsage, HelpRequests } from '../ui/TeamAi';
 
 /* The simplest screens for roles (Robert, 3 Dec, Part 9). The server decides
    everything: who may see this, who may do what, and it logs every step.
@@ -138,6 +139,10 @@ export function Team() {
           {said && <p className="line" role="status" id="team-said">{said}</p>}
         </section>
       )}
+
+      {/* the app's AI (Big build 5): help requests for the owner and "help users"; use and limits for the owner only */}
+      {(me?.role === 'owner' || tools.includes('help_users')) && <HelpRequests />}
+      {me?.role === 'owner' && <AiUsage />}
 
       {me?.role === 'owner' && log.length > 0 && (
         <section id="team-log">

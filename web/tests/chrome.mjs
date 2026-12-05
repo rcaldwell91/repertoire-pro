@@ -210,6 +210,35 @@ class Page {
     if (pattern) await this.c.send('Fetch.enable', { patterns: [{ urlPattern: pattern }] });
     else await this.c.send('Fetch.disable');
   }
+  /** answer requests to a server (pattern like *functions/v1/ai*) here,
+      with handler(request) -> { status, body }; null stops. The app's AI
+      checks (Big build 5) use it to give the screens a known answer. */
+  async fake(pattern, handler) {
+    this.faker = handler;
+    if (!this.faking) {
+      this.faking = true;
+      this.c.on('Fetch.requestPaused', (p) => {
+        const cors = [
+          { name: 'Access-Control-Allow-Origin', value: '*' },
+          { name: 'Access-Control-Allow-Headers', value: 'authorization, x-client-info, apikey, content-type' },
+          { name: 'Access-Control-Allow-Methods', value: 'POST, OPTIONS' },
+          { name: 'Content-Type', value: 'application/json' },
+        ];
+        if (p.request.method === 'OPTIONS') {
+          void this.c.send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 200, responseHeaders: cors, body: '' });
+          return;
+        }
+        let body = null;
+        try { body = JSON.parse(p.request.postData ?? 'null'); } catch { /* not json */ }
+        Promise.resolve(this.faker?.({ url: p.request.url, headers: p.request.headers, body })).then((r) => {
+          void this.c.send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: r?.status ?? 200, responseHeaders: cors,
+            body: Buffer.from(JSON.stringify(r?.body ?? {})).toString('base64') });
+        });
+      });
+    }
+    if (pattern) await this.c.send('Fetch.enable', { patterns: [{ urlPattern: pattern }] });
+    else await this.c.send('Fetch.disable');
+  }
   async screenshot() {
     const r = await this.c.send('Page.captureScreenshot', { format: 'png' });
     return Buffer.from(r.data, 'base64');

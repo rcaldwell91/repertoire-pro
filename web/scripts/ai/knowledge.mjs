@@ -1,0 +1,157 @@
+/* Builds what the app's AI may draw on (Big build 5): the app's own lessons,
+   exercises, program rules and research notes, written into the server
+   function as data (supabase/functions/ai/knowledge.ts), so the AI's opening
+   instructions are fixed on the server, the same on every call (cached), and
+   never sent from the phone. Run after any lesson, exercise or program change:
+     node --import ./scripts/ai/ts-register.mjs scripts/ai/knowledge.mjs
+   A unit test (src/core/ai.test.ts) fails when the file is out of date. */
+import { readFileSync, writeFileSync } from 'node:fs';
+import { LESSONS, AREAS } from '../../src/core/lessons.ts';
+import { EXERCISES, levelsOf, measures, CATEGORIES } from '../../src/core/exercises.ts';
+import { copy } from '../../src/core/copy.ts';
+import { PROGRAMS } from '../../src/core/programs.ts';
+import { PROGRAM_TUNING, BODY, CLOSED, BIG, BELT, DOWNWARD } from '../../src/core/program-tuning.ts';
+import { EXPERIENCE, GOALS, OFTEN, VOICES } from '../../src/core/setup.ts';
+
+const here = (p) => new URL(p, import.meta.url);
+const unescape = (s) => s.replace(/\\([#*_\-[\]().!>`|+])/g, '$1');
+
+/* ---------------- the lessons, in full, by id ---------------- */
+const areaName = Object.fromEntries(AREAS.map((a) => [a.id, a.name]));
+const lessonText = (l) => {
+  const body = l.blocks.map((b) => (b.k === 'example' ? 'Example: ' + b.t.join(' / ') : b.t)).join('\n');
+  return [`[lesson ${l.id}] ${l.title} (Learn > ${areaName[l.area]}): ${l.line}`, l.coach ? `Your coach might say: ${l.coach}` : '', body]
+    .filter(Boolean).join('\n');
+};
+
+/* ---------------- the exercises, by id ---------------- */
+const catName = (id) => copy.cats?.[id] ?? id;
+const levelWord = { 1: 'Beginner', 2: 'Intermediate', 3: 'Advanced' };
+const exText = (e) => {
+  const w = copy.ex[e.id];
+  const lv = levelsOf(e).map((x) => levelWord[x.level]).join('/');
+  const m = { pitch: 'scored by pitch (%)', time: 'timed (seconds)', range: 'finds your range (lowest and highest note)', wobble: 'measures vibrato', none: 'not scored' }[measures(e)];
+  return `[exercise ${e.id}] ${w.name}${w.plain ? ` ("${w.plain}")` : ''} (Train > ${catName(e.category)}; levels ${lv}; ${m}${e.quiet ? '; quiet' : ''}): ${w.goal} ${w.how}${w.need ? ' Needs: ' + w.need : ''}`;
+};
+
+/* ---------------- research sections ---------------- */
+function sections(path) {
+  const text = unescape(readFileSync(here(path), 'utf8'));
+  const out = new Map();
+  let head = null, buf = [];
+  for (const line of text.split('\n')) {
+    const m = /^#{2,3} (.*)$/.exec(line);
+    if (m) {
+      if (head) out.set(head, buf.join('\n').trim());
+      head = m[1].trim();
+      buf = [];
+    } else buf.push(line);
+  }
+  if (head) out.set(head, buf.join('\n').trim());
+  return out;
+}
+const R = sections('../../docs/research-report-v10.md');
+const B = sections('../../docs/research-body-before-voice.md');
+const pick = (map, starts) => {
+  const k = [...map.keys()].find((x) => x.startsWith(starts));
+  if (!k) throw new Error('no research section ' + starts);
+  return { head: k, text: map.get(k) };
+};
+
+/* what the app may and may not claim: on every call */
+const CLAIMS = [
+  pick(R, '⚠️ SEVEN POPULAR CLAIMS'), pick(R, '🟢 GREEN'), pick(R, '🟡 AMBER'), pick(R, '🔴 RED'),
+];
+/* the research a plan may name, each with an id the AI lists back */
+export const RESEARCH = [
+  { id: 'levels', from: 'Research report, part A', ...pick(R, 'Levels and readiness') },
+  { id: 'rest', from: 'Research report, part A', ...pick(R, 'Practice frequency and rest') },
+  { id: 'disagree', from: 'Research report, part A', ...pick(R, 'Where the methods genuinely disagree') },
+  { id: 'warmup', from: 'Research report, part B', ...pick(R, 'Warm-up order') },
+  { id: 'ear', from: 'Research report, part D', ...pick(R, 'PART D') },
+  { id: 'progression', from: 'Research report, part F', ...pick(R, 'Progression: calendar spine') },
+  { id: 'session', from: 'Research report, part F', ...pick(R, 'The canonical session') },
+  { id: 'meeting', from: 'Research report, part F', ...pick(R, 'Meeting people where they are') },
+  { id: 'adherence', from: 'Research report, part F', ...pick(R, 'Adherence') },
+  { id: 'stretch', from: 'Body research, section 2', ...pick(B, '2. STRETCHES') },
+  { id: 'shorter', from: 'Body research, section 4', ...pick(B, '4. THE FINDING THAT SURPRISED ME') },
+];
+
+/* ---------------- the app, in a few facts (RULEBOOK 3 and the tabs) ---------------- */
+const APP = [
+  `The app's tabs: ${Object.values(copy.tabs).join(', ')}.`,
+  'Train has the exercises, in groups, with levels Beginner, Intermediate and Advanced, routines, and programs ("Pick a program").',
+  'Sing has Learn a song (hear the voice alone, sing along, then sing over the music), Practice a part (loop a part, slower, or in another key), and Free sing (a live pitch tracker).',
+  'Learn has short lessons with a tap check. Library keeps your songs and your takes. Profile has your account, sound check, look (dark or light) and set-up questions.',
+  'Nothing plays, times or listens until you tap Start. Ending means ending. Nothing plays after you leave a screen.',
+  'Every screen still works if the mic is refused, with "Carry on without it".',
+  'The app never finds or downloads lyrics or audio: you bring your own song files.',
+  'A program is about 15 minutes a day: body and breath, warm-up, one focus, a song, cool-down, and a lesson about twice a week. You pick whether it changes by itself or asks first.',
+];
+
+/* ---------------- the program rules, for plans ---------------- */
+const SPEC = readFileSync(here('../../docs/programs.md'), 'utf8').split('## Notes')[0].trim();
+const T = PROGRAM_TUNING;
+const NUMBERS = [
+  `A day's parts must add up to ${T.dayMins.min} to ${T.dayMins.max} minutes.`,
+  `Each part, about (minutes, within ${T.roleSlack}): ${Object.entries(T.roleMins).map(([k, v]) => `${k} ${v}`).join(', ')}.`,
+  `Parts in this order, every block: body, warmup, focus, song, cooldown; every block has all five. At most 2 focus exercises.`,
+  `Body and breath exercises (role body) only from: ${BODY.join(', ')}.`,
+  `Straw, trills and hums (before open sounds in a warm-up): ${CLOSED.join(', ')}.`,
+  `Sounds that come down (before those that go up in a warm-up): ${DOWNWARD.join(', ')}.`,
+  `Big leaps (never in a warm-up, never in a lighter block, last in the focus): ${BIG.join(', ')}. Belting: ${BELT.join(', ')} (the same rules).`,
+  'In a warm-up, levels never go down from one step to the next (slow before fast); quiet exercises before loud ones.',
+  `At most ${T.blocksBeforeLight} blocks in a row before a lighter block (light: true): a lighter block has no exercise at a higher level than the block before, and no big leaps or belting.`,
+  'From one block to the next, an exercise moves up at most one level.',
+  'Blocks are 4 to 6 days each and add up exactly to the program\'s days (30, 60 or 90). A 30-day program names the next one (next: a preset id).',
+  'Each goal is tested by one exercise at one level: by "pct" only for an exercise scored by pitch, by "seconds" only for a timed one, by "top" only for rangecheck. Each goal line starts "By the end, you can ".',
+  'Lessons: one for every lesson day, about twice a week (30 days: 9, 60 days: 18, 90 days: 26), by real lesson id, in a sensible order.',
+  'Song parts: role song, to "line" (Practice a line: the hardest line on "mum", then the words) or "part" (Practice a part, a longer section), about 4 minutes.',
+];
+const presetJson = PROGRAMS.map((p) => JSON.stringify({ id: p.id, days: p.days, next: p.next ?? '', goals: p.goals, blocks: p.blocks, lessons: p.lessons }));
+
+/* ---------------- write ---------------- */
+const APP_KNOWLEDGE = [
+  '# THE APP', ...APP, '',
+  '# WHAT THE APP MAY AND MAY NOT CLAIM (from its research report)', ...CLAIMS.map((c) => `## ${c.head}\n${c.text}`), '',
+  '# THE EXERCISES (by id)', ...EXERCISES.map(exText), '',
+  '# THE LESSONS (by id; the app\'s own words)', ...LESSONS.map(lessonText),
+].join('\n');
+
+const PLAN_KNOWLEDGE = [
+  '# THE PROGRAM RULES (Robert\'s spec, word for word)', SPEC, '',
+  '# THE RULES CHECK (every plan must pass it)', ...NUMBERS, '',
+  '# THE TWO PRESETS (each passes the rules check; follow their shape)', ...presetJson, '',
+  '# RESEARCH YOU MAY NAME (by id)', ...RESEARCH.map((r) => `## [research ${r.id}] ${r.from}: ${r.head}\n${r.text}`),
+].join('\n');
+
+const lit = (v) => JSON.stringify(v);
+const file = `/* GENERATED by scripts/ai/knowledge.mjs from the app's own lessons, exercises,
+   program rules (web/docs/programs.md) and research notes (web/docs). Do not
+   edit by hand: change the app, then run the script. */
+
+export const APP_KNOWLEDGE = ${lit(APP_KNOWLEDGE)};
+
+export const PLAN_KNOWLEDGE = ${lit(PLAN_KNOWLEDGE)};
+
+export const EXERCISE_IDS: readonly string[] = ${lit(EXERCISES.map((e) => e.id))};
+export const LESSON_IDS: readonly string[] = ${lit(LESSONS.map((l) => l.id))};
+export const CARE_LESSONS: readonly string[] = ${lit(LESSONS.filter((l) => l.area === 'care').map((l) => l.id))};
+export const PRESET_IDS: readonly string[] = ${lit(PROGRAMS.map((p) => p.id))};
+/** the set-up's answers in words: what a plan is built from */
+export const SETUP_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> = ${lit({ experience: Object.fromEntries(EXPERIENCE.map((x) => [x.value, x.name])), goals: Object.fromEntries(GOALS.map((x) => [x.id, x.name])), often: Object.fromEntries(OFTEN.map((x) => [x.id, x.name])), voice: Object.fromEntries(VOICES.map((x) => [x.id, x.name])) })};
+export const RESEARCH: ReadonlyArray<{ readonly id: string; readonly name: string }> = ${lit(RESEARCH.map((r) => ({ id: r.id, name: `${r.from}: ${r.head}` })))};
+`;
+const out = here('../../supabase/functions/ai/knowledge.ts');
+if (process.argv.includes('--check')) {
+  const was = readFileSync(out, 'utf8');
+  if (was !== file) {
+    console.error('knowledge.ts is out of date: run node --import ./scripts/ai/ts-register.mjs scripts/ai/knowledge.mjs');
+    process.exit(1);
+  }
+  console.log('knowledge.ts is up to date');
+} else {
+  writeFileSync(out, file);
+  console.log(`wrote knowledge.ts: app ${APP_KNOWLEDGE.length} chars, plans ${PLAN_KNOWLEDGE.length} chars`);
+}
+void CATEGORIES;
