@@ -128,6 +128,7 @@ export const copy = {
     pickBoth: 'Tap one of each to save.',
     savedOnline: 'Saved to your account.',
     savedPhone: 'Kept on this phone.',
+    notSent: 'Not sent yet. Sent once you\'re online.',
     easeQ: 'A hard week. Make next week easier?',
     easeYes: 'Easier next week',
     easeNo: 'Keep the plan',

@@ -34,7 +34,7 @@ import { clearTestResults, EMAIL, password } from './test-account.mjs';
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
-const ALL = ['wrapup-card', 'wrapup-later', 'wins-first', 'showed-up', 'never-words', 'rate-saved', 'ease-ask', 'ease-week-plan', 'ease-auto', 'good-week-no-offer',
+const ALL = ['rating-moves', 'wrapup-card', 'wrapup-later', 'wins-first', 'showed-up', 'never-words', 'rate-saved', 'ease-ask', 'ease-week-plan', 'ease-auto', 'good-week-no-offer',
   'range-offer', 'no-program-weeks', 'pages-360', 'pages-words', 'no-page-errors'];
 const results = [];
 function check(name, ok, detail) {
@@ -117,6 +117,16 @@ try {
   }
   await forget();
 
+  /* a rating kept on this phone that never reached the account (the table was held on 4 Dec) goes up on the next sign-in */
+  const OLDWEEK = addDays(today, -40);
+  await page.eval(`localStorage.setItem('rp.ratings.${ME}', JSON.stringify([{ week: '${OLDWEEK}', comfort: 3, confidence: 2, note: 'kept on the phone' }]))`);
+  await go('/profile/account', `!!document.querySelector('#sign-out')`);
+  const moved = await page.waitFor(`(() => { const r = JSON.parse(localStorage.getItem('rp.ratings.${ME}') || '[]'); return r.length > 0 && r.every((x) => x.sent === true); })()`, 15000);
+  const up = rest('GET', `/rest/v1/weekly_ratings?select=week,comfort,confidence,note&student_id=eq.${ME}&week=eq.${OLDWEEK}`, TOKEN).json ?? [];
+  check('rating-moves', moved && up.length === 1 && up[0].comfort === 3 && up[0].confidence === 2 && up[0].note === 'kept on the phone',
+    `on the phone, marked sent: ${moved}; on the account: ${JSON.stringify(up)}`);
+  await page.eval(`localStorage.removeItem('rp.ratings.${ME}')`);
+
   /* a program started 8 days ago: week 1 is over */
   startRun('ask');
   await keep([
@@ -174,7 +184,7 @@ try {
   const said = await text('#rate-saved');
   const table = ratingsTable();
   const kept = await page.eval(`JSON.parse(localStorage.getItem('rp.ratings.${ME}') || '[]')`);
-  const online = table < 300 ? rest('GET', `/rest/v1/weekly_ratings?select=week,comfort,confidence,note&student_id=eq.${ME}&created_at=gte.${encodeURIComponent(T0)}`, TOKEN).json ?? [] : [];
+  const online = table < 300 ? rest('GET', `/rest/v1/weekly_ratings?select=week,comfort,confidence,note&student_id=eq.${ME}&week=eq.${W1.from}&created_at=gte.${encodeURIComponent(T0)}`, TOKEN).json ?? [] : [];
   const where = table < 300 ? said === copy.week.savedOnline && online.length === 1 && online[0].comfort === 4 && online[0].note === 'test week'
     : said === copy.week.savedPhone;
   check('rate-saved', before === true && half === true && saidOk && where && kept[0]?.week === W1.from && kept[0]?.comfort === 4 && kept[0]?.confidence === 4 && kept[0]?.note === 'test week',

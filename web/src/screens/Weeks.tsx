@@ -83,7 +83,7 @@ function WinRow(props: { w: Win }) {
   );
 }
 
-function Rate(props: { week: Span; had: Rating | null; onSaved: (r: Rating, where: 'online' | 'phone') => void }) {
+function Rate(props: { week: Span; had: Rating | null; onSaved: (r: Rating, where: 'online' | 'phone' | 'unsent') => void }) {
   const [comfort, setComfort] = useState<number | null>(props.had?.comfort ?? null);
   const [confidence, setConfidence] = useState<number | null>(props.had?.confidence ?? null);
   const [note, setNote] = useState(props.had?.note ?? '');
@@ -183,9 +183,9 @@ export function WeekWrapUp() {
   const s = showedUpIn(rows, w, planned, isExercise);
   const of = planned ?? 7;
   const had = ratings.find((r) => r.week === w.from) ?? null;
-  const onSaved = async (r: Rating, where: 'online' | 'phone') => {
+  const onSaved = async (r: Rating, where: 'online' | 'phone' | 'unsent') => {
     setRatings((all) => [r, ...all.filter((x) => x.week !== r.week)]);
-    setSaid(where === 'online' ? copy.week.savedOnline : copy.week.savedPhone);
+    setSaid(where === 'online' ? copy.week.savedOnline : where === 'unsent' ? copy.week.notSent : copy.week.savedPhone);
     /* a hard week (a low rating of their own, and low scores): next week easier, by itself or asked */
     if (run && hardWeek(r, rows, w, byOf) && !(run.baseline.easyWeeks ?? []).includes(w.n + 1)) {
       if (run.adjust === 'auto') {

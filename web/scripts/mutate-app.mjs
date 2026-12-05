@@ -1097,6 +1097,9 @@ const MUTATIONS = [
     to: "      {!sure ? (", checks: ['months-doors'] },
   { test: 'months', online: true, what: 'comfort and confidence swapped', file: 'src/screens/Months.tsx',
     from: "fill(copy.month.feelV, { c: x.comfort, f: x.confidence })", to: "fill(copy.month.feelV, { c: x.confidence, f: x.comfort })", checks: ['feel-months'] },
+  /* 5 Dec, Big build 5, Part A: ratings kept on the phone go to the account on sign-in */
+  { test: 'weeks', online: true, what: 'phone ratings never sent to the account', file: 'src/data/weeks.ts',
+    from: '  if (!unsent.length) return 0;', to: '  if (unsent.length >= 0) return 0;', checks: ['rating-moves'] },
   /* 4 Dec, Big build 4, Part 4: Day 1 versus now (tests/dayone.test.mjs, online) */
   { test: 'dayone', online: true, what: 'day 1 does not ask for a first take', file: 'src/ui/DayOne.tsx',
     from: '  if (!first && day <= 7) {', to: '  if (!first && day <= 0) {', checks: ['day1-asks'] },

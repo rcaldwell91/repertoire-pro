@@ -1,7 +1,7 @@
 import { exercise, measures } from '../core/exercises';
 import { dayOf } from '../core/streak';
 import type { By, RangeFound, Rating, Row } from '../core/weeks';
-import { supabase, user } from './auth';
+import { onUser, supabase, user } from './auth';
 import type { Run } from './programs';
 import { keptResults } from './results';
 
@@ -133,16 +133,64 @@ export async function pullRatings(): Promise<Rating[]> {
   }
 }
 
-/** save the week's rating: on the phone at once, and on the account when signed in (and the account can take it) */
-export async function saveRating(r: Rating): Promise<'online' | 'phone'> {
-  writeLocal(RATE_KEY(), [r, ...keptRatings().filter((x) => x.week !== r.week)]);
-  told();
+/** a rating as this phone keeps it: whether it has reached the account */
+type KeptRating = Rating & { readonly sent?: boolean };
+
+/** save the week's rating: on the phone at once, and on the account when signed in */
+export async function saveRating(r: Rating): Promise<'online' | 'phone' | 'unsent'> {
   const me = user()?.id;
+  const keep = (sent: boolean) => writeLocal(RATE_KEY(), [{ ...r, sent }, ...(keptRatings() as KeptRating[]).filter((x) => x.week !== r.week)]);
+  keep(false);
+  told();
   if (!me) return 'phone';
   try {
     const { error } = await supabase.from('weekly_ratings').insert({ student_id: me, week: r.week, comfort: r.comfort, confidence: r.confidence, note: r.note?.trim() || null });
-    return error ? 'phone' : 'online';
+    if (error) return 'unsent';
+    keep(true);
+    return 'online';
   } catch {
-    return 'phone';
+    return 'unsent';
   }
+}
+
+/** Ratings this phone kept for the signed-in account that never reached it
+    (before the account's table was in, 4 Dec, or saved offline) go up now:
+    the account's newest for a week wins, so one already there is not sent
+    again. Ratings made signed out stay on the phone, as a program does. */
+export async function sendRatings(): Promise<number> {
+  const me = user()?.id;
+  if (!me) return 0;
+  const kept = keptRatings() as KeptRating[];
+  const unsent = kept.filter((r) => r.sent !== true);
+  if (!unsent.length) return 0;
+  try {
+    const { data, error } = await supabase.from('weekly_ratings').select('week').eq('student_id', me);
+    if (error || !data) return 0;
+    const there = new Set((data as Array<{ week: string }>).map((x) => x.week));
+    let sent = 0;
+    const next: KeptRating[] = [];
+    for (const r of kept) {
+      if (r.sent === true || there.has(r.week)) {
+        next.push({ ...r, sent: true });
+        continue;
+      }
+      const { error: e } = await supabase.from('weekly_ratings').insert({ student_id: me, week: r.week, comfort: r.comfort, confidence: r.confidence, note: r.note?.trim() || null });
+      if (!e) sent++;
+      next.push({ ...r, sent: !e });
+    }
+    writeLocal(RATE_KEY(), next);
+    return sent;
+  } catch {
+    return 0;
+  }
+}
+
+let syncing = false;
+/** on each sign-in, and when the phone comes back online */
+export function startRatingSync(): void {
+  if (syncing) return;
+  syncing = true;
+  onUser(() => void sendRatings());
+  window.addEventListener('online', () => void sendRatings());
+  void sendRatings();
 }

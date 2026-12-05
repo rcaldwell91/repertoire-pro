@@ -1,4 +1,4 @@
--- HELD, NOT APPLIED (4 Dec 2026, about 18:45 UTC, Big build 4, Part 2): the database asked for Robert's yes on the dry run and no answer came; held, as the brief says. Until it is in, the weekly rating is kept on the singer's phone only, and the app says so.
+-- APPLIED 5 Dec 2026 (Big build 5, Part A) with Robert's yes, after a dry run (rolled back): the singer reads only their own; a 6 refused; the coach and signed-out refused. In the same migration: the 63 test results on rp-test from 3 Dec 21:01-21:54 UTC removed (dry run: 101 results -> 38; read back: 38, 0 left).
 -- 4 Dec 2026 (Big build 4, Part 2): the weekly wrap-up's own rating, saved per
 -- account. Like the check-ins: only the singer reads or adds their own; no one
 -- signed out reads anything; no coach reads them (coaches' views are not in
