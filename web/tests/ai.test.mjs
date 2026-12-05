@@ -244,9 +244,14 @@ try {
       await sleep(150);
       if (await page.eval(`!!document.querySelector('#assistant-open')`)) stayedGone = false;
     }
+    /* paused mid-exercise: still the singing screen, its gear where the button would be (Build 5, the Train checks) */
+    await page.tap('#ex-pause');
+    await sleep(600);
+    const goneWhilePaused = !(await page.eval(`!!document.querySelector('#assistant-open')`));
     await page.tap('#ex-close');
     const back = await page.waitFor(`!!document.querySelector('#assistant-open')`, 8000);
-    check('assistant-hidden-singing', before && gone && stayedGone && back, `before ${before}; gone while singing ${gone && stayedGone}; back after ${back}`);
+    check('assistant-hidden-singing', before && gone && stayedGone && goneWhilePaused && back,
+      `before ${before}; gone while singing ${gone && stayedGone}; gone while paused ${goneWhilePaused}; back after ${back}`);
   }
   if (want('assistant-at-once')) {
     answer = () => ({ body: say('Opening Lip trills.', { type: 'open_exercise', target: 'liptrill' }) });

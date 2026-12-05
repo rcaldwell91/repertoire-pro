@@ -17,6 +17,8 @@ const MUTATIONS = [
   /* Big build 5: the app's AI on its screens (tests/ai.test.mjs, online) */
   { test: 'ai', online: true, what: 'the assistant shows while singing', file: 'src/ui/Assistant.tsx',
     from: "  return s.state === 'armed' ||", to: "  return false;\n  return s.state === 'armed' ||", checks: ['assistant-hidden-singing'] },
+  { test: 'ai', online: true, what: 'the assistant shows while paused', file: 'src/ui/Assistant.tsx',
+    from: '  const singing = isSinging(snap) || onSingScreen;', to: '  const singing = isSinging(snap) || (onSingScreen && false);', checks: ['assistant-hidden-singing'] },
   { test: 'ai', online: true, what: 'a change is made without Do it', file: 'src/ui/Assistant.tsx',
     from: "    if (step.kind === 'go') navigate(step.to, 'screen');", to: "    if (step.kind === 'go') navigate(step.to, 'screen');\n    if (step.kind === 'confirm') apply(step.change);", checks: ['assistant-do-it'] },
   { test: 'ai', online: true, what: "the assistant sends the singer's email", file: 'src/ui/Assistant.tsx',

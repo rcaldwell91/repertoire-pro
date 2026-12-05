@@ -1,5 +1,5 @@
 import { MessageCircle, X } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { stepFor, type Change, type Proposed, type Step } from '../core/assistant';
 import { copy } from '../core/copy';
 import { lessonById } from '../core/lessons';
@@ -41,6 +41,14 @@ export function isSinging(s: { state: string; mic: string }): boolean {
   return s.state === 'armed' || s.state === 'counting-in' || s.state === 'running' || s.mic === 'open' || s.mic === 'opening';
 }
 
+/** the singing screen is up (singing, counting in, or paused mid-exercise): its controls fill the screen */
+const singScreen = () => !!document.querySelector('.sing');
+function onDom(fn: () => void): () => void {
+  const o = new MutationObserver(fn);
+  o.observe(document.body, { childList: true, subtree: true });
+  return () => o.disconnect();
+}
+
 function apply(c: Change): void {
   switch (c.kind) {
     case 'level':
@@ -71,7 +79,8 @@ export function Assistant(props: { route: string }) {
   const [text, setText] = useState('');
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
-  const singing = isSinging(snap);
+  const onSingScreen = useSyncExternalStore(onDom, singScreen);
+  const singing = isSinging(snap) || onSingScreen;
 
   const mine = (songs || []).map((s) => ({ id: s.id, title: s.title }));
   const send = async () => {
@@ -96,7 +105,7 @@ export function Assistant(props: { route: string }) {
     setTurns((all) => all.map((x, k) => (k === i ? { ...x, settled: how } : x)));
   };
 
-  /* never shown while singing; what was said stays for afterwards */
+  /* never shown while singing, or on the singing screen at all (a pause too: Build 5, the Train checks); what was said stays for afterwards */
   if (singing) return null;
   if (!open) {
     return (
