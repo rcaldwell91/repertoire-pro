@@ -339,8 +339,15 @@ try {
     await page.tap('#program-start');
     const started = await page.waitFor(`location.hash === '#/train' && document.querySelector('#today-name')?.textContent === 'Your pitch plan'`, 15000);
     const run = rest('GET', `/rest/v1/program_runs?select=program&student_id=eq.${ME}&ended_at=is.null`, TOKEN).json?.[0];
-    await go('/train', `!!document.querySelector('#today-name')`);
-    const reopened = (await page.eval(`document.querySelector('#today-name')?.textContent`)) === 'Your pitch plan';
+    await go('/train', `!!document.querySelector('h1')`);
+    const seen = [];
+    for (let i = 0; i < 40; i++) {
+      const t = await page.eval(`document.querySelector('#today-name')?.textContent ?? '(none)'`);
+      if (seen.at(-1) !== t) seen.push(t);
+      await sleep(100);
+    }
+    const reopened = seen.at(-1) === 'Your pitch plan';
+    console.log('  after a reload, Today showed: ' + seen.join(' -> '));
     check('plan-made', shown && name === 'Your pitch plan' && tag === copy.ai.madeTag && !!coach && chosen === 'true' && noResearch && kept && started && run?.program === 'ai-' + rows[0]?.id && reopened && sent.length === 1,
       `shown ${shown} "${name}" "${tag}"; coach line ${!!coach}; research hidden ${noResearch}; kept with research ${kept}; started ${started} as ${run?.program}; after a reload ${reopened}; calls ${sent.length}`);
   }
@@ -363,8 +370,11 @@ try {
   const weekly = async (adjust, reply) => {
     endAll();
     await forget();
-    const made = rest('GET', `/rest/v1/ai_plans?select=id,plan,version&student_id=eq.${ME}&order=created_at.desc&limit=1`, TOKEN).json?.[0];
-    if (!made) throw new Error('no AI plan to change (plan-made first)');
+    /* its own AI plan, kept on the account as the app keeps one (shaped like the preset, so it passes the rules) */
+    const id = crypto.randomUUID();
+    const program = { id: 'ai-' + id, name: 'Your pitch plan', line: 'A plan made for you.', draft: true, days: PITCH_TOP.days, goals: PITCH_TOP.goals, blocks: PITCH_TOP.blocks.map((b) => ({ ...b, light: !!b.light })), lessons: PITCH_TOP.lessons, next: PITCH_TOP.next };
+    const made = rest('POST', '/rest/v1/ai_plans', TOKEN, { id, plan: { program, coach: '' }, research: [], version: 1 }).json?.[0];
+    if (!made) throw new Error('could not keep a test AI plan');
     const start = addDays(today, -8);
     rest('POST', '/rest/v1/program_runs', TOKEN, { student_id: ME, program: 'ai-' + made.id, started_on: start, adjust, moves: {}, baseline: {} });
     rest('POST', '/rest/v1/weekly_ratings', TOKEN, { student_id: ME, week: weekSpan(start, 1).from, comfort: 4, confidence: 4 });
@@ -391,7 +401,7 @@ try {
   if (want('week-ask')) {
     const { made, said } = await weekly('ask', later);
     const asked = await page.eval(`!!document.querySelector('#ai-week-do') && !!document.querySelector('#ai-week-cancel')`);
-    await page.tap('#ai-week-cancel');
+    if (asked) await page.tap('#ai-week-cancel');
     const kept = await page.eval(`document.querySelector('#ai-week-kept')?.textContent`);
     const v = rest('GET', `/rest/v1/ai_plans?select=version&id=eq.${made.id}`, TOKEN).json?.[0];
     check('week-ask', said === 'asking' && asked && kept === copy.ai.weekKept && v?.version === made.version, `${said}; Do it and Cancel ${asked}; "${kept}"; version stays ${v?.version}`);
@@ -414,8 +424,11 @@ try {
     const open = rest('POST', '/rest/v1/rpc/help_requests_open', TOKEN, {});
     const calls = rest('GET', '/rest/v1/ai_calls?select=id&limit=1', TOKEN);
     const settings = rest('GET', '/rest/v1/ai_settings?select=*', TOKEN);
-    check('owner-only', usage.status >= 400 && limits.status >= 400 && open.status >= 400 && calls.status >= 400 && settings.status >= 400,
-      `a singer: usage ${usage.status}, change limits ${limits.status}, help requests ${open.status}, the usage log ${calls.status}, the settings ${settings.status}`);
+    /* the Team look-up has the same gate (3 Dec); looking is the one power safe to try */
+    const looked = rest('POST', '/rest/v1/rpc/admin_look', TOKEN, { p_email: OUTSIDER_EMAIL });
+    const answer2 = rest('POST', '/rest/v1/rpc/answer_help', TOKEN, { p_id: '00000000-0000-0000-0000-000000000000', p_reply: 'x' });
+    check('owner-only', usage.status >= 400 && limits.status >= 400 && open.status >= 400 && calls.status >= 400 && settings.status >= 400 && looked.status >= 400 && answer2.json?.message === 'You cannot do that.',
+      `a singer: usage ${usage.status}, change limits ${limits.status}, help requests ${open.status}, the usage log ${calls.status}, the settings ${settings.status}, look up an account ${looked.status}, answer a request: ${answer2.json?.message ?? answer2.status}`);
   }
   if (want('others-help-hidden')) {
     const O = signIn(OUTSIDER_EMAIL);

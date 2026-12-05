@@ -14,6 +14,29 @@ const WEB = fileURLToPath(new URL('..', import.meta.url));
 const E = 'src/screens/ExerciseScreen.tsx';
 
 const MUTATIONS = [
+  /* Big build 5: the app's AI on its screens (tests/ai.test.mjs, online) */
+  { test: 'ai', online: true, what: 'the assistant shows while singing', file: 'src/ui/Assistant.tsx',
+    from: "  return s.state === 'armed' ||", to: "  return false;\n  return s.state === 'armed' ||", checks: ['assistant-hidden-singing'] },
+  { test: 'ai', online: true, what: 'a change is made without Do it', file: 'src/ui/Assistant.tsx',
+    from: "    if (step.kind === 'go') navigate(step.to, 'screen');", to: "    if (step.kind === 'go') navigate(step.to, 'screen');\n    if (step.kind === 'confirm') apply(step.change);", checks: ['assistant-do-it'] },
+  { test: 'ai', online: true, what: "the assistant sends the singer's email", file: 'src/ui/Assistant.tsx',
+    from: "{ kind: 'assistant', message, screen: props.route,", to: "{ kind: 'assistant', email: me?.email, message, screen: props.route,", checks: ['assistant-at-once'] },
+  { test: 'ai', online: true, what: "a Help answer is not marked as the AI's", file: 'src/screens/Help.tsx',
+    from: '<p className="tag help-tag">{copy.ai.tag}</p>', to: '', checks: ['help-answer'] },
+  { test: 'ai', online: true, what: 'pain gets no rest-and-doctor line', file: 'src/screens/Help.tsx',
+    from: "{t.a.outcome === 'care' && <p className=\"line help-care\">{copy.ai.care}</p>}", to: '', checks: ['help-care'] },
+  { test: 'ai', online: true, what: 'Help sends every earlier turn', file: 'src/screens/Help.tsx',
+    from: 'turns.filter((t) => t.a).slice(-4)', to: 'turns.filter((t) => t.a)', checks: ['help-sends-little'] },
+  { test: 'ai', online: true, what: '"Ask a person" says sent but keeps nothing', file: 'src/data/ai.ts',
+    from: "  const { error } = await supabase.from('help_requests').insert({ question: q, reason: 'asked_person' });\n  return !error;", to: '  return true;', checks: ['help-not-ready-person'] },
+  { test: 'ai', online: true, what: "an AI plan skips the rules check", file: 'src/data/aiplans.ts',
+    from: '    problems = aiPlanProblems(last);', to: '    problems = [];', checks: ['plan-fails-twice'] },
+  { test: 'ai', online: true, what: "a plan's research is not kept", file: 'src/data/aiplans.ts',
+    from: "plan: { program: made.program, coach: made.coach }, research: made.research, version: 1 }", to: "plan: { program: made.program, coach: made.coach }, research: [], version: 1 }", checks: ['plan-made'] },
+  { test: 'ai', online: true, what: '"Ask me first" changes the plan without asking', file: 'src/ui/AiWeek.tsx',
+    from: "else if (run.adjust === 'auto') {", to: "else if (run.adjust === 'auto' || true) {", checks: ['week-ask'] },
+  { test: 'ai', online: true, what: 'a weekly change that rewrites the past is taken', file: 'src/data/aiplans.ts',
+    from: '    problems = [...aiPlanProblems(next), ...keepsThePast(made.program, next, day)];', to: '    problems = [...aiPlanProblems(next)];', checks: ['week-bad'] },
   {
     what: 'changing screen does not tell the conductor',
     file: 'src/shell/App.tsx',
@@ -1189,7 +1212,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

@@ -129,6 +129,8 @@ Deno.serve(async (req) => {
   const task = TASK[x.kind];
   const client = new Anthropic({ apiKey: key });
   let out: Record<string, unknown> | null = null;
+  /* the call's token counts (numbers only), so a test run can add up its real cost */
+  let usage: Record<string, number> | null = null;
   try {
     const params = {
       model: s.model as string,
@@ -143,6 +145,7 @@ Deno.serve(async (req) => {
     };
     const msg = await client.messages.stream(params as Parameters<typeof client.messages.stream>[0]).finalMessage();
     const u = msg.usage;
+    usage = { input_tokens: u.input_tokens, output_tokens: u.output_tokens, cache_read_tokens: u.cache_read_input_tokens ?? 0, cache_write_tokens: u.cache_creation_input_tokens ?? 0 };
     await db.from('ai_calls').update({
       input_tokens: u.input_tokens, output_tokens: u.output_tokens,
       cache_read_tokens: u.cache_read_input_tokens ?? 0, cache_write_tokens: u.cache_creation_input_tokens ?? 0,
@@ -154,7 +157,7 @@ Deno.serve(async (req) => {
     /* the kind of fault only: never the request or the answer */
     console.error('ai call failed', e instanceof Anthropic.APIError ? e.status : (e as Error)?.name);
   }
-  if (!out) return refuse(502, 'failed');
+  if (!out) return reply(502, { error: 'failed', usage });
 
   /* a person will reply: the question alone is kept, for the owner and admins with "help users" */
   let person = false;
@@ -168,5 +171,5 @@ Deno.serve(async (req) => {
     }
     if (outcome === 'care') out.lessons = [...new Set([...['stop', 'rest', 'doctor'].filter((l) => CARE_LESSONS.includes(l)), ...((out.lessons as string[]) ?? [])])].slice(0, 3);
   }
-  return reply(200, { ...out, person, ai: true });
+  return reply(200, { ...out, person, ai: true, usage });
 });
