@@ -79,7 +79,13 @@ export const FOUNDATIONS: Program = {
 };
 
 export const PROGRAMS: readonly Program[] = [PITCH_TOP, FOUNDATIONS];
-export const programById = (id: string | null | undefined) => PROGRAMS.find((p) => p.id === id);
+/* plans the app's AI made for this singer (Big build 5, Part E), each only
+   once it passed the same rules check as the presets (core/aiplan) */
+const made = new Map<string, Program>();
+export function addMadeProgram(p: Program): void {
+  made.set(p.id, p);
+}
+export const programById = (id: string | null | undefined) => PROGRAMS.find((p) => p.id === id) ?? (id ? made.get(id) : undefined);
 /** "week 3 offers moving up where consistent" (Pitch and top range); Foundations from the start */
 export const OFFERS_FROM: Record<string, number> = { pitchtop: 14, foundations: 0 };
 

@@ -15,6 +15,8 @@ import { useUser } from '../shell/hooks';
 import { back, exRoute, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 import { useRun } from './Programs';
+import { isAiProgram } from '../core/aiplan';
+import { AiWeek } from '../ui/AiWeek';
 
 /* The weekly wrap-up (Robert, Big build 4, Part 2; the Path Map decisions,
    30 Nov to 3 Dec). Offered at the end of each week (7 days from the
@@ -231,6 +233,8 @@ export function WeekWrapUp() {
         </div>
       )}
       {eased && <p role="status" id="week-eased">{eased}</p>}
+      {/* a plan the AI made changes for next week once the week is rated (Big build 5) */}
+      {run && had && isAiProgram(run.program) && <AiWeek key={w.from} run={run} w={w} rows={rows} rating={had} />}
 
       {showRange && (
         <div className="card" id="week-range">

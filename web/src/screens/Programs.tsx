@@ -11,6 +11,10 @@ import { myResults } from '../data/results';
 import { back, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 import { DayOneAtMark } from '../ui/DayOne';
+import { isAiProgram } from '../core/aiplan';
+import { makePlan, myMade, pullMade, type Made } from '../data/aiplans';
+import type { AiError } from '../data/ai';
+import { useUser } from '../shell/hooks';
 
 /* Programs (Robert, Big build 3, Part 3). Picking: the two presets, each
    marked draft, with its goals ("By the end, you can ...": here and in the
@@ -30,14 +34,65 @@ export function useRun(): Run | null {
 
 function GoalList(props: { p: Program }) {
   return (
-    <ul className="program-goals">
+    <ul className="program-goals" data-user={isAiProgram(props.p.id) ? 'ai' : undefined}>
       {props.p.goals.map((g) => <li key={g.id}>{g.line}</li>)}
     </ul>
   );
 }
 
+/* "Make me a plan" (Big build 5, Part E): the app's AI builds a plan from the
+   singer's profile, checked by the presets' own rules before it is shown;
+   if two tries fail, the closest preset is offered instead, and it says so. */
+function MakePlan(props: { onMade: (m: Made) => void; onPreset: (p: Program) => void }) {
+  const me = useUser();
+  const [wish, setWish] = useState('');
+  const [step, setStep] = useState<'making' | 'checking' | null>(null);
+  const [why, setWhy] = useState<AiError | null>(null);
+  const [fell, setFell] = useState<string | null>(null);
+  const go = async () => {
+    setWhy(null);
+    setFell(null);
+    const r = await makePlan(wish.trim(), setStep);
+    setStep(null);
+    if (r.kind === 'made') props.onMade(r.made);
+    else if (r.kind === 'preset') {
+      setFell(r.preset.name);
+      props.onPreset(r.preset);
+    } else setWhy(r.why);
+  };
+  return (
+    <div className="card" id="program-make">
+      <h2>{copy.ai.make}</h2>
+      <p className="hint">{copy.ai.makeLine}</p>
+      {!me && <p className="line" id="make-signin">{copy.ai.signIn}</p>}
+      {me && (
+        <>
+          <label className="field">
+            <span className="hint">{copy.ai.wish}</span>
+            <textarea className="input" id="make-wish" rows={2} maxLength={300} value={wish} onChange={(e) => setWish(e.target.value)} />
+          </label>
+          <button type="button" className="btn btn-quiet" id="make-go" disabled={!!step} onClick={() => void go()}>
+            {step === 'making' ? copy.ai.making : step === 'checking' ? copy.ai.checking : copy.ai.make}
+          </button>
+        </>
+      )}
+      {why && <p className="line" role="status" id="make-error">{copy.ai.errors[why]}</p>}
+      {fell && <p className="line" role="status" id="make-fell">{copy.ai.failedTwice} {fell}</p>}
+    </div>
+  );
+}
+
 export function ProgramPick() {
   const run = useRun();
+  const me = useUser();
+  const [made, setMade] = useState<Made | null>(() => myMade()[0] ?? null);
+  useEffect(() => {
+    let live = true;
+    if (me) void pullMade().then((m) => live && m[0] && setMade(m[0]));
+    return () => {
+      live = false;
+    };
+  }, [me]);
   const [chosen, setChosen] = useState<string | null>(null);
   const [adjust, setAdjust] = useState<Run['adjust'] | null>(null);
   const [said, setSaid] = useState<string | null>(null);
@@ -63,15 +118,20 @@ export function ProgramPick() {
           <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/train/program', 'screen')}>{copy.program.progress}</button>
         </div>
       )}
-      {PROGRAMS.map((x) => (
-        <div key={x.id} className="card program-card" id={'program-' + x.id} data-chosen={chosen === x.id}>
-          <h2>{x.name}</h2>
-          <p className="tag">{copy.program.draft}</p>
-          <p>{x.line}</p>
+      <MakePlan onMade={(m) => {
+        setMade(m);
+        setChosen(m.program.id);
+      }} onPreset={(x) => setChosen(x.id)} />
+      {[...(made ? [made.program] : []), ...PROGRAMS].map((x) => (
+        <div key={x.id} className="card program-card" id={isAiProgram(x.id) ? 'program-made' : 'program-' + x.id} data-chosen={chosen === x.id}>
+          <h2 data-user={isAiProgram(x.id) ? 'ai' : undefined}>{x.name}</h2>
+          <p className="tag">{isAiProgram(x.id) ? copy.ai.madeTag : copy.program.draft}</p>
+          {isAiProgram(x.id) && made?.coach && <p className="hint made-coach" data-user="ai">{made.coach}</p>}
+          <p data-user={isAiProgram(x.id) ? 'ai' : undefined}>{x.line}</p>
           <p className="hint">{fill(copy.program.days, { n: x.days })}</p>
           <p className="hint">{copy.program.goalsTitle}</p>
           <GoalList p={x} />
-          <button type="button" className={chosen === x.id ? 'btn' : 'btn btn-quiet'} id={'choose-' + x.id} aria-pressed={chosen === x.id}
+          <button type="button" className={chosen === x.id ? 'btn' : 'btn btn-quiet'} id={isAiProgram(x.id) ? 'choose-made' : 'choose-' + x.id} aria-pressed={chosen === x.id}
             onClick={() => setChosen(x.id)}>
             {chosen === x.id ? copy.program.chosen : copy.program.choose}
           </button>

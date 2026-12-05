@@ -11,6 +11,8 @@ import { startAuth } from './data/auth';
 import { resumeSplits, watchSignIns } from './data/split';
 import { startTakeSync } from './data/takes';
 import { startRatingSync } from './data/weeks';
+/* plans the AI made, known before any screen asks for the program under way (Big build 5) */
+import { startMadeSync } from './data/aiplans';
 import { startStore } from './data/db';
 import '@fontsource/quicksand/500.css';
 import '@fontsource/quicksand/600.css';
@@ -39,4 +41,5 @@ void startAuth().finally(() => {
   void resumeSplits();
   startTakeSync();
   startRatingSync();
+  startMadeSync();
 });
