@@ -54,6 +54,8 @@ export function onProgram(fn: () => void): () => void {
   };
 }
 const told = () => listeners.forEach((f) => f());
+/** something a program depends on changed (an AI plan arrived from the account, Big build 5) */
+export const programsChanged = (): void => told();
 
 /** the program under way, as this phone knows it now */
 export function keptRun(): Run | null {
@@ -134,6 +136,17 @@ export async function saveCheckin(c: Checkin): Promise<'online' | 'phone'> {
   const { error } = await supabase.from('checkins').insert({ student_id: me, day: c.day, felt: c.felt, throat: c.throat, note: c.note?.trim() || null });
   return error ? 'phone' : 'online';
 }
+
+/* The assistant (Big build 5, Part D) can put a note in today's check-in
+   before it is saved, with the singer's yes: kept on this phone for today,
+   and shown in the check-in's note box. A saved check-in can't be changed. */
+const DRAFT_KEY = () => 'rp.checkin.draft.' + who() + '.' + dayOf(Date.now());
+export const checkinDraft = (): string => readLocal<string>(DRAFT_KEY(), '');
+export function setCheckinDraft(text: string): void {
+  writeLocal(DRAFT_KEY(), text.slice(0, 500));
+  told();
+}
+export const checkinSavedToday = (): boolean => keptCheckins().some((c) => c.day === dayOf(Date.now()));
 
 /** the check-in from the day before a day, if any */
 export function checkinBefore(day: string, all: readonly Checkin[] = keptCheckins()): Checkin | null {

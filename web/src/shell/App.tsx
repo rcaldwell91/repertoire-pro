@@ -34,6 +34,7 @@ import { Team } from '../screens/Team';
 import type { AreaId } from '../core/lessons';
 import { ConductorContext } from './conductor-context';
 import { Help } from '../screens/Help';
+import { Assistant } from '../ui/Assistant';
 import { CAT_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
 
 /* The one screen registry (RULEBOOK 4, Screens). */
@@ -115,6 +116,8 @@ export function App(props: { conductor: Conductor }) {
         </main>
         {/* the menu on every screen, so anywhere is one tap away (Robert, 13 Nov);
             leaving by it stops the sound and the mic at once (onRoute, above) */}
+        {/* the assistant: one button on every screen, never while singing (Big build 5) */}
+        <Assistant route={route} />
         <TabBar active={tabOf(route)} onPick={(t) => navigate(('/' + t) as Route, 'tab')} />
       </div>
     </ConductorContext.Provider>

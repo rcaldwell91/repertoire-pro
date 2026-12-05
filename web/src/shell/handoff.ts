@@ -18,3 +18,23 @@ export function takeHandoff(kind: Handoff['kind']): Handoff | null {
   next = null;
   return h;
 }
+
+/* The assistant (Big build 5, Part D): Practice a part opened with a speed,
+   key or loop the singer said yes to, once, for that song only. */
+export interface PartHandoff {
+  readonly song: string;
+  readonly speed: number | null;
+  readonly key: number | null;
+  readonly from: number | null;
+  readonly to: number | null;
+}
+let part: PartHandoff | null = null;
+export function handPart(p: PartHandoff): void {
+  part = p;
+}
+export function takePart(song: string): PartHandoff | null {
+  if (!part || part.song !== song) return null;
+  const p = part;
+  part = null;
+  return p;
+}

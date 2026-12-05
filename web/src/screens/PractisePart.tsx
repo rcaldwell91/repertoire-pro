@@ -13,6 +13,7 @@ import { useConductor, useSnapshot } from '../shell/conductor-context';
 import { useSingerLine, useSong, useSongs } from '../shell/hooks';
 import { readSingerLine } from '../shell/singer-line';
 import { useSongParts } from '../shell/song-parts';
+import { takePart } from '../shell/handoff';
 import { back, navigate, partRoute } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 import { NoteMap } from '../ui/NoteMap';
@@ -64,9 +65,12 @@ export function PractisePart(props: { id: string }) {
 
   /* the first part: Learn a song's "Repeat this part", ten seconds from the top */
   const [part, setPart] = useState<{ start: number; end: number } | null>(null);
-  const shown = part ?? (total ? repeatPart(Math.min(10, total), total) : { start: 0, end: 0 });
-  const [speed, setSpeed] = useState<number>(1);
-  const [key, setKey] = useState(0);
+  /* what the singer said yes to in the assistant (Big build 5), if anything: set once, nothing played */
+  const [asked] = useState(() => takePart(props.id));
+  const askedPart = total && asked?.from != null && asked.to != null ? fitPart(asked.from, asked.to, total, 'start') : null;
+  const shown = part ?? askedPart ?? (total ? repeatPart(Math.min(10, total), total) : { start: 0, end: 0 });
+  const [speed, setSpeed] = useState<number>(asked?.speed ?? 1);
+  const [key, setKey] = useState(asked?.key ?? 0);
   const [voice, setVoice] = useState(100);
   const [music, setMusic] = useState(100);
   const [mode, setMode] = useState<'part' | 'whole' | null>(null);

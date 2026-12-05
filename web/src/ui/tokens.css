@@ -101,7 +101,8 @@ h1, h2, strong { font-weight: 700; }
 
 .screen {
   flex: 1;
-  padding: 16px 16px calc(var(--tap) + 48px + env(safe-area-inset-bottom));
+  /* room under the last thing on a screen for the tab bar and the assistant's button (Big build 5) */
+  padding: 16px 16px calc(var(--tabs-h) + 88px);
   max-width: 640px;
   width: 100%;
   margin: 0 auto;
@@ -806,3 +807,39 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .wins .win:last-child { border-bottom: 0; }
 .wins .win p { margin: 2px 0; }
 .checkin-group .rate-scale .choice { flex: 1 1 0; min-width: 44px; min-height: 44px; }
+
+/* the assistant (Big build 5, Part D): one round button above the tab bar, and its sheet */
+.assistant-btn {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--tabs-h) + 12px);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  z-index: 7;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+.assistant-sheet {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--tabs-h) + 8px);
+  max-height: 70vh;
+  max-width: 624px;
+  margin: 0 auto;
+  overflow: auto;
+  z-index: 8;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+}
+.assistant-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.assistant-top h2 { margin: 0; font-size: 1.2rem; }
+.assistant-close { min-width: var(--tap); padding: 8px; }
+.assistant-turn { border-top: 1px solid var(--line); padding: 8px 0; }
+.assistant-q, .help-q { font-weight: 700; }
+.help-turn { margin-bottom: 12px; }
+.help-mine { margin-bottom: 8px; }

@@ -5,7 +5,7 @@ import { lessonById } from '../core/lessons';
 import { blockAt, dayIndex, goalMet, goalProgress, goodRun, moveUpDue, OFFERS_FROM, planFor, programById, type Checkin, type Felt,
   type PlannedPart, type Scored, type Throat } from '../core/programs';
 import { dayOf } from '../core/streak';
-import { changeRun, checkinBefore, dayMarked, keptCheckins, markDay, partDone, pullCheckins, saveCheckin, startRun, tickByHand,
+import { changeRun, checkinBefore, checkinDraft, dayMarked, keptCheckins, markDay, partDone, pullCheckins, saveCheckin, startRun, tickByHand,
   type Run } from '../data/programs';
 import { myResults } from '../data/results';
 import { useUser } from '../shell/hooks';
@@ -217,7 +217,7 @@ function CheckIn(props: { me: string; today: string; checkins: readonly Checkin[
   const [skipped, setSkipped] = useState(() => readDay(SKIP_KEY(props.me)) === props.today);
   const [felt, setFelt] = useState<Felt | null>(null);
   const [throat, setThroat] = useState<Throat | null>(null);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(checkinDraft);
   const [where, setWhere] = useState<'online' | 'phone' | null>(null);
   if (skipped) return null;
   if (had || where) {
