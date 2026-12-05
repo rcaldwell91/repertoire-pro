@@ -12,6 +12,7 @@ const ENTRIES: Array<[string, Route]> = [
   [copy.profile.setup, '/profile/setup'],
   [copy.profile.look, '/profile/look'],
   [copy.profile.soundCheck, '/profile/sound-check'],
+  [copy.profile.help, '/profile/help'],
 ];
 
 export function ProfilePage() {

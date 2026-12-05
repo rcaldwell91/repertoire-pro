@@ -33,6 +33,7 @@ import { PartSongs, PractisePart } from '../screens/PractisePart';
 import { Team } from '../screens/Team';
 import type { AreaId } from '../core/lessons';
 import { ConductorContext } from './conductor-context';
+import { Help } from '../screens/Help';
 import { CAT_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
 
 /* The one screen registry (RULEBOOK 4, Screens). */
@@ -61,6 +62,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/train/program': () => <ProgramProgress />,
   '/train/week': () => <WeekWrapUp />,
   '/train/months': () => <MonthByMonth />,
+  '/profile/help': () => <Help />,
 };
 
 function screenFor(route: Route): ReactNode {

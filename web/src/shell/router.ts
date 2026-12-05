@@ -31,6 +31,8 @@ export const ROUTES = [
   '/train/week',
   /* month by month (Big build 4) */
   '/train/months',
+  /* Help: the AI answers first (Big build 5) */
+  '/profile/help',
 ] as const;
 export type Route = string;
 export const SONG_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)$/;
