@@ -136,7 +136,9 @@ try {
       !(await page.eval(`!!document.querySelector('#help-question')`)), 'Help says to sign in, and has no question box');
   }
   if (want('plan-signed-out')) {
-    await go('/train/programs', `!!document.querySelector('#program-make')`);
+    await go('/train/programs', `!!document.querySelector('#make-open')`);
+    await page.tap('#make-open');
+    await page.waitFor(`!!document.querySelector('#program-make')`, 3000);
     check('plan-signed-out', (await page.eval(`document.querySelector('#make-signin')?.textContent`)) === copy.ai.signIn && !(await page.eval(`!!document.querySelector('#make-go')`)));
   }
   if (want('server-signed-out')) {
@@ -329,7 +331,9 @@ try {
   if (want('plan-made')) {
     answer = (b) => ({ body: b.kind === 'plan' ? asAi(PITCH_TOP, 'Your pitch plan') : {} });
     sent.length = 0;
-    await go('/train/programs', `!!document.querySelector('#make-go')`);
+    await go('/train/programs', `!!document.querySelector('#make-open')`);
+    await page.tap('#make-open');
+    await page.waitFor(`!!document.querySelector('#make-go')`, 3000);
     await page.tap('#make-go');
     const shown = await page.waitFor(`!!document.querySelector('#program-made')`, 15000);
     const name = await page.eval(`document.querySelector('#program-made h2')?.textContent`);
@@ -337,6 +341,11 @@ try {
     const coach = await page.eval(`document.querySelector('#program-made .made-coach')?.textContent`);
     const chosen = await page.eval(`document.querySelector('#program-made')?.dataset.chosen`);
     const noResearch = !(await page.eval(`document.body.innerText.includes('rest days in each week')`));
+    /* Build 6: never more than 4 choices to tap, with an AI plan on the page; Make me a plan is a link, not a fifth */
+    await go('/train/programs', `!!document.querySelector('#program-made')`);
+    const choices = await page.eval(`document.querySelectorAll('[id^="choose-"]').length`);
+    const makeIsLink = await page.eval(`!!document.querySelector('#make-open.btn-link') && !document.querySelector('#program-make')`);
+    await page.tap('#choose-made');
     await look('plan');
     const rows = rest('GET', `/rest/v1/ai_plans?select=id,plan,research&student_id=eq.${ME}&order=created_at.desc&limit=1`, TOKEN).json ?? [];
     const kept = rows[0]?.plan?.program?.name === 'Your pitch plan' && rows[0]?.research?.[0]?.id === 'rest';
@@ -353,15 +362,17 @@ try {
     }
     const reopened = seen.at(-1) === 'Your pitch plan';
     console.log('  after a reload, Today showed: ' + seen.join(' -> '));
-    check('plan-made', shown && name === 'Your pitch plan' && tag === copy.ai.madeTag && !!coach && chosen === 'true' && noResearch && kept && started && run?.program === 'ai-' + rows[0]?.id && reopened && sent.length === 1,
-      `shown ${shown} "${name}" "${tag}"; coach line ${!!coach}; research hidden ${noResearch}; kept with research ${kept}; started ${started} as ${run?.program}; after a reload ${reopened}; calls ${sent.length}`);
+    check('plan-made', shown && name === 'Your pitch plan' && tag === copy.ai.madeTag && !!coach && chosen === 'true' && noResearch && kept && started && run?.program === 'ai-' + rows[0]?.id && reopened && sent.length === 1 && choices <= 4 && makeIsLink,
+      `shown ${shown} "${name}" "${tag}"; coach line ${!!coach}; research hidden ${noResearch}; kept with research ${kept}; started ${started} as ${run?.program}; after a reload ${reopened}; calls ${sent.length}; choices to tap ${choices}, Make me a plan a link ${makeIsLink}`);
   }
   if (want('plan-fails-twice')) {
     const bad = asAi(FOUNDATIONS, 'Too long a day');
     bad.blocks[0].parts = bad.blocks[0].parts.map((x) => (x.role === 'focus' ? { ...x, mins: 9 } : x));
     answer = (b) => ({ body: b.kind === 'plan' ? bad : {} });
     sent.length = 0;
-    await go('/train/programs', `!!document.querySelector('#make-go')`);
+    await go('/train/programs', `!!document.querySelector('#make-open')`);
+    await page.tap('#make-open');
+    await page.waitFor(`!!document.querySelector('#make-go')`, 3000);
     await page.tap('#make-go');
     const fell = await page.waitFor(`!!document.querySelector('#make-fell')`, 15000);
     const line = await page.eval(`document.querySelector('#make-fell')?.textContent`);

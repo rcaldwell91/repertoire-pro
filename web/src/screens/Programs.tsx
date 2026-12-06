@@ -49,6 +49,8 @@ function MakePlan(props: { onMade: (m: Made) => void; onPreset: (p: Program) => 
   const [step, setStep] = useState<'making' | 'checking' | null>(null);
   const [why, setWhy] = useState<AiError | null>(null);
   const [fell, setFell] = useState<string | null>(null);
+  /* a small link under the choices (Build 6: never more than 4 choices to tap); it opens here */
+  const [open, setOpen] = useState(false);
   const go = async () => {
     setWhy(null);
     setFell(null);
@@ -60,6 +62,9 @@ function MakePlan(props: { onMade: (m: Made) => void; onPreset: (p: Program) => 
       props.onPreset(r.preset);
     } else setWhy(r.why);
   };
+  if (!open) {
+    return <button type="button" className="btn btn-quiet btn-link" id="make-open" onClick={() => setOpen(true)}>{copy.ai.make}</button>;
+  }
   return (
     <div className="card" id="program-make">
       <h2>{copy.ai.make}</h2>
@@ -118,10 +123,6 @@ export function ProgramPick() {
           <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/train/program', 'screen')}>{copy.program.progress}</button>
         </div>
       )}
-      <MakePlan onMade={(m) => {
-        setMade(m);
-        setChosen(m.program.id);
-      }} onPreset={(x) => setChosen(x.id)} />
       {[...(made ? [made.program] : []), ...PROGRAMS].map((x) => (
         <div key={x.id} className="card program-card" id={isAiProgram(x.id) ? 'program-made' : 'program-' + x.id} data-chosen={chosen === x.id}>
           <h2 data-user={isAiProgram(x.id) ? 'ai' : undefined}>{x.name}</h2>
@@ -141,6 +142,11 @@ export function ProgramPick() {
         <button type="button" className="btn btn-quiet" id="choose-browse" onClick={() => navigate('/train', 'screen')}>{copy.program.browse}</button>
         <p className="hint">{copy.program.browseLine}</p>
       </div>
+      {/* the AI's plan: a link under the choices, not a fifth choice (Build 6) */}
+      <MakePlan onMade={(m) => {
+        setMade(m);
+        setChosen(m.program.id);
+      }} onPreset={(x) => setChosen(x.id)} />
       {p && (
         <fieldset className="card" id="program-adjust">
           <legend>{copy.program.adjustQ}</legend>

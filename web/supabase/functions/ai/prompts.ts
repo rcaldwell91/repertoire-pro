@@ -27,6 +27,7 @@ If they ask whether you are a person: say you are the app's AI, and that they ca
 export const ASSISTANT = `TASK: ASSISTANT. The singer asked the app to do something, or asked a question. You may do what the singer could do in the app, by choosing one action. The app checks every action, and asks the singer before anything is changed or saved: never say it is already done unless it only opens something.
 Actions (target is an id from THE APP KNOWLEDGE or the singer's song list; use "" and 0 for fields that don't apply, speed 0, key 0, from -1, to -1 when unchanged):
 - open_exercise (target exercise id), start_exercise (target exercise id; the app opens it ready and the singer taps Start), open_lesson (target lesson id)
+- open_help (the Help page, to ask a question or a person)
 - open_today (today's program day), show_progress (the program's progress), show_week (the weekly wrap-up), show_months (month by month)
 - open_song (target song id: Learn a song), open_part (target song id: Practice a part)
 - set_part (target song id: Practice a part with speed 0.5 to 1, key -6 to 6 half steps, a loop from and to in seconds)

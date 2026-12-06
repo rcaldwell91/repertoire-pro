@@ -327,6 +327,11 @@ export const copy = {
     results: 'Your {n} exercise results',
     resultsAll: 'Your exercise results',
     links: 'Your coaches, students and messages',
+    // draft words (6 Dec, Build 6): everything else that goes with the account
+    programs: 'Your programs and daily check-ins',
+    ratings: 'Your weekly ratings',
+    aiPlans: 'Your plans made by the AI',
+    helpAsks: 'Your questions to a person',
     phone: 'Your songs and settings on this phone',
     keepFirst: 'Want your takes? Download them first.',
     download: 'Download my takes',

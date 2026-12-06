@@ -54,6 +54,10 @@ export function DeleteAccount() {
             <li>{count?.ok ? fill(copy.del.takes, { n: count.goes.files }) : copy.del.takesAll}</li>
             <li>{count?.ok ? fill(copy.del.results, { n: count.goes.results }) : copy.del.resultsAll}</li>
             <li>{copy.del.links}</li>
+            <li>{copy.del.programs}</li>
+            <li>{copy.del.ratings}</li>
+            <li>{copy.del.aiPlans}</li>
+            <li>{copy.del.helpAsks}</li>
             <li>{copy.del.phone}</li>
           </ul>
           <p className="line">{copy.del.keepFirst}</p>

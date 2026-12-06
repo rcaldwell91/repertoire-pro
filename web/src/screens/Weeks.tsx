@@ -4,7 +4,7 @@ import { copy, fill } from '../core/copy';
 import { exercise } from '../core/exercises';
 import { programById } from '../core/programs';
 import { dayOf } from '../core/streak';
-import { addDays, daysBetween, hardWeek, rangeRetestDue, showedUpIn, weekSpan, weeksDone, winsOf, wrapUpDue, type Rating, type Span, type Win } from '../core/weeks';
+import { addDays, daysBetween, hardWeek, wrapUpOffered, rangeRetestDue, showedUpIn, weekSpan, weeksDone, winsOf, wrapUpDue, type Rating, type Span, type Win } from '../core/weeks';
 import { changeRun, pullRun, type Run } from '../data/programs';
 import { keptRange } from '../data/range';
 import { keptResults } from '../data/results';
@@ -62,7 +62,18 @@ export function WrapUpReady() {
   const phone = useMemo(() => keptResults().filter((r) => (r.by ?? null) === (me?.id ?? null)), [me]);
   const anchor = anchorDay(run, phone);
   const due = anchor ? wrapUpDue(anchor, today, seenWeeks()) : null;
-  if (!due) return null;
+  /* only after a week with at least one practice day, from the account and this phone (Build 6) */
+  const [rows, setRows] = useState<Mine['rows'] | null>(null);
+  const dueFrom = due?.from ?? null;
+  useEffect(() => {
+    if (!dueFrom) return;
+    let live = true;
+    void myRows(dueFrom).then((m) => live && setRows(m.rows));
+    return () => {
+      live = false;
+    };
+  }, [dueFrom, me?.id]);
+  if (!due || !rows || !wrapUpOffered(due, rows)) return null;
   return (
     <section className="card wrapup-ready" id="wrapup-ready">
       <h2>{fill(copy.week.ready, { n: due.n })}</h2>

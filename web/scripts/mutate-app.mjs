@@ -14,6 +14,13 @@ const WEB = fileURLToPath(new URL('..', import.meta.url));
 const E = 'src/screens/ExerciseScreen.tsx';
 
 const MUTATIONS = [
+  /* Build 6, Part 2 */
+  { test: 'weeks', online: true, what: 'the wrap-up card after a week with no practice', file: 'src/screens/Weeks.tsx',
+    from: '  if (!due || !rows || !wrapUpOffered(due, rows)) return null;', to: '  if (!due) return null;', checks: ['wrapup-empty-week'] },
+  { test: 'ai', online: true, what: 'Make me a plan a fifth choice again', file: 'src/screens/Programs.tsx',
+    from: '  const [open, setOpen] = useState(false);', to: '  const [open, setOpen] = useState(true);', checks: ['plan-made'] },
+  { test: 'account', online: true, what: "the delete screen doesn't name the AI plans", file: 'src/screens/DeleteAccount.tsx',
+    from: '            <li>{copy.del.aiPlans}</li>\n', to: '', checks: ['delete-says-what'] },
   /* Big build 5: the app's AI on its screens (tests/ai.test.mjs, online) */
   { test: 'ai', online: true, what: 'the assistant shows while singing', file: 'src/ui/Assistant.tsx',
     from: "  return s.state === 'armed' ||", to: "  return false;\n  return s.state === 'armed' ||", checks: ['assistant-hidden-singing'] },

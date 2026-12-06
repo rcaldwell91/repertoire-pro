@@ -11,7 +11,7 @@ import { clock } from './time';
    Every id is checked against the app's real exercises, lessons and the
    singer's own songs; anything else is "couldn't find that". */
 
-export const AT_ONCE = ['open_exercise', 'start_exercise', 'open_lesson', 'open_today', 'open_song', 'open_part', 'show_progress', 'show_week', 'show_months'] as const;
+export const AT_ONCE = ['open_exercise', 'start_exercise', 'open_lesson', 'open_today', 'open_song', 'open_part', 'show_progress', 'show_week', 'show_months', 'open_help'] as const;
 export const ASK_FIRST = ['set_part', 'set_level', 'set_any_octave', 'set_theme', 'checkin_note'] as const;
 
 export interface Proposed {
@@ -75,6 +75,9 @@ export function stepFor(a: Proposed | null | undefined, songs: readonly Song[], 
       return lessonById(a.target) ? { kind: 'go', to: '/learn/lesson/' + a.target } : missing;
     case 'open_today':
       return { kind: 'go', to: '/train' };
+    /* Build 6: Help stays in Profile; the assistant can open it */
+    case 'open_help':
+      return { kind: 'go', to: '/profile/help' };
     case 'show_progress':
       return { kind: 'go', to: '/train/program' };
     case 'show_week':

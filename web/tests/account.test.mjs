@@ -120,7 +120,9 @@ try {
     await page.tap('#go-delete-account');
     await page.waitFor(`!!document.querySelector('#del-list') && document.querySelector('#del-start')?.disabled === false`, 15000);
     const list = await page.eval(`[...document.querySelectorAll('#del-list li')].map((l) => l.textContent)`);
-    check('delete-says-what', list.length === 5 && list[0] === copy.del.account && list[1] === fill(copy.del.takes, { n: 0 }) && list.at(-1) === copy.del.phone, JSON.stringify(list));
+    /* Build 6: it also names the programs and check-ins, weekly ratings, AI plans and help requests that go with the account */
+    const also = [copy.del.programs, copy.del.ratings, copy.del.aiPlans, copy.del.helpAsks];
+    check('delete-says-what', list.length === 9 && list[0] === copy.del.account && list[1] === fill(copy.del.takes, { n: 0 }) && also.every((x) => list.includes(x)) && list.at(-1) === copy.del.phone, JSON.stringify(list));
     check('delete-offers-download', (await page.eval(`document.querySelector('#del-download')?.textContent`)) === copy.del.download);
     /* the outsider has no role: no Team, and the screen offers nothing */
     await go('/profile', `!!document.querySelector('#tips')`);

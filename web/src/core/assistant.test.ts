@@ -21,6 +21,7 @@ describe('opening happens at once; changing is asked first', () => {
     expect(stepFor(a({ type: 'open_song', target: 'song-1' }), SONGS, false)).toEqual({ kind: 'go', to: '/sing/learn/song/song-1' });
     expect(stepFor(a({ type: 'open_part', target: 'song-1' }), SONGS, false)).toEqual({ kind: 'go', to: '/sing/part/song-1' });
     expect(stepFor(a({ type: 'show_week' }), SONGS, false)).toEqual({ kind: 'go', to: '/train/week' });
+    expect(stepFor(a({ type: 'open_help' }), SONGS, false)).toEqual({ kind: 'go', to: '/profile/help' });
   });
   it('every change is asked first, in the app\'s words, whatever the AI said', () => {
     for (const p of [

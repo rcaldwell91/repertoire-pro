@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { WEEK_TUNING } from './program-tuning';
 import {
   addDays, averageByMonth, daysAWeekByMonth, feelByMonth, hardWeek, longestByMonth, monthsTo, pitchByMonth, rangeByMonth, rangeRetestDue,
-  showedUpIn, weekSpan, weeksDone, winsOf, wrapUpDue, type By, type Row,
+  showedUpIn, weekSpan, weeksDone, winsOf, wrapUpDue, wrapUpOffered, type By, type Row,
 } from './weeks';
 
 /* the weekly wrap-up and the monthly page (Robert, Big build 4, Parts 2 and 3) */
@@ -12,6 +12,13 @@ const byOf = (id: string): By => (id === 'hiss' ? 'seconds' : id === 'posture' |
 const isEx = (id: string) => !id.startsWith('lesson-') && id !== 'program-day';
 
 describe('weeks', () => {
+  it('the wrap-up card only after a week with at least one practice day (Build 6, the no-guilt rule)', () => {
+    const due = wrapUpDue('2026-12-01', '2026-12-08', []);
+    expect(wrapUpOffered(due, [])).toBeNull();
+    expect(wrapUpOffered(due, [r('match', '2026-11-30'), r('match', '2026-12-08')])).toBeNull();
+    expect(wrapUpOffered(due, [r('match', '2026-12-07')])).toEqual(due);
+    expect(wrapUpOffered(null, [r('match', '2026-12-07')])).toBeNull();
+  });
   it('a week is 7 days from the first day; its wrap-up is offered once it is over, until opened or put off', () => {
     expect(weeksDone('2026-12-01', '2026-12-07')).toBe(0);
     expect(weeksDone('2026-12-01', '2026-12-08')).toBe(1);

@@ -34,7 +34,7 @@ import { clearTestResults, EMAIL, password } from './test-account.mjs';
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
-const ALL = ['rating-moves', 'wrapup-card', 'wrapup-later', 'wins-first', 'showed-up', 'never-words', 'rate-saved', 'ease-ask', 'ease-week-plan', 'ease-auto', 'good-week-no-offer',
+const ALL = ['rating-moves', 'wrapup-empty-week', 'wrapup-card', 'wrapup-later', 'wins-first', 'showed-up', 'never-words', 'rate-saved', 'ease-ask', 'ease-week-plan', 'ease-auto', 'good-week-no-offer',
   'range-offer', 'no-program-weeks', 'pages-360', 'pages-words', 'no-page-errors'];
 const results = [];
 function check(name, ok, detail) {
@@ -129,6 +129,11 @@ try {
 
   /* a program started 8 days ago: week 1 is over */
   startRun('ask');
+  /* Build 6: a week with no practice day gets no card (only practice from before the program) */
+  await keep([{ id: 'match', level: 1, pct: 60, day: addDays(START, -4) }]);
+  await go('/train', `!!document.querySelector('#program-day')`);
+  await sleep(4000);
+  check('wrapup-empty-week', !(await page.eval(`!!document.querySelector('#wrapup-ready')`)), 'no card after a week with no practice day');
   await keep([
     { id: 'match', level: 1, pct: 60, day: addDays(START, -4) },
     { id: 'match', level: 2, pct: 95, day: addDays(START, -3) },

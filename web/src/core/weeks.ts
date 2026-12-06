@@ -61,6 +61,12 @@ export function wrapUpDue(anchor: string, today: string, seen: readonly string[]
   return seen.includes(w.from) ? null : w;
 }
 
+/** the wrap-up card is offered only after a week with at least one practice day (Build 6: a week with none gets no card, the no-guilt rule) */
+export function wrapUpOffered(due: Span | null, rows: readonly Row[]): Span | null {
+  if (!due) return null;
+  return rows.some((r) => dayOf(r.created_at) >= due.from && dayOf(r.created_at) <= due.to) ? due : null;
+}
+
 const inSpan = (r: Row, s: { from: string; to: string }) => {
   const d = dayOf(r.created_at);
   return d >= s.from && d <= s.to;

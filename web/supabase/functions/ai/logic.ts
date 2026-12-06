@@ -115,7 +115,7 @@ export const OUTCOMES = ['answered', 'cannot_answer', 'wants_person', 'care'] as
 export type Outcome = (typeof OUTCOMES)[number];
 
 export const ACTIONS = ['none', 'open_exercise', 'start_exercise', 'open_lesson', 'open_today', 'open_song', 'open_part', 'set_part',
-  'set_level', 'set_any_octave', 'set_theme', 'show_progress', 'show_week', 'show_months', 'checkin_note'] as const;
+  'set_level', 'set_any_octave', 'set_theme', 'show_progress', 'show_week', 'show_months', 'checkin_note', 'open_help'] as const;
 export type ActionType = (typeof ACTIONS)[number];
 
 const obj = (properties: Record<string, unknown>) => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
