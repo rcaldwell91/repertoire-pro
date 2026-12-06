@@ -12,7 +12,7 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.12.0';
 import { createClient } from 'npm:@supabase/supabase-js@2.117.2';
 import { CARE_LESSONS, EXERCISE_IDS, LESSON_IDS, PRESET_IDS, RESEARCH, SETUP_NAMES } from './knowledge.ts';
-import { adjustSchema, assistantSchema, helpSchema, planSchema, readIn, refusal, type In, type Kind, type Limits, type Outcome } from './logic.ts';
+import { adjustSchema, assistantSchema, helpSchema, planProfile, planSchema, readIn, refusal, type In, type Kind, type Limits, type Outcome } from './logic.ts';
 import { ADJUST, ASSISTANT, HELP, PLAN, RULES } from './prompts.ts';
 
 const CORS = {
@@ -27,8 +27,6 @@ const URL_ = Deno.env.get('SUPABASE_URL')!;
 const SERVICE = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const db = createClient(URL_, SERVICE, { auth: { persistSession: false, autoRefreshToken: false } });
 
-const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const noteName = (m: number) => NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
 
 const RESEARCH_IDS = RESEARCH.map((r) => r.id);
 const TASK: Record<Kind, { text: string; cacheTask: boolean; schema: unknown; max: number; thinking: boolean }> = {
@@ -38,21 +36,10 @@ const TASK: Record<Kind, { text: string; cacheTask: boolean; schema: unknown; ma
   adjust: { text: ADJUST, cacheTask: true, schema: adjustSchema(EXERCISE_IDS, LESSON_IDS, PRESET_IDS, RESEARCH_IDS), max: 24000, thinking: true },
 };
 
-/** the singer's own profile, from the account (never from the phone): what a plan is built from */
+/** the singer's own profile, from the account (never from the phone): what a plan is built from; the fields are picked in logic.ts (planProfile), never the birthday */
 async function profileOf(user: { id: string; user_metadata?: Record<string, unknown> }) {
   const { data } = await db.from('profiles').select('experience,range_lo,range_hi').eq('id', user.id).maybeSingle();
-  const s = (user.user_metadata?.setup ?? {}) as Record<string, unknown>;
-  const name = (group: string, v: unknown) => (typeof v === 'string' || typeof v === 'number' ? SETUP_NAMES[group]?.[String(v)] ?? null : null);
-  const clip = (v: unknown) => (typeof v === 'string' ? v.slice(0, 200) : null);
-  return {
-    experience: name('experience', data?.experience),
-    range: typeof data?.range_lo === 'number' && typeof data?.range_hi === 'number' ? `${noteName(data.range_lo)} to ${noteName(data.range_hi)}` : null,
-    goals: Array.isArray(s.goals) ? s.goals.map((g) => name('goals', g)).filter(Boolean) : [],
-    voice_type: name('voice', s.voice),
-    how_often: name('often', s.often),
-    when: clip(s.when),
-    where: clip(s.where),
-  };
+  return planProfile(data, user.user_metadata?.setup, SETUP_NAMES);
 }
 
 type Msg = { role: 'user' | 'assistant'; content: string };

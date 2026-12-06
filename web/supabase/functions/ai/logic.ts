@@ -109,6 +109,28 @@ export function readIn(body: unknown): In | null {
   }
 }
 
+/* ---------------- what a plan is built from (Big build 6, Part 10) ---------------- */
+
+const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const noteName = (m: number) => NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+/** the only fields of a singer's profile the AI is ever sent, by name: never the birthday, an age, a name or an email */
+export const PLAN_FIELDS = ['experience', 'range', 'goals', 'voice_type', 'how_often', 'when', 'where'] as const;
+export function planProfile(row: { experience?: unknown; range_lo?: unknown; range_hi?: unknown } | null | undefined, setup: unknown,
+  names: Record<string, Record<string, string>>): Record<(typeof PLAN_FIELDS)[number], unknown> {
+  const s = (setup && typeof setup === 'object' ? setup : {}) as Record<string, unknown>;
+  const name = (group: string, v: unknown) => (typeof v === 'string' || typeof v === 'number' ? names[group]?.[String(v)] ?? null : null);
+  const clip = (v: unknown) => (typeof v === 'string' ? v.slice(0, 200) : null);
+  return {
+    experience: name('experience', row?.experience),
+    range: typeof row?.range_lo === 'number' && typeof row?.range_hi === 'number' ? `${noteName(row.range_lo)} to ${noteName(row.range_hi)}` : null,
+    goals: Array.isArray(s.goals) ? s.goals.map((g) => name('goals', g)).filter(Boolean) : [],
+    voice_type: name('voice', s.voice),
+    how_often: name('often', s.often),
+    when: clip(s.when),
+    where: clip(s.where),
+  };
+}
+
 /* ---------------- what the AI must answer in (structured outputs) ---------------- */
 
 export const OUTCOMES = ['answered', 'cannot_answer', 'wants_person', 'care'] as const;

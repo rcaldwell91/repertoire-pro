@@ -2,8 +2,8 @@ import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ACTIONS, adjustSchema, assistantSchema, costOf, helpSchema, MAX, planSchema, readIn, refusal, type Limits } from '../../supabase/functions/ai/logic';
-import { APP_KNOWLEDGE, EXERCISE_IDS, LESSON_IDS, PLAN_KNOWLEDGE, PRESET_IDS, RESEARCH } from '../../supabase/functions/ai/knowledge';
+import { ACTIONS, adjustSchema, assistantSchema, costOf, helpSchema, MAX, PLAN_FIELDS, planProfile, planSchema, readIn, refusal, type Limits } from '../../supabase/functions/ai/logic';
+import { APP_KNOWLEDGE, EXERCISE_IDS, LESSON_IDS, PLAN_KNOWLEDGE, PRESET_IDS, RESEARCH, SETUP_NAMES } from '../../supabase/functions/ai/knowledge';
 import { ADJUST, ASSISTANT, HELP, PLAN, RULES } from '../../supabase/functions/ai/prompts';
 import { EXERCISES } from './exercises';
 import { LESSONS } from './lessons';
@@ -152,5 +152,27 @@ describe('the key, and what is kept', () => {
     const files = [...walk(join(WEB, 'src')), ...walk(FN), ...walk(join(WEB, 'scripts')), ...walk(join(WEB, 'tests'))].filter((f) => /\.(ts|tsx|mjs|js|json|md|sql)$/.test(f));
     for (const f of files) expect(readFileSync(f, 'utf8'), f).not.toMatch(/sk-ant-[A-Za-z0-9_-]{10,}/);
     for (const f of walk(join(WEB, 'src')).filter((x) => !x.endsWith('.test.ts'))) expect(readFileSync(f, 'utf8'), f).not.toMatch(/ANTHROPIC_API_KEY|api\.anthropic\.com/);
+  });
+});
+
+describe("what the AI is sent about a singer (Big build 6, Part 10)", () => {
+  /* a set-up as the app keeps it on the account, birthday included */
+  const setup = { goals: ['pitch', 'range'], voice: 'tenor', often: '3', birthday: '1991-04-02', when: 'evenings', where: 'my car', reminders: ['18:30'] };
+  const row = { experience: 2, range_lo: 48, range_hi: 67, birthday: '1991-04-02', email: 'someone@example.com', name: 'Someone' };
+  it('a plan gets the seven named fields only: never the birthday, an age, a name or an email', () => {
+    const p = planProfile(row, setup, SETUP_NAMES as Record<string, Record<string, string>>);
+    expect(Object.keys(p)).toEqual([...PLAN_FIELDS]);
+    const sent = JSON.stringify(p);
+    expect(sent).not.toMatch(/1991|04-02|birth|age|someone|@/i);
+    expect(p.range).toBe('C3 to G4');
+    expect(p.when).toBe('evenings');
+  });
+  it('Help and the assistant take only their own fields: anything else sent is dropped', () => {
+    const extra = { birthday: '1991-04-02', age: 35, email: 'someone@example.com', setup };
+    expect(Object.keys(readIn({ kind: 'help', question: 'hi', history: [], ...extra })!)).toEqual(['kind', 'question', 'history']);
+    expect(Object.keys(readIn({ kind: 'assistant', message: 'hi', screen: '/train', singing: false, songs: [], history: [], ...extra })!))
+      .toEqual(['kind', 'message', 'screen', 'singing', 'songs', 'history']);
+    expect(Object.keys(readIn({ kind: 'plan', wish: 'more range', ...extra })!)).toEqual(['kind', 'retry', 'problems', 'wish']);
+    expect(JSON.stringify(readIn({ kind: 'plan', wish: 'x', ...extra }))).not.toMatch(/1991|birth|age|@/);
   });
 });
