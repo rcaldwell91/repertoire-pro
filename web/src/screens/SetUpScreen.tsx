@@ -6,6 +6,7 @@ import { keptRange } from '../data/range';
 import { keptSetUp, loadSetUp, saveSetUp, tipsOn } from '../data/setup';
 import { back, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
+import { Reminders } from '../ui/Reminders';
 
 /* The rest of the set-up, asked after the first exercise and kept in
    Profile (Robert, 3 Dec). Every question can be skipped and changed later.
@@ -114,7 +115,7 @@ export function SetUpScreen() {
               }} />
           </label>
         ))}
-        <p className="line">{copy.setup.remindersNotYet}</p>
+        <Reminders times={reminders} />
         {skipBtn('reminders')}
       </section>
 
