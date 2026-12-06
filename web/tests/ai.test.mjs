@@ -106,6 +106,10 @@ const look = async (name) => {
   for (const w of await stray()) words.push(name + ': ' + w);
   if (!(await fits())) narrow.push(name);
 };
+/* Make me a plan is a link that opens its box (Build 6); open it if it is a link, so a broken build fails the check instead of stopping the run */
+const openMake = async () => {
+  if (await page.eval(`!!document.querySelector('#make-open')`)) await page.tap('#make-open');
+};
 const ask = async (q) => {
   await page.tap('#help-question');
   await page.type(q);
@@ -136,8 +140,8 @@ try {
       !(await page.eval(`!!document.querySelector('#help-question')`)), 'Help says to sign in, and has no question box');
   }
   if (want('plan-signed-out')) {
-    await go('/train/programs', `!!document.querySelector('#make-open')`);
-    await page.tap('#make-open');
+    await go('/train/programs', `!!document.querySelector('#make-open') || !!document.querySelector('#program-make')`);
+    await openMake();
     await page.waitFor(`!!document.querySelector('#program-make')`, 3000);
     check('plan-signed-out', (await page.eval(`document.querySelector('#make-signin')?.textContent`)) === copy.ai.signIn && !(await page.eval(`!!document.querySelector('#make-go')`)));
   }
@@ -331,8 +335,8 @@ try {
   if (want('plan-made')) {
     answer = (b) => ({ body: b.kind === 'plan' ? asAi(PITCH_TOP, 'Your pitch plan') : {} });
     sent.length = 0;
-    await go('/train/programs', `!!document.querySelector('#make-open')`);
-    await page.tap('#make-open');
+    await go('/train/programs', `!!document.querySelector('#make-open') || !!document.querySelector('#program-make')`);
+    await openMake();
     await page.waitFor(`!!document.querySelector('#make-go')`, 3000);
     await page.tap('#make-go');
     const shown = await page.waitFor(`!!document.querySelector('#program-made')`, 15000);
@@ -370,8 +374,8 @@ try {
     bad.blocks[0].parts = bad.blocks[0].parts.map((x) => (x.role === 'focus' ? { ...x, mins: 9 } : x));
     answer = (b) => ({ body: b.kind === 'plan' ? bad : {} });
     sent.length = 0;
-    await go('/train/programs', `!!document.querySelector('#make-open')`);
-    await page.tap('#make-open');
+    await go('/train/programs', `!!document.querySelector('#make-open') || !!document.querySelector('#program-make')`);
+    await openMake();
     await page.waitFor(`!!document.querySelector('#make-go')`, 3000);
     await page.tap('#make-go');
     const fell = await page.waitFor(`!!document.querySelector('#make-fell')`, 15000);
