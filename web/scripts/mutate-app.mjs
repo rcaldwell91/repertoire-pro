@@ -14,6 +14,11 @@ const WEB = fileURLToPath(new URL('..', import.meta.url));
 const E = 'src/screens/ExerciseScreen.tsx';
 
 const MUTATIONS = [
+  /* Build 6, Part 4: reminders */
+  { test: 'reminders', online: true, what: 'reminders ask for permission on opening set-up', file: 'src/ui/Reminders.tsx',
+    from: '    void reminderState().then((s) => live && setState(s));', to: '    void reminderState().then((s) => live && setState(s));\n    void Notification.requestPermission();', checks: ['reminders-tap-only'] },
+  { test: 'reminders', online: true, what: 'no home-screen steps on iPhone', file: 'src/data/reminders.ts',
+    from: "  if (ios && !standalone) return 'ios-home';", to: '', checks: ['reminders-iphone'] },
   /* Build 6, Part 2 */
   { test: 'weeks', online: true, what: 'the wrap-up card after a week with no practice', file: 'src/screens/Weeks.tsx',
     from: '  if (!due || !rows || !wrapUpOffered(due, rows)) return null;', to: '  if (!due) return null;', checks: ['wrapup-empty-week'] },
@@ -1221,7 +1226,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',
