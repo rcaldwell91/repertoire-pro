@@ -26,6 +26,17 @@ const MUTATIONS = [
     from: '  const [open, setOpen] = useState(false);', to: '  const [open, setOpen] = useState(true);', checks: ['plan-made'] },
   { test: 'account', online: true, what: "the delete screen doesn't name the AI plans", file: 'src/screens/DeleteAccount.tsx',
     from: '            <li>{copy.del.aiPlans}</li>\n', to: '', checks: ['delete-says-what'] },
+  /* Big build 6, Part 6: the line on what to fix after a take (tests/fixline.test.mjs, a real voice) */
+  { test: 'fixline', what: 'the fix line ignores its setting', file: 'src/screens/ExerciseScreen.tsx',
+    from: "if (o.kind === 'pitch' && fixLineOn() && heard.current) {", to: "if (o.kind === 'pitch' && heard.current) {", checks: ['fix-setting-off'] },
+  { test: 'fixline', what: 'flat and sharp swapped', file: 'src/core/fixline.ts',
+    from: "found.push({ fix: 'flat', by: -mid / T.offBy })", to: "found.push({ fix: 'sharp', by: -mid / T.offBy })", checks: ['fix-flat'] },
+  { test: 'fixline', what: 'lateness measured from the window, not the piano', file: 'src/core/fixline.ts',
+    from: '    const piano = n.t - SING_LAG;', to: '    const piano = n.t;', checks: ['fix-late'] },
+  { test: 'fixline', what: 'an added exercise never reaches the plan', file: 'src/core/programs.ts',
+    from: "  for (const id of ctx.extras?.[String(weekOfDay(d))] ?? []) {", to: "  for (const id of ctx.extras?.[String(weekOfDay(d) + 1)] ?? []) {", checks: ['fix-add-week'] },
+  { test: 'fixline', what: 'Added is said before it is kept', file: 'src/ui/FixLine.tsx',
+    from: '    await changeRun({ baseline: { ...run.baseline, extras } });', to: '', checks: ['fix-add-week'] },
   /* Big build 6, Part 5: the owner's overview on Team */
   { test: 'ai', online: true, what: 'the overview shown to an admin', file: 'src/screens/Team.tsx',
     from: "{me?.role === 'owner' && <OwnerOverview />}", to: '{me && <OwnerOverview />}', checks: ['overview-owner-screen'] },
@@ -662,7 +673,7 @@ const MUTATIONS = [
     from: '    setTicksWhere(null);\n    void saveSpots([]);', to: '    setTicksWhere(null);', checks: ['tension-ticks'] },
   { test: 'train', what: 'a tick is not kept as it is tapped', file: E,
     from: '    void saveSpots(next).then(setTicksWhere);', to: '    setTicksWhere(null);', checks: ['tension-ticks'] },
-  { test: "train", what: "no tick list after the tension check", file: E, from: "    void finish(sungOutcome());\n    if (e.id === 'tensioncheck') openTicks();", to: "    void finish(sungOutcome());", checks: ["tension-ticks"] },
+  { test: "train", what: "no tick list after the tension check", file: E, from: "    void finish(o);\n    if (e.id === 'tensioncheck') openTicks();", to: "    void finish(o);", checks: ["tension-ticks"] },
   { test: "train", what: "stopping the tension check early skips the ticks", file: E, from: "      if (e.id === 'tensioncheck') {\n        const at = c.position();", to: "      if (e.id === 'never') {\n        const at = c.position();", checks: ["tension-early"] },
   { test: 'train', what: 'the reminder never moves on', file: 'src/shell/settings.ts',
     from: "  localStore().set('rp.tension.turn', String(reminderTurn() + 1));", to: '  void 0;', checks: ['reminders'] },
@@ -1231,7 +1242,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

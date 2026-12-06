@@ -32,6 +32,9 @@ export const copy = {
     help: 'Help',
     tipsOn: 'Tips: on',
     tipsOff: 'Tips: off',
+    // draft words (6 Dec, Big build 6, Part 6)
+    fixOn: 'What to fix, after a take: on',
+    fixOff: 'What to fix, after a take: off',
   },
   // draft words (4 Dec, Big build 3): programs; their names, lines and goals are in core/programs
   program: {
@@ -781,6 +784,20 @@ export const copy = {
      and syllables as they were; its long what / how text shortened to one
      line each, keeping its words where they fit the eight-word rule. */
   train: {
+    // draft words (6 Dec, Big build 6, Part 6): the line after a scored take, picked by core/fixline
+    fix: {
+      flat: 'Mostly flat. Aim a touch higher.',
+      sharp: 'Mostly sharp. Aim a touch lower.',
+      late: 'Late on the starts. Come in sooner.',
+      drift: 'Long notes drifted. Keep them steady.',
+      doNow: 'Do {name} now',
+      add: 'Add {name} to my plan',
+      thisWeek: "This week's plan",
+      nextWeek: "Next week's plan",
+      added: "Added to this week's plan.",
+      addedNext: "Added to next week's plan.",
+      noPlan: 'Start a program to add it.',
+    },
     daily: 'Daily warm-up',
     missing: 'That exercise is not here.',
     routines: 'More routines',

@@ -22,7 +22,7 @@ export interface Run {
   readonly adjust: 'auto' | 'ask';
   readonly moves: Readonly<Record<string, Level>>;
   /** the top note when it started (for "a higher top note") */
-  readonly baseline: { readonly top?: number | null; readonly easyWeeks?: readonly number[] };
+  readonly baseline: { readonly top?: number | null; readonly easyWeeks?: readonly number[]; readonly extras?: Readonly<Record<string, readonly string[]>> };
   readonly ended_at?: string | null;
 }
 

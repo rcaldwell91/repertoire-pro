@@ -132,6 +132,8 @@ export interface PlanContext {
   readonly unmet?: readonly string[];
   /** weeks of the program made easier after a hard one (the weekly wrap-up, Build 4), from 1 */
   readonly easyWeeks?: readonly number[];
+  /** exercises the singer added to a week after a take (Build 6, Part 6): by week, from 1 */
+  readonly extras?: Readonly<Record<string, readonly string[]>>;
 }
 
 /** the program's week a day (0-based) falls in, from 1 */
@@ -194,6 +196,13 @@ export function planFor(p: Program, day: number, ctx: PlanContext = {}): DayPlan
     const add = p.goals.filter((g) => !parts.some((x) => x.kind === 'ex' && x.id === g.test.ex && x.level === g.test.level && x.role !== 'cooldown'))
       .map((g): PlannedPart => ({ kind: 'ex', role: 'focus', id: g.test.ex, level: g.test.level, mins: 2, key: `test:${g.id}`, test: g.id }));
     parts.splice(at, 0, ...add);
+  }
+  /* added by the singer after a take (Build 6, Part 6): on every day of that week, before the cool-down, once */
+  for (const id of ctx.extras?.[String(weekOfDay(d))] ?? []) {
+    if (parts.some((x) => x.kind === 'ex' && x.id === id)) continue;
+    if (eased && (BIG.includes(id) || BELT.includes(id))) continue;
+    const at = parts.findIndex((x) => x.role === 'cooldown' || x.role === 'lesson');
+    parts.splice(at < 0 ? parts.length : at, 0, { kind: 'ex', role: 'focus', id, level: 1, mins: 2, key: 'extra:' + id });
   }
   /* a Learn lesson about twice a week */
   const ld = lessonDays(p.days);

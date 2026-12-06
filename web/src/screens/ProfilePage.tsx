@@ -6,6 +6,7 @@ import { setTips, tipsOn } from '../data/setup';
 import { showsTeam, type MyRole } from '../core/roles';
 import { myRole } from '../data/roles';
 import { navigate, type Route } from '../shell/router';
+import { fixLineOn, setFixLineOn } from '../shell/settings';
 
 const ENTRIES: Array<[string, Route]> = [
   [copy.profile.account, '/profile/account'],
@@ -17,6 +18,7 @@ const ENTRIES: Array<[string, Route]> = [
 
 export function ProfilePage() {
   const [tips, setT] = useState(tipsOn);
+  const [fix, setF] = useState(fixLineOn);
   /* Team only when the server says this account is the owner or an admin (3 Dec) */
   const [role, setRole] = useState<MyRole | null>(null);
   useEffect(() => {
@@ -49,6 +51,14 @@ export function ProfilePage() {
           setT(!tips);
         }}>
         <span>{tips ? copy.profile.tipsOn : copy.profile.tipsOff}</span>
+      </button>
+      {/* the line on what to fix after a take, one setting (Build 6, Part 6) */}
+      <button type="button" className="btn btn-quiet btn-row" id="fix-setting" role="switch" aria-checked={fix}
+        onClick={() => {
+          setFixLineOn(!fix);
+          setF(!fix);
+        }}>
+        <span>{fix ? copy.profile.fixOn : copy.profile.fixOff}</span>
       </button>
     </>
   );

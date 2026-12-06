@@ -17,6 +17,8 @@ import {
   MATCH_PLAY, ON_CENTS, STEADY_LEAD, STEADY_SHARE, TONE_LEAD, type JumpLevel, type Landing, type Part,
 } from '../core/pitch';
 import { isRight } from '../core/takes';
+import { fixFor, type Fix } from '../core/fixline';
+import { FixLine } from '../ui/FixLine';
 import { cueFor, pickReminder, SPOTS, type Spot } from '../core/tension';
 import { clock as clockText } from '../core/time';
 import { atSameLevel, hasLevels, resultRow, type Outcome, type WobbleLast } from '../core/results';
@@ -36,7 +38,7 @@ import { toneStep } from '../shell/tone';
 import { back, exRoute, exTakesRoute, navigate, routineRoute } from '../shell/router';
 import {
   anyOctaveFor, cueSeen, hearOnFor, hearVolume, jumpLevel, levelFor, nextReminderTurn, reminderTurn, seeCue, setAnyOctaveFor, setHearOnFor, setHearVolume,
-  setJumpLevel, setLevelFor, setVowelFor, vowelFor, CUE_TIMES,
+  setJumpLevel, setLevelFor, setVowelFor, vowelFor, CUE_TIMES, fixLineOn,
 } from '../shell/settings';
 import { routineNow } from '../shell/routine-session';
 import { review, toStored, type Review } from '../shell/take-review';
@@ -310,6 +312,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     return () => window.clearInterval(id);
   }, [resting, running, c, line]);  /* was the mic ever open while it ran: a score needs it */
   const heard = useRef(false);
+  const [fix, setFix] = useState<Fix | null>(null);
   useEffect(() => {
     if (listening) heard.current = true;
   }, [listening]);
@@ -397,7 +400,13 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
       void keepDraft(owner, { ...joined, owner }, line, { notes: plan.played.filter((n) => !n.lead).map((n) => [n.m, n.t, n.d] as const), rightPct: null });
       setDraft(null);
     }
-    void finish(sungOutcome());
+    const o = sungOutcome();
+    /* one line on what to fix (Build 6, Part 6): by rules, from the rounds sung; one setting turns it off */
+    if (o.kind === 'pitch' && fixLineOn() && heard.current) {
+      const sc = bubbleScore(plan.notes, line.t, line.m, HOP, anyOctave, within);
+      setFix(fixFor(plan.notes.filter((_, i) => sc.counted[i]), line.t, line.m, { anyOctave, hits: o.hits, n: o.n })?.fix ?? null);
+    } else setFix(null);
+    void finish(o);
     if (e.id === 'tensioncheck') openTicks();
   }
   /* whether any round has been sung yet: Close then shows what was (13 Nov) */
@@ -619,6 +628,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
 
   /* Start, Try again and Restart: from the first repeat, nothing kept */
   function start(ev: SyntheticEvent) {
+    setFix(null);
     cueTurn.current = -1;
     setJumpCue('');
     partLanding.current = [];
@@ -1128,6 +1138,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
               {/* rounds you didn't sing don't count (Robert, 4 and 13 Nov) */}
               {shown.o.rounds && <p className="hint" id="ex-rounds">{fill(copy.train.roundsSung, { k: shown.o.rounds.sung, n: shown.o.rounds.of })}</p>}
               {shown.o.landing && shown.o.landing.tries > 0 && <Landed l={shown.o.landing} last={lastLands[0]} />}
+              {fix && <FixLine fix={fix} from={e.id} again={start} />}
             </>
           )}
           {shown.o.kind === 'wobble' && <Wobbles o={shown.o} last={lastWobble} />}

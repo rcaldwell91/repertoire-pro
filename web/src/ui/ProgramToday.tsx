@@ -73,7 +73,7 @@ export function ProgramToday(props: { run: Run }) {
     const until = dayOf(new Date(y, m - 1, d + start - 1, 12));
     return p.goals.filter((g) => g.test.by === 'pct' && !goalMet(goalProgress(g, rows, run.started_on, until))).map((g) => g.id);
   }, [p, rows, index, run.started_on]);
-  const plan = useMemo(() => planFor(p, index, { yesterday: checkinBefore(today, checkins), moves: run.moves, unmet, easyWeeks: run.baseline.easyWeeks }), [p, index, today, checkins, run.moves, unmet, run.baseline.easyWeeks]);
+  const plan = useMemo(() => planFor(p, index, { yesterday: checkinBefore(today, checkins), moves: run.moves, unmet, easyWeeks: run.baseline.easyWeeks, extras: run.baseline.extras }), [p, index, today, checkins, run.moves, unmet, run.baseline.easyWeeks, run.baseline.extras]);
 
   /* a move up: offered (two choices), or done and said ("by itself") */
   const offer = useMemo(() => {

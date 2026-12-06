@@ -121,3 +121,13 @@ export function lineSound<T extends string>(sounds: readonly T[]): T {
 export function setLineSound(v: string): void {
   localStore().set('rp.line.sound', v);
 }
+
+/* the line on what to fix after a take (Big build 6, Part 6): one setting,
+   on unless the singer turns it off in Profile */
+const FIX_LINE = 'rp.fixline';
+export function fixLineOn(): boolean {
+  return localStore().get(FIX_LINE) !== '0';
+}
+export function setFixLineOn(on: boolean): void {
+  localStore().set(FIX_LINE, on ? '1' : '0');
+}

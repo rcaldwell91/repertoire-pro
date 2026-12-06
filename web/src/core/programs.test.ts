@@ -147,3 +147,26 @@ describe('moving up and progress', () => {
     for (const p of PROGRAMS) expect(exercise(dayOneEx(p).ex)).toBeTruthy();
   });
 });
+
+describe('an exercise added to a week after a take (Big build 6, Part 6)', () => {
+  const p = PITCH_TOP;
+  it('is on every day of that week, before the cool-down, once, and on no other week', () => {
+    const extras = { '1': ['staccato'] };
+    for (const day of [0, 3, 6]) {
+      const ids = exIds(planFor(p, day, { extras }));
+      expect(ids.filter((x) => x === 'staccato@1')).toHaveLength(1);
+      const plan = planFor(p, day, { extras });
+      const at = plan.parts.findIndex((x) => x.key === 'extra:staccato');
+      const cool = plan.parts.findIndex((x) => x.role === 'cooldown');
+      expect(cool < 0 || at < cool).toBe(true);
+    }
+    expect(exIds(planFor(p, 7, { extras }))).not.toContain('staccato@1');
+    expect(exIds(planFor(p, 7, { extras: { '2': ['staccato'] } }))).toContain('staccato@1');
+  });
+  it('is not added twice when the day has it already', () => {
+    const plan = planFor(p, 2);
+    const has = plan.parts.find((x) => x.kind === 'ex') as { id: string };
+    const n = (q: ReturnType<typeof planFor>) => q.parts.filter((x) => x.kind === 'ex' && x.id === has.id).length;
+    expect(n(planFor(p, 2, { extras: { '1': [has.id] } }))).toBe(n(plan));
+  });
+});
