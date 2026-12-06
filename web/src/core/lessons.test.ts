@@ -94,7 +94,8 @@ describe('the Learn tab (Robert, 3 Dec)', () => {
     const doc = text(LESSONS.find((l) => l.id === 'doctor')!).join(' ');
     expect(doc).toMatch(/hoarseness for \*\*more than three weeks\*\*/i);
     expect(doc).toMatch(/\*\*pain\*\* when speaking or swallowing/i);
-    expect(doc).toMatch(/\*\*losing your voice\*\* for more than a few days/i);
+    /* "completely": Robert, 6 Dec (Big build 6, Part 8), as NIDCD has it */
+    expect(doc).toMatch(/\*\*losing your voice\*\* completely for more than a few days/i);
     expect(doc).toMatch(/National Institute on Deafness/);
     const nerves = text(LESSONS.find((l) => l.id === 'nerves')!).join(' ');
     expect(nerves).toMatch(/normal and very common/);
@@ -121,8 +122,48 @@ describe('the Learn tab (Robert, 3 Dec)', () => {
     for (const l of LESSONS) {
       if (!l.from.length) expect(l.needsSource, l.id).toBeTruthy();
     }
-    expect(LESSONS.filter((l) => l.needsSource).map((l) => l.id)).toEqual(['howsound', 'cracks', 'vowels', 'stop', 'doctor', 'habits', 'cold', 'recorded',
-      'learnsong', 'perform', 'mic']);
+    /* Big build 6, Part 8: the last eleven now have Robert's sources */
+    expect(LESSONS.filter((l) => l.needsSource).map((l) => l.id)).toEqual([]);
+  });
+
+  it("the eleven sourced on 6 Dec carry their sources, and the five fixes are in (Robert, Big build 6, Part 8)", () => {
+    const L = (id: string) => LESSONS.find((l) => l.id === id)!;
+    const has = (id: string, re: RegExp) => expect(L(id).from.some((f) => re.test(f)), id + ' ' + re).toBe(true);
+    has('howsound', /Taking Care of Your Voice/);
+    has('howsound', /Keep Your Voice Sound/);
+    has('cracks', /Švec, Schutte & Miller \(1999\)/);
+    has('cracks', /Titze \(2014\)/);
+    has('cracks', /Echternach et al\. \(2017\)/);
+    has('vowels', /Sundberg \(1975\)/);
+    has('vowels', /Joliveau, Smith & Wolfe \(2004\)/);
+    has('stop', /Vocal Fatigue Index/);
+    has('doctor', /Hoarseness/);
+    has('habits', /Taking Care of Your Voice/);
+    has('cold', /British Voice Association/);
+    has('cold', /Berklee/);
+    has('recorded', /Kimura & Yotsumoto \(2018\)/);
+    has('recorded', /Orepic, Kannape, Faivre & Blanke \(2023\)/);
+    has('learnsong', /Duke, Simmons & Cash/);
+    has('perform', /Williamon, Aufegger & Eiholzer \(2014\)/);
+    has('mic', /Bottalico, Graetzer & Hunter \(2017\)/);
+    has('mic', /Jones & Keough/);
+    has('mic', /Pfordresher & Mantell \(2012\)/);
+    const words = (id: string) => text(L(id)).join(' ');
+    /* 3: one plain line on who the research is about */
+    expect(words('vowels')).toMatch(/Most of this research is on classical singers and higher voices\./);
+    /* 5: the NIDCD list in full, and a check on the new signs */
+    for (const sign of ['more than three weeks', 'cold or the flu', 'Pain', 'Trouble swallowing', 'Trouble breathing', 'Coughing up blood', 'lump in your neck', 'Losing your voice'])
+      expect(words('doctor'), sign).toContain(sign);
+    expect(L('doctor').check!.some((c) => /Coughing up blood/.test(c.q))).toBe(true);
+    /* 8: no promise that listening back makes it stop sounding strange */
+    expect(words('recorded')).not.toMatch(/stops sounding strange|already sounds less strange/);
+    /* 9: the speaking-first line is gone */
+    expect(words('learnsong')).not.toMatch(/Speaking the words/);
+    /* 11: can help, a delay hurts, wired beats wireless; no "stay on the note" */
+    expect(words('mic')).toMatch(/can help/);
+    expect(words('mic')).toMatch(/A delay hurts/);
+    expect(words('mic')).toMatch(/Wired headphones work best/);
+    expect(words('mic')).not.toMatch(/stay on the note/);
   });
 
   it('spells notes by the key, as the old app learned to (B♭ in D minor and F major, never A♯)', () => {
