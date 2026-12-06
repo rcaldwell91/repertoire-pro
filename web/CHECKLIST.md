@@ -463,7 +463,7 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ A sore throat or a bad day eases tomorrow, with no big leaps or belting — test: `programs:eased-after-sore`, `unit:core/programs.test.ts:after a bad day or a sore throat`
 - ✓ Moving up: an offer with two choices, or done and said — test: `programs:offer-ask`, `programs:offer-auto`
 - ✓ Progress like with like at the same level; checkpoints at week 1, day 30, day 66 — test: `programs:progress-like-with-like`
-- — AI-built plans, the assistant, reminders, rewards: Not built (Robert, 4 Dec). The weekly wrap-up and month by month came in Big build 4 (sections 8 and 9).
+- — Rewards: Not built (Robert, 4 Dec). The weekly wrap-up and month by month came in Big build 4 (sections 8 and 9); AI-built plans and the assistant in Big build 5 (section 11); reminders in Big build 6 (section 12).
 
 ## 8. The weekly wrap-up (Robert, Big build 4, 4 Dec; the Path Map decisions, 30 Nov to 3 Dec; the old app had none)
 
@@ -503,6 +503,20 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ Make me a plan: the presets' rules check, a second try, then the closest preset, said; research kept, never shown — test: `ai:plan-made`, `ai:plan-fails-twice`, `unit:core/aiplan.test.ts:a plan that breaks the rules does not (it can fail)`
 - ✓ The weekly change: by itself or asked first; never the days already sung — test: `ai:week-auto`, `ai:week-ask`, `ai:week-bad`
 - ✗ The live AI's own answers graded (20 Help, 10 assistant, 5 plans, tries at breaking the rules): held until the key is set, Robert's decision (Your taps)
+
+## 12. Big build 6 (Robert, 6 Dec; the old app had none of these)
+
+- ✓ The Team powers refuse anyone who is not the owner, a plain singer included — test: `ai:owner-only`
+- ✓ Make me a plan is a small link, so never more than four choices — test: `ai:plan-made`
+- ✓ The wrap-up card only after a week with at least one practice day — test: `weeks:wrapup-empty-week`
+- ✓ Delete my account names programs, check-ins, weekly ratings, AI plans and help requests — test: `account:delete-says-what`
+- ✓ Reminders: the permission ask only from a tap; a time first; iPhone add-to-home-screen steps — test: `reminders:reminders-tap-only`, `reminders:reminders-pick-first`, `reminders:reminders-iphone`, `reminders:reminders-signed-out`, `reminders:reminders-words`
+- ✓ The owner's overview: owner only, totals only, money lines "Not set up yet" — test: `ai:overview-owner-screen`, `ai:owner-only`
+- ✓ After a scored take, one line on what to fix, by rules; none when too little was sung — test: `fixline:fix-flat`, `fixline:fix-sharp`, `fixline:fix-late`, `fixline:fix-drift`, `fixline:fix-none-right`, `unit:core/fixline.test.ts:no line when the score is unsure: too little sung (fewer than 20 readings)`
+- ✓ Its two choices, and its one setting — test: `fixline:fix-do-now`, `fixline:fix-add-week`, `fixline:fix-setting-off`
+- ✓ Every exercise tagged with a bin and sub-group, as Robert listed them — test: `unit:core/bins.test.ts:every exercise in the app has exactly one, 14 + 32 + 17 = 63`
+- ✓ The AI is never sent a birthday, an age, a name or an email — test: `unit:core/ai.test.ts:a plan gets the seven named fields only: never the birthday, an age, a name or an email`, `unit:core/ai.test.ts:Help and the assistant take only their own fields: anything else sent is dropped`
+- ✗ A take too noisy to judge is not scored: not built; it needs the mic kept listening through the count-in, a sound set-up change, held for Robert's decision (Your taps)
 
 ## Decided by Robert, 13 Oct
 
