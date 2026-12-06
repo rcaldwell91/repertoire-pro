@@ -1,4 +1,4 @@
--- HELD 5 Dec 2026: NOT applied. The database tool refused it (an automatic safety check on database changes, not Robert). Needs Robert to allow it; see REPORTS/latest.md, Your taps.
+-- APPLIED 6 Dec 2026 with Robert's yes ("Apply the role fix"). Dry run first, rolled back: the old check gave null (unknown) for a test singer, the new one refuses it and lets the owner through; all 7 built; the rollback left 0 of 7 changed. Applied, read back: all 7 strict, signed-out callers refused. Proved: all 7 refuse a plain test account (in a rolled-back run, and through the API), the owner still gets admin_look and help_requests_open.
 -- 5 Dec 2026 (Big build 5, Part F): a hole found by tests/ai.test.mjs (owner-only).
 -- Seven gate checks let ANY signed-in account through. For an account with no
 -- role, role_of() is null, so "role_of(...) = 'owner' or has_power(...)" is

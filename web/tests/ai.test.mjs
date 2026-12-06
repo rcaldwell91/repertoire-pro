@@ -432,8 +432,14 @@ try {
     /* the Team look-up has the same gate (3 Dec); looking is the one power safe to try */
     const looked = rest('POST', '/rest/v1/rpc/admin_look', TOKEN, { p_email: OUTSIDER_EMAIL });
     const answer2 = rest('POST', '/rest/v1/rpc/answer_help', TOKEN, { p_id: '00000000-0000-0000-0000-000000000000', p_reply: 'x' });
-    check('owner-only', usage.status >= 400 && limits.status >= 400 && open.status >= 400 && calls.status >= 400 && settings.status >= 400 && looked.status >= 400 && answer2.json?.message === 'You cannot do that.',
-      `a singer: usage ${usage.status}, change limits ${limits.status}, help requests ${open.status}, the usage log ${calls.status}, the settings ${settings.status}, look up an account ${looked.status}, answer a request: ${answer2.json?.message ?? answer2.status}`);
+    /* the other Team powers (6 Dec, after the hole): tried on an email no account has, so nothing can change even if a gate were open;
+       an open gate would answer "No account with that email." instead of refusing */
+    const nobody = 'no-such-account-' + Date.now() + '@example.com';
+    const gates = ['admin_stop', 'admin_close', 'give_role'].map((fn) => [fn, rest('POST', '/rest/v1/rpc/' + fn, TOKEN,
+      fn === 'admin_stop' ? { p_email: nobody, p_stop: true } : fn === 'give_role' ? { p_email: nobody, p_role: 'content_designer' } : { p_email: nobody }).json?.message]);
+    const refusedAll = gates.every(([, m]) => /^You cannot/.test(m ?? ''));
+    check('owner-only', usage.status >= 400 && limits.status >= 400 && open.status >= 400 && calls.status >= 400 && settings.status >= 400 && looked.status >= 400 && answer2.json?.message === 'You cannot do that.' && refusedAll,
+      `a singer: usage ${usage.status}, change limits ${limits.status}, help requests ${open.status}, the usage log ${calls.status}, the settings ${settings.status}, look up an account ${looked.status}, answer a request: ${answer2.json?.message ?? answer2.status}; ${gates.map(([f, m]) => f + ': ' + m).join(', ')}`);
   }
   if (want('others-help-hidden')) {
     const O = signIn(OUTSIDER_EMAIL);

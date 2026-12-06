@@ -25,6 +25,7 @@ This is the single source for the rebuild. Copy it into the repo as web/RULEBOOK
   - $10 spend limit on Robert's Modal account.
 - **Supabase project** **ovafsbloyrlwrolqtcat** is kept, with all its data and security rules. Only the publishable key goes in the repo.
 - **Design:** follow section 1b exactly. Robert approved it in screen mockups (drafts 3–4, 3 Oct).
+- **No raw database deletes, in any work** (Robert, 6 Dec). Test clean-up goes through the app's own delete or the test clean-up feature (clear_my_test_results, clear_my_test_programs, clear_my_test_messages). Anything those can't reach is marked removed and hidden, not wiped, or listed in the report for later. Robert does not approve deletes one by one.
 
 ## 1b. Design decisions (Robert, approved 3 Oct)
 
