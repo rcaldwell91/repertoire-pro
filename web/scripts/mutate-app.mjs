@@ -26,6 +26,11 @@ const MUTATIONS = [
     from: '  const [open, setOpen] = useState(false);', to: '  const [open, setOpen] = useState(true);', checks: ['plan-made'] },
   { test: 'account', online: true, what: "the delete screen doesn't name the AI plans", file: 'src/screens/DeleteAccount.tsx',
     from: '            <li>{copy.del.aiPlans}</li>\n', to: '', checks: ['delete-says-what'] },
+  /* Big build 6, Part 5: the owner's overview on Team */
+  { test: 'ai', online: true, what: 'the overview shown to an admin', file: 'src/screens/Team.tsx',
+    from: "{me?.role === 'owner' && <OwnerOverview />}", to: '{me && <OwnerOverview />}', checks: ['overview-owner-screen'] },
+  { test: 'ai', online: true, what: 'a money line shows a made-up number', file: 'src/ui/TeamAi.tsx',
+    from: '<strong>{t}</strong><br />{copy.ai.notYet}', to: '<strong>{t}</strong><br />$0', checks: ['overview-owner-screen'] },
   /* Big build 5: the app's AI on its screens (tests/ai.test.mjs, online) */
   { test: 'ai', online: true, what: 'the assistant shows while singing', file: 'src/ui/Assistant.tsx',
     from: "  return s.state === 'armed' ||", to: "  return false;\n  return s.state === 'armed' ||", checks: ['assistant-hidden-singing'] },

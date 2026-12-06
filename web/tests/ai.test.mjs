@@ -453,8 +453,38 @@ try {
     const gates = ['admin_stop', 'admin_close', 'give_role'].map((fn) => [fn, rest('POST', '/rest/v1/rpc/' + fn, TOKEN,
       fn === 'admin_stop' ? { p_email: nobody, p_stop: true } : fn === 'give_role' ? { p_email: nobody, p_role: 'content_designer' } : { p_email: nobody }).json?.message]);
     const refusedAll = gates.every(([, m]) => /^You cannot/.test(m ?? ''));
-    check('owner-only', usage.status >= 400 && limits.status >= 400 && open.status >= 400 && calls.status >= 400 && settings.status >= 400 && looked.status >= 400 && answer2.json?.message === 'You cannot do that.' && refusedAll,
-      `a singer: usage ${usage.status}, change limits ${limits.status}, help requests ${open.status}, the usage log ${calls.status}, the settings ${settings.status}, look up an account ${looked.status}, answer a request: ${answer2.json?.message ?? answer2.status}; ${gates.map(([f, m]) => f + ': ' + m).join(', ')}`);
+    /* the owner's overview (Build 6) and the split counts behind it: closed to a singer */
+    const overview = rest('POST', '/rest/v1/rpc/owner_overview', TOKEN, {});
+    const splitsRead = rest('GET', '/rest/v1/split_log?select=id&limit=1', TOKEN);
+    check('owner-only', usage.status >= 400 && limits.status >= 400 && open.status >= 400 && calls.status >= 400 && settings.status >= 400 && looked.status >= 400 && answer2.json?.message === 'You cannot do that.' && refusedAll && overview.status >= 400 && splitsRead.status >= 400,
+      `a singer: usage ${usage.status}, change limits ${limits.status}, help requests ${open.status}, the usage log ${calls.status}, the settings ${settings.status}, look up an account ${looked.status}, answer a request: ${answer2.json?.message ?? answer2.status}; ${gates.map(([f, m]) => f + ': ' + m).join(', ')}; the overview ${overview.status}, the split counts ${splitsRead.status}`);
+  }
+  /* the overview on Team (Build 6, Part 5): shown to the owner only, totals only, the money lines "Not set up yet".
+     The server's answers are faked (no test account is the owner); the server's own refusal is owner-only above. */
+  if (want('overview-owner-screen')) {
+    const O = { signups: { today: 1, week: 2, month: 3 }, practised_week: 4, ai_usd: { week: 0.5, month: 1.25 }, splits: { today: 5, week: 6, month: 7 }, splits_counted_from: '2026-12-06' };
+    const as = async (role, powers) => {
+      await page.fake('*rest/v1/rpc/*', (r) => {
+        const fn = r.url.split('/rpc/')[1].split('?')[0];
+        if (fn === 'my_role') return { body: { role, powers } };
+        if (fn === 'owner_overview') return { body: O };
+        if (fn === 'ai_limits') return { body: { enabled: true, daily_calls: 50, daily_plans: 3, burst_per_minute: 6 } };
+        return { body: [] };
+      });
+      await go('/profile/team', `!!document.querySelector('#team-tools') || !!document.querySelector('#team-overview')`);
+      await sleep(1500);
+    };
+    await as('owner', []);
+    const shown = await page.eval(`(() => { const o = document.querySelector('#team-overview'); if (!o) return null;
+      return { text: o.textContent, notYet: [...o.querySelectorAll('.overview-not-yet')].map((p) => p.innerText.replace(/\\s+/g, ' ')) }; })()`);
+    if (shown) await look('team overview');
+    await as('admin', ['help_users']);
+    const toAdmin = await page.eval(`!!document.querySelector('#team-overview')`);
+    await fakeOff();
+    const want3 = [copy.ai.paying, copy.ai.moneyIn, copy.ai.billsOut].map((t) => t + ' ' + copy.ai.notYet);
+    const ok = !!shown && JSON.stringify(shown.notYet) === JSON.stringify(want3) && shown.text.includes('3 this month') && shown.text.includes('this week: 4')
+      && !/@/.test(shown.text) && !toAdmin;
+    check('overview-owner-screen', ok, `owner sees it ${!!shown}; money lines ${JSON.stringify(shown?.notYet)}; an admin sees it ${toAdmin}`);
   }
   if (want('others-help-hidden')) {
     const O = signIn(OUTSIDER_EMAIL);

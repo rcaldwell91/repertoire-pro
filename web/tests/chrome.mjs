@@ -225,7 +225,10 @@ class Page {
           { name: 'Content-Type', value: 'application/json' },
         ];
         if (p.request.method === 'OPTIONS') {
-          void this.c.send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 200, responseHeaders: cors, body: '' });
+          /* allow whatever headers the app asks to send (the database's own calls send more than the AI's) */
+          const asked = Object.entries(p.request.headers).find(([k]) => k.toLowerCase() === 'access-control-request-headers')?.[1];
+          const pre = cors.map((h) => (h.name === 'Access-Control-Allow-Headers' && asked ? { name: h.name, value: asked } : h));
+          void this.c.send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 200, responseHeaders: pre, body: '' });
           return;
         }
         let body = null;

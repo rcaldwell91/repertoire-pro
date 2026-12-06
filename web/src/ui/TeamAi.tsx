@@ -21,6 +21,47 @@ interface Limits {
   readonly burst_per_minute: number;
 }
 
+interface Overview {
+  readonly signups: { readonly today: number; readonly week: number; readonly month: number };
+  readonly practised_week: number;
+  readonly ai_usd: { readonly week: number; readonly month: number };
+  readonly splits: { readonly today: number; readonly week: number; readonly month: number };
+  readonly splits_counted_from: string;
+}
+
+/** the owner's overview (Build 6, Part 5; decided 1 Dec): totals only, never names or anyone's data */
+export function OwnerOverview() {
+  const [o, setO] = useState<Overview | null>(null);
+  useEffect(() => {
+    let live = true;
+    void adminCall<Overview>('owner_overview', {}).then((r) => live && r.ok && setO(r.data));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!o) return null;
+  const three = (x: { today: number; week: number; month: number }) => [fill(copy.ai.today, { n: x.today }), fill(copy.ai.week, { n: x.week }), fill(copy.ai.month, { n: x.month })];
+  return (
+    <section id="team-overview">
+      <h2>{copy.ai.overview}</h2>
+      <p className="hint">{copy.ai.overviewLine}</p>
+      <div className="card">
+        <h3>{copy.ai.signups}</h3>
+        <ul className="del-list" id="overview-signups">{three(o.signups).map((t) => <li key={t}>{t}</li>)}</ul>
+        <p className="line" id="overview-practised">{fill(copy.ai.practised, { n: o.practised_week })}</p>
+        <p className="line" id="overview-ai-week">{fill(copy.ai.aiWeek, { usd: Number(o.ai_usd.week).toFixed(2) })}</p>
+        <p className="line">{fill(copy.ai.aiMonth, { usd: Number(o.ai_usd.month).toFixed(2) })}</p>
+        <h3>{copy.ai.splits}</h3>
+        <ul className="del-list" id="overview-splits">{three(o.splits).map((t) => <li key={t}>{t}</li>)}</ul>
+        <p className="hint">{fill(copy.ai.splitsFrom, { day: o.splits_counted_from })}</p>
+        {[copy.ai.paying, copy.ai.moneyIn, copy.ai.billsOut].map((t) => (
+          <p className="line overview-not-yet" key={t}><strong>{t}</strong><br />{copy.ai.notYet}</p>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function AiUsage() {
   const [days, setDays] = useState<Day[] | null>(null);
   const [lim, setLim] = useState<Limits | null>(null);

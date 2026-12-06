@@ -1,6 +1,6 @@
 import { FIRST_SECONDS, JOB_KEEP_MS, MAX_BYTES, MAX_SECONDS } from '../core/limits';
 import type { Problem, SplitPhase } from '../core/song';
-import { accessToken, onUser } from './auth';
+import { accessToken, onUser, supabase } from './auth';
 import { durationOf } from './media';
 import { collect, SplitError, status, upload } from './separator';
 import { getSong, listSongs, updateSong, type Song } from './songs';
@@ -63,6 +63,8 @@ export async function startSplit(id: string): Promise<void> {
     set(id, { phase: 'sending', fraction: 0 });
     const job = await upload(song.file, token, (f) => set(id, { phase: 'sending', fraction: f }));
     await updateSong(id, { job: { id: job, at: Date.now() }, state: 'splitting', problem: undefined });
+    /* counted for the owner's overview (Build 6): who and when, and the song's length; nothing else */
+    void supabase.from('split_log').insert({ seconds: secs ?? null }).then(() => undefined, () => undefined);
     await follow(id, job);
   } catch (e) {
     await fail(id, e instanceof SplitError ? e.problem : 'failed');
