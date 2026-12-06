@@ -13,15 +13,16 @@ import { LESSONS } from './lessons';
 
 const WEB = join(__dirname, '../..');
 const FN = join(WEB, 'supabase/functions/ai');
-const LIM: Limits = { enabled: true, daily_calls: 40, daily_plans: 3, burst_per_minute: 6 };
+/* the owner's defaults: 50 calls a day (Robert, 4 Dec; Build 6), 3 plans, 6 a minute */
+const LIM: Limits = { enabled: true, daily_calls: 50, daily_plans: 3, burst_per_minute: 6 };
 
 describe('who may call, and how often', () => {
   it('the owner can switch it off', () => {
     expect(refusal({ ...LIM, enabled: false }, { today: 1, plansToday: 0, lastMinute: 1 }, 'help', false)).toBe('off');
   });
-  it('the day cap: the 40th call goes ahead, the 41st is refused', () => {
-    expect(refusal(LIM, { today: 40, plansToday: 0, lastMinute: 1 }, 'help', false)).toBeNull();
-    expect(refusal(LIM, { today: 41, plansToday: 0, lastMinute: 1 }, 'help', false)).toBe('daily');
+  it('the day cap: the 50th call goes ahead, the 51st is refused', () => {
+    expect(refusal(LIM, { today: 50, plansToday: 0, lastMinute: 1 }, 'help', false)).toBeNull();
+    expect(refusal(LIM, { today: 51, plansToday: 0, lastMinute: 1 }, 'help', false)).toBe('daily');
   });
   it('the burst cap: the 6th in a minute goes ahead, the 7th is refused', () => {
     expect(refusal(LIM, { today: 6, plansToday: 0, lastMinute: 6 }, 'assistant', false)).toBeNull();

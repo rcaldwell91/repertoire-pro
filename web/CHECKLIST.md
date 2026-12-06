@@ -494,7 +494,7 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 ## 11. The app's AI (Robert, Big build 5, 5 Dec; the old app had none)
 
 - ✓ Only signed-in accounts reach the AI; the key is only a server secret; it says so when not set up — test: `ai:server-signed-out`, `ai:server-not-ready`, `unit:core/ai.test.ts:the key comes only from the server secret ANTHROPIC_API_KEY`
-- ✓ Daily cap, plan cap and burst limit, an owner's switch — test: `unit:core/ai.test.ts:the day cap: the 40th call goes ahead, the 41st is refused`, `unit:core/ai.test.ts:the burst cap: the 6th in a minute goes ahead, the 7th is refused`
+- ✓ Daily cap, plan cap and burst limit, an owner's switch — test: `unit:core/ai.test.ts:the day cap: the 50th call goes ahead, the 51st is refused`, `unit:core/ai.test.ts:the burst cap: the 6th in a minute goes ahead, the 7th is refused`
 - ✓ The usage log keeps no words — test: `unit:core/ai.test.ts:the usage log keeps no content: who, which feature, the model, the token counts, whether it worked`
 - ✓ The owner's AI use and the help requests are closed to a singer — test: `ai:owner-only`, `ai:others-help-hidden`
 - ✓ Help: every answer marked as the AI's; pain gets rest, the voice-care lessons and a doctor; a person when asked or when it can't answer — test: `ai:help-answer`, `ai:help-care`, `ai:help-person`, `ai:help-not-ready-person`
