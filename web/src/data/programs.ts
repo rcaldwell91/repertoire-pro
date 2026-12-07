@@ -3,7 +3,7 @@ import { programById, type Checkin, type DayPlan, type PlannedPart } from '../co
 import { LINE_ID } from '../core/results';
 import { dayOf } from '../core/streak';
 import { lessonResultId } from '../core/lessons';
-import { supabase, user } from './auth';
+import { onUser, supabase, user } from './auth';
 import { keptRange } from './range';
 import { keptResults, saveResult } from './results';
 
@@ -24,12 +24,16 @@ export interface Run {
   /** the top note when it started (for "a higher top note") */
   readonly baseline: { readonly top?: number | null; readonly easyWeeks?: readonly number[]; readonly extras?: Readonly<Record<string, readonly string[]>> };
   readonly ended_at?: string | null;
+  /** a change made on this phone that hasn't reached the account yet (Big build 7, Part 4) */
+  readonly unsent?: boolean;
 }
 
 const who = () => user()?.id ?? 'signed-out';
 const RUN_KEY = () => 'rp.program.' + who();
 const CHECK_KEY = () => 'rp.checkins.' + who();
 const TICK_KEY = () => 'rp.ticks.' + who();
+/** a run ended on this phone whose end hasn't reached the account yet */
+const ENDED_KEY = () => 'rp.program.ended.' + who();
 
 function readLocal<T>(key: string, fallback: T): T {
   try {
@@ -63,10 +67,14 @@ export function keptRun(): Run | null {
   return r && !r.ended_at && programById(r.program) ? r : null;
 }
 
-/** the program under way: from the account when signed in (kept on the phone too) */
+/** the program under way: from the account when signed in (kept on the phone too).
+    A change this phone hasn't sent yet is sent first, never overwritten by the account's older copy. */
 export async function pullRun(): Promise<Run | null> {
   const me = user()?.id;
   if (!me) return keptRun();
+  await sendRun();
+  const mine = readLocal<Run | null>(RUN_KEY(), null);
+  if (mine?.unsent) return keptRun();
   const { data, error } = await supabase.from('program_runs').select('id,program,started_on,adjust,moves,baseline,ended_at')
     .eq('student_id', me).is('ended_at', null).order('created_at', { ascending: false }).limit(1);
   if (error) return keptRun();
@@ -96,15 +104,63 @@ export async function startRun(program: string, adjust: Run['adjust']): Promise<
   return { run: saved, where };
 }
 
-/** change the run under way: a level moved, the start measure, or its end */
+/** change the run under way: a level moved, the start measure, or its end.
+    Kept on this phone at once, marked unsent; sent to the account when signed
+    in, and only marked sent once the account has it. With no signal it stays
+    unsent and goes up when the phone is back online, or at the next sign-in
+    (Big build 7, Part 4; as the weekly ratings do). */
 export async function changeRun(patch: Partial<Pick<Run, 'moves' | 'baseline' | 'adjust' | 'ended_at'>>): Promise<Run | null> {
   const r = keptRun();
   if (!r) return null;
-  const next = { ...r, ...patch };
-  if (r.id && user()) await supabase.from('program_runs').update(patch).eq('id', r.id);
-  writeLocal(RUN_KEY(), next.ended_at ? null : next);
+  const next: Run = { ...r, ...patch, unsent: !!(r.id && user()) };
+  if (next.ended_at) {
+    writeLocal(RUN_KEY(), null);
+    if (next.unsent) writeLocal(ENDED_KEY(), { id: r.id, ended_at: next.ended_at });
+  } else writeLocal(RUN_KEY(), next);
   told();
-  return next.ended_at ? null : next;
+  if (next.unsent) await sendRun();
+  return next.ended_at ? null : keptRun();
+}
+
+/** whether the plan under way has a change the account doesn't have yet */
+export function runUnsent(): boolean {
+  return !!readLocal<Run | null>(RUN_KEY(), null)?.unsent || !!readLocal<unknown>(ENDED_KEY(), null);
+}
+
+/** send this phone's unsent change to the plan (and an unsent end) to the account; true when nothing is left unsent */
+export async function sendRun(): Promise<boolean> {
+  if (!user()) return !runUnsent();
+  try {
+    const ended = readLocal<{ id?: string; ended_at: string } | null>(ENDED_KEY(), null);
+    if (ended?.id) {
+      const { error } = await supabase.from('program_runs').update({ ended_at: ended.ended_at }).eq('id', ended.id);
+      if (!error) writeLocal(ENDED_KEY(), null);
+    }
+    const r = readLocal<Run | null>(RUN_KEY(), null);
+    if (r?.unsent && r.id) {
+      const { data, error } = await supabase.from('program_runs').update({ moves: r.moves, baseline: r.baseline, adjust: r.adjust })
+        .eq('id', r.id).select('id');
+      /* sent only when the account says the row was changed */
+      if (!error && data && data.length === 1) {
+        const now = readLocal<Run | null>(RUN_KEY(), null);
+        if (now && now.id === r.id && JSON.stringify({ ...now, unsent: true }) === JSON.stringify({ ...r, unsent: true })) writeLocal(RUN_KEY(), { ...now, unsent: false });
+      }
+    }
+  } catch {
+    /* no signal: stays unsent */
+  }
+  told();
+  return !runUnsent();
+}
+
+let runSyncing = false;
+/** on each sign-in, and when the phone comes back online */
+export function startRunSync(): void {
+  if (runSyncing) return;
+  runSyncing = true;
+  onUser(() => void sendRun());
+  window.addEventListener('online', () => void sendRun());
+  void sendRun();
 }
 
 export const endRun = () => changeRun({ ended_at: new Date().toISOString() });

@@ -797,6 +797,8 @@ export const copy = {
       added: "Added to this week's plan.",
       addedNext: "Added to next week's plan.",
       noPlan: 'Start a program to add it.',
+      // draft words (7 Dec, Big build 7, Part 4: Robert's words)
+      notSent: "Not sent yet. Sent once you're online.",
     },
     daily: 'Daily warm-up',
     missing: 'That exercise is not here.',

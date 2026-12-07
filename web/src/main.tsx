@@ -11,6 +11,7 @@ import { startAuth } from './data/auth';
 import { resumeSplits, watchSignIns } from './data/split';
 import { startTakeSync } from './data/takes';
 import { startRatingSync } from './data/weeks';
+import { startRunSync } from './data/programs';
 /* plans the AI made, known before any screen asks for the program under way (Big build 5) */
 import { startMadeSync } from './data/aiplans';
 import { startStore } from './data/db';
@@ -41,5 +42,6 @@ void startAuth().finally(() => {
   void resumeSplits();
   startTakeSync();
   startRatingSync();
+  startRunSync();
   startMadeSync();
 });

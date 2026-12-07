@@ -3,7 +3,7 @@ import type { SyntheticEvent } from 'react';
 import { copy, fill } from '../core/copy';
 import { FIX_EX, type Fix } from '../core/fixline';
 import { dayIndex, programById, weekOfDay } from '../core/programs';
-import { changeRun, keptRun, onProgram } from '../data/programs';
+import { changeRun, keptRun, onProgram, runUnsent } from '../data/programs';
 import { exRoute, navigate } from '../shell/router';
 
 /* After a scored take (Big build 6, Part 6): the one line on what to fix
@@ -14,7 +14,12 @@ export function FixLine(props: { fix: Fix; from: string; again: (ev: SyntheticEv
   const ex = FIX_EX[props.fix];
   const name = copy.ex[ex].name;
   const [run, setRun] = useState(keptRun);
-  useEffect(() => onProgram(() => setRun(keptRun())), []);
+  /* the plan change not yet on the account (Big build 7, Part 4): said until it is */
+  const [unsent, setUnsent] = useState(runUnsent);
+  useEffect(() => onProgram(() => {
+    setRun(keptRun());
+    setUnsent(runUnsent());
+  }), []);
   const [open, setOpen] = useState(false);
   const [said, setSaid] = useState<string | null>(null);
   const p = run ? programById(run.program) : undefined;
@@ -51,6 +56,7 @@ export function FixLine(props: { fix: Fix; from: string; again: (ev: SyntheticEv
         </>
       )}
       {said && <p className="hint" id="fix-added" role="status">{said}</p>}
+      {said && unsent && <p className="hint" id="fix-unsent">{copy.train.fix.notSent}</p>}
     </div>
   );
 }

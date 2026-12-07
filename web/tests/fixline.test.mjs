@@ -34,6 +34,9 @@ import { strayWords } from './checks.mjs';
 import { pcm, singNotes, steadyNote } from './voice.mjs';
 import { LEAK } from './lab-speaker.mjs';
 import { copy, fill } from '../src/core/copy.ts';
+import { execFileSync } from 'node:child_process';
+import { SUPABASE_KEY, SUPABASE_URL } from '../src/data/config.ts';
+import { EMAIL, password } from './test-account.mjs';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
@@ -193,6 +196,61 @@ try {
     const r = await sing('mum', 2, withMusic(true), { range: WIDE });
     await look('noisy');
     check('noisy-voice-music', r.unscored === copy.train.noisy && !r.score && r.fix == null, `${r.score} ${r.unscored}; fix line ${r.fix}`);
+  }
+  /* Big build 7, Part 4: the plan change reaches the account. Signed in as the test singer, with a
+     program on the account (RP_ONLINE=1): the database cut off, "Add to my plan": Added (it is on the
+     phone) and "Not sent yet"; the account doesn't have it. Back online: sent, the line goes, the
+     account has it. The test program is ended afterwards, through the app's own way of ending one. */
+  if (want('fix-add-offline') && process.env.RP_ONLINE === '1') {
+    const rest = (method, path, token, body) => {
+      const out = execFileSync('curl', ['-sS', '-w', '\n%{http_code}', '-X', method, SUPABASE_URL + path, '-H', 'apikey: ' + SUPABASE_KEY,
+        ...(token ? ['-H', 'authorization: Bearer ' + token] : []), '-H', 'content-type: application/json', '-H', 'Prefer: return=representation',
+        ...(body ? ['--data', JSON.stringify(body)] : [])], { encoding: 'utf8' });
+      const i = out.lastIndexOf('\n');
+      let json = null;
+      try { json = JSON.parse(out.slice(0, i)); } catch { /* not json */ }
+      return { status: Number(out.slice(i + 1)), json };
+    };
+    const S = rest('POST', '/auth/v1/token?grant_type=password', null, { email: EMAIL, password: password(EMAIL) }).json;
+    const me = S.user.id, tok = S.access_token;
+    const open = rest('GET', `/rest/v1/program_runs?select=id&student_id=eq.${me}&ended_at=is.null`, tok).json ?? [];
+    for (const r of open) rest('PATCH', `/rest/v1/program_runs?id=eq.${r.id}`, tok, { ended_at: new Date().toISOString() });
+    const made = rest('POST', '/rest/v1/program_runs', tok, { student_id: me, program: 'foundations', started_on: yesterday(), adjust: 'auto', moves: {}, baseline: {} }).json?.[0];
+    const onAccount = () => rest('GET', `/rest/v1/program_runs?select=baseline&id=eq.${made.id}`, tok).json?.[0]?.baseline ?? null;
+    try {
+      await page.goto(URL_APP + '?load=' + ++loads + '#/profile/account');
+      await page.waitFor(`!!document.querySelector('#email') || !!document.querySelector('#sign-out')`, 15000);
+      if (!(await page.eval(`!!document.querySelector('#sign-out')`))) {
+        await page.tap('#email');
+        await page.type(EMAIL);
+        await page.tap('#password');
+        await page.type(password(EMAIL));
+        await page.tap('#sign-in');
+        await page.waitFor(`!!document.querySelector('#sign-out')`, 15000);
+      }
+      /* the program from the account, onto the phone */
+      await page.goto(URL_APP + '?load=' + ++loads + '#/train/programs');
+      const pulled = await page.waitFor(`JSON.parse(localStorage.getItem('rp.program.${me}') || 'null')?.id === ${JSON.stringify(made.id)}`, 15000);
+      const r = await sing('mum', 2, voice({ shift: -0.7 }));
+      await page.cutOff('*supabase.co/rest/*');
+      if (r.add) await page.tap('#fix-add');
+      if (await page.eval(`!!document.querySelector('#fix-this-week')`)) await page.tap('#fix-this-week');
+      const added = await page.waitFor(`document.querySelector('#fix-added')?.textContent === ${JSON.stringify(copy.train.fix.added)}`, 8000);
+      const notSent = await page.waitFor(`document.querySelector('#fix-unsent')?.textContent === ${JSON.stringify(copy.train.fix.notSent)}`, 8000);
+      const before = onAccount();
+      await look('fix-unsent');
+      /* back online */
+      await page.cutOff(null);
+      await page.eval(`window.dispatchEvent(new Event('online'))`);
+      const gone = await page.waitFor(`!document.querySelector('#fix-unsent') && !!document.querySelector('#fix-added')`, 15000);
+      const after = onAccount();
+      check('fix-add-offline', pulled && added && notSent && !before?.extras && gone && JSON.stringify(after?.extras) === '{"1":["match"]}',
+        `the account's program on the phone ${pulled}; offline: "Added" ${added}, "Not sent yet" ${notSent}, the account had ${JSON.stringify(before?.extras ?? null)}; ` +
+        `back online: the line went ${gone}, the account has ${JSON.stringify(after?.extras ?? null)}`);
+    } finally {
+      await page.cutOff(null);
+      if (made?.id) rest('PATCH', `/rest/v1/program_runs?id=eq.${made.id}`, tok, { ended_at: new Date().toISOString() });
+    }
   }
   if (want('fix-words')) check('fix-words', !words.length, words.slice(0, 4).join(' | '));
   if (want('no-page-errors')) check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));

@@ -37,6 +37,11 @@ const MUTATIONS = [
     from: "  for (const id of ctx.extras?.[String(weekOfDay(d))] ?? []) {", to: "  for (const id of ctx.extras?.[String(weekOfDay(d) + 1)] ?? []) {", checks: ['fix-add-week'] },
   { test: 'fixline', what: 'Added is said before it is kept', file: 'src/ui/FixLine.tsx',
     from: '    await changeRun({ baseline: { ...run.baseline, extras } });', to: '', checks: ['fix-add-week'] },
+  /* Big build 7, Part 4: a plan change reaches the account (signed in, the network cut and restored) */
+  { test: 'fixline', online: true, what: 'a plan change called sent without the account', file: 'src/data/programs.ts',
+    from: "const next: Run = { ...r, ...patch, unsent: !!(r.id && user()) };", to: "const next: Run = { ...r, ...patch, unsent: false };", checks: ['fix-add-offline'] },
+  { test: 'fixline', online: true, what: 'an unsent plan change not sent when back online', file: 'src/data/programs.ts',
+    from: "  window.addEventListener('online', () => void sendRun());\n  void sendRun();\n}", to: "  void sendRun();\n}", checks: ['fix-add-offline'] },
   /* Big build 7, Part 3: no headphones, the speaker's leak (tests/fixline.test.mjs, a real voice) */
   { test: 'fixline', what: 'the noisy check refuses a clean take over a speaker', file: 'src/core/noisy.ts',
     from: 'export const QUIET_SHARE = 0.5;', to: 'export const QUIET_SHARE = 0.3;', checks: ['noisy-speaker-leak'] },
