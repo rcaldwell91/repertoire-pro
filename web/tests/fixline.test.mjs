@@ -32,6 +32,7 @@ import { launch, sleep } from './chrome.mjs';
 import { ANDROID, MIRROR, PROBE, serve } from './harness.mjs';
 import { strayWords } from './checks.mjs';
 import { pcm, singNotes, steadyNote } from './voice.mjs';
+import { LEAK } from './lab-speaker.mjs';
 import { copy, fill } from '../src/core/copy.ts';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
@@ -70,6 +71,8 @@ await env.browser.send('Browser.setPermission', { permission: { name: 'microphon
 const { page } = env;
 await page.addInitScript(ANDROID);
 await page.addInitScript(MIRROR);
+/* a phone's speaker leaking into its own mic (Build 7, Part 3): off unless a check sets a gain */
+await page.addInitScript(LEAK);
 await page.addInitScript(PROBE);
 let loads = 0;
 const words = [];
@@ -79,7 +82,7 @@ const look = async (name) => {
 };
 
 /* one exercise sung with a voice made from its notes; what the result shows */
-async function sing(id, level, voiceOf, { setup = '', range = RANGE } = {}) {
+async function sing(id, level, voiceOf, { setup = '', range = RANGE, leak = 0, room = 1 } = {}) {
   await page.goto(URL_APP + '?load=' + ++loads + '#/train');
   await page.waitFor(`!!document.querySelector('main h1')`, 8000);
   await page.eval(`localStorage.setItem('rp.range', ${JSON.stringify(JSON.stringify({ ...range, at: '2026-11-13T00:00:00Z', by: 'test' }))});
@@ -88,7 +91,9 @@ async function sing(id, level, voiceOf, { setup = '', range = RANGE } = {}) {
   await page.waitFor(`!!document.querySelector('#ex-start')`, 8000);
   const notes = (await page.eval(`JSON.parse(document.querySelector('#ex-start').dataset.round)`)).map(([m, t, d]) => ({ m, t, d }));
   await page.eval(`window.__mirror.on = true; window.__mirror.atOnce = false; window.__mirror.load(${JSON.stringify(b64(voiceOf(notes)))})`);
+  await page.eval(`window.__leak.gain = ${leak}; window.__leak.rt = ${room}`);
   await page.tap('#ex-start');
+  if (leak > 0) await page.waitFor(`window.__leak.attach()`, 8000);
   const end = Math.max(...notes.map((n) => n.t + n.d));
   await page.waitFor(`!!document.querySelector('#ex-result')`, end * 1000 + 20000);
   await sleep(500);
@@ -172,6 +177,13 @@ try {
   if (want('noisy-voice-alone')) {
     const r = await sing('mum', 2, voice({}), { range: WIDE });
     check('noisy-voice-alone', /\d+ of \d+/.test(r.score) && r.unscored == null, `${r.score}${r.unscored ?? ''}`);
+  }
+  /* Build 7, Part 3: no headphones. The app's own piano leaking from the speaker into the mic (a third of a
+     second late, with a room's echo dying away over 1 s), at about 13 dB under the voice: the worst case
+     measured (tests/lab-speaker.mjs), 2 notes in the 6 quiet readings. A clean take is still scored. */
+  if (want('noisy-speaker-leak')) {
+    const r = await sing('mum', 2, voice({}), { range: WIDE, leak: 0.15, room: 1 });
+    check('noisy-speaker-leak', /\d+ of \d+/.test(r.score) && r.unscored == null, `${r.score}${r.unscored ?? ''}`);
   }
   if (want('noisy-music-only')) {
     const r = await sing('mum', 2, withMusic(false), { range: WIDE });

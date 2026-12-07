@@ -37,6 +37,9 @@ const MUTATIONS = [
     from: "  for (const id of ctx.extras?.[String(weekOfDay(d))] ?? []) {", to: "  for (const id of ctx.extras?.[String(weekOfDay(d) + 1)] ?? []) {", checks: ['fix-add-week'] },
   { test: 'fixline', what: 'Added is said before it is kept', file: 'src/ui/FixLine.tsx',
     from: '    await changeRun({ baseline: { ...run.baseline, extras } });', to: '', checks: ['fix-add-week'] },
+  /* Big build 7, Part 3: no headphones, the speaker's leak (tests/fixline.test.mjs, a real voice) */
+  { test: 'fixline', what: 'the noisy check refuses a clean take over a speaker', file: 'src/core/noisy.ts',
+    from: 'export const QUIET_SHARE = 0.5;', to: 'export const QUIET_SHARE = 0.3;', checks: ['noisy-speaker-leak'] },
   /* Big build 7, Part 1: the daily song-split limit */
   { test: 'song', online: true, what: 'a song at the daily limit is never offered a split again', file: 'src/core/song.ts',
     from: "'failed', 'expired', 'today']);", to: "'failed', 'expired']);", checks: ['split-limit'] },
