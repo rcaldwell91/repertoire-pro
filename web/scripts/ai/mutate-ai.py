@@ -2,6 +2,8 @@
 import subprocess, sys
 W='/home/user/repertoire-pro/web/'
 M=[
+ ('the birthday sent with a plan (Build 6)','supabase/functions/ai/logic.ts','    where: clip(s.where),\n  };','    where: clip(s.where),\n    birthday: s.birthday,\n  } as never;','src/core/ai.test.ts'),
+ ('the assistant passes on whatever the phone sends (Build 6)','supabase/functions/ai/logic.ts',"return { kind: 'assistant', message, screen:","return { ...b, kind: 'assistant', message, screen:",'src/core/ai.test.ts'),
  ('day cap off by one','supabase/functions/ai/logic.ts','if (c.today > l.daily_calls) return','if (c.today > l.daily_calls + 1) return','src/core/ai.test.ts'),
  ('burst never refused','supabase/functions/ai/logic.ts',"if (c.lastMinute > l.burst_per_minute) return 'burst';",'','src/core/ai.test.ts'),
  ('a retry counted as a new plan','supabase/functions/ai/logic.ts',"&& !retry && c.plansToday","&& c.plansToday",'src/core/ai.test.ts'),
