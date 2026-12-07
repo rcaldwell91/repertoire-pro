@@ -46,8 +46,10 @@ const PROBLEM_TEXT: Record<Problem, string> = {
 };
 
 /** Problems the person can do something about by trying again. A file that
-    is too big, too long or not a song needs a different file. */
-const RETRY: ReadonlySet<Problem> = new Set(['offline', 'busy', 'one-at-a-time', 'failed', 'expired']);
+    is too big, too long or not a song needs a different file. The day's
+    split limit (Big build 7) too: the song is kept, and tomorrow Try again
+    splits it (without it, a song refused once was never offered again). */
+const RETRY: ReadonlySet<Problem> = new Set(['offline', 'busy', 'one-at-a-time', 'failed', 'expired', 'today']);
 
 /** The one line under the title: what is happening, and what to do. */
 export function songLine(has: SongHas, split: SplitPhase | null): Line {

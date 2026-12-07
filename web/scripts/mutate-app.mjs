@@ -37,6 +37,11 @@ const MUTATIONS = [
     from: "  for (const id of ctx.extras?.[String(weekOfDay(d))] ?? []) {", to: "  for (const id of ctx.extras?.[String(weekOfDay(d) + 1)] ?? []) {", checks: ['fix-add-week'] },
   { test: 'fixline', what: 'Added is said before it is kept', file: 'src/ui/FixLine.tsx',
     from: '    await changeRun({ baseline: { ...run.baseline, extras } });', to: '', checks: ['fix-add-week'] },
+  /* Big build 7, Part 1: the daily song-split limit */
+  { test: 'song', online: true, what: 'a song at the daily limit is never offered a split again', file: 'src/core/song.ts',
+    from: "'failed', 'expired', 'today']);", to: "'failed', 'expired']);", checks: ['split-limit'] },
+  { test: 'ai', online: true, what: 'the split limit shown to an admin', file: 'src/screens/Team.tsx',
+    from: "{me?.role === 'owner' && <SplitLimit />}", to: '{me && <SplitLimit />}', checks: ['overview-owner-screen'] },
   /* Big build 6, Part 9: too noisy to judge (tests/fixline.test.mjs, real music) */
   { test: 'fixline', what: 'a take with music all through is scored', file: 'src/screens/ExerciseScreen.tsx',
     from: '    if (tooNoisy(quiet.current)) return { kind: \'none\' };', to: '', checks: ['noisy-music-only', 'noisy-voice-music'] },

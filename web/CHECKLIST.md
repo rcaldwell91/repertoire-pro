@@ -518,6 +518,11 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ The AI is never sent a birthday, an age, a name or an email — test: `unit:core/ai.test.ts:a plan gets the seven named fields only: never the birthday, an age, a name or an email`, `unit:core/ai.test.ts:Help and the assistant take only their own fields: anything else sent is dropped`
 - ✓ A take with other sound (music, TV, another voice) heard in the quiet before each round is not scored, and it says so; the voice alone is scored as before — test: `fixline:noisy-music-only`, `fixline:noisy-voice-music`, `fixline:noisy-voice-alone`, `unit:core/noisy.test.ts:notes heard all through the quiet: not scored`
 
+## 13. Big build 7 (Robert, 7 Dec)
+
+- ✓ Song splits: 5 per person per day, the owner's number on Team; the separator reads it and refuses the 6th itself — test: `unit:core/song.test.ts:says the splits are used and come back tomorrow, and offers Try again, so the song is split another day`, `song:split-limit`, `ai:overview-owner-screen`, `ai:owner-only`
+- ✗ The new separator code live on the GPU service: its deploy tool can't connect from this session (the network allows no gRPC); waits on Robert's decision on how to deploy it (Your taps)
+
 ## Decided by Robert, 13 Oct
 
 1. A mic another app holds: no automatic retry. The Start tap lets go and asks once more, and if it is still held the app says "Another app is using the microphone. Tap Start to try again."

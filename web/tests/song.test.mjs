@@ -32,7 +32,7 @@ if (songs.length < 2 || !MIC || !existsSync(MIC)) {
 }
 const [[SONG, SONG_PATH], [SONG2, SONG2_PATH]] = songs;
 
-const ALL = ['signed-out-prompt', 'sign-in', 'too-big', 'too-long', 'add-fails', 'server-off', 'split-progress', 'first30-early', 'line-first30', 'sliders', 'count-in-sound',
+const ALL = ['signed-out-prompt', 'sign-in', 'too-big', 'too-long', 'add-fails', 'server-off', 'split-limit', 'split-progress', 'first30-early', 'line-first30', 'sliders', 'count-in-sound',
   'controls', 'song-contrast', 'song-leave', 'song-hidden', 'sum-matches', 'reopen', 'signed-out-again', 'no-page-errors'];
 const results = [];
 function check(name, ok, detail) {
@@ -163,6 +163,21 @@ try {
     const retry = await page.eval(`!!document.querySelector('#line-try-again')`);
     await page.cutOff(null);
     check('server-off', said && retry, `said "${copy.song.offline}" ${said}; offers Try again ${retry}`);
+  }
+
+  /* Big build 7, Part 1: the separator says today's splits are used (its "daily limit", 429; the
+     server's own refusal is proven in services/separator/tests/test_api.py): the plain line, Try again,
+     and the song kept in the list */
+  if (want('split-limit')) {
+    const name = SONG2 + ' at the limit';
+    await page.fake('*' + SEP + '/jobs*', () => ({ status: 429, body: { error: 'daily limit' } }));
+    await addSong(SONG2_PATH, name);
+    const said = await page.waitFor(`${LINE} === ${JSON.stringify(copy.song.today)}`, 20000);
+    const retry = await page.eval(`!!document.querySelector('#line-try-again')`);
+    await page.fake(null);
+    await fresh('#/sing/learn');
+    const kept = await page.waitFor(`[...document.querySelectorAll('.song-row')].some((b) => b.innerText.includes(${JSON.stringify(name)}))`, 8000);
+    check('split-limit', said && retry && kept, `said "${copy.song.today}" ${said}; offers Try again ${retry}; the song kept in the list ${kept}`);
   }
 
   if (want('split-progress', 'first30-early', 'line-first30', 'sliders', 'controls', 'count-in-sound', 'song-leave', 'song-hidden', 'sum-matches', 'reopen', 'song-contrast')) {

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Callable
+from typing import Callable, Optional
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -35,7 +35,10 @@ def no(status: int, why: str) -> JSONResponse:
 
 
 def make_api(store: J.Store, files: J.Files, verifier: Verifier, spawn: Callable[[str], None],
-             seconds_of: Callable[[bytes], float], now: Callable[[], float] = time.time) -> FastAPI:
+             seconds_of: Callable[[bytes], float], now: Callable[[], float] = time.time,
+             daily: Optional[Callable[[str], int]] = None) -> FastAPI:
+    """daily: the songs a person may split today, asked with their own sign-in
+    (split_limit.SplitLimit, the owner's number from Team); None: jobs.DAILY_JOBS."""
     api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     api.add_middleware(CORSMiddleware, allow_origins=APP_ORIGINS, allow_origin_regex=TEST_ORIGINS, allow_methods=['GET', 'POST', 'DELETE'],
                        allow_headers=['Authorization', 'Content-Type'], max_age=600)
@@ -76,12 +79,15 @@ def make_api(store: J.Store, files: J.Files, verifier: Verifier, spawn: Callable
             return no(413, 'too long')
         if secs < 1:
             return no(415, 'too short')
-        return await run_in_threadpool(start, user, data, secs)
+        limit = None
+        if daily is not None:
+            limit = await run_in_threadpool(daily, bearer(request.headers.get('authorization')))
+        return await run_in_threadpool(start, user, data, secs, limit)
 
-    def start(user: str, data: bytes, secs: float):
+    def start(user: str, data: bytes, secs: float, limit: Optional[int] = None):
         job = J.new_id()
         t = now()
-        why = J.claim(store, user, job, t)
+        why = J.claim(store, user, job, t, limit)
         if why == 'yours':
             return no(429, 'one at a time')
         if why == 'today':

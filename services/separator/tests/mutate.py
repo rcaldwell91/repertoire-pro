@@ -13,6 +13,10 @@ import tempfile
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 MUTATIONS = [
+    # Big build 7, Part 1: the owner's daily song-split limit
+    ('the owner\'s daily limit is not used', 'api.py', "        why = J.claim(store, user, job, t, limit)", "        why = J.claim(store, user, job, t, 0)", 'test_api.py'),
+    ('the limit is asked for again on every split', 'split_limit.py', "if self._value is not None and self._now() - self._at < self._fresh_s:", "if False:", 'test_api.py'),
+    ('the default is no limit', 'jobs.py', "os.environ.get('RP_DAILY_JOBS', '5')", "os.environ.get('RP_DAILY_JOBS', '0')", 'test_api.py'),
     ('expired tokens are let in', 'auth.py', "leeway=0,", "leeway=10**9,", 'test_auth.py test_api.py'),
     ('the signature is not checked', 'auth.py', "options={'require'", "options={'verify_signature': False, 'require'", 'test_auth.py'),
     ('anonymous sign-ins are let in', 'auth.py', "if claims.get('is_anonymous') is True:", "if False:", 'test_auth.py'),

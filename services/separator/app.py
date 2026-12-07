@@ -35,7 +35,7 @@ app = modal.App(APP_NAME, tags={'run': os.environ.get('RP_RUN', 'service')})
 store_dict = modal.Dict.from_name('repertoire-separator-jobs', create_if_missing=True)
 files_vol = modal.Volume.from_name('repertoire-separator-files', create_if_missing=True, version=2)
 
-OUR_CODE = ('sep_core', 'jobs', 'worker', 'storage', 'auth', 'api')
+OUR_CODE = ('sep_core', 'jobs', 'worker', 'storage', 'auth', 'api', 'split_limit')
 
 
 def fetch_weights():
@@ -143,7 +143,8 @@ def web():
     def spawn(job: str) -> None:
         Separator().separate.spawn(job)                  # only the job id goes to the GPU, never audio
 
-    return api.make_api(DictStore(store_dict), VolumeFiles(files_vol), Verifier(), spawn, sep_core.seconds_of)
+    from split_limit import SplitLimit
+    return api.make_api(DictStore(store_dict), VolumeFiles(files_vol), Verifier(), spawn, sep_core.seconds_of, daily=SplitLimit())
 
 
 @app.function(image=web_image, schedule=modal.Period(minutes=10), timeout=120)

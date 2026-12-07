@@ -24,6 +24,15 @@ stay out of this repo.
 - `sep_core.demix` gives exactly ZFTurbo's own `demix()` (largest difference
   0.0, on the GPU with the real weights: `tests/test_demix.py`).
 
+## The daily limit (7 Dec 2026, Big build 7)
+
+5 song splits per person per day (Robert). The number is the owner's, on the
+app's Team screen (the database's split_settings, read with split_limit());
+`split_limit.py` reads it with the singer's own sign-in, keeps it a minute,
+and falls back to the last number read, or 5. `jobs.claim` counts and
+refuses the 6th itself ("daily limit", 429). Needs `modal deploy app.py` to
+go live: the code in the repo is ahead of the live service until then.
+
 ## Status (4 Oct 2026)
 
 Live on Modal at `https://rcaldwell91--repertoire-separator.modal.run`

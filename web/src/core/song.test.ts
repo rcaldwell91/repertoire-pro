@@ -108,3 +108,11 @@ describe('a song\'s level', () => {
     expect(songLevel(1e-6)).toBe(MAX_LIFT);
   });
 });
+
+describe('the daily song-split limit (Big build 7, Part 1)', () => {
+  it('says the splits are used and come back tomorrow, and offers Try again, so the song is split another day', () => {
+    const has = { full: false, first30: false, state: 'problem', problem: 'today' } as unknown as Parameters<typeof songLine>[0];
+    expect(songLine(has, null)).toEqual({ text: copy.song.today, action: 'try-again' });
+    expect(songLine(has, { phase: 'problem', problem: 'today' } as Parameters<typeof songLine>[1])).toEqual({ text: copy.song.today, action: 'try-again' });
+  });
+});

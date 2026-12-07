@@ -62,6 +62,39 @@ export function OwnerOverview() {
   );
 }
 
+/* Song splits per person per day (Robert, Big build 7, 7 Dec): 5, the
+   owner's to change. The separator reads this number and counts each
+   person's splits itself, so the limit holds on the server. Owner only. */
+export function SplitLimit() {
+  const [n, setN] = useState<number | null>(null);
+  const [said, setSaid] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    void adminCall<number>('split_limit', {}).then((r) => live && r.ok && setN(r.data));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (n == null) return null;
+  const save = async () => {
+    const r = await adminCall('set_split_limit', { p_daily: n });
+    setSaid(r.ok ? copy.team.saved : r.why || copy.team.offline);
+  };
+  return (
+    <section className="card" id="split-limit">
+      <h3>{copy.ai.splits}</h3>
+      <label className="field">
+        <span>{copy.ai.splitPerDay}</span>
+        <input className="input" id="split-daily" type="number" inputMode="numeric" min={0} max={100} value={n}
+          onChange={(e) => setN(Math.min(100, Math.max(0, Math.round(Number(e.target.value) || 0))))} />
+      </label>
+      <p className="hint">{copy.ai.splitLine}</p>
+      <button type="button" className="btn btn-quiet" id="split-save" onClick={() => void save()}>{copy.ai.saveLimits}</button>
+      {said && <p className="line" role="status" id="split-said">{said}</p>}
+    </section>
+  );
+}
+
 export function AiUsage() {
   const [days, setDays] = useState<Day[] | null>(null);
   const [lim, setLim] = useState<Limits | null>(null);

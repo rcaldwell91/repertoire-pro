@@ -456,8 +456,11 @@ try {
     /* the owner's overview (Build 6) and the split counts behind it: closed to a singer */
     const overview = rest('POST', '/rest/v1/rpc/owner_overview', TOKEN, {});
     const splitsRead = rest('GET', '/rest/v1/split_log?select=id&limit=1', TOKEN);
-    check('owner-only', usage.status >= 400 && limits.status >= 400 && open.status >= 400 && calls.status >= 400 && settings.status >= 400 && looked.status >= 400 && answer2.json?.message === 'You cannot do that.' && refusedAll && overview.status >= 400 && splitsRead.status >= 400,
-      `a singer: usage ${usage.status}, change limits ${limits.status}, help requests ${open.status}, the usage log ${calls.status}, the settings ${settings.status}, look up an account ${looked.status}, answer a request: ${answer2.json?.message ?? answer2.status}; ${gates.map(([f, m]) => f + ': ' + m).join(', ')}; the overview ${overview.status}, the split counts ${splitsRead.status}`);
+    /* the song-split limit (Build 7): a singer can read the number (the separator asks with their sign-in), never change it */
+    const splitSet = rest('POST', '/rest/v1/rpc/set_split_limit', TOKEN, { p_daily: 100 });
+    const splitNow = rest('POST', '/rest/v1/rpc/split_limit', TOKEN, {});
+    check('owner-only', usage.status >= 400 && limits.status >= 400 && open.status >= 400 && calls.status >= 400 && settings.status >= 400 && looked.status >= 400 && answer2.json?.message === 'You cannot do that.' && refusedAll && overview.status >= 400 && splitsRead.status >= 400 && splitSet.status >= 400 && splitNow.json === 5,
+      `a singer: usage ${usage.status}, change limits ${limits.status}, help requests ${open.status}, the usage log ${calls.status}, the settings ${settings.status}, look up an account ${looked.status}, answer a request: ${answer2.json?.message ?? answer2.status}; ${gates.map(([f, m]) => f + ': ' + m).join(', ')}; the overview ${overview.status}, the split counts ${splitsRead.status}; changing the split limit ${splitSet.status}, reading it ${JSON.stringify(splitNow.json)}`);
   }
   /* the overview on Team (Build 6, Part 5): shown to the owner only, totals only, the money lines "Not set up yet".
      The server's answers are faked (no test account is the owner); the server's own refusal is owner-only above. */
@@ -468,6 +471,7 @@ try {
         const fn = r.url.split('/rpc/')[1].split('?')[0];
         if (fn === 'my_role') return { body: { role, powers } };
         if (fn === 'owner_overview') return { body: O };
+        if (fn === 'split_limit') return { body: 5 };
         if (fn === 'ai_limits') return { body: { enabled: true, daily_calls: 50, daily_plans: 3, burst_per_minute: 6 } };
         return { body: [] };
       });
@@ -478,13 +482,14 @@ try {
     const shown = await page.eval(`(() => { const o = document.querySelector('#team-overview'); if (!o) return null;
       return { text: o.textContent, notYet: [...o.querySelectorAll('.overview-not-yet')].map((p) => p.innerText.replace(/\\s+/g, ' ')) }; })()`);
     if (shown) await look('team overview');
+    const splitField = await page.eval(`document.querySelector('#split-daily')?.value ?? null`);
     await as('admin', ['help_users']);
-    const toAdmin = await page.eval(`!!document.querySelector('#team-overview')`);
+    const toAdmin = await page.eval(`!!document.querySelector('#team-overview') || !!document.querySelector('#split-limit')`);
     await fakeOff();
     const want3 = [copy.ai.paying, copy.ai.moneyIn, copy.ai.billsOut].map((t) => t + ' ' + copy.ai.notYet);
     const ok = !!shown && JSON.stringify(shown.notYet) === JSON.stringify(want3) && shown.text.includes('3 this month') && shown.text.includes('this week: 4')
-      && !/@/.test(shown.text) && !toAdmin;
-    check('overview-owner-screen', ok, `owner sees it ${!!shown}; money lines ${JSON.stringify(shown?.notYet)}; an admin sees it ${toAdmin}`);
+      && !/@/.test(shown.text) && !toAdmin && splitField === '5';
+    check('overview-owner-screen', ok, `owner sees it ${!!shown}; money lines ${JSON.stringify(shown?.notYet)}; song splits a day ${splitField}; an admin sees either ${toAdmin}`);
   }
   if (want('others-help-hidden')) {
     const O = signIn(OUTSIDER_EMAIL);

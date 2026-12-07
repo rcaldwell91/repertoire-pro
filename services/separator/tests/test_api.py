@@ -183,8 +183,9 @@ def test_two_collections_at_once_still_leave_nothing(world, songs, store, files)
 
 
 def test_a_daily_limit_per_person_when_set_and_none_by_default(world, songs, store, files, monkeypatch):
-    """3 Dec: the per-person daily limit is a setting, 0 (no limit) as shipped."""
-    assert J.DAILY_JOBS == 0
+    """3 Dec: the per-person daily limit is a setting; 7 Dec: it ships at 5 (here set to 0 first: no limit)."""
+    assert J.DAILY_JOBS == 5
+    monkeypatch.setattr(J, 'DAILY_JOBS', 0)
     c, spawned = world
 
     def one(user):
@@ -218,3 +219,51 @@ def test_the_sweep_reports_the_day_and_a_spike_and_drops_old_counts(store, files
     assert store.get(f'day:{J.today(now - 3 * 86400)}') is None   # older than two days: gone
     monkeypatch.setattr(J, 'SPIKE_JOBS', 3)
     assert J.sweep(store, files, now)['spike'] is True
+
+
+def test_the_owners_daily_limit_the_sixth_split_is_refused_on_the_server(songs, store, files):
+    """7 Dec (Robert): 5 songs per person per day, the owner's number from Team.
+    The separator asks for it with the person's sign-in and counts the splits
+    itself: the 6th of the day is refused here, whatever the phone does."""
+    from split_limit import SplitLimit
+    asked = []
+
+    def fetch(tok):
+        asked.append(tok)
+        return 5
+
+    c = TestClient(make_api(store, files, Verifier(fetch=lambda: {'keys': [JWK]}), lambda job: None,
+                            lambda b: S.seconds_of(b, ffmpeg()), daily=SplitLimit(fetch)))
+
+    def one(user):
+        r = up(c, songs['short'], auth(user))
+        if r.status_code == 202:
+            J.finish(store, files, r.json()['job'], 'done')
+        return r
+
+    for _ in range(5):
+        assert one('user-1').status_code == 202
+    r = one('user-1')
+    assert (r.status_code, r.json()['error']) == (429, 'daily limit')     # the 6th: refused
+    assert one('user-2').status_code == 202                               # someone else still can
+    import jwt
+    assert len(asked) == 1                                                # asked once, then kept for a minute
+    assert jwt.decode(asked[0], options={'verify_signature': False})['sub'] == 'user-1'   # with the person's own sign-in
+
+
+def test_the_limit_kept_when_the_database_cant_be_reached():
+    from split_limit import SplitLimit
+    t = [0.0]
+    calls = []
+
+    def fetch(token):
+        calls.append(token)
+        if len(calls) > 1:
+            raise OSError('no database')
+        return 3
+
+    lim = SplitLimit(fetch, now=lambda: t[0])
+    assert lim('a') == 3
+    t[0] = 61
+    assert lim('a') == 3                       # unreachable: the last number stands
+    assert SplitLimit(lambda tok: (_ for _ in ()).throw(OSError()))('a') == 5   # never read: Robert's 5

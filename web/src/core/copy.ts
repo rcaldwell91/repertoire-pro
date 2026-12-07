@@ -499,8 +499,8 @@ export const copy = {
     tooLong: 'Over 10 minutes. Pick a shorter song.',
     notAudio: "This file isn't a song we can play.",
     busy: 'The server is busy. Try again soon.',
-    // draft words (3 Dec): only shown if Robert sets a daily limit
-    today: "You've split today's songs. Try again tomorrow.",
+    // draft words (7 Dec, Big build 7): the daily song-split limit is on (5, Robert); the whole song still plays
+    today: "Today's song splits are used. More tomorrow.",
     failed: "Splitting didn't work. Try again.",
     expired: 'The split was lost. Split it again.',
     tryAgain: 'Try again',
@@ -1853,6 +1853,9 @@ export const copy = {
     moneyIn: 'Money in',
     billsOut: 'Bills out',
     notYet: 'Not set up yet',
+    // draft words (7 Dec, Big build 7, Part 1): the song-split limit on Team
+    splitPerDay: 'Song splits a day, per person',
+    splitLine: '0 means no limit.',
     usage: 'AI use',
     usageLine: 'Calls and cost per day. Never content.',
     usageRow: '{day}: {calls} calls, {people} people, about ${usd}',

@@ -34,8 +34,8 @@ KEEP_S = 45 * 60                # results are kept at most this long...
 SWEEP_S = 10 * 60               # ...plus the sweep's interval: < 1 hour
 STUCK_S = 20 * 60               # a job not finished by now has died
 # Settings (3 Dec), read when the service starts; change them on Modal without
-# touching the code. 0 means no limit, and no limit is how it ships.
-DAILY_JOBS = int(os.environ.get('RP_DAILY_JOBS', '0') or 0)    # songs per person per day
+# touching the code. 0 means no limit. The daily one ships at 5 (Robert, 7 Dec).
+DAILY_JOBS = int(os.environ.get('RP_DAILY_JOBS', '5') or 0)    # songs per person per day: 5 (Robert, 7 Dec); the live number is the owner's, from Team (split_limit.py)
 SPIKE_JOBS = int(os.environ.get('RP_SPIKE_JOBS', '0') or 0)    # songs per day, everyone, that counts as a spike
 
 RESULTS = ('voice', 'music')
