@@ -524,6 +524,7 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ Six lesson lines cut or softened to what their sources say (mic, cold, vowels, recorded voice, performance, signs to stop), check questions true to them, the AI's knowledge regenerated — test: `unit:core/lessons.test.ts:the lines Robert cut or softened in Build 7 (Part 2), each check question true to the new words`, `unit:core/ai.test.ts:the knowledge file is the app as it is now (run scripts/ai/knowledge.mjs after a lesson or exercise change)`
 - ✓ No headphones: the app's own piano leaking from the speaker into the mic (with a room's echo) doesn't stop a clean take being scored; music in the room still does — test: `fixline:noisy-speaker-leak`, `fixline:noisy-music-only`
 - ✓ A change to the plan under way reaches the account; with no signal it is kept on the phone, says "Not sent yet. Sent once you're online.", and is sent when back online — test: `fixline:fix-add-offline`
+- ✓ Every round of every scored exercise plays its reference note first, each key it moves to included (Robert, 3 Dec) — test: `unit:core/leadnotes.test.ts:runs, scales, held notes and Vibrato: before every round, as it moves up a key and down`, `unit:core/leadnotes.test.ts:Sing the interval and Match the note: each turn starts with its note played alone`
 - ✗ The new separator code live on the GPU service: its deploy tool can't connect from this session (the network allows no gRPC); waits on Robert's decision on how to deploy it (Your taps)
 
 ## Decided by Robert, 13 Oct
