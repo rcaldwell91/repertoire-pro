@@ -145,8 +145,6 @@ describe('the Learn tab (Robert, 3 Dec)', () => {
     has('recorded', /Orepic, Kannape, Faivre & Blanke \(2023\)/);
     has('learnsong', /Duke, Simmons & Cash/);
     has('perform', /Williamon, Aufegger & Eiholzer \(2014\)/);
-    has('mic', /Bottalico, Graetzer & Hunter \(2017\)/);
-    has('mic', /Jones & Keough/);
     has('mic', /Pfordresher & Mantell \(2012\)/);
     const words = (id: string) => text(L(id)).join(' ');
     /* 3: one plain line on who the research is about */
@@ -159,11 +157,40 @@ describe('the Learn tab (Robert, 3 Dec)', () => {
     expect(words('recorded')).not.toMatch(/stops sounding strange|already sounds less strange/);
     /* 9: the speaking-first line is gone */
     expect(words('learnsong')).not.toMatch(/Speaking the words/);
-    /* 11: can help, a delay hurts, wired beats wireless; no "stay on the note" */
-    expect(words('mic')).toMatch(/can help/);
-    expect(words('mic')).toMatch(/A delay hurts/);
+    /* 11: wired beats wireless; no "stay on the note" (Build 7 changed the rest: below) */
     expect(words('mic')).toMatch(/Wired headphones work best/);
     expect(words('mic')).not.toMatch(/stay on the note/);
+  });
+
+  it("the lines Robert cut or softened in Build 7 (Part 2), each check question true to the new words", () => {
+    const L = (id: string) => LESSONS.find((l) => l.id === id)!;
+    const words = (id: string) => text(L(id)).join(' ') + ' ' + (L(id).check ?? []).map((c) => c.q + ' ' + c.options[c.answer] + ' ' + c.why).join(' ');
+    /* 1. mic: "can help" gone (Bottalico 2017 goes against it); the delay line kept, as Pfordresher & Mantell 2012 found; wired over wireless */
+    expect(words('mic')).not.toMatch(/can help/);
+    expect(words('mic')).toMatch(/comes back late, it can throw off your timing/);
+    expect(L('mic').from.join(' ')).toMatch(/Pfordresher & Mantell \(2012\).*Acta Psychologica/);
+    expect(L('mic').from.join(' ')).not.toMatch(/Bottalico/);
+    expect(words('mic')).toMatch(/Wireless ones add a delay/);
+    /* 2. cold: no humming, no "light and short", no "a day or two off does no harm"; BVA, Berklee and NIDCD kept */
+    expect(words('cold')).not.toMatch(/humming|light and short|does no harm/i);
+    expect(words('cold')).toMatch(/A day off now can save a longer time off later/);
+    expect(words('cold')).toMatch(/blocked nose with no throat symptoms: you can usually sing/);
+    expect(words('cold')).toMatch(/sore throat, or a rough or lost voice: rest your voice/);
+    expect(words('cold')).toMatch(/more than three weeks/);
+    /* 3. vowels: no "easier"; reshaped to fit the sound to the note; the research line kept */
+    expect(words('vowels')).not.toMatch(/easier|easy/i);
+    expect(words('vowels')).toMatch(/so the sound fits the note/);
+    expect(words('vowels')).toMatch(/Most of this research is on classical singers and higher voices\./);
+    /* 4. recorded: no "almost everyone dislikes"; the sound through your own head */
+    expect(words('recorded')).not.toMatch(/Almost everyone|dislike/i);
+    expect(words('recorded')).toMatch(/reaches you through your own head\. A recording lacks that sound/);
+    /* 5. perform: no claim it lowers nerves; close to the real thing, a safe place to practice with the nerves */
+    expect(words('perform')).not.toMatch(/less new|lower|calm/i);
+    expect(words('perform')).toMatch(/feels close to the real thing/);
+    expect(words('perform')).toMatch(/a safe place to practice with the nerves/);
+    /* 6. stop: "throat feels tight" kept, cited to the body research it came from */
+    expect(words('stop')).toMatch(/throat feels tight/);
+    expect(L('stop').from.join(' ')).toMatch(/research-body-before-voice\.md, section 1/);
   });
 
   it('spells notes by the key, as the old app learned to (B♭ in D minor and F major, never A♯)', () => {

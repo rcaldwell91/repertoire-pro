@@ -521,6 +521,7 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 ## 13. Big build 7 (Robert, 7 Dec)
 
 - ✓ Song splits: 5 per person per day, the owner's number on Team; the separator reads it and refuses the 6th itself — test: `unit:core/song.test.ts:says the splits are used and come back tomorrow, and offers Try again, so the song is split another day`, `song:split-limit`, `ai:overview-owner-screen`, `ai:owner-only`
+- ✓ Six lesson lines cut or softened to what their sources say (mic, cold, vowels, recorded voice, performance, signs to stop), check questions true to them, the AI's knowledge regenerated — test: `unit:core/lessons.test.ts:the lines Robert cut or softened in Build 7 (Part 2), each check question true to the new words`, `unit:core/ai.test.ts:the knowledge file is the app as it is now (run scripts/ai/knowledge.mjs after a lesson or exercise change)`
 - ✗ The new separator code live on the GPU service: its deploy tool can't connect from this session (the network allows no gRPC); waits on Robert's decision on how to deploy it (Your taps)
 
 ## Decided by Robert, 13 Oct

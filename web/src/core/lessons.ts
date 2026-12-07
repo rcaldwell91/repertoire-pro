@@ -641,16 +641,16 @@ const VOICE: Lesson[] = [
     from: ['research:A (dimension 2: onset)', 'research:B (mum: soft onset)', 'research:E (red: onset type)'],
   },
   {
-    id: 'vowels', area: 'voice', title: 'Why vowels change on high notes', line: 'Bending the vowel to keep the note easy.',
+    id: 'vowels', area: 'voice', title: 'Why vowels change on high notes', line: 'Reshaping the vowel to fit the note.',
     blocks: [
-      p('Every method agrees: vowels need **bending** on high notes. This is called vowel modification.'),
-      p('As you go higher, keeping a vowel exactly as you speak it can make the note harder. Letting it shift a little, often a bit more open, keeps it easier.'),
-      ex('Sing "ee" up a scale.', 'Near the top, let it drift a little toward "ih".', 'If the note gets easier, that bend is helping.'),
+      p('Singers **reshape** vowels on high notes. This is called vowel modification.'),
+      p('As the note goes up, singers open the mouth more and let the vowel shift, so the sound fits the note.'),
+      ex('Sing "ee" up a scale.', 'Near the top, let it drift a little toward "ih".', 'Listen to how the sound changes.'),
       p('Which way to bend depends on the vowel and the voice. This is a good one to work on with a coach.'),
       p('Most of this research is on classical singers and higher voices.'),
     ],
     check: [
-      q('On high notes, vowels often need...', ['to stay exactly as spoken', 'to bend a little', 'to be dropped'], 1, 'A little bend keeps the note easier.'),
+      q('On high notes, singers often...', ['keep vowels exactly as spoken', 'reshape the vowel a little', 'drop the vowel'], 1, 'They reshape it so the sound fits the note.'),
     ],
     tryEx: ['mee'], scored: true,
     from: ['research:A (dimension 5: vowels and vowel modification)', 'research:B (vowel modification through the passaggio)',
@@ -784,7 +784,7 @@ const CARE: Lesson[] = [
       q('Can the app tell from a recording if something is wrong with your voice?', ['Yes', 'No'], 1, 'It cannot, and it never says so.'),
     ],
     scored: true,
-    from: ['body-research:1 (tight throat: a voice therapist\'s job)', 'research:E (red: anything health-adjacent)',
+    from: ['body-research:1 (docs/research-body-before-voice.md, section 1, "Signposting": "If your throat feels tight and it does not settle, that is a voice therapist\'s job, not an app\'s.")', 'research:E (red: anything health-adjacent)',
       'paper:Solomon (2008), "Vocal fatigue and its relation to vocal hyperfunction", Int J Speech Lang Pathol 10(4):254-66', 'paper:Nanjundeswaran, Jacobson, Gartner-Schmidt & Verdolini Abbott (2015), "Vocal Fatigue Index (VFI): development and validation", J Voice 29(4):433-40', 'page:NIDCD, "Hoarseness" (nidcd.nih.gov/health/hoarseness)'],
   },
   {
@@ -818,15 +818,17 @@ const CARE: Lesson[] = [
     scored: true, from: ['page:NIDCD, "Taking Care of Your Voice" (nidcd.nih.gov/health/taking-care-your-voice)', 'page:NIH News in Health, "Keep Your Voice Sound" (April 2017)'],
   },
   {
-    id: 'cold', area: 'care', title: 'Singing with a cold', line: 'Go gently, or not at all.',
+    id: 'cold', area: 'care', title: 'Singing with a cold', line: 'When to sing, and when to rest.',
     blocks: [
-      p('With a cold, keep any singing light and short, or rest instead.'),
-      ex('A stuffy nose, voice fine: a few minutes of gentle humming is plenty.', 'A sore throat or a rough voice: rest today.'),
-      p('If it hurts, or your voice is rough or gone, stop. A day or two off does no harm.'),
-      p('If hoarseness lasts more than three weeks after the cold, see a doctor.'),
+      p('A blocked nose with no throat symptoms: you can usually sing.'),
+      p('A sore throat, or a rough or lost voice: rest your voice.'),
+      p('A day off now can save a longer time off later.'),
+      ex('A blocked nose, throat fine: you can usually sing.', 'A sore throat or a rough voice: rest today.'),
+      p('If you are still hoarse more than three weeks later, see a doctor.'),
     ],
     check: [
-      q('With a cold, a good choice is...', ['a long, loud session', 'light and short, or rest'], 1, 'Go gently, or rest.'),
+      q('Your cold has given you a sore throat. You should...', ['sing through it', 'rest your voice'], 1, 'Throat symptoms mean rest.'),
+      q('A blocked nose, but your throat feels fine. You can...', ['usually sing', 'never sing'], 0, 'Without throat symptoms you can usually sing.'),
     ],
     scored: true, from: ['brief:Robert 3 Dec (US NIDCD: three weeks)', 'page:British Voice Association, "Coping with Colds"', 'page:Berklee Today, "Winter Health Tips for Vocalists" (Spring 2001)', 'page:NIDCD, "Hoarseness" (nidcd.nih.gov/health/hoarseness)'],
   },
@@ -850,8 +852,7 @@ const MIND: Lesson[] = [
   {
     id: 'recorded', area: 'mind', title: 'Why your recorded voice sounds strange', line: 'You hear yourself from the inside.',
     blocks: [
-      p('Almost everyone dislikes their recorded voice at first. It is one of the most common reactions there is.'),
-      p('When you sing, you hear yourself partly through your own head. A recording only has the sound that comes out, so it sounds different from what you are used to.'),
+      p('When you sing, part of what you hear reaches you through your own head. A recording lacks that sound, so it sounds different from what you hear while singing.'),
       ex('Record one line in Free sing.', 'Listen back, and notice what sounds different.'),
       p('The recording is closer to what other people hear.'),
       say('Strange is not the same as bad.'),
@@ -991,12 +992,12 @@ const PRACTICE: Lesson[] = [
     id: 'perform', area: 'practice', title: 'Getting ready for a performance', line: 'Warm up, run it, and plan the start.',
     blocks: [
       p('Warm up shortly before, in the usual order: body, breath, gentle sounds, then wider and louder.'),
-      p('Practice singing for someone before the day: record yourself, then sing to one person. It makes the real thing less new.'),
+      p('Before the day, do a realistic run-through in front of someone. It feels close to the real thing, so it is a safe place to practice with the nerves.'),
       p('Know your start: the key, the speed, and how you will be counted in.'),
       ex('The day before: one full run, recorded.', 'On the day: a short warm-up, then rest your voice until you sing.'),
     ],
     check: [
-      q('Before the day, it helps to...', ['sing for someone first', 'not sing at all'], 0, 'Singing for someone makes the real thing less new.'),
+      q('Before the day, a run-through in front of someone...', ['feels close to the real thing', 'is nothing like it'], 0, 'It feels close to the real thing: a safe place to practice with the nerves.'),
     ],
     tryEx: ['routine:daily'], scored: true,
     from: ['research:B (warm-up order and timing)', 'research:F (graded exposure)', 'old:42 (key, speed, feel)',
@@ -1005,8 +1006,8 @@ const PRACTICE: Lesson[] = [
   {
     id: 'mic', area: 'practice', title: 'Using a mic and hearing yourself', line: 'Hearing your own voice while you sing.',
     blocks: [
-      p('Hearing yourself while you sing can help. In this app, Hear yourself plays your voice back in your headphones.'),
-      p('A delay hurts: when your own voice comes back late, singing gets harder.'),
+      p('In this app, Hear yourself plays your voice back in your headphones while you sing.'),
+      p('When your own voice comes back late, it can throw off your timing.'),
       p('Wired headphones work best. Wireless ones add a delay, so your own voice arrives late.'),
       ex('Plug in wired headphones.', 'In Free sing, turn on Hear yourself and sing one note.', 'You should hear it at the same moment you sing it.'),
       p('On stage, the same idea is called a monitor: a speaker or earpiece that lets you hear yourself.'),
@@ -1015,7 +1016,7 @@ const PRACTICE: Lesson[] = [
       q('For hearing yourself in this app, which work best?', ['wired headphones', 'wireless headphones'], 0, 'Wireless ones add a delay.'),
     ],
     tryEx: ['free'], scored: true,
-    from: ['paper:Bottalico, Graetzer & Hunter (2017), "Effect of training and level of external auditory feedback on the singing voice: pitch inaccuracy", J Voice 31(1):122.e9-16', 'paper:Jones & Keough (2008), "Auditory-motor mapping for pitch control in singers and nonsingers", Exp Brain Res 190(3):279-87', 'paper:Pfordresher & Mantell (2012), "Effects of altered auditory feedback across effector systems", Acta Psychologica 139:166-77'],
+    from: ['paper:Pfordresher & Mantell (2012), "Effects of altered auditory feedback across effector systems", Acta Psychologica 139:166-77 (a delayed echo disrupted the timing of singing about as much as of piano playing)'],
   },
   {
     id: 'coach', area: 'practice', title: 'Working with a coach', line: 'What they hear that an app can\'t.',
