@@ -201,9 +201,13 @@ class Page {
   }
   /** make a server unreachable (pattern like *modal.run*), or reachable again (null) */
   async cutOff(pattern) {
+    /* each interceptor answers only while it is on: a cut-off left behind must not also answer a fake's requests (Build 7) */
+    this.cutOn = !!pattern;
+    if (pattern) this.fakeOn = false;
     if (!this.cutting) {
       this.cutting = true;
       this.c.on('Fetch.requestPaused', (p) => {
+        if (!this.cutOn) return;
         void this.c.send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'ConnectionRefused' });
       });
     }
@@ -215,9 +219,12 @@ class Page {
       checks (Big build 5) use it to give the screens a known answer. */
   async fake(pattern, handler) {
     this.faker = handler;
+    this.fakeOn = !!pattern;
+    if (pattern) this.cutOn = false;
     if (!this.faking) {
       this.faking = true;
       this.c.on('Fetch.requestPaused', (p) => {
+        if (!this.fakeOn) return;
         const cors = [
           { name: 'Access-Control-Allow-Origin', value: '*' },
           { name: 'Access-Control-Allow-Headers', value: 'authorization, x-client-info, apikey, content-type' },
