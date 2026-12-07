@@ -28,7 +28,7 @@ const SILENCE = join(tmp, 'silence.wav');
 spawnSync(FFMPEG, ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono', '-t', '30', SILENCE]);
 const STEADY = steadyNote(pcm(FFMPEG, SOURCE30));
 const HOME = Math.round(STEADY.m);
-const RANGE = { lo: HOME - 2, hi: HOME + 3 };
+const RANGE = { lo: HOME - 4, hi: HOME + 5 };
 const MUSIC = pcm(FFMPEG, MUSIC30);
 const rms = (x) => Math.sqrt(x.reduce((a, v) => a + v * v, 0) / Math.max(1, x.length));
 const b64 = (b) => b.toString('base64');
@@ -56,8 +56,10 @@ async function take(label, mix) {
   await page.waitFor(`!!document.querySelector('#ex-result')`, end * 1000 + 20000);
   await sleep(500);
   const r = await page.eval(`({ score: document.querySelector('#ex-score')?.textContent ?? null, unscored: document.querySelector('#ex-unscored')?.textContent ?? null,
-    fix: document.querySelector('#ex-fix-line')?.textContent ?? null })`);
-  console.log(`${label}: ${r.score ?? r.unscored}${r.fix ? ' · fix line: ' + r.fix : ''}`);
+    fix: document.querySelector('#ex-fix-line')?.textContent ?? null, quiet: document.querySelector('#ex-result')?.dataset.quiet ?? null })`);
+  label += ` (${notes.length} notes)`;
+  console.log(`${label}: ${r.score ?? r.unscored}${r.fix ? ' · fix line: ' + r.fix : ''} · notes heard in the quiet before rounds: ${r.quiet}`);
+  return r;
 }
 /* the voice's wav (16-bit) with the music added at `gain` of the voice's loudness */
 function mixed(notes, gain, voice = true) {
@@ -80,6 +82,8 @@ try {
   await take('voice on the notes + the song\'s music, as loud', (ns) => mixed(ns, 1));
   await take('nobody singing, the song\'s music only', (ns) => mixed(ns, 1, false));
   await take('nobody singing, the song\'s music only, twice as loud', (ns) => mixed(ns, 2, false));
+  await take('voice on the notes + the song\'s music, a quarter as loud', (ns) => mixed(ns, 0.25));
+  await take('nobody singing, the song\'s music only, a quarter as loud', (ns) => mixed(ns, 0.25, false));
 } finally {
   await env.close();
   server.close();

@@ -516,7 +516,7 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ Its two choices, and its one setting — test: `fixline:fix-do-now`, `fixline:fix-add-week`, `fixline:fix-setting-off`
 - ✓ Every exercise tagged with a bin and sub-group, as Robert listed them — test: `unit:core/bins.test.ts:every exercise in the app has exactly one, 14 + 32 + 17 = 63`
 - ✓ The AI is never sent a birthday, an age, a name or an email — test: `unit:core/ai.test.ts:a plan gets the seven named fields only: never the birthday, an age, a name or an email`, `unit:core/ai.test.ts:Help and the assistant take only their own fields: anything else sent is dropped`
-- ✗ A take too noisy to judge is not scored: not built; it needs the mic kept listening through the count-in, a sound set-up change, held for Robert's decision (Your taps)
+- ✓ A take with other sound (music, TV, another voice) heard in the quiet before each round is not scored, and it says so; the voice alone is scored as before — test: `fixline:noisy-music-only`, `fixline:noisy-voice-music`, `fixline:noisy-voice-alone`, `unit:core/noisy.test.ts:notes heard all through the quiet: not scored`
 
 ## Decided by Robert, 13 Oct
 

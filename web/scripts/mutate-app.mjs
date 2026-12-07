@@ -37,6 +37,13 @@ const MUTATIONS = [
     from: "  for (const id of ctx.extras?.[String(weekOfDay(d))] ?? []) {", to: "  for (const id of ctx.extras?.[String(weekOfDay(d) + 1)] ?? []) {", checks: ['fix-add-week'] },
   { test: 'fixline', what: 'Added is said before it is kept', file: 'src/ui/FixLine.tsx',
     from: '    await changeRun({ baseline: { ...run.baseline, extras } });', to: '', checks: ['fix-add-week'] },
+  /* Big build 6, Part 9: too noisy to judge (tests/fixline.test.mjs, real music) */
+  { test: 'fixline', what: 'a take with music all through is scored', file: 'src/screens/ExerciseScreen.tsx',
+    from: '    if (tooNoisy(quiet.current)) return { kind: \'none\' };', to: '', checks: ['noisy-music-only', 'noisy-voice-music'] },
+  { test: 'fixline', what: 'the quiet read while the voice is still sounding', file: 'src/core/noisy.ts',
+    from: '    const from = prev.t + prev.d + SING_LAG + QUIET_TAIL;', to: '    const from = prev.t + 0.05;', checks: ['noisy-voice-alone'] },
+  { test: 'fixline', what: 'too noisy said as nothing sung', file: 'src/screens/ExerciseScreen.tsx',
+    from: ': quiet.current && tooNoisy(quiet.current) ? copy.train.noisy : copy.train.nothingSung}', to: ': copy.train.nothingSung}', checks: ['noisy-music-only'] },
   /* Big build 6, Part 5: the owner's overview on Team */
   { test: 'ai', online: true, what: 'the overview shown to an admin', file: 'src/screens/Team.tsx',
     from: "{me?.role === 'owner' && <OwnerOverview />}", to: '{me && <OwnerOverview />}', checks: ['overview-owner-screen'] },

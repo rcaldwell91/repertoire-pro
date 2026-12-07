@@ -891,6 +891,8 @@ export const copy = {
     notScored: 'Not scored. Nothing here can be measured.',
     noMicScore: 'Not scored: no microphone.',
     nothingSung: 'Nothing sung, so nothing scored.',
+    // draft words (6 Dec, Big build 6, Part 9)
+    noisy: 'Too noisy to score. Try somewhere quieter.',
     saved: 'Saved',
     savedPhone: 'Saved on this phone',
     timedWait: 'Starts timing at your first sound.',

@@ -18,6 +18,7 @@ import {
 } from '../core/pitch';
 import { isRight } from '../core/takes';
 import { fixFor, type Fix } from '../core/fixline';
+import { quietReadings, tooNoisy } from '../core/noisy';
 import { FixLine } from '../ui/FixLine';
 import { cueFor, pickReminder, SPOTS, type Spot } from '../core/tension';
 import { clock as clockText } from '../core/time';
@@ -313,6 +314,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   }, [resting, running, c, line]);  /* was the mic ever open while it ran: a score needs it */
   const heard = useRef(false);
   const [fix, setFix] = useState<Fix | null>(null);
+  const quiet = useRef<{ n: number; notes: number } | null>(null);
   useEffect(() => {
     if (listening) heard.current = true;
   }, [listening]);
@@ -361,6 +363,9 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
      rounds you didn't sing don't count), and how each try landed on Match
      the note. The line shown but not scored measures nothing (3 Nov). */
   function sungOutcome(): Outcome {
+    /* too much other sound in the quiet before each round: no score, and it says so (Build 6, Part 9) */
+    quiet.current = quietReadings(plan.played, line.t, line.m);
+    if (tooNoisy(quiet.current)) return { kind: 'none' };
     if (kind === 'wobble') return wobbleOutcome();
     const s = bubbleScore(plan.notes, line.t, line.m, HOP, anyOctave, within);
     if (!s.sung || e.lineOnly || !s.n) return { kind: 'none' };
@@ -629,6 +634,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   /* Start, Try again and Restart: from the first repeat, nothing kept */
   function start(ev: SyntheticEvent) {
     setFix(null);
+    quiet.current = null;
     cueTurn.current = -1;
     setJumpCue('');
     partLanding.current = [];
@@ -1129,7 +1135,8 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
 
       {view === 'result' && shown && (
         <section className="card ex-result" id="ex-result"
-          data-hit={sung && line.t.length ? bubbleScore(plan.notes, line.t, line.m, HOP, anyOctave, within).hit.map((h) => (h ? 1 : 0)).join('') : undefined}>
+          data-hit={sung && line.t.length ? bubbleScore(plan.notes, line.t, line.m, HOP, anyOctave, within).hit.map((h) => (h ? 1 : 0)).join('') : undefined}
+          data-quiet={quiet.current ? `${quiet.current.notes}/${quiet.current.n}` : undefined}>
           {shown.o.kind === 'pitch' && hasLevels(e) && <p className="hint" id="ex-level" data-level={sungLevel}>{fill(copy.train.sungAt, { level: copy.levels[sungLevel] })}</p>}
           {shown.o.kind === 'pitch' && (
             <>
@@ -1188,7 +1195,8 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
           })()}
           {shown.o.kind === 'none' && !shown.range && !shown.rest && (
             <p className="hint" id="ex-unscored">
-              {shown.noMic ? copy.train.noMicScore : e.lineOnly ? copy.train.lineOnly : measures(e) === 'none' ? copy.train.notScored : copy.train.nothingSung}
+              {shown.noMic ? copy.train.noMicScore : e.lineOnly ? copy.train.lineOnly : measures(e) === 'none' ? copy.train.notScored
+                : quiet.current && tooNoisy(quiet.current) ? copy.train.noisy : copy.train.nothingSung}
             </p>
           )}
           {ticks && (

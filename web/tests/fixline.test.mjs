@@ -16,6 +16,12 @@
      week: said, kept, and on Today's plan; without one, it says to start one;
    - fix-do-now: "Do ... now" opens that exercise;
    - fix-words: every word from the copy, nothing off the screen at 360.
+   Too noisy to judge (Part 9), over three rounds of Mum, with the same
+   song's real backing music (RP_SPLIT-music30.mp3) played into the mic:
+   - noisy-voice-alone: the voice alone is scored, as before;
+   - noisy-music-only: nobody singing, the music only: not scored, and said;
+   - noisy-voice-music: the voice on the notes with the music as loud: not
+     scored (it was 2 of 9 and "mostly sharp" before), and no fix line.
    Signed out: the program is the one kept on this phone. */
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -51,6 +57,9 @@ spawnSync(FFMPEG, ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:c
 const STEADY = steadyNote(pcm(FFMPEG, SOURCE30));
 const HOME = Math.round(STEADY.m);
 const RANGE = { lo: HOME - 2, hi: HOME + 3 };
+/* three rounds of Mum, for the quiet between them */
+const WIDE = { lo: HOME - 4, hi: HOME + 5 };
+const MUSIC = pcm(FFMPEG, `${PREFIX}-music30.mp3`);
 const b64 = (v) => v.buffer.toString('base64');
 /* yesterday: day 2, so the day has no start tests (day 1 tests Match the note, so it would be there already) */
 const yesterday = () => { const d = new Date(Date.now() - 86400e3); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -70,10 +79,10 @@ const look = async (name) => {
 };
 
 /* one exercise sung with a voice made from its notes; what the result shows */
-async function sing(id, level, voiceOf, { setup = '' } = {}) {
+async function sing(id, level, voiceOf, { setup = '', range = RANGE } = {}) {
   await page.goto(URL_APP + '?load=' + ++loads + '#/train');
   await page.waitFor(`!!document.querySelector('main h1')`, 8000);
-  await page.eval(`localStorage.setItem('rp.range', ${JSON.stringify(JSON.stringify({ ...RANGE, at: '2026-11-13T00:00:00Z', by: 'test' }))});
+  await page.eval(`localStorage.setItem('rp.range', ${JSON.stringify(JSON.stringify({ ...range, at: '2026-11-13T00:00:00Z', by: 'test' }))});
     localStorage.setItem('rp.level.${id}', '${level}'); ${setup}`);
   await page.goto(URL_APP + '?load=' + ++loads + '#/train/ex/' + id);
   await page.waitFor(`!!document.querySelector('#ex-start')`, 8000);
@@ -85,9 +94,21 @@ async function sing(id, level, voiceOf, { setup = '' } = {}) {
   await sleep(500);
   return page.eval(`({ score: document.querySelector('#ex-score')?.textContent ?? '', fix: document.querySelector('#ex-fix')?.dataset.fix ?? null,
     line: document.querySelector('#ex-fix-line')?.textContent ?? null, now: document.querySelector('#fix-now')?.textContent ?? null,
-    noPlan: !!document.querySelector('#fix-no-plan'), add: document.querySelector('#fix-add')?.textContent ?? null, longest: ${JSON.stringify(Math.max(...notes.map((n) => n.d)))} })`);
+    noPlan: !!document.querySelector('#fix-no-plan'), unscored: document.querySelector('#ex-unscored')?.textContent ?? null, add: document.querySelector('#fix-add')?.textContent ?? null, longest: ${JSON.stringify(Math.max(...notes.map((n) => n.d)))} })`);
 }
 const voice = (opts) => (notes) => singNotes(FFMPEG, SOURCE30, STEADY, notes, tmp, opts);
+/* the voice (or none) with the song's music added, as loud as the voice */
+const withMusic = (sing) => (notes) => {
+  const w = singNotes(FFMPEG, SOURCE30, STEADY, notes, tmp);
+  const head = 44, n = (w.buffer.length - head) >> 1;
+  const v = new Float32Array(n);
+  for (let i = 0; i < n; i++) v[i] = w.buffer.readInt16LE(head + 2 * i) / 32768;
+  const r = (x) => Math.sqrt(x.reduce((a, y) => a + y * y, 0) / Math.max(1, x.length));
+  const gain = r(v.filter((x) => Math.abs(x) > 1e-4)) / r(MUSIC);
+  const out = Buffer.from(w.buffer);
+  for (let i = 0; i < n; i++) out.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(((sing ? v[i] : 0) + MUSIC[i % MUSIC.length] * gain) * 32767))), head + 2 * i);
+  return { buffer: out };
+};
 const PROGRAM = (extras) => `localStorage.setItem('rp.program.signed-out', ${JSON.stringify(JSON.stringify({ program: 'foundations', started_on: yesterday(), adjust: 'auto', moves: {}, baseline: extras ? { extras } : {} }))});`;
 const NO_PROGRAM = `localStorage.removeItem('rp.program.signed-out');`;
 
@@ -147,6 +168,19 @@ try {
     if (r.fix) await page.tap('#fix-now');
     const opened = await page.waitFor(`location.hash === '#/train/ex/match' && !!document.querySelector('#ex-start')`, 8000);
     check('fix-do-now', !!r.fix && opened, `line ${r.fix}; opened ${await page.eval('location.hash')}`);
+  }
+  if (want('noisy-voice-alone')) {
+    const r = await sing('mum', 2, voice({}), { range: WIDE });
+    check('noisy-voice-alone', /\d+ of \d+/.test(r.score) && r.unscored == null, `${r.score}${r.unscored ?? ''}`);
+  }
+  if (want('noisy-music-only')) {
+    const r = await sing('mum', 2, withMusic(false), { range: WIDE });
+    check('noisy-music-only', r.unscored === copy.train.noisy && !r.score, `${r.score} ${r.unscored}`);
+  }
+  if (want('noisy-voice-music')) {
+    const r = await sing('mum', 2, withMusic(true), { range: WIDE });
+    await look('noisy');
+    check('noisy-voice-music', r.unscored === copy.train.noisy && !r.score && r.fix == null, `${r.score} ${r.unscored}; fix line ${r.fix}`);
   }
   if (want('fix-words')) check('fix-words', !words.length, words.slice(0, 4).join(' | '));
   if (want('no-page-errors')) check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
