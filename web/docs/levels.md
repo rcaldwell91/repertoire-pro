@@ -118,26 +118,26 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 ### 10. Advanced 2
 
 - **Proves:** Short runs and turns, cleanly.
-- **Opens exercises:** Messa di voce (Beginner), Octave leaps (Beginner), Bwoop (Beginner), Octave repeat (Beginner)
+- **Opens exercises:** Messa di voce (Beginner), Octave leaps (Beginner), Bwoop (Beginner), Octave repeat (Beginner), Hold over a third (Beginner), Hold over a fifth (Beginner)
 - **Opens lessons:** Seventh chords; The 12-bar blues; Vibrato
 - **Check:** the "Home, away, and the pull back" check, all right
-- **Thin:** no (4 exercise difficulties, 3 lessons)
+- **Thin:** no (6 exercise difficulties, 3 lessons)
 
 ### 11. Advanced 3
 
 - **Proves:** Leaps across the range, and a swell on one note.
-- **Opens exercises:** Messa di voce (Intermediate), Three-note run (Intermediate), Five-note run (Intermediate), Octave leaps (Intermediate), Bwoop (Intermediate), Octave repeat (Intermediate)
+- **Opens exercises:** Messa di voce (Intermediate), Three-note run (Intermediate), Five-note run (Intermediate), Octave leaps (Intermediate), Bwoop (Intermediate), Octave repeat (Intermediate), Hold over a third (Intermediate), Hold over a fifth (Intermediate)
 - **Opens lessons:** Talking to a band; Singing harmony
 - **Check:** the "Seventh chords" check, all right
-- **Thin:** no (6 exercise difficulties, 2 lessons)
+- **Thin:** no (8 exercise difficulties, 2 lessons)
 
 ### 12. Advanced 4
 
 - **Proves:** The Advanced exercises at Intermediate difficulty.
-- **Opens exercises:** Messa di voce (Advanced), Three-note run (Advanced), Five-note run (Advanced), Three-note turns (Advanced), Octave leaps (Advanced), Bwoop (Advanced), Octave repeat (Advanced)
+- **Opens exercises:** Messa di voce (Advanced), Three-note run (Advanced), Five-note run (Advanced), Three-note turns (Advanced), Octave leaps (Advanced), Bwoop (Advanced), Octave repeat (Advanced), Hold over a third (Advanced), Hold over a fifth (Advanced)
 - **Opens lessons:** Following a click
 - **Check:** the "Talking to a band" check, all right
-- **Thin:** no (7 exercise difficulties, 1 lessons)
+- **Thin:** no (9 exercise difficulties, 1 lessons)
 
 ### 13. Professional 1
 

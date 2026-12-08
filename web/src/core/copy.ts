@@ -284,6 +284,9 @@ export const copy = {
     lyrics: 'Your lyrics',
     lyricsHint: 'Type or paste the words',
     lyricsYours: 'Lyrics typed by you.',
+    suggestDown: '{n} half steps down fits your range.',
+    suggestUp: '{n} half steps up fits your range.',
+    suggestUse: 'Use it',
   },
   // draft words (3 Dec): roles
   team: {
@@ -932,6 +935,7 @@ export const copy = {
     settled: 'Once settled: {how}',
     lastTime: '{line} (last time {was})',
     sungAt: 'Sung at {level}',
+    exDraft: 'Draft, for {who} to review',
     near: { veryClose: 'very close', close: 'close', bitOff: 'a bit off', farOff: 'far off' },
     /* Vibrato's measures (24 Nov): numbers beside the typical ranges, never a verdict */
     tagWobble: 'Wobble measured',
@@ -1019,6 +1023,54 @@ export const copy = {
     placeLine: 'A short check to find your level.',
     none: 'No check needed.',
     step: '{name}, {d}',
+  },
+  /* the weekly challenge and records (Big build 8, Part 5): drafts */
+  challenge: {
+    line: 'This week: {name}, {d}, on {n} days.',
+    got: '{k} of {n} days.',
+    done: 'Done this week.',
+  },
+  records: {
+    record: 'Your record here: {pct}%.',
+    newRecord: 'A new record here.',
+  },
+  /* demo video and sung guide note (Big build 8, Part 6): drafts */
+  media: {
+    title: 'Demos and guide notes',
+    go: 'Demos and guide notes',
+    exercise: 'Exercise',
+    demo: 'Demo video link',
+    guide: 'Sung guide note link',
+    https: 'Links start with https://',
+    save: 'Save',
+    saved: 'Saved.',
+    notSaved: 'Not saved. Owner or content designer only.',
+    watch: 'Demo',
+    hear: 'Hear the sung note',
+  },
+  /* Coach me (Big build 8, Part 4): drafts */
+  coachMe: {
+    title: 'Coach me',
+    go: 'Coach me',
+    time: 'How much time today?',
+    mins: '{n} minutes',
+    feel: 'How does your voice feel?',
+    feels: { good: 'Good', okay: 'Okay', tired: 'Tired', sore: 'Sore' },
+    gentle: 'Gentle today. Stop if it hurts.',
+    of: 'Step {n} of {all}',
+    next: 'Next',
+    stop: 'Stop',
+    part: 'One line of your song.',
+    partGo: 'Practice a part',
+    ask: 'A question?',
+    askGo: 'Ask',
+    noAnswer: "No answer right now. Try again later.",
+    done: 'Done for today.',
+    best: 'Your best today:',
+    win: '{name}: {pct}%',
+    close: "You're close to {name}.",
+    back: 'Back to Coach me',
+    another: 'Start another',
   },
   routineNames: {
     daily: 'Daily warm-up',
@@ -1252,6 +1304,27 @@ export const copy = {
       why: "Getting louder usually pulls a note sharp. Learning to change only the volume shows your breath and your voice are working together. Only the volume should change; the note, its colour and any vibrato stay put.",
       watch: "Going sharp on the way up and flat on the way down. The vibrato speeding up or vanishing. A lopsided shape — the quiet half on the way back down is the hard half. Breaking into a different register at the quiet end.",
       care: "Do not take the loud part to maximum. This is about control at the edges, not peak volume.",
+    },
+    /* drafts for Ja Ronn (Big build 8, Part 9) */
+    harm3: {
+      steps: [
+        "Listen to your note first: it plays alone.",
+        "Then the piano holds a note a third below.",
+        "Hold your own note on \"oo\" until its bubble ends.",
+      ],
+      right: "Your line stays on your note while the piano holds its own.",
+      why: "Holding your own part against another is the first step to singing harmony.",
+      watch: "Sliding down to the piano's note.",
+    },
+    harm5: {
+      steps: [
+        "Listen to your note first: it plays alone.",
+        "Then the piano holds a note a fifth below.",
+        "Hold your own note on \"oo\" until its bubble ends.",
+      ],
+      right: "Your line stays on your note while the piano holds its own.",
+      why: "A fifth is wide and steady to sing against, so it's a good second step.",
+      watch: "Sliding down to the piano's note.",
     },
     sustain: {
       steps: [
@@ -1968,6 +2041,8 @@ export const copy = {
       how: 'Hear the jump in your head first, then land it cleanly.' },
     match: { name: 'Match the note', syl: '', goal: 'A note plays. Sing it back and hold.',
       how: 'Listen first, then sing softly and settle right onto it.' },
+    harm3: { name: 'Hold over a third', syl: 'oo', goal: 'Hold your note while the piano holds another.', how: 'Keep your breath steady and your note level.' },
+    harm5: { name: 'Hold over a fifth', syl: 'oo', goal: 'Hold your note while the piano holds another.', how: 'Keep your breath steady and your note level.' },
     holdnote: { name: 'Hold the note', syl: '', goal: 'Land on a note and stay exactly on it.',
       how: 'Keep the breath slow and even so the note stays put.' },
     /* Articulation (Robert, 25 Oct), in our own words; `syls` are the

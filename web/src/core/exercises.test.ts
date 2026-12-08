@@ -624,9 +624,9 @@ describe('the 3 Nov Train update', () => {
       'chewhum', 'hum', 'tonguefwd', 'siren']);
     expect(list('tone').indexOf('brighta')).toBe(list('tone').indexOf('tonguecresc') + 1);
     /* Robert's 4 Nov review: three more, 58 in all; Pitch in his order; four more on 16 Nov, 62 */
-    /* 63 with Vibrato (24 Nov) */
-    expect(EXERCISES.length).toBe(63);
-    expect(list('pitch')).toEqual(['match', 'interval', 'holdnote', 'threestep', 'matchtone']);
+    /* 63 with Vibrato (24 Nov); 65 with the two harmony drafts (Big build 8) */
+    expect(EXERCISES.length).toBe(65);
+    expect(list('pitch')).toEqual(['match', 'interval', 'holdnote', 'threestep', 'matchtone', 'harm3', 'harm5']);
     expect(exercise('neckrelease')).toMatchObject({ category: 'warmup', level: 1, quiet: true, engine: { kind: 'guided', mins: 1 } });
     expect(listed('threestep')).toMatchObject({ category: 'pitch', level: 1, quiet: true, everyStep: true, engine: { kind: 'ladder', pattern: 'three', bpm: 110 } });
     expect(exercise('matchtone')).toMatchObject({ category: 'pitch', level: 1, quiet: true, engine: { kind: 'tone', mode: 'order' } });

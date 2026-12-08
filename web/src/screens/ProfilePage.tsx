@@ -3,7 +3,7 @@ import { ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { copy, fill } from '../core/copy';
 import { setTips, tipsOn } from '../data/setup';
-import { showsTeam, type MyRole } from '../core/roles';
+import { editsContent, showsTeam, type MyRole } from '../core/roles';
 import { myRole } from '../data/roles';
 import { navigate, type Route } from '../shell/router';
 import { fixLineOn, setFixLineOn } from '../shell/settings';
@@ -48,6 +48,12 @@ export function ProfilePage() {
       {showsTeam(role) && (
         <button type="button" className="btn btn-quiet btn-row" id="go-team" onClick={() => navigate('/profile/team', 'screen')}>
           <span>{copy.profile.team}</span>
+          <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
+      {editsContent(role) && (
+        <button type="button" className="btn btn-quiet btn-row" id="go-content" onClick={() => navigate('/profile/content', 'screen')}>
+          <span>{copy.media.go}</span>
           <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
         </button>
       )}

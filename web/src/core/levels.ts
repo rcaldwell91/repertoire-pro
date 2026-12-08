@@ -52,7 +52,7 @@ export const BAND_EXERCISES: Record<Band, readonly [readonly string[], readonly 
   ],
   advanced: [
     ['threerun', 'run5', 'turns', 'bends'],
-    ['octleap', 'bwoop', 'octrep', 'messa'],
+    ['octleap', 'bwoop', 'octrep', 'messa', 'harm3', 'harm5'],
   ],
   professional: [
     ['minor5', 'penta', 'chrom', 'ninetone', 'arp19'],

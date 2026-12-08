@@ -29,6 +29,8 @@ const LIST: ReadonlyArray<readonly [Bin, string, readonly string[]]> = [
   ['Skills', 'Mix and safe belting', ['nay']],
   ['Skills', 'Twang and brightness', ['brighta']],
   ['Skills', 'Vibrato', ['vibrato']],
+  /* drafts for Ja Ronn (Big build 8, Part 9) */
+  ['Skills', 'Harmony', ['harm3', 'harm5']],
 ];
 
 export const BINS: Readonly<Record<string, BinTag>> = Object.fromEntries(LIST.flatMap(([bin, sub, ids]) => ids.map((id) => [id, { bin, sub }])));

@@ -23,3 +23,8 @@ export function toolsFor(me: MyRole | null): readonly Power[] {
 export function showsTeam(me: MyRole | null): boolean {
   return me?.role === 'owner' || me?.role === 'admin';
 }
+
+/** the exercises' demo and guide-note links (Big build 8, Part 6): the owner and content designers; the server decides */
+export function editsContent(me: MyRole | null): boolean {
+  return me?.role === 'owner' || me?.role === 'content_designer';
+}

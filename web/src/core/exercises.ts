@@ -163,6 +163,12 @@ export interface Exercise {
   /** the vowels it can be sung on, the first the usual one, picked in the
       sound sheet (Vibrato: "ah", or "oh" or "ee", as the course offered several) */
   readonly vowels?: readonly string[];
+  /** harmony (Big build 8, Part 9, drafts): the piano plays this many half
+      steps BELOW the singer's part while they hold their own; the lead note
+      before each round is still the singer's own note */
+  readonly harmony?: number;
+  /** a draft waiting on a teacher's review (who) */
+  readonly draft?: string;
   /** how hard it is on its own, whatever level it's sung at: the level it
       was listed at (the old app's, where it had one). The list shows it
       beside the level span (Robert, 22 Nov) */
@@ -283,6 +289,10 @@ const LISTED: readonly Exercise[] = [
      with your line hidden */
   leveled('matchtone', 'pitch', true, [{ level: 1, engine: { kind: 'tone', mode: 'order' } }, { level: 2, engine: { kind: 'tone', mode: 'random' } },
     { level: 3, engine: { kind: 'tone', mode: 'hidden' } }]),
+  /* Harmony (Big build 8, Part 9): drafts for Ja Ronn. Hold your own part
+     while the piano holds a different note under it */
+  { ...ex('harm3', 'pitch', 3, false, { kind: 'hold', secs: 6 }), harmony: 4, draft: 'Ja Ronn' },
+  { ...ex('harm5', 'pitch', 3, false, { kind: 'hold', secs: 6 }), harmony: 7, draft: 'Ja Ronn' },
 ];
 
 /** A speed notch (Robert, 21 Nov, after his 28 Oct note: Beginner one
@@ -552,7 +562,8 @@ export function holdNotes(e: Exercise, range: Range): Sung {
     played.push({ m, t, d: HOLD_LEAD, syl: '', lead: true });
     t += HOLD_LEAD;
     const n: Note = { m, t, d: secs, syl: keyName(m) + ' · ' + sylFor(e, 0, i) };
-    played.push(n);
+    /* harmony: the piano holds the other part; you sing yours (its lead was yours) */
+    played.push(e.harmony ? { ...n, m: m - e.harmony } : n);
     notes.push({ ...n, t: t + SING_LAG });
     if (i === 0) pattern.push({ ...n, t: 0 });
     t += secs;

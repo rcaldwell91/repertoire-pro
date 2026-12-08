@@ -19,12 +19,12 @@ const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const name = (id: string) => (copy.ex as Record<string, { name: string }>)[id].name;
 
 describe('bins and sub-groups (Big build 6, Part 7)', () => {
-  it('every exercise in the app has exactly one, 14 + 32 + 17 = 63', () => {
-    expect(EXERCISES).toHaveLength(63);
+  it('every exercise in the app has exactly one, 14 + 32 + 19 = 65 (Big build 8: two harmony drafts)', () => {
+    expect(EXERCISES).toHaveLength(65);
     for (const e of EXERCISES) expect(binOf(e.id), e.id).toBeDefined();
-    expect(Object.keys(BINS)).toHaveLength(63);
+    expect(Object.keys(BINS)).toHaveLength(65);
     const count = (b: string) => Object.values(BINS).filter((x) => x.bin === b).length;
-    expect([count('Warm-ups'), count('Foundations'), count('Skills')]).toEqual([14, 32, 17]);
+    expect([count('Warm-ups'), count('Foundations'), count('Skills')]).toEqual([14, 32, 19]);
   });
   it("each tag is Robert's, by his name: 61 word for word, the two punctuation-only differences listed", () => {
     const loose: string[] = [];

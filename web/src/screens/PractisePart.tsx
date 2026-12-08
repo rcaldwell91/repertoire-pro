@@ -1,4 +1,6 @@
 /* Goal: loop one part of a song, slower or in another key, with your own lyrics. */
+import { songSpan, suggestKey } from '../core/keysuggest';
+import { keptRange } from '../data/range';
 import { Minus, Plus } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { SyntheticEvent } from 'react';
@@ -158,6 +160,10 @@ export function PractisePart(props: { id: string }) {
   const lineView = useMemo(() => ({ singer: moveLine(singer?.m ?? new Float32Array(0), lineKey), hop: singer?.hop ?? 0.05,
     readTo: singer ? (singer.reading ? singer.readTo : Infinity) : 0, youT: [] as number[], youM: [] as number[] }), [singer, lineKey]);
   const range = singer?.range ? { lo: singer.range.lo + lineKey, hi: singer.range.hi + lineKey } : null;
+  /* only a range the singer measured, and the song's line read to the end */
+  const mine = keptRange();
+  const suggested = useMemo(() => suggestKey(singer ? songSpan(singer.m, singer.hop, singer.reading) : null, mine && mine.by === 'test' ? mine : null, KEY_LIMIT),
+    [singer, mine]);
 
   if (song === undefined) return null;
   if (song === null) {
@@ -235,6 +241,16 @@ export function PractisePart(props: { id: string }) {
                 if (playing) c.stop();
               }}><Plus size={22} aria-hidden="true" /></button>
           </div>
+          {/* a key that fits your range, when both are known well enough (Big build 8, Part 7) */}
+          {suggested != null && suggested !== key && (
+            <div className="part-suggest" id="key-suggest" data-key={suggested}>
+              <p className="hint">{fill(suggested < 0 ? copy.part.suggestDown : copy.part.suggestUp, { n: Math.abs(suggested) })}</p>
+              <button type="button" className="btn btn-quiet" id="key-use" onClick={() => {
+                setKey(suggested);
+                if (playing) c.stop();
+              }}>{copy.part.suggestUse}</button>
+            </div>
+          )}
 
           <Slider id="part-voice" label={copy.song.voice} value={voice} max={SONG_TOP} onChange={(v) => {
             setVoice(v);

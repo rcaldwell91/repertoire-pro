@@ -216,7 +216,7 @@ export function ProgramToday(props: { run: Run }) {
 }
 
 /** the daily check-in: one tap for how today felt, one for the throat, an optional note; optional, one screen */
-function CheckIn(props: { me: string; today: string; checkins: readonly Checkin[]; onSaved: (c: Checkin) => void }) {
+export function CheckIn(props: { me: string; today: string; checkins: readonly Checkin[]; onSaved: (c: Checkin) => void }) {
   const had = props.checkins.find((c) => c.day === props.today);
   const [skipped, setSkipped] = useState(() => readDay(SKIP_KEY(props.me)) === props.today);
   const [felt, setFelt] = useState<Felt | null>(null);

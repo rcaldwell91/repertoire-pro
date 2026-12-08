@@ -8,6 +8,7 @@ import { keptSetUp, loadExperience, loadSetUp, saveSetUp } from '../data/setup';
 import { useUser } from '../shell/hooks';
 import { navigate } from '../shell/router';
 import { Streak } from '../ui/Streak';
+import { Challenge } from '../ui/Challenge';
 
 /* Home (3 Dec): the next step on top. After sign-up, the welcome steps
    until they are done; after the first exercise, the rest of the set-up,
@@ -54,6 +55,13 @@ export function HomePage() {
             }}>{copy.setup.askLater}</button>
           </div>
         )}
+        {/* Coach me: one guided session (Big build 8, Part 4) */}
+        {!unfinished && (
+          <div className="card" id="home-coach">
+            <button type="button" className="btn btn-start" id="go-coach" onClick={() => navigate('/train/coach', 'screen')}>{copy.coachMe.go}</button>
+          </div>
+        )}
+        {me && !unfinished && <Challenge />}
         <Streak />
       </div>
     </>

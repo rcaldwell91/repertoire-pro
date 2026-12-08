@@ -514,7 +514,7 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ The owner's overview: owner only, totals only, money lines "Not set up yet" — test: `ai:overview-owner-screen`, `ai:owner-only`
 - ✓ After a scored take, one line on what to fix, by rules; none when too little was sung — test: `fixline:fix-flat`, `fixline:fix-sharp`, `fixline:fix-late`, `fixline:fix-drift`, `fixline:fix-none-right`, `unit:core/fixline.test.ts:no line when the score is unsure: too little sung (fewer than 20 readings)`
 - ✓ Its two choices, and its one setting — test: `fixline:fix-do-now`, `fixline:fix-add-week`, `fixline:fix-setting-off`
-- ✓ Every exercise tagged with a bin and sub-group, as Robert listed them — test: `unit:core/bins.test.ts:every exercise in the app has exactly one, 14 + 32 + 17 = 63`
+- ✓ Every exercise tagged with a bin and sub-group, as Robert listed them — test: `unit:core/bins.test.ts:every exercise in the app has exactly one, 14 + 32 + 19 = 65 (Big build 8: two harmony drafts)`
 - ✓ The AI is never sent a birthday, an age, a name or an email — test: `unit:core/ai.test.ts:a plan gets the seven named fields only: never the birthday, an age, a name or an email`, `unit:core/ai.test.ts:Help and the assistant take only their own fields: anything else sent is dropped`
 - ✓ A take with other sound (music, TV, another voice) heard in the quiet before each round is not scored, and it says so; the voice alone is scored as before — test: `fixline:noisy-music-only`, `fixline:noisy-voice-music`, `fixline:noisy-voice-alone`, `unit:core/noisy.test.ts:notes heard all through the quiet: not scored`
 

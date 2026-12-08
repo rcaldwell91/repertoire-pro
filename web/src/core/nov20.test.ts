@@ -37,7 +37,8 @@ describe('the pause (Robert, 13 and 20 Nov): each note checked a moment after it
       const piano = played.filter((n) => !n.lead);
       expect(piano.length, e.id).toBe(notes.length);
       notes.forEach((n, i) => {
-        expect(n.m, e.id).toBe(piano[i].m);
+        /* harmony (Big build 8, Part 9): the piano holds the other part, by design */
+        expect(n.m, e.id).toBe(piano[i].m + (e.harmony ?? 0));
         /* a short note is sung short over the piano's whole note (23 Nov) */
         if (e.shortNotes) expect(n.d, e.id).toBeCloseTo(Math.min(SHORT_LEN, piano[i].d), 9);
         else expect(n.d, e.id).toBeCloseTo(piano[i].d, 9);
@@ -87,7 +88,8 @@ describe('the lead note (Robert, 20 Nov): the round\'s first note alone before e
         leads.forEach((l, r) => {
           const n = piano[firstOf[r]];
           /* the same note, ending as the round begins */
-          expect(l.m, e.id).toBe(n.m);
+          /* harmony (Big build 8, Part 9): the lead is the singer's own note; the piano then holds the other part */
+          expect(l.m, e.id).toBe(n.m + (e.harmony ?? 0));
           expect(l.t + l.d, e.id).toBeCloseTo(n.t, 9);
           /* 23 Nov: as long as one note of the round (a hold's stays HOLD_LEAD) */
           expect(l.d, e.id).toBeCloseTo(x.engine.kind === 'hold' ? HOLD_LEAD : PATTERNS[(x.engine as { pattern: keyof typeof PATTERNS }).pattern].dur[0] * beat, 9);

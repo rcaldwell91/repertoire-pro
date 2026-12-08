@@ -48,6 +48,9 @@ import { useYourLine, yourLine } from '../shell/your-line';
 import { draftFor, dropDraft, keepDraft, takeOf, type Draft } from '../data/take-draft';
 import { checkFor, exerciseOpen, opensAt, type SingerLevel } from '../core/levels';
 import { checkHeard, checkNow, levelName, useSingerLevel } from '../data/levels';
+import { coachHeard } from '../data/coachme';
+import { recordOf } from '../core/challenge';
+import { ExMedia } from '../ui/ExMedia';
 import { BackButton } from '../ui/BackButton';
 import { Bubbles } from '../ui/Bubbles';
 import { PatternCard } from '../ui/PatternCard';
@@ -167,6 +170,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   const locked = !routine && !exerciseOpen(base.id, sungLevel, singer.level, singer.kept);
   /* a level check waiting on this exercise at this difficulty */
   const [forCheck, setForCheck] = useState<number | null>(null);
+  const [forCoach, setForCoach] = useState(false);
   const [seed] = useState(() => Math.random());
   /* the vowel, where there's a choice (Vibrato: "ah", "oh" or "ee"), remembered for this exercise */
   const [vowel, setVowelNow] = useState<string | undefined>(() => (e.vowels ? vowelFor(e.id, e.vowels) : undefined));
@@ -260,6 +264,8 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
      longest "ee" by day, and how Match the note landed the last times */
   const [bestBefore, setBestBefore] = useState<number | null | undefined>(undefined);
   const bestNext = useRef<number | null | undefined>(undefined);
+  /* the record at this exercise and difficulty before this take (Big build 8, Part 5) */
+  const [recordBefore, setRecordBefore] = useState<number | null | undefined>(undefined);
   /* Vibrato's last time (Robert, 25 Nov): from the account when signed in,
      from this phone when not; read when the page opens, and again after
      each session is saved, ready for the next */
@@ -347,6 +353,12 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     if (cn && step && step.ex === base.id && step.difficulty === sungLevel) {
       checkHeard(base.id, sungLevel, out.kind === 'pitch' && out.n > 0 ? Math.round((100 * out.hits) / out.n) : null);
       setForCheck(cn.to);
+    }
+    /* Coach me waiting on this take: the next step adapts (core/coach) */
+    if (coachHeard(base.id, sungLevel, out.kind === 'pitch' && out.n > 0 ? Math.round((100 * out.hits) / out.n) : out.kind === 'none' ? null : 100)) setForCoach(true);
+    if (out.kind === 'pitch') {
+      const rs = await myResults(base.id);
+      setRecordBefore(recordOf(rs, base.id, sungLevel));
     }
     const where = await (savedAs ?? saveResult(resultRow(e, out, sungLevel)));
     /* the best so far for the next try is this one, if better (Big build 8, Part 2: it stayed as it was on opening) */
@@ -1151,8 +1163,11 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
       {plain && <p className="ex-plain" id="ex-plain">{plain}</p>}
       {/* the plain one-line description (Robert, 3 Nov) */}
       <p className="ex-desc" id="ex-goal">{copy.ex[e.id].goal}</p>
+      {/* a teacher's demo and sung guide note, when added (Big build 8, Part 6) */}
+      {view === 'preview' && <ExMedia id={base.id} />}
       <div className="tags" id="ex-tags">
         <span className="tag" data-colour={cat.colour}>{copy.cats[e.category]}</span>
+        {base.draft && <span className="tag" id="ex-draft-tag">{fill(copy.train.exDraft, { who: base.draft })}</span>}
       </div>
 
       {sheet && view === 'preview' && (
@@ -1172,6 +1187,13 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
               <p className="ex-score" id="ex-score">{fill(copy.train.notesHit, { hits: shown.o.hits, n: shown.o.n })}</p>
               <p className="hint">{fill(copy.train.onPitch, { pct: Math.round((100 * shown.o.hits) / Math.max(1, shown.o.n)) })}</p>
               {/* rounds you didn't sing don't count (Robert, 4 and 13 Nov) */}
+              {/* the record at this exercise and difficulty, quietly (Big build 8, Part 5): scored takes only */}
+              {recordBefore !== undefined && (
+                <p className="hint" id="ex-record" data-record={recordBefore ?? ''}>
+                  {recordBefore != null && Math.round((100 * shown.o.hits) / Math.max(1, shown.o.n)) > recordBefore ? copy.records.newRecord
+                    : fill(copy.records.record, { pct: Math.max(recordBefore ?? 0, Math.round((100 * shown.o.hits) / Math.max(1, shown.o.n))) })}
+                </p>
+              )}
               {shown.o.rounds && <p className="hint" id="ex-rounds">{fill(copy.train.roundsSung, { k: shown.o.rounds.sung, n: shown.o.rounds.of })}</p>}
               {shown.o.landing && shown.o.landing.tries > 0 && <Landed l={shown.o.landing} last={lastLands[0]} />}
               {fix && <FixLine fix={fix} from={e.id} again={start} />}
@@ -1179,6 +1201,9 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
           )}
           {forCheck != null && (
             <button type="button" className="btn" id="ex-back-check" onClick={() => navigate(levelRoute(forCheck), 'screen')}>{copy.singer.backToCheck}</button>
+          )}
+          {forCoach && (
+            <button type="button" className="btn" id="ex-back-coach" onClick={() => navigate('/train/coach', 'screen')}>{copy.coachMe.back}</button>
           )}
           {shown.o.kind === 'wobble' && <Wobbles o={shown.o} last={lastWobble} />}
           {shown.o.kind === 'time' && e.engine.kind === 'timed' && (

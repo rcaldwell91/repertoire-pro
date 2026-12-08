@@ -37,6 +37,8 @@ import { Help } from '../screens/Help';
 import { Assistant } from '../ui/Assistant';
 import { CAT_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
 import { LevelCheckPage, LevelsPage } from '../screens/Levels';
+import { CoachMe } from '../screens/CoachMe';
+import { ContentMedia } from '../screens/ContentMedia';
 
 /* The one screen registry (RULEBOOK 4, Screens). */
 const SCREENS: Record<string, () => ReactNode> = {
@@ -66,6 +68,8 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/train/months': () => <MonthByMonth />,
   '/profile/help': () => <Help />,
   '/profile/levels': () => <LevelsPage />,
+  '/train/coach': () => <CoachMe />,
+  '/profile/content': () => <ContentMedia />,
 };
 
 function screenFor(route: Route): ReactNode {

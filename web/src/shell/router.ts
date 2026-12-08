@@ -35,6 +35,10 @@ export const ROUTES = [
   '/profile/help',
   /* singer levels (Big build 8, Part 3) */
   '/profile/levels',
+  /* Coach me (Big build 8, Part 4) */
+  '/train/coach',
+  /* demos and guide notes, for the owner and content designers (Big build 8, Part 6) */
+  '/profile/content',
 ] as const;
 export type Route = string;
 export const SONG_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)$/;

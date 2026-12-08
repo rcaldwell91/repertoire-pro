@@ -1,4 +1,5 @@
 /* Goal: see the week just finished, wins first, and say how it felt. */
+import { Challenge } from '../ui/Challenge';
 import { useEffect, useMemo, useState } from 'react';
 import { copy, fill } from '../core/copy';
 import { exercise } from '../core/exercises';
@@ -221,6 +222,8 @@ export function WeekWrapUp() {
         {wins.length ? <ul className="wins">{wins.map((x) => <WinRow key={x.id + ':' + x.level} w={x} />)}</ul> : <><p id="week-no-wins">{copy.week.noWins}</p><p className="hint">{copy.week.noWinsHow}</p></>}
       </div>
 
+      {/* the weekly challenge, after the wins (Big build 8, Part 5) */}
+      <Challenge />
       <div className="card" id="week-showed">
         <h2>{copy.week.showed}</h2>
         <p id="week-days">{fill(copy.week.days, { n: s.practiced, of })}</p>
