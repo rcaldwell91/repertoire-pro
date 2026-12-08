@@ -28,7 +28,7 @@ import { clearTestResults, EMAIL, password } from './test-account.mjs';
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
-const ALL = ['months-doors', 'not-enough', 'pitch-like-with-like', 'pitch-sure-only', 'range-months', 'breath-months', 'days-a-week', 'learn-months', 'song-months',
+const ALL = ['months-doors', 'not-enough', 'months-more', 'pitch-like-with-like', 'pitch-sure-only', 'range-months', 'breath-months', 'days-a-week', 'learn-months', 'song-months',
   'feel-months', 'pages-360', 'pages-words', 'no-page-errors'];
 const results = [];
 function check(name, ok, detail) {
@@ -75,7 +75,13 @@ const fits = () => page.eval(`document.documentElement.scrollWidth <= window.inn
 const keep = (rows) => page.eval(`localStorage.setItem('rp.results', ${JSON.stringify(JSON.stringify(rows.map((r) => ({ kind: 'practice', label: r.id, app_ex_id: r.id,
   created_at: at(r.day, r.h ?? 12), online: false, by: ME, ...(r.level ? { level: r.level } : {}), ...(r.pct != null ? { pct: r.pct, score: r.pct, out_of: 100 } : {}),
   ...(r.seconds != null ? { seconds: r.seconds } : {}), ...(r.details ? { details: r.details } : {}) }))))})`);
-const metric = (id) => page.eval(`(() => { const m = document.querySelector('#${id}'); return m ? { months: +m.dataset.months, notYet: !!m.querySelector('.month-not-yet'),
+/* Big build 9: the three main numbers show; the other four sit behind "More", opened here when one of them is asked for */
+const REST = ['m-breath', 'm-learn', 'm-song', 'm-feel'];
+const metric = async (id) => {
+  if (REST.includes(id) && !(await page.eval(`!!document.querySelector('#months-rest')`))) await page.tap('#months-more');
+  return metricNow(id);
+};
+const metricNow = (id) => page.eval(`(() => { const m = document.querySelector('#${id}'); return m ? { months: +m.dataset.months, notYet: !!m.querySelector('.month-not-yet'),
   groups: [...m.querySelectorAll('.month-group')].map((g) => ({ ex: g.dataset.ex, level: g.dataset.level, rows: [...g.querySelectorAll('.month-row')].map((r) => r.textContent) })),
   rows: [...m.querySelectorAll(':scope > ul .month-row')].map((r) => r.textContent) } : null; })()`);
 const words = [];
@@ -93,6 +99,12 @@ try {
   const numbers = await page.eval(`[...document.querySelectorAll('#months .month-row, #months .month-group')].length`);
   check('not-enough', empty.length === 0 && numbers === 0, empty.join('; ') || `each of 7 says "${copy.month.notYet}"; values shown: ${numbers}`);
   words.push(...(await knownWords()));
+  /* the three main numbers, the rest behind More */
+  await go('/train/months', `!!document.querySelector('#m-pitch')`);
+  const shownFirst = await page.eval(`['m-pitch', 'm-range', 'm-days', 'm-breath', 'm-learn', 'm-song', 'm-feel'].filter((id) => !!document.querySelector('#' + id))`);
+  await page.tap('#months-more');
+  const shownAfter = await page.eval(`['m-pitch', 'm-range', 'm-days', 'm-breath', 'm-learn', 'm-song', 'm-feel'].filter((id) => !!document.querySelector('#' + id))`);
+  check('months-more', shownFirst.join() === 'm-pitch,m-range,m-days' && shownAfter.length === 7, `at first ${shownFirst.join(', ')}; after More ${shownAfter.length} of 7`);
 
   await go('/profile/account', `!!document.querySelector('#email') || !!document.querySelector('#sign-out')`);
   if (!(await page.eval(`!!document.querySelector('#sign-out')`))) {

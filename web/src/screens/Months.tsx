@@ -60,6 +60,8 @@ const pct = (m: readonly MonthValue[]) => m.map((x) => ({ month: x.month, v: fil
 export function MonthByMonth() {
   const me = useUser();
   const [today] = useState(() => dayOf(Date.now()));
+  /* the three main numbers show; the rest sit behind "More" (Big build 9) */
+  const [more, setMore] = useState(false);
   const months = useMemo(() => monthsTo(today), [today]);
   const [mine, setMine] = useState<Mine | null>(null);
   const [ratings, setRatings] = useState<Rating[]>(keptRatings);
@@ -105,6 +107,14 @@ export function MonthByMonth() {
       <Metric id="m-range" title={copy.month.range} line={copy.month.rangeLine} months={range.length} need={copy.month.needRange}>
         <Rows values={range.map((x) => ({ month: x.month, v: fill(copy.month.rangeV, { lo: keyName(x.lo), hi: keyName(x.hi) }) }))} />
       </Metric>
+      <Metric id="m-days" title={copy.month.days} line={copy.month.daysLine} months={perWeek.length} need={copy.month.needWeek}>
+        <Rows values={perWeek.map((x) => ({ month: x.month, v: fill(copy.month.perWeek, { v: x.value }) }))} />
+      </Metric>
+      <button type="button" className="btn btn-quiet btn-link" id="months-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+        {copy.month.more}
+      </button>
+      {more && (
+        <div id="months-rest">
       <Metric id="m-breath" title={copy.month.breath} line={copy.month.breathLine} months={most(breath)} need={copy.month.needBreath}>
         {breath.map((b) => (
           <div key={b.id} className="month-group" data-ex={b.id}>
@@ -112,9 +122,6 @@ export function MonthByMonth() {
             <Rows values={b.months.map((x) => ({ month: x.month, v: fill(copy.month.secs, { v: x.value }) }))} />
           </div>
         ))}
-      </Metric>
-      <Metric id="m-days" title={copy.month.days} line={copy.month.daysLine} months={perWeek.length} need={copy.month.needWeek}>
-        <Rows values={perWeek.map((x) => ({ month: x.month, v: fill(copy.month.perWeek, { v: x.value }) }))} />
       </Metric>
       <Metric id="m-learn" title={copy.month.learn} line={copy.month.learnLine} months={learn.length} need={need}>
         <Rows values={pct(learn)} />
@@ -125,6 +132,8 @@ export function MonthByMonth() {
       <Metric id="m-feel" title={copy.month.feel} line={copy.month.feelLine} months={feel.length} need={copy.month.needRating}>
         <Rows values={feel.map((x) => ({ month: x.month, v: fill(copy.month.feelV, { c: x.comfort, f: x.confidence }) }))} />
       </Metric>
+        </div>
+      )}
     </section>
   );
 }

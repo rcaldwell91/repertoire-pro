@@ -11,7 +11,7 @@ import { EXERCISES, levelsOf, measures, CATEGORIES } from '../../src/core/exerci
 import { copy } from '../../src/core/copy.ts';
 import { PROGRAMS } from '../../src/core/programs.ts';
 import { PROGRAM_TUNING, BODY, CLOSED, BIG, BELT, DOWNWARD } from '../../src/core/program-tuning.ts';
-import { EXPERIENCE, GOALS, OFTEN, VOICES } from '../../src/core/setup.ts';
+import { EXPERIENCE, GOALS, OFTEN, VOICES, OLD_GOALS } from '../../src/core/setup.ts';
 
 const here = (p) => new URL(p, import.meta.url);
 const unescape = (s) => s.replace(/\\([#*_\-[\]().!>`|+])/g, '$1');
@@ -139,7 +139,7 @@ export const LESSON_IDS: readonly string[] = ${lit(LESSONS.map((l) => l.id))};
 export const CARE_LESSONS: readonly string[] = ${lit(LESSONS.filter((l) => l.area === 'care').map((l) => l.id))};
 export const PRESET_IDS: readonly string[] = ${lit(PROGRAMS.map((p) => p.id))};
 /** the set-up's answers in words: what a plan is built from */
-export const SETUP_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> = ${lit({ experience: Object.fromEntries(EXPERIENCE.map((x) => [x.value, x.name])), goals: Object.fromEntries(GOALS.map((x) => [x.id, x.name])), often: Object.fromEntries(OFTEN.map((x) => [x.id, x.name])), voice: Object.fromEntries(VOICES.map((x) => [x.id, x.name])) })};
+export const SETUP_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> = ${lit({ experience: Object.fromEntries(EXPERIENCE.map((x) => [x.value, x.name])), goals: { ...Object.fromEntries(GOALS.map((x) => [x.id, x.name])), ...Object.fromEntries(Object.entries(OLD_GOALS).map(([old, now]) => [old, GOALS.find((g) => g.id === now).name])) }, often: Object.fromEntries(OFTEN.map((x) => [x.id, x.name])), voice: Object.fromEntries(VOICES.map((x) => [x.id, x.name])) })};
 export const RESEARCH: ReadonlyArray<{ readonly id: string; readonly name: string }> = ${lit(RESEARCH.map((r) => ({ id: r.id, name: `${r.from}: ${r.head}` })))};
 `;
 const out = here('../../supabase/functions/ai/knowledge.ts');

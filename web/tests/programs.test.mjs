@@ -104,10 +104,13 @@ try {
   await go('/train', `!!document.querySelector('#go-programs')`);
   await page.tap('#go-programs');
   await page.waitFor(`!!document.querySelector('#program-pick')`, 8000);
+  /* Big build 9: a program shows its name and one line; its goals sit behind a tap */
+  const hidden = await page.eval(`document.querySelectorAll('.program-goals').length`);
+  for (const x of PROGRAMS) await page.tap('#goals-' + x.id);
   const cards = await page.eval(`[...document.querySelectorAll('.program-card')].map((c) => ({ name: c.querySelector('h2').textContent, draft: c.querySelector('.tag')?.textContent,
     goals: [...c.querySelectorAll('.program-goals li')].map((l) => l.textContent), days: c.textContent.includes('days') }))`);
-  check('pick-shows', cards.length === 2 && cards.every((c, i) => c.name === PROGRAMS[i].name && c.draft === copy.program.draft && c.goals.join('|') === PROGRAMS[i].goals.map((g) => g.line).join('|')) &&
-    (await page.eval(`!!document.querySelector('#choose-browse')`)), JSON.stringify(cards.map((c) => [c.name, c.draft, c.goals.length])));
+  check('pick-shows', hidden === 0 && cards.length === 2 && cards.every((c, i) => c.name === PROGRAMS[i].name && c.draft === copy.program.draft && c.goals.join('|') === PROGRAMS[i].goals.map((g) => g.line).join('|')) &&
+    (await page.eval(`!!document.querySelector('#choose-browse')`)), `goals shown before a tap: ${hidden}; ` + JSON.stringify(cards.map((c) => [c.name, c.draft, c.goals.length])));
   const choices = await page.eval(`document.querySelectorAll('#program-pick [id^="choose-"]').length`);
   check('pick-few-choices', choices <= 4, `${choices} choices on screen`);
   words.push(...(await stray()));

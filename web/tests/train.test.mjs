@@ -18,7 +18,8 @@ import { ANDROID, MIRROR, PROBE, serve } from './harness.mjs';
 import { firstNote, followVoice, pcm, pitchTrack, restingSlides, singNotes, steadyNote } from './voice.mjs';
 import { copy, fill } from '../src/core/copy.ts';
 /** a list row's level: its own difficulty, then its level span (Robert, 22 Nov) */
-const ownSpan = (own, from, to) => fill(copy.train.ownAndSpan, { own: copy.levels[own], span: fill(copy.train.levelSpan, { from: copy.levels[from], to: copy.levels[to] }) });
+/* a row's level text (Big build 9): the span of its levels, or its one level; no own difficulty beside it */
+const ownSpan = (_own, from, to) => fill(copy.train.levelSpan, { from: copy.levels[from], to: copy.levels[to] });
 import { SUPABASE_KEY, SUPABASE_URL } from '../src/data/config.ts';
 import { COACH_EMAIL, EMAIL, clearTestResults, password } from './test-account.mjs';
 
@@ -42,7 +43,7 @@ const ALL = ['train-tab', 'today', 'tab-bar', 'category', 'routines-page', 'prev
   'content', 'interval', 'interval-view', 'interval-level', 'match', 'hold-note', 'long-soft', 'bay-results',
   'page-layout', 'levels', 'climb', 'line-only', 'cue-line', 'tension-ticks', 'tension-early', 'reminders',
   'next-moves-on', 'no-silent-taps', 'menu-everywhere', 'menu-leave', 'rounds-sung', 'stop-early', 'match-wait', 'match-window', 'match-blind', 'hold-map', 'match-tone',
-  'hiss-best', 'vfe-goal', 'cycle-grow', 'range-was', 'routine-review', 'interval-cue', 'on-notes', 'note-timing', 'rest-note', 'trill-advanced', 'new-four', 'own-tag', 'progress-phone', 'progress-online', 'level-online', 'ex-take-offline', 'ex-take-online', 'tension-online', 'vibrato', 'vibrato-again', 'vibrato-online', 'ex-draft-kept', 'ex-draft-save', 'ex-draft-throw', 'result-version', 'lib-fx-any', 'wireless-note', 'no-page-errors'];
+  'hiss-best', 'vfe-goal', 'cycle-grow', 'range-was', 'routine-review', 'interval-cue', 'on-notes', 'note-timing', 'rest-note', 'trill-advanced', 'new-four', 'row-tags', 'progress-phone', 'progress-online', 'level-online', 'ex-take-offline', 'ex-take-online', 'tension-online', 'vibrato', 'vibrato-again', 'vibrato-online', 'ex-draft-kept', 'ex-draft-save', 'ex-draft-throw', 'result-version', 'lib-fx-any', 'wireless-note', 'no-page-errors'];
 /* the old app's groups, and how many exercises each has (CHECKLIST 5) */
 const GROUPS = { warmup: 14, breath: 6, tone: 13, agility: 12, range: 6, words: 7, pitch: 7 }; /* pitch: 5, and the two harmony drafts (Big build 8, Part 9) */
 const COLOURS = { warmup: 'warmup', breath: 'breath', tone: 'tone', agility: 'pitch', range: 'pitch', words: 'words', pitch: 'pitch' };
@@ -351,7 +352,7 @@ try {
     }
     const mum = seen.tone.rows[0];
     const ok = Object.entries(GROUPS).every(([id, n]) => seen[id].title === copy.cats[id] && seen[id].coloured && seen[id].rows.length === n) &&
-      mum === fill(copy.train.tagLineQuiet, { level: ownSpan(1, 1, 3), measure: copy.train.tagPitch }) && seen.range.range === fill(copy.train.rangeIs, { lo: 'G♯3', hi: 'F4' }).replace('G♯3', keyNameOf(RANGE.lo)).replace('F4', keyNameOf(RANGE.hi));
+      mum === fill(copy.train.tagLineQuiet, { level: ownSpan(1, 1, 3) }) && seen.range.range === fill(copy.train.rangeIs, { lo: 'G♯3', hi: 'F4' }).replace('G♯3', keyNameOf(RANGE.lo)).replace('F4', keyNameOf(RANGE.hi));
     check('category', ok, Object.entries(seen).map(([id, v]) => `${v.title} (${v.coloured ? 'in its colour' : 'wrong colour'}): ${v.rows.length} rows`).join('; ') +
       `; Mum's row "${mum}"; the range check's row "${seen.range.range}" (want ${keyNameOf(RANGE.lo)} to ${keyNameOf(RANGE.hi)}); titles ${Object.values(seen).map((v) => v.title).join(', ')}`);
   }
@@ -1187,7 +1188,7 @@ try {
     await page.eval(`localStorage.removeItem('rp.level.laga')`);
     check('levels', first === 5 && JSON.stringify(options) === JSON.stringify([copy.levels[1], copy.levels[2], copy.levels[3]]) && top === 11 && kept === 11 &&
       nay === 9 && JSON.stringify(nayOptions) === JSON.stringify([copy.levels[1], copy.levels[2], copy.levels[3]]) &&
-      row === fill(copy.train.tagLineQuiet, { level: ownSpan(1, 1, 3), measure: copy.train.tagPitch }) &&
+      row === fill(copy.train.tagLineQuiet, { level: ownSpan(1, 1, 3) }) &&
       inRoutine === 9 && noPicker,
       `La-Ga at first ${first} notes (1-2-3-2-1); levels ${options.join(', ')}; Advanced ${top} notes, remembered ${kept}; Bratty Nay ${nay} notes (${nayOptions.join(', ')}); ` +
       `the list row "${row}"; in the Intermediate warm-up ${inRoutine} notes, no level picker there ${noPicker}`);
@@ -1237,8 +1238,9 @@ try {
     await page.tap('#ex-start');
     await result(exLength(cnotes) * 1000 + 15000);
     const puffs = await scoreOf();
-    const tag = (id) => (rows[id] || '').endsWith(copy.train.tagNone);
-    const scoredTag = (id) => (rows[id] || '').endsWith(copy.train.tagPitch);
+    /* Big build 9: a row says its level (and Quiet), no longer what it measures; what is scored is shown by the result below */
+    const tag = (id) => (rows[id] || '') === fill(copy.train.tagLineQuiet, { level: copy.levels[1] });
+    const scoredTag = (id) => (rows[id] || '') === fill(copy.train.tagLineQuiet, { level: fill(copy.train.levelSpan, { from: copy.levels[1], to: copy.levels[3] }) });
     check('line-only', tag('chewhum') && tag('tensioncheck') && scoredTag('straw') && scoredTag('cheekpuffs') && during.map && during.you > 0 &&
       during.fill.split(',').every((f) => +f === 0) && r.score === null && r.un === copy.train.lineOnly && r.take && puffs && puffs.hits >= puffs.n - 2,
       `the list rows: ${Object.entries(rows).map(([k, x]) => k + ' "' + x + '"').join(', ')}; Chew and hum sung by a real voice: the line drawn (${during.you} points), ` +
@@ -2468,7 +2470,7 @@ try {
 
   /* Robert, 22 Nov: each exercise's own difficulty beside its level span,
      so the list still shows which are harder on their own */
-  if (want('own-tag')) {
+  if (want('row-tags')) {
     const tagsOf = async (cat) => {
       await page.goto(URL_APP + '?load=' + ++loads + '#/train/cat/' + cat);
       await page.waitFor(`document.querySelectorAll('.ex-row').length > 0`, 5000);
@@ -2476,14 +2478,14 @@ try {
     };
     const rng = await tagsOf('range'), agil = await tagsOf('agility'), tone = await tagsOf('tone');
     const want = {
-      octleap: fill(copy.train.tagLine, { level: ownSpan(3, 1, 3), measure: copy.train.tagPitch }),
-      ninetone: fill(copy.train.tagLine, { level: ownSpan(2, 1, 3), measure: copy.train.tagPitch }),
-      chrom: fill(copy.train.tagLineQuiet, { level: ownSpan(2, 2, 3), measure: copy.train.tagPitch }),
-      mum: fill(copy.train.tagLineQuiet, { level: ownSpan(1, 1, 3), measure: copy.train.tagPitch }),
-      yawnsigh: fill(copy.train.tagLineQuiet, { level: copy.levels[1], measure: copy.train.tagNone }),
+      octleap: fill(copy.train.tagLine, { level: ownSpan(3, 1, 3) }),
+      ninetone: fill(copy.train.tagLine, { level: ownSpan(2, 1, 3) }),
+      chrom: fill(copy.train.tagLineQuiet, { level: ownSpan(2, 2, 3) }),
+      mum: fill(copy.train.tagLineQuiet, { level: ownSpan(1, 1, 3) }),
+      yawnsigh: fill(copy.train.tagLineQuiet, { level: copy.levels[1] }),
     };
     const got = { octleap: rng.octleap, ninetone: agil.ninetone, chrom: agil.chrom, mum: tone.mum, yawnsigh: tone.yawnsigh };
-    check('own-tag', Object.keys(want).every((k) => got[k] === want[k]), Object.entries(got).map(([k, v]) => `${k} "${v}"${v === want[k] ? '' : ' (wanted "' + want[k] + '")'}`).join('; '));
+    check('row-tags', Object.keys(want).every((k) => got[k] === want[k]), Object.entries(got).map(([k, v]) => `${k} "${v}"${v === want[k] ? '' : ' (wanted "' + want[k] + '")'}`).join('; '));
   }
 
   /* the four new ones on their lists (Robert, 16 Nov), each in its place with its level, and how each runs */
@@ -2592,7 +2594,7 @@ try {
     const close = !!w && Math.abs(w[2] - 5.5) < 0.3 && Math.abs(w[3] - 80) < 15;
     const steps = [...copy.about.vibrato.steps, copy.stepLines.stopEasy];
     const verdict = /good|great|correct|well done|should/i.test(got.text);
-    check('vibrato', row.tags === 'Advanced · ' + copy.train.tagWobble && row.last === 'ex-vibrato' &&
+    check('vibrato', row.tags === copy.levels[3] && row.last === 'ex-vibrato' &&
       JSON.stringify(page1.steps) === JSON.stringify(steps) && JSON.stringify(page1.syls) === '["ah"]' && page1.rounds[0] === RANGE.lo + 2 &&
       sheet.vowels.join(' ') === '"ah" "oh" "ee"' && sheet.on === 'vowel-ah' && !sheet.any && !sheet.level &&
       JSON.stringify(ee) === '["ee"]' && JSON.stringify(eeKept) === '["ee"]' &&
@@ -2693,10 +2695,10 @@ try {
       at(agil, 'bends') === at(agil, 'turns') + 1 && at(rng, 'bwoop') === at(rng, 'descend') + 1;
     const tags = { restnote: warm[at(warm, 'restnote')]?.tags, threerun: agil[at(agil, 'threerun')]?.tags, bends: agil[at(agil, 'bends')]?.tags,
       bwoop: rng[at(rng, 'bwoop')]?.tags };
-    const levelsOk = tags.restnote === fill(copy.train.tagLineQuiet, { level: copy.levels[1], measure: copy.train.tagNone }) &&
-      tags.threerun === fill(copy.train.tagLineQuiet, { level: ownSpan(1, 1, 3), measure: copy.train.tagPitch }) &&
-      tags.bends === fill(copy.train.tagLineQuiet, { level: copy.levels[3], measure: copy.train.tagNone }) &&
-      tags.bwoop === fill(copy.train.tagLine, { level: ownSpan(3, 1, 3), measure: copy.train.tagPitch });
+    const levelsOk = tags.restnote === fill(copy.train.tagLineQuiet, { level: copy.levels[1] }) &&
+      tags.threerun === fill(copy.train.tagLineQuiet, { level: ownSpan(1, 1, 3) }) &&
+      tags.bends === fill(copy.train.tagLineQuiet, { level: copy.levels[3] }) &&
+      tags.bwoop === fill(copy.train.tagLine, { level: ownSpan(3, 1, 3) });
     /* Bwoop: "bwoop" in every bubble, from the middle of the range; Note bends: the line shown, nothing filled */
     await openEx('bwoop');
     const bwoopRound = await page.eval(`JSON.parse(document.querySelector('#ex-start').dataset.round)`);

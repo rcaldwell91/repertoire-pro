@@ -14,18 +14,33 @@ export const EXPERIENCE = [
 ] as const;
 export type Experience = (typeof EXPERIENCE)[number]['value'];
 
-/** the old app's goals (next.html, RPGoals), each in its own words; pick any */
+/** the goals, four (Big build 9: the four-choices rule; draft words). The old
+    app's nine (next.html, RPGoals) are merged into them, none lost; pick any. */
 export const GOALS = [
-  { id: 'high', name: 'Hit higher notes without it hurting' },
-  { id: 'runs', name: 'Sing runs and riffs' },
-  { id: 'vibrato', name: 'Get vibrato' },
-  { id: 'belt', name: 'Sing loud without shouting' },
-  { id: 'flat', name: 'Stop going flat' },
-  { id: 'steady', name: 'Hold a note without wobbling' },
-  { id: 'air', name: 'Not run out of air' },
-  { id: 'whistle', name: 'Whistle notes' },
-  { id: 'scream', name: 'Screams and growls' },
+  { id: 'high', name: 'Sing higher without it hurting' },
+  { id: 'loud', name: 'Sing loud, or growl, without hurting' },
+  { id: 'steady', name: 'Stay in tune, steady, with enough air' },
+  { id: 'runs', name: 'Sing runs, riffs and vibrato' },
 ] as const;
+export type GoalId = (typeof GOALS)[number]['id'];
+
+/** the nine goals people picked before Big build 9 (and the account still holds), each now one of the four */
+export const OLD_GOALS: Readonly<Record<string, GoalId>> = {
+  high: 'high', whistle: 'high',
+  belt: 'loud', scream: 'loud',
+  flat: 'steady', steady: 'steady', air: 'steady',
+  runs: 'runs', vibrato: 'runs',
+};
+
+/** what a kept list of goals means now: an old goal as the one it was merged into, a new one as itself, none twice, anything unknown dropped */
+export function goalIds(kept: readonly string[] | undefined): GoalId[] {
+  const out: GoalId[] = [];
+  for (const g of kept ?? []) {
+    const now = OLD_GOALS[g] ?? GOALS.find((x) => x.id === g)?.id;
+    if (now && !out.includes(now)) out.push(now);
+  }
+  return out;
+}
 
 /** the usual voice types and the notes each usually sings (MIDI: C4 = 60) */
 export const VOICES = [

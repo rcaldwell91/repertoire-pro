@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { copy, fill } from '../core/copy';
-import { CATEGORIES, EXERCISES, levelsOf, measures, type Exercise } from '../core/exercises';
+import { CATEGORIES, EXERCISES, levelsOf, type Exercise } from '../core/exercises';
 import { keyName } from '../core/notemap';
 import { keptRange, onRange, pullRange } from '../data/range';
 import { difficultiesOf, exerciseOpen, opensAt } from '../core/levels';
@@ -12,15 +12,8 @@ import { BackButton } from '../ui/BackButton';
 
 /* One group of exercises (Robert, 24 Oct): its name in its colour, one
    line on what it is for, then its exercises as rows with the level, Quiet
-   if it works at hum volume, and what the app measures. In Range, the
+   if it works at hum volume. In Range, the
    range check's row shows your range, or "Not measured yet". */
-
-/** what the app measures about it, as a tag */
-export function measureTag(e: Exercise): string {
-  const m = measures(e);
-  return m === 'pitch' ? copy.train.tagPitch : m === 'time' ? copy.train.tagTime : m === 'range' ? copy.train.tagRange
-    : m === 'wobble' ? copy.train.tagWobble : copy.train.tagNone;
-}
 
 export function TrainCategory(props: { id: string }) {
   const cat = CATEGORIES.find((c) => c.id === props.id);
@@ -48,14 +41,12 @@ export function TrainCategory(props: { id: string }) {
     if (e.engine.kind === 'range') {
       return <span className="ex-tags" id="range-value">{range ? fill(copy.train.rangeIs, { lo: keyName(range.lo), hi: keyName(range.hi) }) : copy.train.notMeasured}</span>;
     }
-    /* an exercise with levels inside it shows their span (Robert, 3 Nov),
-       after how hard it is on its own (Robert, 22 Nov: "so the list still
-       shows which exercises are harder on their own") */
+    /* an exercise with levels inside it shows their span (Robert, 3 Nov), else its
+       one level; and Quiet. Big build 9 (Robert, yes to the shorter tags): no "Levels",
+       no own difficulty beside the span, no "what it measures" */
     const lv = levelsOf(e);
-    const span = fill(copy.train.levelSpan, { from: copy.levels[lv[0].level], to: copy.levels[lv[lv.length - 1].level] });
-    const level = lv.length > 1 ? fill(copy.train.ownAndSpan, { own: copy.levels[e.own], span }) : copy.levels[e.own];
-    const tag = { level, measure: measureTag(e) };
-    return <span className="ex-tags">{fill(e.quiet ? copy.train.tagLineQuiet : copy.train.tagLine, tag)}</span>;
+    const level = lv.length > 1 ? fill(copy.train.levelSpan, { from: copy.levels[lv[0].level], to: copy.levels[lv[lv.length - 1].level] }) : copy.levels[e.own];
+    return <span className="ex-tags">{fill(e.quiet ? copy.train.tagLineQuiet : copy.train.tagLine, { level })}</span>;
   };
   return (
     <section className="cat-page" id={'cat-' + cat.id} data-colour={cat.colour}>

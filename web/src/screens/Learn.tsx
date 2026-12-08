@@ -63,7 +63,6 @@ export function LearnArea(props: { id: AreaId }) {
         <button key={l.id} type="button" className="ex-row" id={'lesson-' + l.id} onClick={() => navigate(lessonRoute(l.id), 'screen')}>
           <span className="ex-text">
             <strong>{l.title}</strong>
-            <span className="ex-plain">{l.line}</span>
             {done(l.id, me) && <span className="ex-tags lesson-done">{copy.learn.done}</span>}
             {!lessonOpen(l, singer.level, singer.kept) && <span className="ex-tags ex-locked" data-opens={lessonOpensAt(l)}>{fill(copy.singer.opens, { name: levelName(lessonOpensAt(l)) })}</span>}
           </span>
@@ -212,11 +211,6 @@ export function LessonScreen(props: { id: string }) {
       <h1>{l.title}</h1>
       <p className="hint">{l.line}</p>
       <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>
-      {l.coach && (
-        <p className="lesson-coach" id="lesson-coach">
-          <span className="hint">{copy.learn.coachSays}</span> {l.coach}
-        </p>
-      )}
       {/* not open yet at this singer level (Big build 8, Part 3): what opens it, and its check */}
       {!open && (
         <div className="card" id="lesson-locked" data-opens={lessonOpensAt(l)}>

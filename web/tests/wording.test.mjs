@@ -3,6 +3,8 @@
      screen); nothing a singer sees says Professional.
    - no-routine-word: no screen a singer reaches says "routine".
    - coach-tab-line: the Coach tab keeps its title and says coaches are coming.
+   - levels-next-only: Singer levels shows your level and the next; the rest behind "All levels".
+   - goal-line: an exercise shows its short goal line.
    Prints one line per check; exits 1 if any fails. ONLY=name,name runs some. */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -68,6 +70,28 @@ try {
     const h1 = await page.eval(`document.querySelector('main h1')?.textContent ?? null`);
     const line = await page.eval(`document.querySelector('#coach-soon')?.textContent ?? null`);
     check('coach-tab-line', h1 === copy.tabs.coach && line === copy.coachTab.soon, `title "${h1}"; line "${line}"`);
+  }
+
+  if (want('levels-next-only')) {
+    /* the top level has no next one */
+    await go('/profile/levels', `!!document.querySelector('#level-now')`);
+    await sleep(300);
+    const top = await page.eval(`[...document.querySelectorAll('#levels .ex-row')].map((r) => r.dataset.level).join()`);
+    await page.eval(`localStorage.setItem('rp.singer.out', JSON.stringify({ level: 1, ex: {}, lessons: [] }))`);
+    await go('/profile/levels', `!!document.querySelector('#level-now')`);
+    await sleep(400);
+    const first = await page.eval(`[...document.querySelectorAll('#levels .ex-row')].map((r) => r.dataset.level).join()`);
+    if (await page.eval(`!!document.querySelector('#levels-all')`)) await page.tap('#levels-all');
+    const all = await page.eval(`document.querySelectorAll('#levels .ex-row').length`);
+    const hidden = await page.eval(`!document.querySelector('#levels-all')`);
+    check('levels-next-only', top === '16' && first === '1,2' && all === 16 && hidden, `at the top level ${top}; at Beginner 1 ${first}; after All levels ${all} rows`);
+  }
+
+  if (want('goal-line')) {
+    await go('/train/ex/mum', `!!document.querySelector('#ex-start')`);
+    await sleep(500);
+    const t = await body();
+    check('goal-line', t.includes(copy.ex.mum.goal) && copy.ex.mum.goal === 'An easy hum to start the voice.', `Mum's goal "${copy.ex.mum.goal}" ${t.includes(copy.ex.mum.goal) ? 'shown' : 'not shown'}`);
   }
 
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));

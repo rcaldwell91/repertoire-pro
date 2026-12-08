@@ -29,7 +29,7 @@ import { SUPABASE_URL } from '../src/data/config.ts';
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
-const ALL = ['offline-proved', 'learn-areas', 'area-lists', 'area-back', 'lesson-reads', 'check-wrong', 'check-right', 'check-score-kept', 'lesson-done',
+const ALL = ['offline-proved', 'learn-areas', 'area-lists', 'area-titles-only', 'area-back', 'lesson-reads', 'check-wrong', 'check-right', 'check-score-kept', 'lesson-done',
   'listen-play-first', 'listen-plays', 'sharpflat-guess-first', 'sharpflat-really-off', 'sung-opens', 'sung-back', 'try-opens', 'bars-no-check',
   'leave-silences', 'sources-hidden', 'pages-360', 'pages-words', 'no-page-errors'];
 const results = [];
@@ -76,6 +76,7 @@ try {
   check('learn-areas', JSON.stringify(areas) === JSON.stringify(['Ear', 'Music theory', 'Your voice', 'Voice care', 'The mind', 'Practicing and performing']), JSON.stringify(areas));
   stray.push(...(await strays()));
   let listsOk = true;
+  let secondLines = 0;
   const counts = [];
   for (const a of AREAS) {
     await page.tap('#area-' + a.id);
@@ -84,12 +85,15 @@ try {
     const want = lessonsIn(a.id).map((l) => l.title);
     if (JSON.stringify(titles) !== JSON.stringify(want)) listsOk = false;
     counts.push(a.name + ' ' + titles.length);
+    secondLines += await page.eval(`document.querySelectorAll('#learn-${a.id} .ex-row .ex-plain').length`);
     stray.push(...(await strays()));
     if (!(await fits())) narrow.push('area ' + a.id + ' at 390');
     await page.tap('.back');
     await page.waitFor(`!!document.querySelector('#learn')`, 8000);
   }
   check('area-lists', listsOk, counts.join(', '));
+  /* Big build 9: a lesson row is its title only (and Done, or when it opens) */
+  check('area-titles-only', secondLines === 0, `second lines in the six areas' rows: ${secondLines}`);
   check('area-back', await page.eval(`location.hash === '#/learn'`));
 
   /* a written check: Note names */
@@ -102,7 +106,7 @@ try {
     coach: document.querySelector('#lesson-coach')?.textContent, example: !!document.querySelector('.lesson-example'),
     exampleFirst: document.querySelector('.lesson-example').compareDocumentPosition(document.querySelector('#lesson-check')) === 4,
     q: document.querySelector('#check-q')?.textContent })`);
-  check('lesson-reads', shown.h1 === L.title && shown.draft === copy.learn.draft && shown.coach.includes(L.coach) && shown.example && shown.exampleFirst && shown.q === L.check[0].q,
+  check('lesson-reads', shown.h1 === L.title && shown.draft === copy.learn.draft && shown.coach === undefined && shown.example && shown.exampleFirst && shown.q === L.check[0].q,
     JSON.stringify(shown));
   stray.push(...(await strays()));
   /* the first question answered wrongly */

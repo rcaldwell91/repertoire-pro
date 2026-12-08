@@ -123,7 +123,8 @@ export function planProfile(row: { experience?: unknown; range_lo?: unknown; ran
   return {
     experience: name('experience', row?.experience),
     range: typeof row?.range_lo === 'number' && typeof row?.range_hi === 'number' ? `${noteName(row.range_lo)} to ${noteName(row.range_hi)}` : null,
-    goals: Array.isArray(s.goals) ? s.goals.map((g) => name('goals', g)).filter(Boolean) : [],
+    /* an old goal and the goal it was merged into read the same: said once (Big build 9) */
+    goals: Array.isArray(s.goals) ? [...new Set(s.goals.map((g) => name('goals', g)).filter(Boolean))] : [],
     voice_type: name('voice', s.voice),
     how_often: name('often', s.often),
     when: clip(s.when),

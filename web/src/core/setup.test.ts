@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { askTheRest, EXPERIENCE, GOALS, nextQuestion, signUpProblem, suggestVoice, welcomeStep } from './setup';
+import { askTheRest, EXPERIENCE, GOALS, goalIds, nextQuestion, OLD_GOALS, signUpProblem, suggestVoice, welcomeStep } from './setup';
 
 const form = { name: 'Sam', username: 'sam_sings', email: 'sam@example.com', phone: '+44 7700 900123', password: 'longenough' };
 
@@ -10,8 +10,16 @@ describe('sign-up and set-up (3 Dec)', () => {
     for (const e of EXPERIENCE) expect(e.line.length).toBeGreaterThan(10);
   });
 
-  it("reuses the old app's goals", () => {
-    expect(GOALS.map((g) => g.id)).toEqual(['high', 'runs', 'vibrato', 'belt', 'flat', 'steady', 'air', 'whistle', 'scream']);
+  it('four goals (the four-choices rule), the old nine merged into them, none lost', () => {
+    expect(GOALS.map((g) => g.id)).toEqual(['high', 'loud', 'steady', 'runs']);
+    expect(Object.keys(OLD_GOALS).sort()).toEqual(['air', 'belt', 'flat', 'high', 'runs', 'scream', 'steady', 'vibrato', 'whistle']);
+    for (const now of Object.values(OLD_GOALS)) expect(GOALS.map((g) => g.id)).toContain(now);
+  });
+  it("a singer's old picks read as the merged goals: each once, in order, unknown ones dropped", () => {
+    expect(goalIds(['whistle', 'high', 'air', 'flat', 'vibrato', 'nonsense'])).toEqual(['high', 'steady', 'runs']);
+    expect(goalIds(['scream'])).toEqual(['loud']);
+    expect(goalIds(undefined)).toEqual([]);
+    expect(goalIds(goalIds(['belt', 'runs']))).toEqual(['loud', 'runs']);
   });
 
   it('the range test comes first, then experience', () => {
@@ -33,7 +41,7 @@ describe('sign-up and set-up (3 Dec)', () => {
     expect(nextQuestion({})).toBe('goals');
     expect(nextQuestion({ goals: ['high'] })).toBe('voice');
     expect(nextQuestion({ goals: [], skipped: ['goals', 'voice'] })).toBe('birthday');
-    expect(nextQuestion({ goals: ['air'], voice: 'tenor', birthday: '1990-01-02', often: 'daily', reminders: ['18:00'], when: 'after work', where: 'car' })).toBe(null);
+    expect(nextQuestion({ goals: ['steady'], voice: 'tenor', birthday: '1990-01-02', often: 'daily', reminders: ['18:00'], when: 'after work', where: 'car' })).toBe(null);
   });
 
   it('the rest is asked only after a first exercise, and not again once closed', () => {

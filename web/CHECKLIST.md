@@ -364,7 +364,7 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 ### Robert's answers to the 21 Nov report (22 Nov)
 - ✓ The level a result was sung at goes online in the results table's own level column, which can be left empty; who can read or write results unchanged; results saved before it stay without one; the name plain — test: `train:level-online`, `unit:core/nov21.test.ts:kept with the result, in its own level column online`
 - ✓ Each two-level exercise gets its missing level, a notch slower or faster: Advanced for the four tongue twisters, Three-note run and Bratty Nay; Beginner for Nine-tone scale and Tongue trill; still no Beginner on Chromatic run or Three-note turns; every new level passes the real-voice check (tests/lab-levels.mjs) — test: `unit:core/nov22.test.ts:Advanced, a notch faster than Intermediate`, `unit:core/nov22.test.ts:Beginner, a notch slower than Intermediate`, `unit:core/nov22.test.ts:Chromatic run and Three-note turns still have no Beginner`, `train:levels`
-- ✓ The list shows each exercise's own difficulty beside its level span ("Advanced · Levels Beginner to Advanced") — test: `train:own-tag`, `unit:core/nov22.test.ts:as it was listed, whatever level it starts at`
+- ✓ A row in a Train group shows its level span ("Beginner to Advanced"), or its one level, then Quiet; no "Levels" word, no own difficulty beside it, no "what it measures" (Robert, 8 Dec, replacing 22 Nov's own-difficulty tag) — test: `train:row-tags`
 - ✓ One map everywhere: Learn a song's map at Train's 30 px a half step, never zooming, sliding with the song's notes a moment before them; no note of the next 2 s ever out of view while it fits; everything in view stays in view through a glide; the lines, bubbles and scoring as they were — test: `notemap:map-follows`, `unit:core/songview.test.ts:stays put while the notes fit`, `unit:core/songview.test.ts:each move glides`, `unit:core/songview.test.ts:no note of the next LOOK seconds is ever out of view`, `unit:core/songview.test.ts:a leap too wide for the view`, `unit:core/songview.test.ts:a brief slip an octave off is not followed`
 
 ### Robert's notes on the 22 Nov taps (23 Nov)
@@ -547,6 +547,12 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ The top singer band is Expert (names file, screens, ladder doc); nothing a singer sees says Professional — test: `wording:expert-name`
 - ✓ No screen a singer reaches says "routine"; Train's link says "More programs" — test: `wording:no-routine-word`
 - ✓ The Coach tab keeps its title and says coaches are coming — test: `wording:coach-tab-line`
+- ✓ Programs: each shows its name and one line; its goals sit behind a tap — test: `programs:pick-shows`
+- ✓ Month by month: the three main numbers show; the rest sit behind "More" — test: `months:months-more`
+- ✓ A lesson has no "Your coach might say" line; a Learn area lists lesson titles only — test: `learn:lesson-reads`, `learn:area-titles-only`
+- ✓ Singer levels: your level and the next show; the rest sit behind "All levels" — test: `wording:levels-next-only`
+- ✓ Every exercise goal line is at most 8 words — test: `unit:core/cuts.test.ts:every exercise goal line is at most 8 words`, `wording:goal-line`
+- ✓ Set-up offers four goals (pick all that apply); a goal picked before reads as the one it was merged into, for the screen and the AI — test: `setup:goals-four`, `setup:goals-old-picks`, `unit:core/setup.test.ts:a singer's old picks read as the merged goals: each once, in order, unknown ones dropped`, `unit:core/ai.test.ts:a goal picked before the four-goal set-up reads as the goal it was merged into, said once`
 
 ## Decided by Robert, 13 Oct
 

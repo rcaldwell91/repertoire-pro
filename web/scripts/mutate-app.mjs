@@ -801,10 +801,10 @@ const MUTATIONS = [
   { test: 'train', what: 'the level picked is not remembered', file: E,
     from: '    setLevelFor(base.id, v);\n', to: '', checks: ['levels'] },
   /* Robert, 22 Nov */
-  { test: 'train', what: 'the list shows the level span without its own difficulty', file: 'src/screens/TrainCategory.tsx',
-    from: "const level = lv.length > 1 ? fill(copy.train.ownAndSpan, { own: copy.levels[e.own], span }) : copy.levels[e.own];", to: "const level = lv.length > 1 ? span : copy.levels[e.own];", checks: ['own-tag'] },
-  { test: 'train', what: 'the list shows the starting level as its difficulty', file: 'src/screens/TrainCategory.tsx',
-    from: "{ own: copy.levels[e.own], span }", to: "{ own: copy.levels[e.level], span }", checks: ['own-tag'] },
+  { test: 'train', what: 'the list row says Levels and what it measures again', file: 'src/core/copy.ts',
+    from: "tagLine: '{level}',", to: "tagLine: '{level} · Scored on pitch',", checks: ['row-tags'] },
+  { test: 'train', what: 'the list row shows one level where there are several', file: 'src/screens/TrainCategory.tsx',
+    from: "const level = lv.length > 1 ? fill(", to: "const level = lv.length > 99 ? fill(", checks: ['row-tags'] },
   { test: 'notemap', what: 'the song map squeezes the song\'s range in again', file: 'src/ui/NoteMap.tsx',
     from: "      const r = { lo: mid - span / 2, hi: mid + span / 2 };\n      const y = (m: number) => pad + (r.hi - m) * ROW_PX;",
     to: "      const r = range ?? { lo: mid - span / 2, hi: mid + span / 2 };\n      const y = (m: number) => pad + ((r.hi - m) / (r.hi - r.lo)) * (H - 2 * pad);", checks: ['map-follows'] },
@@ -1247,6 +1247,21 @@ const MUTATIONS = [
     from: "'Train has a Quiet session made of these.'", to: "'Train has a Quiet routine made of these.'", checks: ['no-routine-word'] },
   { test: 'wording', what: 'the Coach tab is blank again', file: 'src/screens/TabPage.tsx',
     from: "{props.tab === 'coach' && <p className=\"hint\" id=\"coach-soon\">{copy.coachTab.soon}</p>}", to: '', checks: ['coach-tab-line'] },
+  /* Big build 9, Part 3 */
+  { test: 'programs', online: true, what: 'a program shows its goals without a tap', file: 'src/screens/Programs.tsx',
+    from: 'const [open, setOpen] = useState(false);\n  return (\n    <>\n      <button type="button" className="btn btn-quiet btn-link" id={\'goals-\'', to: 'const [open, setOpen] = useState(true);\n  return (\n    <>\n      <button type="button" className="btn btn-quiet btn-link" id={\'goals-\'', checks: ['pick-shows'] },
+  { test: 'months', online: true, what: 'Month by month shows every number at once', file: 'src/screens/Months.tsx',
+    from: 'const [more, setMore] = useState(false);', to: 'const [more, setMore] = useState(true);', checks: ['months-more'] },
+  { test: 'learn', what: 'a lesson shows the coach line again', file: 'src/screens/Learn.tsx',
+    from: '      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>', to: '      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>\n      {l.coach && <p className="lesson-coach" id="lesson-coach">{l.coach}</p>}', checks: ['lesson-reads'] },
+  { test: 'learn', what: 'a Learn area row shows its second line again', file: 'src/screens/Learn.tsx',
+    from: '            <strong>{l.title}</strong>\n            {done(l.id, me)', to: '            <strong>{l.title}</strong>\n            <span className="ex-plain">{l.line}</span>\n            {done(l.id, me)', checks: ['area-titles-only'] },
+  { test: 'wording', what: 'Singer levels lists all sixteen at once', file: 'src/screens/Levels.tsx',
+    from: 'const [all, setAll] = useState(false);', to: 'const [all, setAll] = useState(true);', checks: ['levels-next-only'] },
+  { test: 'setup', what: 'a goal picked before is not read as its merged goal', file: 'src/core/setup.ts',
+    from: '    const now = OLD_GOALS[g] ?? GOALS.find((x) => x.id === g)?.id;', to: '    const now = GOALS.find((x) => x.id === g)?.id;', checks: ['goals-old-picks'] },
+  { test: 'setup', what: 'set-up offers nine goals again', file: 'src/core/setup.ts',
+    from: "  { id: 'runs', name: 'Sing runs, riffs and vibrato' },\n] as const;", to: "  { id: 'runs', name: 'Sing runs, riffs and vibrato' },\n  { id: 'x1', name: 'a' }, { id: 'x2', name: 'b' },\n] as const;", checks: ['goals-four'] },
 ];
 
 function edit(dir, { file, from, to }) {

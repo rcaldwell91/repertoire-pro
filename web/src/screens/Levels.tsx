@@ -23,12 +23,15 @@ import { BackButton } from '../ui/BackButton';
 
 export function LevelsPage() {
   const { level } = useSingerLevel();
+  /* your level and the next one; the rest behind "All levels" (Big build 9) */
+  const [all, setAll] = useState(false);
+  const shown = all ? ALL_LEVELS : ALL_LEVELS.filter((n) => n === level || n === level + 1);
   return (
     <section className="levels-page" id="levels">
       <BackButton label={copy.tabs.profile} onBack={() => back('/profile')} />
       <h1>{copy.singer.title}</h1>
       <p className="hint" id="level-now" data-level={level}>{fill(copy.singer.yours, { name: levelName(level) })}</p>
-      {ALL_LEVELS.map((n) => (
+      {shown.map((n) => (
         <button key={n} type="button" className="ex-row" id={'level-' + n} data-level={n} disabled={n === 1}
           onClick={() => navigate(levelRoute(n), 'screen')}>
           <span className="ex-text">
@@ -39,6 +42,7 @@ export function LevelsPage() {
           {n > 1 && <ChevronRight size={22} strokeWidth={2} aria-hidden="true" />}
         </button>
       ))}
+      {!all && <button type="button" className="btn btn-quiet btn-link" id="levels-all" onClick={() => setAll(true)}>{copy.singer.allLevels}</button>}
     </section>
   );
 }

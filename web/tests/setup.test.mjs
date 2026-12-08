@@ -27,7 +27,7 @@ const MIC = process.env.RP_MIC;
 
 const ALL = ['offline-proved', 'signup-boxes', 'signup-checks-name', 'signup-checks-username', 'signup-checks-password', 'signup-offline-said', 'welcome-range-first',
   'welcome-range-opens-test', 'welcome-three-choices', 'welcome-then-train', 'welcome-not-saved-said', 'walk-starts-goals', 'voice-suggested', 'walk-moves-on',
-  'walk-skip', 'setup-kept-on-reload', 'profile-has-setup', 'tips-off-no-ring', 'tips-back-on', 'streak-none'];
+  'walk-skip', 'setup-kept-on-reload', 'goals-four', 'goals-old-picks', 'profile-has-setup', 'tips-off-no-ring', 'tips-back-on', 'streak-none'];
 const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok });
@@ -108,14 +108,21 @@ try {
   check('walk-starts-goals', JSON.stringify(await ringed()) === '["setup-goals"]', JSON.stringify(await ringed()));
   check('voice-suggested', (await text('#voice-suggested')) === fill(copy.setup.voiceSuggested, { voice: 'Tenor' }), await text('#voice-suggested'));
   await page.tap('#goal-high');
-  await page.tap('#goal-air');
+  await page.tap('#goal-steady');
   check('walk-moves-on', await page.waitFor(`document.querySelector('.next-box')?.id === 'setup-voice'`));
   await page.tap('#skip-voice');
   check('walk-skip', await page.waitFor(`document.querySelector('.next-box')?.id === 'setup-birthday'`));
   await page.tap('#often-few');
   await go('/profile/setup', `!!document.querySelector('#setup-goals')`);
-  const kept = await page.eval(`({ high: document.querySelector('#goal-high').checked, air: document.querySelector('#goal-air').checked, few: document.querySelector('#often-few').getAttribute('aria-checked') })`);
-  check('setup-kept-on-reload', kept.high && kept.air && kept.few === 'true', JSON.stringify(kept));
+  const kept = await page.eval(`({ high: document.querySelector('#goal-high').checked, steady: document.querySelector('#goal-steady').checked, few: document.querySelector('#often-few').getAttribute('aria-checked') })`);
+  check('setup-kept-on-reload', kept.high && kept.steady && kept.few === 'true', JSON.stringify(kept));
+  /* Big build 9: four goals to pick from (pick all that apply), and goals picked before read as the four they were merged into */
+  const goalBoxes = await page.eval(`[...document.querySelectorAll('#setup-goals input[type=checkbox]')].map((b) => b.id)`);
+  check('goals-four', goalBoxes.join() === 'goal-high,goal-loud,goal-steady,goal-runs', goalBoxes.join(', '));
+  await page.eval(`(() => { const s = JSON.parse(localStorage.getItem('rp.setup') || '{}'); s.goals = ['whistle', 'scream', 'air', 'vibrato']; localStorage.setItem('rp.setup', JSON.stringify(s)); })()`);
+  await go('/profile/setup', `!!document.querySelector('#setup-goals')`);
+  const oldRead = await page.eval(`['high', 'loud', 'steady', 'runs'].map((g) => document.querySelector('#goal-' + g).checked)`);
+  check('goals-old-picks', oldRead.join() === 'true,true,true,true', `old picks whistle, scream, air, vibrato show as ${oldRead.join(', ')}`);
   /* tips off in Profile: the ring goes */
   await go('/profile', `!!document.querySelector('#tips')`);
   check('profile-has-setup', await page.eval(`!!document.querySelector('#go-setup')`));

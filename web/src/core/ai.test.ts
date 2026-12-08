@@ -167,6 +167,12 @@ describe("what the AI is sent about a singer (Big build 6, Part 10)", () => {
     expect(p.range).toBe('C3 to G4');
     expect(p.when).toBe('evenings');
   });
+  it('a goal picked before the four-goal set-up reads as the goal it was merged into, said once', () => {
+    const old = { goals: ['whistle', 'high', 'belt', 'scream', 'flat', 'steady', 'air', 'runs', 'vibrato'] };
+    const p = planProfile(row, old, SETUP_NAMES as Record<string, Record<string, string>>);
+    expect(p.goals).toEqual(['Sing higher without it hurting', 'Sing loud, or growl, without hurting', 'Stay in tune, steady, with enough air', 'Sing runs, riffs and vibrato']);
+    expect(planProfile(row, { goals: ['high', 'steady'] }, SETUP_NAMES as Record<string, Record<string, string>>).goals).toEqual(['Sing higher without it hurting', 'Stay in tune, steady, with enough air']);
+  });
   it('Help and the assistant take only their own fields: anything else sent is dropped', () => {
     const extra = { birthday: '1991-04-02', age: 35, email: 'someone@example.com', setup };
     expect(Object.keys(readIn({ kind: 'help', question: 'hi', history: [], ...extra })!)).toEqual(['kind', 'question', 'history']);

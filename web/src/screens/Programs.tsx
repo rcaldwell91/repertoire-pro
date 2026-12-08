@@ -33,11 +33,20 @@ export function useRun(): Run | null {
   return run;
 }
 
+/* the goals sit behind a tap (Big build 9: each program shows its name and one line) */
 function GoalList(props: { p: Program }) {
+  const [open, setOpen] = useState(false);
   return (
-    <ul className="program-goals" data-user={isAiProgram(props.p.id) ? 'ai' : undefined}>
-      {props.p.goals.map((g) => <li key={g.id}>{g.line}</li>)}
-    </ul>
+    <>
+      <button type="button" className="btn btn-quiet btn-link" id={'goals-' + props.p.id} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {copy.program.goalsTitle}
+      </button>
+      {open && (
+        <ul className="program-goals" data-user={isAiProgram(props.p.id) ? 'ai' : undefined}>
+          {props.p.goals.map((g) => <li key={g.id}>{g.line}</li>)}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -131,7 +140,6 @@ export function ProgramPick() {
           {isAiProgram(x.id) && made?.coach && <p className="hint made-coach" data-user="ai">{made.coach}</p>}
           <p data-user={isAiProgram(x.id) ? 'ai' : undefined}>{x.line}</p>
           <p className="hint">{fill(copy.program.days, { n: x.days })}</p>
-          <p className="hint">{copy.program.goalsTitle}</p>
           <GoalList p={x} />
           <button type="button" className={chosen === x.id ? 'btn' : 'btn btn-quiet'} id={isAiProgram(x.id) ? 'choose-made' : 'choose-' + x.id} aria-pressed={chosen === x.id}
             onClick={() => setChosen(x.id)}>

@@ -1,7 +1,7 @@
 /* Goal: tell the app your goals and practice habits, skipping any you like. */
 import { useEffect, useState } from 'react';
 import { copy, fill } from '../core/copy';
-import { GOALS, nextQuestion, OFTEN, suggestVoice, VOICES, type Question, type SetUp } from '../core/setup';
+import { GOALS, goalIds, nextQuestion, OFTEN, suggestVoice, VOICES, type Question, type SetUp } from '../core/setup';
 import { keptRange } from '../data/range';
 import { keptSetUp, loadSetUp, saveSetUp, tipsOn } from '../data/setup';
 import { back, navigate } from '../shell/router';
@@ -46,7 +46,8 @@ export function SetUpScreen() {
     <button type="button" className="btn btn-quiet btn-small" id={'skip-' + q} onClick={() => skip(q)}>{copy.setup.skip}</button>
   );
 
-  const goals = s.goals ?? [];
+  /* goals kept before Big build 9 read as the four they were merged into */
+  const goals = goalIds(s.goals);
   const reminders = s.reminders ?? [];
 
   return (
