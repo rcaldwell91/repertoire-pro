@@ -1,0 +1,46 @@
+# Deploys the voice/music splitter (services/separator) to Modal (Big build 8, Part 1).
+# Runs when code under services/separator/ reaches main, and from the
+# "Run workflow" button (Actions > Deploy separator). The Modal token is read
+# only from this repository's GitHub secrets MODAL_TOKEN_ID and
+# MODAL_TOKEN_SECRET: never from the repo, and never printed.
+name: Deploy separator
+
+on:
+  push:
+    branches: [main]
+    paths: ['services/separator/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-separator
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install Modal
+        run: pip install modal==1.7.0
+      - name: Check the token is set
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: |
+          if [ -z "$MODAL_TOKEN_ID" ] || [ -z "$MODAL_TOKEN_SECRET" ]; then
+            echo "The Modal token isn't set: add MODAL_TOKEN_ID and MODAL_TOKEN_SECRET under Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+      - name: Deploy
+        working-directory: services/separator
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: modal deploy app.py
