@@ -44,7 +44,7 @@ const ALL = ['train-tab', 'today', 'tab-bar', 'category', 'routines-page', 'prev
   'next-moves-on', 'no-silent-taps', 'menu-everywhere', 'menu-leave', 'rounds-sung', 'stop-early', 'match-wait', 'match-window', 'match-blind', 'hold-map', 'match-tone',
   'hiss-best', 'vfe-goal', 'cycle-grow', 'range-was', 'routine-review', 'interval-cue', 'on-notes', 'note-timing', 'rest-note', 'trill-advanced', 'new-four', 'own-tag', 'progress-phone', 'progress-online', 'level-online', 'ex-take-offline', 'ex-take-online', 'tension-online', 'vibrato', 'vibrato-again', 'vibrato-online', 'ex-draft-kept', 'ex-draft-save', 'ex-draft-throw', 'result-version', 'lib-fx-any', 'wireless-note', 'no-page-errors'];
 /* the old app's groups, and how many exercises each has (CHECKLIST 5) */
-const GROUPS = { warmup: 14, breath: 6, tone: 13, agility: 12, range: 6, words: 7, pitch: 5 };
+const GROUPS = { warmup: 14, breath: 6, tone: 13, agility: 12, range: 6, words: 7, pitch: 7 }; /* pitch: 5, and the two harmony drafts (Big build 8, Part 9) */
 const COLOURS = { warmup: 'warmup', breath: 'breath', tone: 'tone', agility: 'pitch', range: 'pitch', words: 'words', pitch: 'pitch' };
 /** the count-in beep: the one short sound the app makes itself */
 const isBeep = (x) => Math.abs(x.seconds - 0.08) < 0.01;
@@ -353,7 +353,7 @@ try {
     const ok = Object.entries(GROUPS).every(([id, n]) => seen[id].title === copy.cats[id] && seen[id].coloured && seen[id].rows.length === n) &&
       mum === fill(copy.train.tagLineQuiet, { level: ownSpan(1, 1, 3), measure: copy.train.tagPitch }) && seen.range.range === fill(copy.train.rangeIs, { lo: 'G♯3', hi: 'F4' }).replace('G♯3', keyNameOf(RANGE.lo)).replace('F4', keyNameOf(RANGE.hi));
     check('category', ok, Object.entries(seen).map(([id, v]) => `${v.title} (${v.coloured ? 'in its colour' : 'wrong colour'}): ${v.rows.length} rows`).join('; ') +
-      `; Mum's row "${mum}"; the range check's row "${seen.range.range}"`);
+      `; Mum's row "${mum}"; the range check's row "${seen.range.range}" (want ${keyNameOf(RANGE.lo)} to ${keyNameOf(RANGE.hi)}); titles ${Object.values(seen).map((v) => v.title).join(', ')}`);
   }
 
   /* 1c. More routines: one line on the warm-up card opens the other routines; a routine opens its first step paused */
