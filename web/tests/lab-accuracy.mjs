@@ -172,7 +172,9 @@ function plan0(e, level, range) {
   const rand = P.seeded(7);
   if (k === 'ladder' || k === 'hold') {
     const s = X.notesFor(x, range);
-    return { how: 'bubble', within, notes: s.notes, played: s.played, sing: s.played.filter((n) => !n.lead).map((n) => ({ m: n.m, t: n.t + ARRIVE, d: n.d })) };
+    /* a harmony draft: the piano holds another note under yours, so sing the scored notes, not the played ones */
+    const sung = x.harmony ? s.notes : s.played.filter((n) => !n.lead);
+    return { how: 'bubble', within, notes: s.notes, played: s.played, sing: sung.map((n) => ({ m: n.m, t: n.t + ARRIVE, d: n.d })) };
   }
   if (k === 'interval' || (k === 'match' && x.engine.mode !== 'wait')) {
     const r = k === 'interval' ? P.intervalRound(level, range, rand) : P.matchRound(range, rand, x.engine.mode);

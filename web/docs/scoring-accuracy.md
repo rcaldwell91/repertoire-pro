@@ -62,15 +62,15 @@ Speaker leak needs the app's own piano, so it was measured in the browser (`test
 <!-- results -->
 ## Results
 
-All 47 exercises the app scores on pitch were measured, at each of their difficulties: 138 in all, and 3,594 takes.
+All 49 exercises the app scores on pitch were measured, at each of their difficulties: 144 in all, and 3,942 takes.
 
 **Clean takes, both singers:**
 - **Reading, in cents:** the median error is 5 cents or less on every exercise. 95% of notes are within 15 cents, except Staccato and Bwoop at Advanced (18 and 20 cents).
 - **Reading, in timing:** the app's first reading of a new note comes a median 11 ms after the truth's. 95% of starts are within 31 ms, on every exercise.
-- **Notes judged wrongly:** 1 right note in 24,545 was marked wrong. 9 wrong notes in 19,766 were marked right.
+- **Notes judged wrongly:** 1 right note in 24,821 was marked wrong. 9 wrong notes in 19,874 were marked right.
 - **Takes:** every right take scored 96% or more. Every take past the band, or a half step off, scored 0%.
 - **Repeatability:** every take scored the same with the mic starting 13 or 31 ms later.
-- **The fix line:** right on 2,650 of 2,660 takes.
+- **The fix line:** right on 2,782 of 2,792 takes.
   - The other 10 said "late" to a singer who was on time but a little sharp. That was measured before fix 2 below.
   - After the fix, it was measured again on the key exercises: right every time.
 
@@ -79,7 +79,7 @@ All 47 exercises the app scores on pitch were measured, at each of their difficu
 - **A very quiet voice (30 dB down):** every take on every key exercise was either scored as at full voice or not scored, with "Too quiet to score". Before fix 1 below, a right take scored 0%.
 - **Everything else:** a right take scored 85% or more, a half step off 15% or less, or the take was not scored and the singer was told why.
 
-**The groups (drafts):** judge 133, practice 5, not trusted 0. The practice five: Staccato and Bwoop at Advanced (reading 18 and 20 cents), Match the note at Intermediate and Sing the interval at Beginner (music in the room), and Match the tone at Beginner (music in the room: one right take scored 67%).
+**The groups (drafts):** judge 139, practice 5, not trusted 0. The practice five: Staccato and Bwoop at Advanced (reading 18 and 20 cents), Match the note at Intermediate and Sing the interval at Beginner (music in the room), and Match the tone at Beginner (music in the room: one right take scored 67%).
 
 | Exercise | Beginner | Intermediate | Advanced |
 |---|---|---|---|
@@ -130,6 +130,8 @@ All 47 exercises the app scores on pitch were measured, at each of their difficu
 | Hold the note | judge | judge | - |
 | Three-note steps | judge | judge | judge |
 | Match the tone | **practice** | judge | judge |
+| Hold over a third | judge | judge | judge |
+| Hold over a fifth | judge | judge | judge |
 
 **Fixed, before and after:**
 1. **Too quiet to score.**

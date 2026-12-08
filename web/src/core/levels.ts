@@ -141,6 +141,8 @@ export const JUDGED: Readonly<Record<string, readonly Level[]>> = {
   gee: [1, 2, 3],
   goo: [1, 2, 3],
   guh: [1, 2, 3],
+  harm3: [1, 2, 3],
+  harm5: [1, 2, 3],
   holdnote: [1, 2],
   hum: [1, 2, 3],
   interval: [2, 3],
