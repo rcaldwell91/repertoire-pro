@@ -3,7 +3,7 @@ import { dayOf } from '../core/streak';
 import type { By, RangeFound, Rating, Row } from '../core/weeks';
 import { onUser, supabase, user } from './auth';
 import type { Run } from './programs';
-import { keptResults } from './results';
+import { keptResults, unsentMine } from './results';
 
 /* The weekly wrap-up's and the monthly page's data (Robert, Big build 4,
    Parts 2 and 3). Everything is the singer's own: their results and takes on
@@ -65,14 +65,16 @@ export async function myRows(since: string): Promise<Mine> {
   try {
     const iso = new Date(since + 'T00:00:00').toISOString();
     const [res, takes] = await Promise.all([
-      supabase.from('results').select('app_ex_id,created_at,level,pct,seconds,details').eq('student_id', me).gte('created_at', iso).order('created_at', { ascending: false }).limit(5000),
+      supabase.from('results').select('id,app_ex_id,created_at,level,pct,seconds,details').eq('student_id', me).gte('created_at', iso).order('created_at', { ascending: false }).limit(5000),
       supabase.from('takes').select('created_at').eq('student_id', me).gte('created_at', iso).order('created_at', { ascending: false }).limit(2000),
     ]);
     if (res.error) return { rows: phone, from: 'unreached' };
-    const unsent = keptResults().filter((r) => r.by === me && !r.online && dayOf(r.created_at) >= since)
+    /* not one the account already has (its answer lost on the way): never counted twice (Big build 8, Part 2) */
+    const have = new Set((res.data as Array<{ id: string }>).map((r) => r.id));
+    const unsent = unsentMine(me, have).filter((r) => dayOf(r.created_at) >= since)
       .map((r) => ({ app_ex_id: r.app_ex_id, created_at: r.created_at, level: r.level ?? null, pct: r.pct ?? null, seconds: r.seconds ?? null, details: r.details }));
     const kept = (takes.data ?? []).map((t) => ({ app_ex_id: 'take', created_at: t.created_at as string }));
-    return { rows: [...(res.data as Row[]), ...unsent, ...kept], from: 'account' };
+    return { rows: [...(res.data as Array<Row & { id?: string }>).map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'id')) as unknown as Row), ...unsent, ...kept], from: 'account' };
   } catch {
     return { rows: phone, from: 'unreached' };
   }

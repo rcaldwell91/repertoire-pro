@@ -62,7 +62,7 @@ async function me(): Promise<string | null> {
 
 /** Keep a range just found: on the phone at once, and on the account if
     signed in. */
-export async function saveRange(r: Range, by: KeptRange['by']): Promise<KeptRange> {
+export async function saveRange(r: Range, by: KeptRange['by']): Promise<KeptRange & { where?: 'online' | 'phone' }> {
   const v: KeptRange = { lo: r.lo, hi: r.hi, at: new Date().toISOString(), by };
   try {
     localStorage.setItem(KEY, JSON.stringify(v));
@@ -72,7 +72,7 @@ export async function saveRange(r: Range, by: KeptRange['by']): Promise<KeptRang
   listeners.forEach((f) => f());
   /* a range test also keeps its notes as the Range check's result, so the
      monthly page can show range month by month (Big build 4, Part 3) */
-  if (by === 'test') void saveResult({ kind: 'practice', label: copy.ex.rangecheck.name, app_ex_id: 'rangecheck', details: { v: 'range-1', lo: v.lo, hi: v.hi } });
+  const saved = by === 'test' ? saveResult({ kind: 'practice', label: copy.ex.rangecheck.name, app_ex_id: 'rangecheck', details: { v: 'range-1', lo: v.lo, hi: v.hi } }) : null;
   const id = await me();
   if (id) {
     try {
@@ -81,7 +81,7 @@ export async function saveRange(r: Range, by: KeptRange['by']): Promise<KeptRang
       /* kept on the phone; the account has the last one sent */
     }
   }
-  return v;
+  return saved ? { ...v, where: await saved } : v;
 }
 
 /** Signed in on a phone that has none: the account's range, kept here. */

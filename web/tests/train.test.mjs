@@ -1025,9 +1025,14 @@ try {
     const before = await text('#range-value');
     await page.goto(URL_APP + '?load=' + ++loads + '#/train/ex/rangecheck');
     await page.waitFor(`!!document.querySelector('#ex-start')`, 5000);
+    const rangeRows = () => page.eval(`JSON.parse(localStorage.getItem('rp.results') || '[]').filter((r) => r.app_ex_id === 'rangecheck').length`);
+    const rowsBefore = await rangeRows();
     await singer(voice, true);
     await page.tap('#ex-start');
     const shown = await result(30000);
+    await sleep(500);
+    /* one range test, one result (Big build 8, Part 2: it saved two, and the week counted both) */
+    const newRows = (await rangeRows()) - rowsBefore;
     const kept = await page.eval(`JSON.parse(localStorage.getItem('rp.range') || 'null')`);
     const said = await text('#ex-score');
     await page.goto(URL_APP + '?load=' + ++loads + '#/train/cat/range');
@@ -1035,8 +1040,8 @@ try {
     const after = await text('#range-value');
     if (want('range-check')) {
       check('range-check', before === copy.train.notMeasured && shown && kept && Math.abs(kept.lo - lowM) <= 1 && Math.abs(kept.hi - highM) <= 1 && kept.by === 'test' &&
-        after && after !== copy.train.notMeasured,
-        `before: "${before}"; sung ${lowM} low and ${highM} high: kept ${kept ? kept.lo + '-' + kept.hi + ' by ' + kept.by : 'nothing'}; said "${said}"; Train now "${after}"`);
+        after && after !== copy.train.notMeasured && newRows === 1,
+        `before: "${before}"; sung ${lowM} low and ${highM} high: kept ${kept ? kept.lo + '-' + kept.hi + ' by ' + kept.by : 'nothing'}; said "${said}"; Train now "${after}"; results saved ${newRows}`);
     }
     if (want('range-used') && kept) {
       /* the ladder now climbs that range: its first note, as heard at the

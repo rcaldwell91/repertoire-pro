@@ -1,0 +1,9 @@
+{
+  "about": "The singer levels' names (Big build 8, Part 3). Placeholders: change any name here and it shows in the app at the next open, with no rebuild. Keep 16, in order.",
+  "names": [
+    "Beginner 1", "Beginner 2", "Beginner 3", "Beginner 4",
+    "Intermediate 1", "Intermediate 2", "Intermediate 3", "Intermediate 4",
+    "Advanced 1", "Advanced 2", "Advanced 3", "Advanced 4",
+    "Professional 1", "Professional 2", "Professional 3", "Professional 4"
+  ]
+}

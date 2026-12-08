@@ -92,4 +92,19 @@ describe('the line after a take (Big build 6, Part 6)', () => {
   it('every exercise it points to is in the app and scored by pitch', () => {
     for (const id of Object.values(FIX_EX)) expect(EXERCISES.some((e) => e.id === id)).toBe(true);
   });
+
+  it('Big build 8, Part 2: on time but a little sharp (in the band) is not late; late from a note before is', () => {
+    /* runs straight on, note to note, as Lip trills and Mum do */
+    const ns = Array.from({ length: 12 }, (_, i) => ({ m: 57 + [0, 2, 4, 5, 7, 5, 4, 2][i % 8], t: 1 + i * 0.5, d: 0.5 }));
+    /* arriving 0.09 s after the piano, the first 0.3 s at 0.6 of a half step sharp, then 0.45: inside
+       Beginner's band (0.65) throughout, so every note counts; the old rule waited for 0.5 and said late */
+    const sharp = line(ns, (n, at) => (at < n.t - SING_LAG + 0.09 ? null : n.m + (at < n.t - SING_LAG + 0.39 ? 0.6 : 0.45)));
+    expect(fixFor(ns, sharp.t, sharp.m, { anyOctave: false, hits: 12, n: 12 })?.fix ?? null).toBe(null);
+    /* still on the note before for 0.45 s after each piano note, then on it */
+    const slow = line(ns, (n, at) => {
+      const k = ns.indexOf(n);
+      return at < n.t - SING_LAG + 0.45 && k > 0 ? ns[k - 1].m : n.m;
+    });
+    expect(fixFor(ns, slow.t, slow.m, half)?.fix).toBe('late');
+  });
 });

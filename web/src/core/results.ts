@@ -21,6 +21,14 @@ export type Outcome =
   | { kind: 'wobble'; holds: ReadonlyArray<Hold & { readonly m: number }> }
   | { kind: 'none' };
 
+/** a singer level check (Big build 8, Part 3): which level, passed or not, and each take */
+export interface LevelCheckDetails {
+  readonly v: 'levelcheck-1';
+  readonly to: number;
+  readonly passed: boolean;
+  readonly takes: ReadonlyArray<{ readonly ex: string; readonly d: number; readonly pct: number | null }>;
+  readonly lesson?: { readonly right: number; readonly of: number };
+}
 export interface ResultRow {
   readonly kind: 'practice';
   readonly label: string;
@@ -43,7 +51,7 @@ export interface ResultRow {
   readonly wobble_width?: number;
   /** Practise a line (Robert, 1 Dec): what was practised, in the results
       table's own details column (scripts/db/2026-12-01-results-details.sql) */
-  readonly details?: LineDetails | { readonly v: string } | RangeDetails;
+  readonly details?: LineDetails | { readonly v: string } | RangeDetails | LevelCheckDetails;
 }
 
 /** a range test's notes, kept with the Range check's result (Big build 4: the monthly page's range, month by month) */

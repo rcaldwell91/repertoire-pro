@@ -1,0 +1,116 @@
+/* Big build 8, Part 2 (the tracking audit): a result finished with no
+   signal reaches the account later, with the time it was done, and is never
+   counted twice. Online, signed in as the test singer only (RP_ONLINE=1).
+   - unsent-sent: a lesson check finished with the database cut off is kept
+     on the phone, not sent; back online it reaches the account, once, with
+     the phone's own time, and the phone marks it sent.
+   - lost-answer: a result the account already has but the phone thinks
+     wasn't sent (its answer was lost on the way) is sent again and the
+     account still has it once.
+   (While such a copy waits, the week's rows count it once: src/data/results.test.ts.)
+   The results this run saves are removed afterwards through
+   clear_my_test_results. Prints one line per check; exits 1 if any fails. */
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { launch, sleep } from './chrome.mjs';
+import { serve } from './harness.mjs';
+import { LESSONS } from '../src/core/lessons.ts';
+import { SUPABASE_KEY, SUPABASE_URL } from '../src/data/config.ts';
+import { EMAIL, password } from './test-account.mjs';
+
+const WEB = fileURLToPath(new URL('..', import.meta.url));
+const REPO = resolve(WEB, '..');
+const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
+const want = (n) => !ONLY.length || ONLY.includes(n);
+const results = [];
+function check(name, ok, detail) {
+  results.push({ name, ok });
+  console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' - ' + detail : ''));
+}
+if (process.env.RP_ONLINE !== '1') {
+  console.log('FAIL setup: run with RP_ONLINE=1 (it signs in as the test singer)');
+  process.exit(1);
+}
+function rest(method, path, token, body) {
+  const out = execFileSync('curl', ['-sS', '-w', '\\n%{http_code}', '-X', method, SUPABASE_URL + path, '-H', 'apikey: ' + SUPABASE_KEY,
+    ...(token ? ['-H', 'authorization: Bearer ' + token] : []), '-H', 'content-type: application/json', ...(body ? ['--data', JSON.stringify(body)] : [])], { encoding: 'utf8' });
+  const i = out.lastIndexOf('\n');
+  let json = null;
+  try { json = JSON.parse(out.slice(0, i)); } catch { /* not json */ }
+  return { status: Number(out.slice(i + 1)), json };
+}
+const sess = rest('POST', '/auth/v1/token?grant_type=password', null, { email: EMAIL, password: password(EMAIL) }).json;
+const TOKEN = sess.access_token, ME = sess.user.id;
+const SINCE = new Date(Date.now() - 60e3).toISOString();
+const onAccount = (id) => rest('GET', `/rest/v1/results?select=id,created_at&student_id=eq.${ME}&id=eq.${id}`, TOKEN).json ?? [];
+
+const { server, URL_APP } = await serve(REPO, APP);
+const env = await launch({ online: true });
+const { page } = env;
+let loads = 0;
+const go = async (hash, ready, ms = 15000) => {
+  await page.goto(URL_APP + '?load=' + ++loads + '#' + hash);
+  if (!(await page.waitFor(ready, ms))) throw new Error('the screen did not open: ' + hash);
+};
+const kept = () => page.eval(`JSON.parse(localStorage.getItem('rp.results') || '[]')`);
+
+try {
+  await go('/profile/account', `!!document.querySelector('#email') || !!document.querySelector('#sign-out')`);
+  await page.tap('#email');
+  await page.type(EMAIL);
+  await page.tap('#password');
+  await page.type(password(EMAIL));
+  await page.tap('#sign-in');
+  if (!(await page.waitFor(`!!document.querySelector('#sign-out')`, 15000))) throw new Error('could not sign in');
+  await page.eval(`localStorage.removeItem('rp.results')`);
+
+  if (want('unsent-sent')) {
+    const L = LESSONS.find((l) => l.id === 'form');
+    await go('/learn/lesson/form', `!!document.querySelector('#check-q')`);
+    await page.cutOff('*supabase.co/rest/*');
+    for (const q of L.check) {
+      await page.tap(`.lesson-options .choice[data-i="${q.answer}"]`);
+      if (await page.waitFor(`!!document.querySelector('#check-next')`, 2000)) await page.tap('#check-next');
+    }
+    await page.waitFor(`!!document.querySelector('#check-saved')`, 8000);
+    const row = (await kept()).find((r) => r.app_ex_id === 'lesson-form');
+    const before = row?.id ? onAccount(row.id).length : -1;
+    await page.cutOff(null);
+    await page.eval(`window.dispatchEvent(new Event('online'))`);
+    const sent = await page.waitFor(`JSON.parse(localStorage.getItem('rp.results') || '[]').some((r) => r.id === ${JSON.stringify(row?.id ?? '')} && r.online)`, 15000);
+    const after = row?.id ? onAccount(row.id) : [];
+    const sameTime = after.length === 1 && Math.abs(new Date(after[0].created_at) - new Date(row.created_at)) < 1000;
+    check('unsent-sent', !!row && row.online === false && before === 0 && sent && after.length === 1 && sameTime,
+      `offline: kept ${!!row}, sent ${row?.online}, on the account ${before}; back online: marked sent ${sent}, on the account ${after.length}, with the phone's time ${sameTime}`);
+  }
+
+  if (want('lost-answer')) {
+    /* the account has it; the phone thinks it wasn't sent */
+    const id = randomUUID();
+    const at = new Date(Date.now() - 30e3).toISOString();
+    const r = rest('POST', '/rest/v1/results', TOKEN, { id, student_id: ME, kind: 'practice', label: 'Mum', app_ex_id: 'mum', score: 8, out_of: 10, pct: 80, level: 2, created_at: at });
+    await page.eval(`localStorage.setItem('rp.results', JSON.stringify([{ id: ${JSON.stringify(id)}, kind: 'practice', label: 'Mum', app_ex_id: 'mum', score: 8, out_of: 10, pct: 80, level: 2,
+      created_at: ${JSON.stringify(at)}, online: false, by: ${JSON.stringify(ME)} }, ...JSON.parse(localStorage.getItem('rp.results') || '[]')]))`);
+    {
+      await page.eval(`window.dispatchEvent(new Event('online'))`);
+      const sent = await page.waitFor(`JSON.parse(localStorage.getItem('rp.results') || '[]').some((r) => r.id === ${JSON.stringify(id)} && r.online)`, 15000);
+      await sleep(500);
+      check('lost-answer', r.status === 201 && sent && onAccount(id).length === 1, `put on the account ${r.status}; the phone's copy marked sent ${sent}; on the account ${onAccount(id).length}`);
+    }
+  }
+  check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
+} catch (e) {
+  check('setup', false, e.message);
+} finally {
+  await page.cutOff(null).catch(() => null);
+  rest('POST', '/rest/v1/rpc/clear_my_test_results', TOKEN, { since: SINCE });
+  await env.close();
+  server.close();
+}
+await sleep(10);
+const failed = results.filter((r) => !r.ok).length;
+console.log(failed ? `\n${failed} of ${results.length} checks FAILED` : `\nall ${results.length} checks passed`);
+process.exit(failed ? 1 : 0);

@@ -6,10 +6,12 @@ import { copy, fill } from '../core/copy';
 import { AREAS, lessonById, lessonResultId, lessonsIn, type AreaId, type Block, type Lesson } from '../core/lessons';
 import { listenRound, type ListenQuestion } from '../core/learn-games';
 import { keptResults, saveResult } from '../data/results';
+import { checkFor, lessonOpen, lessonOpensAt, type SingerLevel } from '../core/levels';
+import { checkLessonHeard, checkNow, levelName, useSingerLevel } from '../data/levels';
 import { useConductor, useSnapshot } from '../shell/conductor-context';
 import { useUser } from '../shell/hooks';
 import { listenStep } from '../shell/learn-step';
-import { back, exRoute, learnAreaRoute, lessonRoute, navigate } from '../shell/router';
+import { back, exRoute, learnAreaRoute, lessonRoute, levelRoute, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 import { SoundTrouble } from '../ui/SoundTrouble';
 
@@ -50,6 +52,7 @@ export function LearnPage() {
 
 export function LearnArea(props: { id: AreaId }) {
   const me = useUser()?.id ?? null;
+  const singer = useSingerLevel();
   const area = AREAS.find((a) => a.id === props.id)!;
   return (
     <section className="learn-area" id={'learn-' + area.id}>
@@ -62,6 +65,7 @@ export function LearnArea(props: { id: AreaId }) {
             <strong>{l.title}</strong>
             <span className="ex-plain">{l.line}</span>
             {done(l.id, me) && <span className="ex-tags lesson-done">{copy.learn.done}</span>}
+            {!lessonOpen(l, singer.level, singer.kept) && <span className="ex-tags ex-locked" data-opens={lessonOpensAt(l)}>{fill(copy.singer.opens, { name: levelName(lessonOpensAt(l)) })}</span>}
           </span>
           <ChevronRight size={22} strokeWidth={2} aria-hidden="true" />
         </button>
@@ -107,6 +111,7 @@ function Check(props: { lesson: Lesson }) {
   const [right, setRight] = useState(0);
   const [heard, setHeard] = useState(false);
   const [saved, setSaved] = useState<'online' | 'phone' | null>(null);
+  const [forCheck, setForCheck] = useState<number | null>(null);
   const owner = 'lesson:' + l.id;
   const finished = at >= qs.length;
   const q = qs[at];
@@ -124,6 +129,9 @@ function Check(props: { lesson: Lesson }) {
     if (at === qs.length - 1) {
       void saveResult({ kind: 'practice', label: l.title, app_ex_id: lessonResultId(l.id), score: got, out_of: qs.length,
         pct: Math.round((100 * got) / qs.length) }).then(setSaved);
+      /* a level check waiting on this lesson's check (Big build 8, Part 3) */
+      const cn = checkNow();
+      if (cn && checkLessonHeard(l.id, got, qs.length, checkFor(cn.to as SingerLevel)?.lesson)) setForCheck(cn.to);
     }
   }
   function next() {
@@ -177,6 +185,7 @@ function Check(props: { lesson: Lesson }) {
         <>
           <p className="lesson-score" id="check-score">{fill(copy.learn.score, { n: right, all: qs.length })}</p>
           {saved && <p className="hint" id="check-saved">{saved === 'online' ? copy.learn.savedOnline : copy.learn.savedPhone}</p>}
+          {forCheck != null && <button type="button" className="btn" id="check-back-level" onClick={() => navigate(levelRoute(forCheck), 'screen')}>{copy.singer.backToCheck}</button>}
           <button type="button" className="btn btn-quiet" id="check-again" onClick={again}>{copy.learn.retry}</button>
         </>
       )}
@@ -186,6 +195,7 @@ function Check(props: { lesson: Lesson }) {
 
 export function LessonScreen(props: { id: string }) {
   const l = lessonById(props.id);
+  const singer = useSingerLevel();
   if (!l) {
     return (
       <>
@@ -195,6 +205,7 @@ export function LessonScreen(props: { id: string }) {
     );
   }
   const area = AREAS.find((a) => a.id === l.area)!;
+  const open = lessonOpen(l, singer.level, singer.kept);
   return (
     <article className="lesson" id={'lesson-page-' + l.id}>
       <BackButton label={area.name} onBack={() => back(learnAreaRoute(area.id))} />
@@ -206,6 +217,14 @@ export function LessonScreen(props: { id: string }) {
           <span className="hint">{copy.learn.coachSays}</span> {l.coach}
         </p>
       )}
+      {/* not open yet at this singer level (Big build 8, Part 3): what opens it, and its check */}
+      {!open && (
+        <div className="card" id="lesson-locked" data-opens={lessonOpensAt(l)}>
+          <p className="line">{fill(copy.singer.opens, { name: levelName(lessonOpensAt(l)) })}</p>
+          <button type="button" className="btn" id="lesson-locked-check" onClick={() => navigate(levelRoute(lessonOpensAt(l)), 'screen')}>{copy.singer.takeCheck}</button>
+        </div>
+      )}
+      {open && <>
       <div className="lesson-body" id="lesson-body">
         {l.blocks.map((b, i) => <BlockView key={i} b={b} />)}
       </div>
@@ -233,6 +252,7 @@ export function LessonScreen(props: { id: string }) {
           })}
         </section>
       )}
+      </>}
     </article>
   );
 }

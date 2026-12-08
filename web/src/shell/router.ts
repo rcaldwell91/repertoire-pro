@@ -33,6 +33,8 @@ export const ROUTES = [
   '/train/months',
   /* Help: the AI answers first (Big build 5) */
   '/profile/help',
+  /* singer levels (Big build 8, Part 3) */
+  '/profile/levels',
 ] as const;
 export type Route = string;
 export const SONG_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)$/;
@@ -71,9 +73,15 @@ export function lessonRoute(id: string): Route {
   return '/learn/lesson/' + id;
 }
 
+/** a singer level's check (Big build 8, Part 3) */
+export const LEVEL_ROUTE = /^\/profile\/level\/(\d+)$/;
+export function levelRoute(n: number): Route {
+  return '/profile/level/' + n;
+}
+
 export function isRoute(r: string): boolean {
   return (ROUTES as readonly string[]).includes(r) || SONG_ROUTE.test(r) || SEND_ROUTE.test(r) || EX_ROUTE.test(r) || EX_TAKES_ROUTE.test(r) || ROUTINE_ROUTE.test(r) ||
-    CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r);
+    CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r) || LEVEL_ROUTE.test(r);
 }
 
 export function exRoute(id: string): Route {

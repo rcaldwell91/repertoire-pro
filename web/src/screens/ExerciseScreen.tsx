@@ -1,4 +1,5 @@
 /* Goal: understand the exercise and start it; then sing its notes; then see what was measured. */
+import { dayOf } from '../core/streak';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { Settings } from 'lucide-react';
@@ -36,7 +37,7 @@ import { micBlockedBrowser } from '../shell/env';
 import { useTakes } from '../shell/hooks';
 import { pianoStep } from '../shell/piano-step';
 import { toneStep } from '../shell/tone';
-import { back, exRoute, exTakesRoute, navigate, routineRoute } from '../shell/router';
+import { back, exRoute, exTakesRoute, levelRoute, navigate, routineRoute } from '../shell/router';
 import {
   anyOctaveFor, cueSeen, hearOnFor, hearVolume, jumpLevel, levelFor, nextReminderTurn, reminderTurn, seeCue, setAnyOctaveFor, setHearOnFor, setHearVolume,
   setJumpLevel, setLevelFor, setVowelFor, vowelFor, CUE_TIMES, fixLineOn,
@@ -45,6 +46,8 @@ import { routineNow } from '../shell/routine-session';
 import { review, toStored, type Review } from '../shell/take-review';
 import { useYourLine, yourLine } from '../shell/your-line';
 import { draftFor, dropDraft, keepDraft, takeOf, type Draft } from '../data/take-draft';
+import { checkFor, exerciseOpen, opensAt, type SingerLevel } from '../core/levels';
+import { checkHeard, checkNow, levelName, useSingerLevel } from '../data/levels';
 import { BackButton } from '../ui/BackButton';
 import { Bubbles } from '../ui/Bubbles';
 import { PatternCard } from '../ui/PatternCard';
@@ -158,6 +161,12 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   const within = kind === 'interval' ? bandAt(e, level) : bandOf(e);
   /* the level it is sung at, shown on the result and kept with it */
   const sungLevel: Level = kind === 'interval' ? level : e.level;
+  /* singer levels (Big build 8, Part 3): this difficulty open yet? Never locked inside a routine or a program */
+  const singer = useSingerLevel();
+  const opens = opensAt(base.id, sungLevel);
+  const locked = !routine && !exerciseOpen(base.id, sungLevel, singer.level, singer.kept);
+  /* a level check waiting on this exercise at this difficulty */
+  const [forCheck, setForCheck] = useState<number | null>(null);
   const [seed] = useState(() => Math.random());
   /* the vowel, where there's a choice (Vibrato: "ah", "oh" or "ee"), remembered for this exercise */
   const [vowel, setVowelNow] = useState<string | undefined>(() => (e.vowels ? vowelFor(e.id, e.vowels) : undefined));
@@ -250,6 +259,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
      one (Steady hiss, and Vocal Function Exercises' goal), Long soft notes'
      longest "ee" by day, and how Match the note landed the last times */
   const [bestBefore, setBestBefore] = useState<number | null | undefined>(undefined);
+  const bestNext = useRef<number | null | undefined>(undefined);
   /* Vibrato's last time (Robert, 25 Nov): from the account when signed in,
      from this phone when not; read when the page opens, and again after
      each session is saved, ready for the next */
@@ -273,7 +283,8 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     const by = new Map<string, number>();
     for (const r of rs) {
       if (typeof r.seconds !== 'number') continue;
-      const d = r.created_at.slice(0, 10);
+      /* the singer's own day, not the account's clock (Big build 8, Part 2) */
+      const d = dayOf(r.created_at);
       by.set(d, Math.max(by.get(d) ?? 0, r.seconds));
     }
     setEeDays([...by.entries()].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 10).map(([date, sec]) => ({ date, s: sec })));
@@ -319,7 +330,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     if (listening) heard.current = true;
   }, [listening]);
 
-  const finish = async (o: Outcome, extra: Partial<Shown> = {}) => {
+  const finish = async (o: Outcome, extra: Partial<Shown> = {}, savedAs?: Promise<'online' | 'phone'>) => {
     const noMic = usesMic && !heard.current;
     const out: Outcome = noMic ? { kind: 'none' } : o;
     setShown({ o: out, noMic, where: null, ...extra });
@@ -330,7 +341,16 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
       setLastWobble(wobbleBefore.current);
       keepWobble(e.id, out.holds);
     }
-    const where = await saveResult(resultRow(e, out, sungLevel));
+    /* a level check waiting on this take: its share right, or none when it wasn't scored (sung again, never counted against you) */
+    const cn = checkNow();
+    const step = cn && cn.at != null ? checkFor(cn.to as SingerLevel)?.takes[cn.at] : undefined;
+    if (cn && step && step.ex === base.id && step.difficulty === sungLevel) {
+      checkHeard(base.id, sungLevel, out.kind === 'pitch' && out.n > 0 ? Math.round((100 * out.hits) / out.n) : null);
+      setForCheck(cn.to);
+    }
+    const where = await (savedAs ?? saveResult(resultRow(e, out, sungLevel)));
+    /* the best so far for the next try is this one, if better (Big build 8, Part 2: it stayed as it was on opening) */
+    if (out.kind === 'time' && e.engine.kind === 'timed') bestNext.current = Math.max(bestBefore ?? 0, out.seconds) || null;
     setShown((s) => (s ? { ...s, where } : s));
     if (out.kind === 'wobble') wobbleBefore.current = await lastWobbleNow(e.id);
     if (kind === 'vfe') readDays();
@@ -451,8 +471,9 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
             c.stop();
             /* the range it replaces, shown beside it when it was sung, not the default (Robert, 4 Nov) */
             const was = keptRange();
-            void saveRange(r, 'test');
-            void finish({ kind: 'none' }, { range: r, was: was && was.by === 'test' ? { lo: was.lo, hi: was.hi } : undefined });
+            /* its one result is the range's own (Big build 8, Part 2: it was saved twice) */
+            const saved = saveRange(r, 'test');
+            void finish({ kind: 'none' }, { range: r, was: was && was.by === 'test' ? { lo: was.lo, hi: was.hi } : undefined }, saved.then((k) => k.where ?? 'phone'));
             return;
           }
         }
@@ -481,6 +502,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   const [readout, setReadout] = useState<{ m: number; d: number } | null>(null);
   /* Match the tone: the microphone is hearing the tone itself, not you */
   const [toneHeard, setToneHeard] = useState(false);
+  const toneHeardIn = useRef<Set<number>>(new Set());
   useEffect(() => {
     if (!running || !inParts || partDone) return;
     const p = parts[partAt];
@@ -515,11 +537,16 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
           for (let i = line.t.length - 1; i >= 0 && line.t[i] > last - 1; i--) pts.push(line.m[i]);
           const steady = pts.length >= 18 && pts.every(Number.isFinite) && Math.max(...pts) - Math.min(...pts) < 0.03 &&
             Math.abs(pts[0] - p.m) < 0.05;
-          if (steady) setToneHeard(true);
+          if (steady) {
+            setToneHeard(true);
+            toneHeardIn.current.add(partAt);
+          }
         }
         if (at >= lead + p.secs) {
           /* Match the tone, scored (Robert, 20 Nov): how it landed, as Match the note's, from the first sound */
           if (p.kind === 'tone') partLanding.current[partAt] = landing(line.t, line.m, p.m, 0, lead + p.secs, anyOctave);
+          /* the mic heard the tone itself, not you: that note isn't scored (Big build 8, Part 2: it scored the tone) */
+          if (toneHeardIn.current.has(partAt)) return end(-1);
           return end(voiced(lead, lead + p.secs) ? steadyShare(line.t, line.m, HOP, p.m, lead, p.secs, anyOctave, within * 100) : -1);
         }
       } else if (p.kind === 'wait') {
@@ -639,6 +666,8 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     setJumpCue('');
     partLanding.current = [];
     setToneHeard(false);
+    toneHeardIn.current = new Set();
+    if (bestNext.current !== undefined) setBestBefore(bestNext.current);
     /* the one line while singing: the movement cue, or the next tension reminder that suits it */
     const cue = cueFor(e.id);
     const spot = cue ? null : pickReminder(e.id, keptSpots(), reminderTurn(), e.level);
@@ -1148,6 +1177,9 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
               {fix && <FixLine fix={fix} from={e.id} again={start} />}
             </>
           )}
+          {forCheck != null && (
+            <button type="button" className="btn" id="ex-back-check" onClick={() => navigate(levelRoute(forCheck), 'screen')}>{copy.singer.backToCheck}</button>
+          )}
           {shown.o.kind === 'wobble' && <Wobbles o={shown.o} last={lastWobble} />}
           {shown.o.kind === 'time' && e.engine.kind === 'timed' && (
             <>
@@ -1248,7 +1280,14 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
           <ol className="ex-steps" id="ex-how">
             {stepsFor(e.id, { cooldown: down, level: e.level }).map((t) => <li key={t}>{t}</li>)}
           </ol>
-          <button type="button" className="btn btn-start" id="ex-start" onClick={start}
+          {/* not open yet at this singer level (Big build 8, Part 3): what opens it, and its check; never inside a routine or a program */}
+          {locked && (
+            <div className="card" id="ex-locked" data-opens={opens}>
+              <p className="line" id="ex-locked-line">{fill(copy.singer.opens, { name: levelName(opens) })}</p>
+              <button type="button" className="btn" id="ex-locked-check" onClick={() => navigate(levelRoute(opens), 'screen')}>{copy.singer.takeCheck}</button>
+            </div>
+          )}
+          {!locked && <button type="button" className="btn btn-start" id="ex-start" onClick={start}
             data-round={sung ? JSON.stringify(plan.notes.map((n) => [n.m, n.t, n.d])) : undefined}
             data-syls={kind === 'wobble' ? JSON.stringify([...new Set(plan.notes.map((n) => sylOf(n)))]) : undefined}
             data-rounds={kind === 'ladder' || kind === 'wobble' ? JSON.stringify(rungStarts(plan.notes).map((i) => plan.notes[i].m)) : undefined}
@@ -1257,7 +1296,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
             data-shapes={plan.shapes ? JSON.stringify(plan.shapes) : undefined}
             data-parts={inParts ? JSON.stringify(parts.map((p) => (p.kind === 'slide' ? null : p.m))) : undefined}>
             {copy.train.start}
-          </button>
+          </button>}
           {/* a take left unsaved (3 Dec): under Start, so its late arrival never moves Start under a finger */}
           {draft && (
             <div className="card" id="ex-draft">

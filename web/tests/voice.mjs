@@ -41,9 +41,9 @@ function pitchAt(x, from, size) {
   return NaN;
 }
 
-/** the pitch every 10 ms, as note numbers (NaN where unvoiced) */
-export function pitchTrack(x) {
-  const hop = RATE / 100, size = 2048;
+/** the pitch every 10 ms (or `every` seconds), as note numbers (NaN where unvoiced) */
+export function pitchTrack(x, every = 0.01) {
+  const hop = Math.round(RATE * every), size = 2048;
   const m = [];
   for (let at = 0; at + size + RATE / 70 < x.length; at += hop) m.push(pitchAt(x, at, size));
   return m;
@@ -68,10 +68,9 @@ export function steadyNote(x, minSecs = 0.5) {
 /** That note, sung on each of `notes` ({ m, t, d } in seconds), with
     silence `lead` seconds before the first and `tail` after the last;
     `shift` semitones off every note (a wrong singer), as a WAV file. */
-export function singNotes(ffmpeg, source, steady, notes, dir, { shift = 0, lead = 0, tail = 1, slides = null, slideSource = source } = {}) {
+export function singNotes(ffmpeg, source, steady, notes, dir, { shift = 0, lead = 0, tail = 1, slides = null, slideSource = source, cache = new Map() } = {}) {
   const end = Math.max(...notes.map((n) => n.t + n.d)) + lead + tail;
   const out = new Float32Array(Math.ceil(end * RATE));
-  const cache = new Map();
   notes.forEach((n0, k) => {
     let n = n0;
     /* with `slides` (13 Nov, runs at speed): every note after the first

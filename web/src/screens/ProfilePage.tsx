@@ -1,12 +1,13 @@
 /* Goal: reach your account, set-up, tips, the look and the Sound check. */
 import { ChevronRight } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { copy } from '../core/copy';
+import { copy, fill } from '../core/copy';
 import { setTips, tipsOn } from '../data/setup';
 import { showsTeam, type MyRole } from '../core/roles';
 import { myRole } from '../data/roles';
 import { navigate, type Route } from '../shell/router';
 import { fixLineOn, setFixLineOn } from '../shell/settings';
+import { levelName, useSingerLevel } from '../data/levels';
 
 const ENTRIES: Array<[string, Route]> = [
   [copy.profile.account, '/profile/account'],
@@ -28,9 +29,15 @@ export function ProfilePage() {
       live = false;
     };
   }, []);
+  const singer = useSingerLevel();
   return (
     <>
       <h1>{copy.tabs.profile}</h1>
+      {/* the singer level, apart from the experience answer (Big build 8, Part 3): any check, any time */}
+      <button type="button" className="btn btn-quiet btn-row" id="go-levels" data-level={singer.level} onClick={() => navigate('/profile/levels', 'screen')}>
+        <span>{fill(copy.singer.yours, { name: levelName(singer.level) })}</span>
+        <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
+      </button>
       {ENTRIES.map(([label, to]) => (
         <button key={to} type="button" className="btn btn-quiet btn-row" id={'go-' + to.split('/').pop()}
           onClick={() => navigate(to, 'screen')}>

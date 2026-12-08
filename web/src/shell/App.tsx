@@ -35,7 +35,8 @@ import type { AreaId } from '../core/lessons';
 import { ConductorContext } from './conductor-context';
 import { Help } from '../screens/Help';
 import { Assistant } from '../ui/Assistant';
-import { CAT_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
+import { CAT_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
+import { LevelCheckPage, LevelsPage } from '../screens/Levels';
 
 /* The one screen registry (RULEBOOK 4, Screens). */
 const SCREENS: Record<string, () => ReactNode> = {
@@ -64,6 +65,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/train/week': () => <WeekWrapUp />,
   '/train/months': () => <MonthByMonth />,
   '/profile/help': () => <Help />,
+  '/profile/levels': () => <LevelsPage />,
 };
 
 function screenFor(route: Route): ReactNode {
@@ -87,6 +89,8 @@ function screenFor(route: Route): ReactNode {
   if (area) return <LearnArea id={area[1] as AreaId} />;
   const lesson = LESSON_ROUTE.exec(route);
   if (lesson) return <LessonScreen id={lesson[1]} />;
+  const lv = LEVEL_ROUTE.exec(route);
+  if (lv) return <LevelCheckPage n={Number(lv[1])} />;
   const cat = CAT_ROUTE.exec(route);
   if (cat) return <TrainCategory id={cat[1]} />;
   const step = ROUTINE_ROUTE.exec(route);

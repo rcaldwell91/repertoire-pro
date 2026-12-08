@@ -4,7 +4,8 @@ import { copy } from '../core/copy';
 import { EXPERIENCE, welcomeStep, type Experience } from '../core/setup';
 import { keptRange, onRange } from '../data/range';
 import { loadExperience, saveExperience } from '../data/setup';
-import { exRoute, navigate } from '../shell/router';
+import { exRoute, levelRoute, navigate } from '../shell/router';
+import { placementFor } from '../core/levels';
 
 /* Sign-up's first two steps, in order (Robert, 3 Dec): the range test, then
    the experience level. The next step is the biggest thing on the screen. */
@@ -61,6 +62,15 @@ export function Welcome() {
           <button type="button" className="btn" id="welcome-first" onClick={() => navigate('/train', 'screen')}>
             {copy.welcome.firstExercise}
           </button>
+          {/* not a beginner: a check to find their singer level, offered once here (Big build 8, Part 3) */}
+          {exp != null && placementFor(exp) && (
+            <>
+              <p className="hint" id="welcome-place-line">{copy.singer.placeLine}</p>
+              <button type="button" className="btn btn-quiet" id="welcome-place" onClick={() => navigate(levelRoute(placementFor(exp) as number), 'screen')}>
+                {copy.singer.place}
+              </button>
+            </>
+          )}
         </section>
       )}
       {note && <p className="line problem" role="status">{note}</p>}

@@ -282,7 +282,7 @@ const THEORY: Lesson[] = [
     check: [
       q('"This song is in C" tells you...', ['the first note you sing', 'which note is home, and which notes belong', 'how fast it goes'], 1, 'A key is a home note and a scale.'),
       q('Is F♯ in C major?', ['Yes', 'No'], 1, 'C major is C D E F G A B: all white keys.'),
-      q('Is F♯ in G major?', ['Yes', 'No'], 0, 'G major is G A B C D E F♯.'),
+      q('In C major, which note is home?', ['C', 'G', 'B'], 0, 'The key\'s name is its home note.'),
     ],
     scored: true, from: ['old:16', 'old:18', 'old-game:inkey'],
   },
@@ -341,7 +341,7 @@ const THEORY: Lesson[] = [
     ],
     check: [
       q('Judge whether a song fits by...', ['its highest note', 'where most of it sits', 'its first note'], 1, 'Where most of it sits matters more than one high note.'),
-      q('The song lifts a key for the last chorus. Test...', ['the first chorus', 'the last chorus', 'the verse'], 1, 'The last chorus is higher, and comes when you are most tired.'),
+      q('The song lifts a key for the last chorus. Test...', ['the first chorus', 'the last chorus', 'the verse'], 1, 'The last chorus is the highest part, so test that one.'),
     ],
     scored: true, from: ['old:39', 'research:C (choosing a key, 5 steps)'],
   },
@@ -585,7 +585,7 @@ const VOICE: Lesson[] = [
       say('Where your gears change is personal. Any chart is a place to start looking, not a fact.'),
     ],
     check: [
-      q('The place your voice changes gear is called...', ['the passaggio', 'the tonic', 'the bridge'], 0, 'The passaggio: where it cracks, flips or needs more effort.'),
+      q('The place your voice changes gear is called...', ['the passaggio', 'the tonic', 'the vibrato'], 0, 'The passaggio: where it cracks, flips or needs more effort.'),
       q('"Mix", as voice science sees it, is...', ['a third gear', 'a coordination you learn', 'a kind of microphone'], 1, 'Two mechanisms, no third; mix is a useful way of teaching the join.'),
     ],
     tryEx: ['siren'], scored: true, from: ['old:40', 'research:A (disagreement 1: does mix exist)'],
@@ -631,11 +631,11 @@ const VOICE: Lesson[] = [
       p('How you start a note is called the **onset**. Every method agrees it matters.'),
       p('A **breathy** start lets air out before the note. A **hard** start slams the folds together. A **balanced** start lands the note cleanly, with neither.'),
       ex('Say "mum". The M is a hum: you cannot slam into it.', 'Now open it: "mum, mum". Each "u" starts gently from the hum.', 'That gentle start is the balanced onset to aim for.'),
-      p('A recording cannot show which kind of start you made. Listen back, or ask your coach.'),
+      p('The app can\'t tell which kind of start you made. Listen back, or ask your coach.'),
     ],
     check: [
       q('Which sound makes a hard start almost impossible?', ['"mum"', '"kah"', '"ah" after a cough'], 0, 'The M is a hum; you cannot slam into it.'),
-      q('Can the app tell from a recording what kind of start you made?', ['Yes', 'No'], 1, 'It needs equipment a phone does not have. Your ear and your coach can.'),
+      q('Can the app tell from a recording what kind of start you made?', ['Yes', 'No'], 1, 'Your ear and your coach can tell.'),
     ],
     tryEx: ['mum'], scored: true,
     from: ['research:A (dimension 2: onset)', 'research:B (mum: soft onset)', 'research:E (red: onset type)'],
@@ -928,7 +928,7 @@ const MIND: Lesson[] = [
       ex('Quiet session: a few hisses, lip trills, straw singing, hums.', 'Train has a Quiet routine made of these.'),
     ],
     check: [
-      q('Is a quiet session real practice?', ['Yes', 'No'], 0, 'Hums, trills and straw singing are the backbone of many courses.'),
+      q('Is a quiet session real practice?', ['Yes', 'No'], 0, 'Many courses start with exactly these.'),
     ],
     tryEx: ['routine:quiet'], scored: true, from: ['research:F (the embarrassment barrier)'],
   },

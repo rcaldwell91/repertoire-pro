@@ -134,6 +134,43 @@ export interface PlanContext {
   readonly easyWeeks?: readonly number[];
   /** exercises the singer added to a week after a take (Build 6, Part 6): by week, from 1 */
   readonly extras?: Readonly<Record<string, readonly string[]>>;
+  /** singer levels (Big build 8, Part 3): whether an exercise at a difficulty, or a lesson, is open to this singer.
+      A program never holds a locked item and never blocks: a locked one is sung at an open difficulty, or
+      swapped for an open one from its own group, or left out */
+  readonly open?: (id: string, level: Level) => boolean;
+  readonly lessonOpen?: (id: string) => boolean;
+  /** the exercises in an exercise's own group (core/bins), for a swap */
+  readonly sameGroup?: (id: string) => readonly string[];
+}
+
+/** a day's parts with nothing locked (see PlanContext.open) */
+export function onlyOpen(parts: readonly PlannedPart[], ctx: PlanContext): PlannedPart[] {
+  const { open, lessonOpen } = ctx;
+  if (!open) return [...parts];
+  const out: PlannedPart[] = [];
+  for (const x of parts) {
+    if (x.kind === 'lesson') {
+      if (!lessonOpen || lessonOpen(x.id)) out.push(x);
+      continue;
+    }
+    if (x.kind !== 'ex') {
+      out.push(x);
+      continue;
+    }
+    if (open(x.id, x.level)) {
+      out.push(x);
+      continue;
+    }
+    const lower = ([3, 2, 1] as Level[]).find((l) => l < x.level && open(x.id, l));
+    if (lower) {
+      out.push({ ...x, level: lower });
+      continue;
+    }
+    const alt = (ctx.sameGroup?.(x.id) ?? []).find((id) => id !== x.id && !parts.some((p) => p.kind === 'ex' && p.id === id) && !out.some((p) => p.kind === 'ex' && p.id === id) &&
+      ([1, 2, 3] as Level[]).some((l) => open(id, l)));
+    if (alt) out.push({ ...x, id: alt, level: ([1, 2, 3] as Level[]).find((l) => open(alt, l)) as Level, key: x.key + ':' + alt });
+  }
+  return out;
 }
 
 /** the program's week a day (0-based) falls in, from 1 */
@@ -209,6 +246,7 @@ export function planFor(p: Program, day: number, ctx: PlanContext = {}): DayPlan
   const li = ld.indexOf(d);
   if (li >= 0 && p.lessons[li]) parts.push({ kind: 'lesson', role: 'lesson', id: p.lessons[li], key: 'lesson:' + p.lessons[li] });
   void start;
+  parts = onlyOpen(parts, ctx);
   return { day: d + 1, of: p.days, block: index + 1, focus: b.focus, parts, eased, easedFor: afterYesterday ? 'yesterday' : easyWeek ? 'week' : null, tests, over };
 }
 

@@ -1,4 +1,5 @@
 /* Goal: pick a program to follow, or see how the one under way is going. */
+import { openCtx } from '../data/levels';
 import { useEffect, useState } from 'react';
 import { copy, fill } from '../core/copy';
 import { keyName } from '../core/notemap';
@@ -203,7 +204,7 @@ export function ProgramProgress() {
   const dayNow = Math.min(dayIndex(run.started_on, today) + 1, p.days);
   const top = { start: run.baseline.top ?? null, now: keptRange()?.hi ?? null };
   const marks = checkpoints(p).filter((d) => d <= dayNow);
-  const plan = planFor(p, dayNow - 1);
+  const plan = planFor(p, dayNow - 1, openCtx());
   return (
     <section className="program-progress" id="program-progress">
       <BackButton label={copy.tabs.train} onBack={() => back('/train')} />

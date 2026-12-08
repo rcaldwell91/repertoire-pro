@@ -5,6 +5,8 @@ import { copy, fill } from '../core/copy';
 import { CATEGORIES, EXERCISES, levelsOf, measures, type Exercise } from '../core/exercises';
 import { keyName } from '../core/notemap';
 import { keptRange, onRange, pullRange } from '../data/range';
+import { difficultiesOf, exerciseOpen, opensAt } from '../core/levels';
+import { levelName, useSingerLevel } from '../data/levels';
 import { back, exRoute, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 
@@ -22,6 +24,7 @@ export function measureTag(e: Exercise): string {
 
 export function TrainCategory(props: { id: string }) {
   const cat = CATEGORIES.find((c) => c.id === props.id);
+  const singer = useSingerLevel();
   const [range, setRange] = useState(keptRange);
   useEffect(() => onRange(() => setRange(keptRange())), []);
   useEffect(() => {
@@ -37,6 +40,11 @@ export function TrainCategory(props: { id: string }) {
   }
   const list = EXERCISES.filter((e) => e.category === cat.id);
   const line = (e: Exercise) => {
+    /* not open yet at any difficulty (Big build 8, Part 3): what opens it */
+    const first = Math.min(...difficultiesOf(e)) as 1 | 2 | 3;
+    if (!exerciseOpen(e.id, first, singer.level, singer.kept)) {
+      return <span className="ex-tags ex-locked" data-opens={opensAt(e.id, first)}>{fill(copy.singer.opens, { name: levelName(opensAt(e.id, first)) })}</span>;
+    }
     if (e.engine.kind === 'range') {
       return <span className="ex-tags" id="range-value">{range ? fill(copy.train.rangeIs, { lo: keyName(range.lo), hi: keyName(range.hi) }) : copy.train.notMeasured}</span>;
     }

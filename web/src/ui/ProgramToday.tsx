@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { openCtx, useSingerLevel } from '../data/levels';
 import { copy, fill } from '../core/copy';
 import type { Level, RoutineStep } from '../core/exercises';
 import { lessonById } from '../core/lessons';
@@ -73,7 +74,10 @@ export function ProgramToday(props: { run: Run }) {
     const until = dayOf(new Date(y, m - 1, d + start - 1, 12));
     return p.goals.filter((g) => g.test.by === 'pct' && !goalMet(goalProgress(g, rows, run.started_on, until))).map((g) => g.id);
   }, [p, rows, index, run.started_on]);
-  const plan = useMemo(() => planFor(p, index, { yesterday: checkinBefore(today, checkins), moves: run.moves, unmet, easyWeeks: run.baseline.easyWeeks, extras: run.baseline.extras }), [p, index, today, checkins, run.moves, unmet, run.baseline.easyWeeks, run.baseline.extras]);
+  /* nothing locked in a program, and never blocked in one (Big build 8, Part 3) */
+  const singer = useSingerLevel();
+  const plan = useMemo(() => planFor(p, index, { yesterday: checkinBefore(today, checkins), moves: run.moves, unmet, easyWeeks: run.baseline.easyWeeks, extras: run.baseline.extras,
+    ...openCtx(singer.level, singer.kept) }), [p, index, today, checkins, run.moves, unmet, run.baseline.easyWeeks, run.baseline.extras, singer]);
 
   /* a move up: offered (two choices), or done and said ("by itself") */
   const offer = useMemo(() => {

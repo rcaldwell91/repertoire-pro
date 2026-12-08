@@ -16,8 +16,9 @@ import { MIN_SCORED } from './takes';
      either side of their note, the middle one is at least a fifth of a half
      step under (or over) it, and at least 6 in 10 readings are under (over);
    - "late on the start": over the notes long enough to tell (0.4 s and
-     up), the middle time from the piano note to your first reading on the
-     note is 0.35 s or more (the saved takes of 20 Nov: 9 in 10 notes
+     up), the middle time from the piano note to your first reading near
+     the note (within a half step, and nearer it than the note before) is
+     0.35 s or more (the saved takes of 20 Nov: 9 in 10 notes
      arrive by 0.24 s on the same clock, Bwoop's slides by 0.34 s), with
      at least 4 such notes reached;
    - "drifting on long notes": on notes of 1.5 s and up, the last third
@@ -74,15 +75,20 @@ export function fixFor(notes: readonly N[], t: ArrayLike<number>, m: ArrayLike<n
   const near: number[] = [];
   const arrivals: number[] = [];
   const drifts: number[] = [];
-  for (const n of notes) {
+  notes.forEach((n, k) => {
     const inNote: number[] = [];
     const times: number[] = [];
     let arrived: number | null = null;
     const piano = n.t - SING_LAG;
+    /* the note before, if the voice runs straight on from it */
+    const prev = k > 0 && notes[k - 1].t + notes[k - 1].d >= n.t - 0.05 ? notes[k - 1] : null;
     for (let i = 0; i < t.length; i++) {
       if (!Number.isFinite(m[i]) || t[i] < piano || t[i] >= n.t + n.d) continue;
       const off = offsetOf(m[i], n.m, o.anyOctave);
-      if (arrived == null && Math.abs(off) <= 0.5) arrived = t[i] - piano;
+      /* arrived: the voice has left the note before and is near this one, however
+         in tune (Big build 8, Part 2: a voice on time but a little sharp read as late) */
+      const nearer = !prev || prev.m === n.m || Math.abs(off) < Math.abs(offsetOf(m[i], prev.m, o.anyOctave));
+      if (arrived == null && Math.abs(off) < T.near && nearer) arrived = t[i] - piano;
       if (t[i] < n.t || Math.abs(off) > T.near) continue;
       inNote.push(off);
       times.push(t[i]);
@@ -94,7 +100,7 @@ export function fixFor(notes: readonly N[], t: ArrayLike<number>, m: ArrayLike<n
       const last = inNote.filter((_, k) => times[k] >= n.t + (2 * n.d) / 3);
       if (first.length >= T.minThird && last.length >= T.minThird) drifts.push(median(last) - median(first));
     }
-  }
+  });
   /* too little sung to say */
   if (near.length < MIN_SCORED) return null;
   const found: Array<{ fix: Fix; by: number }> = [];
