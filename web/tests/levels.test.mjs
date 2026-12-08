@@ -6,7 +6,8 @@
      of Start; the button opens that level's check.
    - warmups-open: a warm-up at Advanced difficulty starts as ever.
    - kept-open: an exercise the singer already has a result for stays open.
-   - check-pass: Beginner 2's check (its lesson check, all right) passes,
+   - check-pass: Beginner 2's check (its takes, handed back at 90%, and its
+     lesson check answered all right) passes,
      gives the level, and Profile shows "Singer level: Beginner 2".
    - coach-two-taps: Coach me: two taps, then a warm-up first, never a
      locked step.
@@ -85,7 +86,15 @@ try {
     const takes = await page.eval(`document.querySelectorAll('.level-step[data-ex]').length`);
     const L = LESSONS.find((l) => l.id === lessonStep);
     let passed = false, level = null;
-    if (L && !takes) {
+    /* its takes, as the exercise screen hands them back after each one is sung: 90% right each */
+    const steps = await page.eval(`[...document.querySelectorAll('.level-step[data-ex]')].map((el, i) => ({ i, ex: el.dataset.ex, d: Number(el.dataset.d) }))`);
+    if (steps.length) {
+      await page.eval(`(() => { const c = JSON.parse(sessionStorage.getItem('rp.check.now'));
+        for (const s of ${JSON.stringify(steps)}) c.takes[s.i] = { ex: s.ex, difficulty: s.d, pct: 90 };
+        sessionStorage.setItem('rp.check.now', JSON.stringify(c)); })()`);
+      await go('/profile/level/2', `!!document.querySelector('#level-check')`);
+    }
+    if (L) {
       await page.tap('#level-open-lesson');
       await page.waitFor(`!!document.querySelector('#check-q')`, 5000);
       for (const q of L.check) {

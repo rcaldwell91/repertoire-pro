@@ -60,6 +60,87 @@ Speaker leak needs the app's own piano, so it was measured in the browser (`test
 - **Not trusted:** judges right from wrong wrongly on clean takes.
 
 <!-- results -->
+## Results
+
+All 47 exercises the app scores on pitch were measured, at each of their difficulties: 138 in all, and 3,594 takes.
+
+**Clean takes, both singers:**
+- **Reading, in cents:** the median error is 5 cents or less on every exercise. 95% of notes are within 15 cents, except Staccato and Bwoop at Advanced (18 and 20 cents).
+- **Reading, in timing:** the app's first reading of a new note comes a median 11 ms after the truth's. 95% of starts are within 31 ms, on every exercise.
+- **Notes judged wrongly:** 1 right note in 24,545 was marked wrong. 9 wrong notes in 19,766 were marked right.
+- **Takes:** every right take scored 96% or more. Every take past the band, or a half step off, scored 0%.
+- **Repeatability:** every take scored the same with the mic starting 13 or 31 ms later.
+- **The fix line:** right on 2,650 of 2,660 takes.
+  - The other 10 said "late" to a singer who was on time but a little sharp. That was measured before fix 2 below.
+  - After the fix, it was measured again on the key exercises: right every time.
+
+**Room conditions (the key exercises):**
+- **Music in the room:** a right take on Match the note (Intermediate) and Sing the interval (Beginner) scored 33% to 67%. The too-noisy check can't run there: those two have no quiet gap between notes to listen in. Not changed, so both are practice only.
+- **A very quiet voice (30 dB down):** every take on every key exercise was either scored as at full voice or not scored, with "Too quiet to score". Before fix 1 below, a right take scored 0%.
+- **Everything else:** a right take scored 85% or more, a half step off 15% or less, or the take was not scored and the singer was told why.
+
+**The groups (drafts):** judge 133, practice 5, not trusted 0. The practice five: Staccato and Bwoop at Advanced (reading 18 and 20 cents), Match the note at Intermediate and Sing the interval at Beginner (music in the room), and Match the tone at Beginner (music in the room: one right take scored 67%).
+
+| Exercise | Beginner | Intermediate | Advanced |
+|---|---|---|---|
+| Lip trills | judge | judge | judge |
+| Buzzing | judge | judge | judge |
+| Tongue trill | judge | judge | judge |
+| Straw phonation | judge | judge | judge |
+| Cheek puffs | judge | judge | judge |
+| Humming: M, N, NG | judge | judge | judge |
+| Tongue-forward hum | judge | judge | judge |
+| Messa di voce | judge | judge | judge |
+| Sustained note | judge | judge | judge |
+| Mum | judge | judge | judge |
+| Mee | judge | judge | judge |
+| Noo | judge | judge | judge |
+| Gee (or Kee) | judge | judge | judge |
+| Bratty Nay | judge | judge | judge |
+| Wah | judge | judge | judge |
+| Tongue-out singing | judge | judge | judge |
+| Tongue-out with a crescendo | judge | judge | judge |
+| Tongue-out bright "a" | judge | judge | judge |
+| Goo | judge | judge | judge |
+| Guh | judge | judge | judge |
+| Loo | judge | judge | judge |
+| Staccato | judge | judge | **practice** |
+| Slack-jaw La-Ga | judge | judge | judge |
+| Nine-tone scale | judge | judge | judge |
+| Three-note run | judge | judge | judge |
+| Five-note run | judge | judge | judge |
+| Five-note minor run | judge | judge | judge |
+| Pentatonic run | judge | judge | judge |
+| Chromatic run | - | judge | judge |
+| Three-note turns | - | judge | judge |
+| Octave leaps | judge | judge | judge |
+| Descending five-tone | judge | judge | judge |
+| Bwoop | judge | judge | **practice** |
+| Octave repeat | judge | judge | judge |
+| Octave-and-a-half arpeggio | judge | judge | judge |
+| Five vowels | judge | judge | judge |
+| Red leather | judge | judge | judge |
+| Unique New York | judge | judge | judge |
+| Peter Piper | judge | judge | judge |
+| Lips and tongue | judge | judge | judge |
+| Consonant pops | judge | judge | judge |
+| Tip of the tongue | judge | judge | judge |
+| Match the note | judge | **practice** | judge |
+| Sing the interval | **practice** | judge | judge |
+| Hold the note | judge | judge | - |
+| Three-note steps | judge | judge | judge |
+| Match the tone | **practice** | judge | judge |
+
+**Fixed, before and after:**
+1. **Too quiet to score.**
+   - **Before:** a right take 30 dB down was heard on only 19% of its notes' time, every reading on the note, and scored 0%. On Hold the note and Match the tone at every difficulty, and Match the note at Beginner, every such take scored 0%.
+   - **After:** not scored, with "Too quiet to score. Sing closer or louder." A loud wrong note is still heard, so it still scores low.
+   - **Checks:** `src/core/noisy.test.ts`, and the very quiet voice in `tests/accuracy.test.mjs`.
+2. **The fix line said "late" to a singer on time but a little sharp.**
+   - **Before:** 11 exercises at Beginner said "late" to one singer singing 0.45 of a half step sharp.
+   - **After:** it times when the voice reaches the note apart from how in tune it is. Right on Five-note run and the other key exercises every time.
+   - **Check:** `src/core/fixline.test.ts`, shown to fail on the old rule.
+3. **Match the tone scored the app's own tone.** Found in the code: the app already noticed the mic was hearing its tone, and said so, but still scored that note. It's now not scored. Not proven with a real speaker in a room.
 <!-- /results -->
 
 ## Lesson checks

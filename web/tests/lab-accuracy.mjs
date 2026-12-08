@@ -93,7 +93,7 @@ const P = await import('../src/core/pitch.ts');
 const { LiveTrace, HOP } = await import('../src/audio/pitch/core.ts');
 const { loadCrepe } = await import('../src/audio/pitch/weights.ts');
 const { fixFor } = await import('../src/core/fixline.ts');
-const { quietReadings, tooNoisy, tooQuiet } = await import('../src/core/noisy.ts');
+const { heardFor, quietReadings, tooNoisy, tooQuiet, tooQuietParts } = await import('../src/core/noisy.ts');
 const { isRight } = await import('../src/core/takes.ts');
 const crepe = await loadCrepe();
 if (!crepe) throw new Error('the octave model did not load (CREPE_DIR)');
@@ -212,7 +212,11 @@ function appScore(pl, line) {
     }
     return P.steadyShare(line.t, line.m, HOP, n.m, n.t, n.d, false, pl.within * 100) >= P.STEADY_SHARE;
   });
-  return { hit, hits: hit.filter((h) => h === true).length, n: hit.filter((h) => h != null).length };
+  /* each counted part heard for the time it needs (the app's too-quiet rule, a note at a time) */
+  const heard = pl.notes.flatMap((n, i) => (hit[i] == null ? [] : [n.part === 'wait'
+    ? heardFor({ t: n.t - ARRIVE, d: n.d + ARRIVE, need: P.HOLD_TO_COUNT }, line.t, line.m, HOP)
+    : heardFor({ t: n.t, d: n.d, need: P.STEADY_SHARE * n.d }, line.t, line.m, HOP)]));
+  return { hit, hits: hit.filter((h) => h === true).length, n: hit.filter((h) => h != null).length, heard };
 }
 /* the truth, by the same stated rule, on the clean line; null where borderline */
 function truthScore(pl, line) {
@@ -363,7 +367,8 @@ for (const j of mine) {
     const fx = pl.how === 'bubble' && app.n ? fixFor(pl.notes.filter((_, i) => app.counted[i]), line.t, line.m, { anyOctave: false, hits: app.hits, n: app.n })?.fix ?? null : null;
     /* not scored, as the app: too noisy, or (Big build 8) too quiet to judge */
     const noisy = (pl.played.length ? tooNoisy(quietReadings(pl.played, line.t, line.m)) : false) ||
-      (pl.how === 'bubble' && app.n > 0 && tooQuiet(pl.notes, app.counted, line.t, line.m, HOP));
+      (pl.how === 'bubble' && app.n > 0 && tooQuiet(pl.notes, app.counted, line.t, line.m, HOP)) ||
+      (pl.how === 'parts' && tooQuietParts(app.heard));
     /* repeatability: the same take, the mic starting a little later */
     let repeat = null;
     if (j.cond === 'clean' && KEY.includes(j.id) && ['right', 'flat-out'].includes(j.c.name)) {

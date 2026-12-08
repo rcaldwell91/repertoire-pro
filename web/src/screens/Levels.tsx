@@ -118,7 +118,7 @@ export function LevelCheckPage(props: { n: number }) {
           {c.takes.map((s, i) => {
             const t = takes[i];
             return (
-              <div key={i} className="card level-step" id={'level-step-' + i} data-ex={s.ex} data-pct={t?.pct ?? ''}>
+              <div key={i} className="card level-step" id={'level-step-' + i} data-ex={s.ex} data-d={s.difficulty} data-pct={t?.pct ?? ''}>
                 <p className="line"><strong>{fill(copy.singer.step, { name: nameOf(s.ex), d: copy.levels[s.difficulty] })}</strong></p>
                 {t && t.pct == null && <p className="hint" id={'level-step-said-' + i}>{copy.singer.notScored}</p>}
                 {t && t.pct != null && <p className="hint" id={'level-step-said-' + i}>{fill(copy.singer.got, { pct: t.pct })}</p>}

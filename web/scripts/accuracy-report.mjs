@@ -28,7 +28,7 @@ export const STANDARD = {
 };
 
 /* one or more lab files; a later file's takes replace an earlier one's (a rerun) */
-const files = process.argv.slice(2).filter((a, i, all) => a.endsWith('.jsonl') && all[i - 1] !== '--json');
+const files = process.argv.slice(2).filter((a, i, all) => a.endsWith('.jsonl') && all[i - 1] !== '--json' && all[i - 1] !== '--md');
 const byTake = new Map();
 for (const f of files) for (const l of readFileSync(f, 'utf8').split('\n').filter(Boolean)) {
   const r = JSON.parse(l);
@@ -122,3 +122,21 @@ const all = rows.filter((r) => r.cond === 'clean');
 console.log(`\n${rows.length} takes; clean ${all.length}. Groups: ` + ['judge', 'practice', 'not trusted'].map((g) => `${g} ${out.filter((r) => r.group === g).length}`).join(', '));
 const j = process.argv.indexOf('--json');
 if (j > 0) writeFileSync(process.argv[j + 1], JSON.stringify(out, null, 1));
+/* --md file: the short table for docs/scoring-accuracy.md, one row per exercise, its group at each difficulty */
+const md = process.argv.indexOf('--md');
+if (md > 0) {
+  const { copy } = await import('../src/core/copy.ts');
+  const NAME = ['Beginner', 'Intermediate', 'Advanced'];
+  const lines = ['| Exercise | ' + NAME.join(' | ') + ' |', '|---|---|---|---|'];
+  for (const e of EXERCISES) {
+    const mine = out.filter((r) => r.id === e.id);
+    if (!mine.length) continue;
+    const cell = (lv) => {
+      const r = mine.find((x) => x.level === lv);
+      if (!r) return '-';
+      return r.group === 'judge' ? 'judge' : r.group === 'practice' ? '**practice**' : '**not trusted**';
+    };
+    lines.push(`| ${copy.ex[e.id]?.name ?? e.id} | ${cell(1)} | ${cell(2)} | ${cell(3)} |`);
+  }
+  writeFileSync(process.argv[md + 1], lines.join('\n') + '\n');
+}

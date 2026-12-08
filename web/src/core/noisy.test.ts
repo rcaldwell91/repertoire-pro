@@ -57,4 +57,15 @@ describe('too quiet to judge (Big build 8, Part 2)', async () => {
     expect(tooQuiet(notes, all, missed.t, missed.m, 0.05)).toBe(false);
     expect(tooQuiet(notes, all, quiet.t, quiet.m, 0.05)).toBe(true);
   });
+  it('a note at a time: a hold heard for a moment is not scored; one heard through is', async () => {
+    const { heardFor, tooQuietParts } = await import('./noisy');
+    const hold = { t: 0, d: 3, need: 2.1 };
+    const t = Array.from({ length: 60 }, (_, i) => i * 0.05);
+    const blip = t.map((x) => (x > 1 && x < 1.4 ? 60 : NaN)), through = t.map(() => 60);
+    expect(heardFor(hold, t, blip, 0.05)).toBe(false);
+    expect(heardFor(hold, t, through, 0.05)).toBe(true);
+    expect(tooQuietParts([false, false, false])).toBe(true);
+    expect(tooQuietParts([true, false, true])).toBe(false);
+    expect(tooQuietParts([])).toBe(false);
+  });
 });

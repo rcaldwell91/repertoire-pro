@@ -19,7 +19,7 @@ import {
 } from '../core/pitch';
 import { isRight } from '../core/takes';
 import { fixFor, type Fix } from '../core/fixline';
-import { quietReadings, tooNoisy, tooQuiet } from '../core/noisy';
+import { heardFor, quietReadings, tooNoisy, tooQuiet, tooQuietParts } from '../core/noisy';
 import { FixLine } from '../ui/FixLine';
 import { cueFor, pickReminder, SPOTS, type Spot } from '../core/tension';
 import { clock as clockText } from '../core/time';
@@ -519,6 +519,8 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   /* Match the tone: the microphone is hearing the tone itself, not you */
   const [toneHeard, setToneHeard] = useState(false);
   const toneHeardIn = useRef<Set<number>>(new Set());
+  /* each part: the voice heard for the time it needs, or barely (too quiet to judge) */
+  const partHeard = useRef<boolean[]>([]);
   useEffect(() => {
     if (!running || !inParts || partDone) return;
     const p = parts[partAt];
@@ -563,6 +565,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
           if (p.kind === 'tone') partLanding.current[partAt] = landing(line.t, line.m, p.m, 0, lead + p.secs, anyOctave);
           /* the mic heard the tone itself, not you: that note isn't scored (Big build 8, Part 2: it scored the tone) */
           if (toneHeardIn.current.has(partAt)) return end(-1);
+          partHeard.current[partAt] = heardFor({ t: lead, d: p.secs, need: STEADY_SHARE * p.secs }, line.t, line.m, HOP);
           return end(voiced(lead, lead + p.secs) ? steadyShare(line.t, line.m, HOP, p.m, lead, p.secs, anyOctave, within * 100) : -1);
         }
       } else if (p.kind === 'wait') {
@@ -574,6 +577,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
         setHeldNow(onFor);
         if (onFor >= HOLD_TO_COUNT - 1e-6) {
           partLanding.current[partAt] = landing(line.t, line.m, p.m, MATCH_PLAY, Infinity, anyOctave);
+          partHeard.current[partAt] = true;
           return end(1);
         }
       } else {
@@ -616,6 +620,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     const sang = line.t.some((t, i) => t >= MATCH_PLAY && Number.isFinite(line.m[i]));
     if (sang) {
       partLanding.current[partAt] = landing(line.t, line.m, p.m, MATCH_PLAY, Infinity, anyOctave);
+      partHeard.current[partAt] = heardFor({ t: MATCH_PLAY, d: Infinity, need: HOLD_TO_COUNT }, line.t, line.m, HOP);
     }
     setPartRes((r) => {
       const out = [...r];
@@ -684,6 +689,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     partLanding.current = [];
     setToneHeard(false);
     toneHeardIn.current = new Set();
+    partHeard.current = [];
     if (bestNext.current !== undefined) setBestBefore(bestNext.current);
     /* the one line while singing: the movement cue, or the next tension reminder that suits it */
     const cue = cueFor(e.id);
@@ -822,6 +828,11 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   function partsOutcome(res: Array<number | null>, upTo = parts.length): Outcome {
     const done = parts.slice(0, upTo);
     if (kind === 'tone' && e.lineOnly) return { kind: 'none' };
+    /* heard too little to judge: not scored, and it says so (Big build 8, Part 2) */
+    if (kind === 'steady' || kind === 'tone' || matchMode === 'wait') {
+      tooQuietNow.current = tooQuietParts(done.flatMap((_, i) => (res[i] != null && (res[i] as number) >= 0 ? [partHeard.current[i] !== false] : [])));
+      if (tooQuietNow.current) return { kind: 'none' };
+    }
     if (kind === 'steady' || kind === 'tone') {
       /* a note left without a sound doesn't count (Robert, 4 Nov) */
       const sungParts = done.map((_, i) => res[i]).filter((x): x is number => x != null && x >= 0);

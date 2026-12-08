@@ -67,15 +67,21 @@ interface Sung {
   readonly need?: number;
 }
 
+/** the voice was heard for the time this note needs */
+export function heardFor(n: Sung, t: ArrayLike<number>, m: ArrayLike<number>, hop: number): boolean {
+  let got = 0;
+  for (let i = 0; i < t.length; i++) if (t[i] >= n.t && t[i] < n.t + n.d && Number.isFinite(m[i])) got += hop;
+  return got >= (n.need ?? n.d * 0.5) - 1e-9;
+}
+
 /** too little of the notes heard to score this take */
 export function tooQuiet(notes: readonly Sung[], counted: readonly boolean[], t: ArrayLike<number>, m: ArrayLike<number>, hop: number): boolean {
-  let of = 0, heard = 0;
-  notes.forEach((n, k) => {
-    if (!counted[k]) return;
-    of++;
-    let got = 0;
-    for (let i = 0; i < t.length; i++) if (t[i] >= n.t && t[i] < n.t + n.d && Number.isFinite(m[i])) got += hop;
-    if (got >= (n.need ?? n.d * 0.5) - 1e-9) heard++;
-  });
-  return of > 0 && heard / of < QUIET_HEARD;
+  return tooQuietParts(notes.flatMap((n, k) => (counted[k] ? [heardFor(n, t, m, hop)] : [])));
+}
+
+/* The same for exercises sung a note at a time, each with its own line
+   (Hold the note, Match the tone, Match the note at Beginner): each
+   counted note, heard for its needed time or not. */
+export function tooQuietParts(heard: readonly boolean[]): boolean {
+  return heard.length > 0 && heard.filter(Boolean).length / heard.length < QUIET_HEARD;
 }

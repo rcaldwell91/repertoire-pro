@@ -56,7 +56,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** Steady breath and clean starts, at Beginner difficulty.
 - **Opens exercises:** Loo (Beginner), Slack-jaw La-Ga (Beginner), Blah (Beginner), Red leather (Beginner), Unique New York (Beginner), Peter Piper (Beginner), Lips and tongue (Beginner), Consonant pops (Beginner), Tip of the tongue (Beginner), Match the note (Beginner), Hold the note (Beginner)
 - **Opens lessons:** Echo a note; Sharp, flat or on; The major scale; Numbers 1 to 7
-- **Check:** the "Note names" check, all right
+- **Check:** Sustained note at Beginner, 80% right; Mum at Beginner, 80% right; Gee (or Kee) at Beginner, 80% right; the "Note names" check, all right
 - **Thin:** no (11 exercise difficulties, 4 lessons)
 
 ### 3. Beginner 3
@@ -64,7 +64,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** Landing notes and clear words, at Beginner difficulty.
 - **Opens exercises:** Sustained note (Intermediate), Mum (Intermediate), Gee (or Kee) (Intermediate), Loo (Intermediate), Staccato (Intermediate), Slack-jaw La-Ga (Intermediate), Red leather (Intermediate), Unique New York (Intermediate), Peter Piper (Intermediate), Lips and tongue (Intermediate), Consonant pops (Intermediate), Tip of the tongue (Intermediate), Match the note (Intermediate), Hold the note (Intermediate)
 - **Opens lessons:** What "this song is in C" means; Counting in and bars; Parts of a song; From exercise to song
-- **Check:** the "The major scale" check, all right
+- **Check:** Loo at Beginner, 80% right; Slack-jaw La-Ga at Beginner, 80% right; Red leather at Beginner, 80% right; the "The major scale" check, all right
 - **Thin:** no (14 exercise difficulties, 4 lessons)
 
 ### 4. Beginner 4
@@ -72,7 +72,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** The Beginner exercises at Intermediate difficulty.
 - **Opens exercises:** Sustained note (Advanced), Mum (Advanced), Gee (or Kee) (Advanced), Loo (Advanced), Staccato (Advanced), Slack-jaw La-Ga (Advanced), Red leather (Advanced), Unique New York (Advanced), Peter Piper (Advanced), Lips and tongue (Advanced), Consonant pops (Advanced), Tip of the tongue (Advanced), Match the note (Advanced)
 - **Opens lessons:** "Sing the third"; Choosing a key that fits your voice; Picking a song that fits your voice
-- **Check:** the "What "this song is in C" means" check, all right
+- **Check:** Sustained note at Intermediate, 80% right; Mum at Intermediate, 80% right; Gee (or Kee) at Intermediate, 80% right; the "What "this song is in C" means" check, all right
 - **Thin:** no (13 exercise difficulties, 3 lessons)
 
 ### 5. Intermediate 1
@@ -80,7 +80,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** The Beginner exercises at Advanced difficulty.
 - **Opens exercises:** Noo (Beginner), Wah (Beginner), Goo (Beginner), Guh (Beginner), Descending five-tone (Beginner), Three-note steps (Beginner)
 - **Opens lessons:** Echo a short phrase; Moving a key; Chest voice and head voice; Why notes crack; Using a mic and hearing yourself
-- **Check:** the ""Sing the third"" check, all right
+- **Check:** Sustained note at Advanced, 80% right; Mum at Advanced, 80% right; Gee (or Kee) at Advanced, 80% right; the ""Sing the third"" check, all right
 - **Thin:** no (6 exercise difficulties, 5 lessons)
 
 ### 6. Intermediate 2
@@ -88,7 +88,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** Moving between chest and head voice, and three-note steps.
 - **Opens exercises:** Mee (Beginner), Tongue-out singing (Beginner), Yawn-sigh (Beginner), Five vowels (Beginner), Sing the interval (Beginner), Match the tone (Beginner)
 - **Opens lessons:** Jumps inside a key; 1-3-5-8; "This is in D minor"; "The and of 4"; Why vowels change on high notes; Tone
-- **Check:** the "Moving a key" check, all right
+- **Check:** Noo at Beginner, 80% right; Wah at Beginner, 80% right; Goo at Beginner, 80% right; the "Moving a key" check, all right
 - **Thin:** no (6 exercise difficulties, 6 lessons)
 
 ### 7. Intermediate 3
@@ -96,7 +96,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** Hearing jumps, matching a tone, and even vowels.
 - **Opens exercises:** Mee (Intermediate), Noo (Intermediate), Wah (Intermediate), Tongue-out singing (Intermediate), Goo (Intermediate), Guh (Intermediate), Descending five-tone (Intermediate), Five vowels (Intermediate), Sing the interval (Intermediate), Three-note steps (Intermediate), Match the tone (Intermediate)
 - **Opens lessons:** Major or minor; Relative minor; Intervals by number
-- **Check:** the ""This is in D minor"" check, all right
+- **Check:** Mee at Beginner, 80% right; Tongue-out singing at Beginner, 80% right; Five vowels at Beginner, 80% right; the ""This is in D minor"" check, all right
 - **Thin:** no (11 exercise difficulties, 3 lessons)
 
 ### 8. Intermediate 4
@@ -104,7 +104,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** The Intermediate exercises at Intermediate difficulty.
 - **Opens exercises:** Mee (Advanced), Noo (Advanced), Wah (Advanced), Tongue-out singing (Advanced), Goo (Advanced), Guh (Advanced), Descending five-tone (Advanced), Five vowels (Advanced), Sing the interval (Advanced), Three-note steps (Advanced), Match the tone (Advanced)
 - **Opens lessons:** Spot the wrong note; The chords of a key, in numbers
-- **Check:** the "Relative minor" check, all right
+- **Check:** Mee at Intermediate, 80% right; Noo at Intermediate, 80% right; Wah at Intermediate, 80% right; the "Relative minor" check, all right
 - **Thin:** no (11 exercise difficulties, 2 lessons)
 
 ### 9. Advanced 1
@@ -112,7 +112,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** The Intermediate exercises at Advanced difficulty.
 - **Opens exercises:** Three-note run (Beginner), Five-note run (Beginner), Three-note turns (Intermediate), Note bends (Advanced)
 - **Opens lessons:** Home, away, and the pull back; Getting ready for a performance
-- **Check:** the "The chords of a key, in numbers" check, all right
+- **Check:** Mee at Advanced, 80% right; Noo at Advanced, 80% right; Wah at Advanced, 80% right; the "The chords of a key, in numbers" check, all right
 - **Thin:** no (4 exercise difficulties, 2 lessons)
 
 ### 10. Advanced 2
@@ -120,7 +120,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** Short runs and turns, cleanly.
 - **Opens exercises:** Messa di voce (Beginner), Octave leaps (Beginner), Bwoop (Beginner), Octave repeat (Beginner), Hold over a third (Beginner), Hold over a fifth (Beginner)
 - **Opens lessons:** Seventh chords; The 12-bar blues; Vibrato
-- **Check:** the "Home, away, and the pull back" check, all right
+- **Check:** Three-note run at Beginner, 80% right; Five-note run at Beginner, 80% right; Three-note turns at Intermediate, 80% right; the "Home, away, and the pull back" check, all right
 - **Thin:** no (6 exercise difficulties, 3 lessons)
 
 ### 11. Advanced 3
@@ -128,7 +128,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** Leaps across the range, and a swell on one note.
 - **Opens exercises:** Messa di voce (Intermediate), Three-note run (Intermediate), Five-note run (Intermediate), Octave leaps (Intermediate), Bwoop (Intermediate), Octave repeat (Intermediate), Hold over a third (Intermediate), Hold over a fifth (Intermediate)
 - **Opens lessons:** Talking to a band; Singing harmony
-- **Check:** the "Seventh chords" check, all right
+- **Check:** Messa di voce at Beginner, 80% right; Octave leaps at Beginner, 80% right; Bwoop at Beginner, 80% right; the "Seventh chords" check, all right
 - **Thin:** no (8 exercise difficulties, 2 lessons)
 
 ### 12. Advanced 4
@@ -136,7 +136,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** The Advanced exercises at Intermediate difficulty.
 - **Opens exercises:** Messa di voce (Advanced), Three-note run (Advanced), Five-note run (Advanced), Three-note turns (Advanced), Octave leaps (Advanced), Bwoop (Advanced), Octave repeat (Advanced), Hold over a third (Advanced), Hold over a fifth (Advanced)
 - **Opens lessons:** Following a click
-- **Check:** the "Talking to a band" check, all right
+- **Check:** Messa di voce at Intermediate, 80% right; Three-note run at Intermediate, 80% right; Five-note run at Intermediate, 80% right; the "Talking to a band" check, all right
 - **Thin:** no (9 exercise difficulties, 1 lessons)
 
 ### 13. Professional 1
@@ -144,7 +144,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** The Advanced exercises at Advanced difficulty.
 - **Opens exercises:** Nine-tone scale (Beginner), Five-note minor run (Beginner), Pentatonic run (Beginner), Chromatic run (Intermediate), Octave-and-a-half arpeggio (Beginner)
 - **Opens lessons:** Modes (scale types); Pentatonic and blues scales
-- **Check:** the "Following a click" check, all right
+- **Check:** Messa di voce at Advanced, 80% right; Three-note run at Advanced, 80% right; Five-note run at Advanced, 80% right; the "Following a click" check, all right
 - **Thin:** no (5 exercise difficulties, 2 lessons)
 
 ### 14. Professional 2
@@ -152,7 +152,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** Longer runs in other scales, and wide arpeggios.
 - **Opens exercises:** Bratty Nay (Beginner), Tongue-out with a crescendo (Beginner), Tongue-out bright "a" (Beginner), Vibrato (Advanced)
 - **Opens lessons:** The Nashville Number System
-- **Check:** the "Modes (scale types)" check, all right
+- **Check:** Nine-tone scale at Beginner, 80% right; Five-note minor run at Beginner, 80% right; Pentatonic run at Beginner, 80% right; the "Modes (scale types)" check, all right
 - **Thin:** no (4 exercise difficulties, 1 lessons)
 
 ### 15. Professional 3
@@ -160,7 +160,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** Bright tone, twang and vibrato.
 - **Opens exercises:** Bratty Nay (Intermediate), Tongue-out with a crescendo (Intermediate), Tongue-out bright "a" (Intermediate), Nine-tone scale (Intermediate), Five-note minor run (Intermediate), Pentatonic run (Intermediate), Octave-and-a-half arpeggio (Intermediate)
 - **Opens lessons:** none
-- **Check:** the "The Nashville Number System" check, all right
+- **Check:** Bratty Nay at Beginner, 80% right; Tongue-out with a crescendo at Beginner, 80% right; Tongue-out bright "a" at Beginner, 80% right; the "The Nashville Number System" check, all right
 - **Thin:** no (7 exercise difficulties, 0 lessons)
 
 ### 16. Professional 4
@@ -168,7 +168,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Proves:** The Professional exercises at Advanced difficulty.
 - **Opens exercises:** Bratty Nay (Advanced), Tongue-out with a crescendo (Advanced), Tongue-out bright "a" (Advanced), Nine-tone scale (Advanced), Five-note minor run (Advanced), Pentatonic run (Advanced), Chromatic run (Advanced), Octave-and-a-half arpeggio (Advanced)
 - **Opens lessons:** none
-- **Check:** none yet: nothing judged accurate enough to check it on
+- **Check:** Bratty Nay at Intermediate, 80% right; Tongue-out with a crescendo at Intermediate, 80% right; Tongue-out bright "a" at Intermediate, 80% right
 - **Thin:** no (8 exercise difficulties, 0 lessons)
 
 <!-- /ladder -->
