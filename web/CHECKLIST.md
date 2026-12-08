@@ -542,6 +542,12 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ A key is suggested only when the range and the song's notes are known well enough — test: `unit:core/keysuggest.test.ts:nothing when the song is still being read, has too little singing, or nothing within the limit fits`
 - ✓ The harmony drafts are marked as drafts — test: `levels:harmony-draft`
 
+## 15. Big build 9 (Robert, 8 Dec)
+
+- ✓ The top singer band is Expert (names file, screens, ladder doc); nothing a singer sees says Professional — test: `wording:expert-name`
+- ✓ No screen a singer reaches says "routine"; Train's link says "More programs" — test: `wording:no-routine-word`
+- ✓ The Coach tab keeps its title and says coaches are coming — test: `wording:coach-tab-line`
+
 ## Decided by Robert, 13 Oct
 
 1. A mic another app holds: no automatic retry. The Start tap lets go and asks once more, and if it is still held the app says "Another app is using the microphone. Tap Start to try again."

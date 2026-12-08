@@ -1238,6 +1238,15 @@ const MUTATIONS = [
     from: "  return (ok.length ? Math.max(...ok) : 1) as SingerLevel;", to: "  return (ok.length ? 1 : 1) as SingerLevel;", checks: ['check-pass'] },
   { test: 'levels', what: 'Coach me starts without a warm-up', file: 'src/core/coach.ts',
     from: "  for (const id of warm.slice(0, warmN)) add(", to: "  for (const id of warm.slice(0, 0)) add(", checks: ['coach-two-taps'] },
+  /* Big build 9, Parts 1 and 2 */
+  { test: 'wording', what: 'the top band says Professional again', file: 'public/levels.json',
+    from: '"Expert 1", "Expert 2", "Expert 3", "Expert 4"', to: '"Professional 1", "Professional 2", "Professional 3", "Professional 4"', checks: ['expert-name'] },
+  { test: 'wording', what: "Train's link says More routines again", file: 'src/core/copy.ts',
+    from: "routines: 'More programs',", to: "routines: 'More routines',", checks: ['no-routine-word'] },
+  { test: 'wording', what: 'a lesson says routine again', file: 'src/core/lessons.ts',
+    from: "'Train has a Quiet session made of these.'", to: "'Train has a Quiet routine made of these.'", checks: ['no-routine-word'] },
+  { test: 'wording', what: 'the Coach tab is blank again', file: 'src/screens/TabPage.tsx',
+    from: "{props.tab === 'coach' && <p className=\"hint\" id=\"coach-soon\">{copy.coachTab.soon}</p>}", to: '', checks: ['coach-tab-line'] },
 ];
 
 function edit(dir, { file, from, to }) {
@@ -1279,7 +1288,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

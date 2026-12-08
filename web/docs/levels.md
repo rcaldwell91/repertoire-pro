@@ -5,7 +5,7 @@ Big build 8, Part 3. Everything here is a draft for Robert to change.
 ## What a level is
 
 - **A skill proven, not points.** You get a level by passing its check. There are no points, no badges and no XP.
-- **Sixteen levels:** Beginner, Intermediate, Advanced and Professional, each 1 to 4. The names are placeholders. They live in one file, `web/public/levels.json` (served beside the app as `levels.json`), so they can be renamed without a rebuild.
+- **Sixteen levels:** Beginner, Intermediate, Advanced and Expert, each 1 to 4. The names are placeholders. They live in one file, `web/public/levels.json` (served beside the app as `levels.json`), so they can be renamed without a rebuild.
 - **Separate from the other two:** an exercise's own difficulty (Beginner, Intermediate, Advanced) and the experience answer at set-up. In the data, a level check is its own result (`levelcheck`, its level in `details.to`), never the result's `level` column, which is the exercise's difficulty. On screen, the level always shows as "Singer level: …".
 - **Never says** a singer "sings well", and says nothing about being a professional.
 
@@ -18,7 +18,7 @@ Big build 8, Part 3. Everything here is a draft for Robert to change.
 
 ## How the ladder is built
 
-- **Robert's draft bands** set which exercises belong to Beginner, Intermediate, Advanced and Professional. The warm-ups and the range test are in none (never locked).
+- **Robert's draft bands** set which exercises belong to Beginner, Intermediate, Advanced and Expert. The warm-ups and the range test are in none (never locked).
 - **In each band:**
   - its first level opens the first half of the band's exercises, at each one's easiest difficulty;
   - its second level opens the second half;
@@ -139,7 +139,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Check:** Messa di voce at Intermediate, 80% right; Three-note run at Intermediate, 80% right; Five-note run at Intermediate, 80% right; the "Talking to a band" check, all right
 - **Thin:** no (9 exercise difficulties, 1 lessons)
 
-### 13. Professional 1
+### 13. Expert 1
 
 - **Proves:** The Advanced exercises at Advanced difficulty.
 - **Opens exercises:** Nine-tone scale (Beginner), Five-note minor run (Beginner), Pentatonic run (Beginner), Chromatic run (Intermediate), Octave-and-a-half arpeggio (Beginner)
@@ -147,7 +147,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Check:** Messa di voce at Advanced, 80% right; Three-note run at Advanced, 80% right; Five-note run at Advanced, 80% right; the "Following a click" check, all right
 - **Thin:** no (5 exercise difficulties, 2 lessons)
 
-### 14. Professional 2
+### 14. Expert 2
 
 - **Proves:** Longer runs in other scales, and wide arpeggios.
 - **Opens exercises:** Bratty Nay (Beginner), Tongue-out with a crescendo (Beginner), Tongue-out bright "a" (Beginner), Vibrato (Advanced)
@@ -155,7 +155,7 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Check:** Nine-tone scale at Beginner, 80% right; Five-note minor run at Beginner, 80% right; Pentatonic run at Beginner, 80% right; the "Modes (scale types)" check, all right
 - **Thin:** no (4 exercise difficulties, 1 lessons)
 
-### 15. Professional 3
+### 15. Expert 3
 
 - **Proves:** Bright tone, twang and vibrato.
 - **Opens exercises:** Bratty Nay (Intermediate), Tongue-out with a crescendo (Intermediate), Tongue-out bright "a" (Intermediate), Nine-tone scale (Intermediate), Five-note minor run (Intermediate), Pentatonic run (Intermediate), Octave-and-a-half arpeggio (Intermediate)
@@ -163,9 +163,9 @@ Written from the app's own data by `scripts/levels-doc.mjs`, and checked to matc
 - **Check:** Bratty Nay at Beginner, 80% right; Tongue-out with a crescendo at Beginner, 80% right; Tongue-out bright "a" at Beginner, 80% right; the "The Nashville Number System" check, all right
 - **Thin:** no (7 exercise difficulties, 0 lessons)
 
-### 16. Professional 4
+### 16. Expert 4
 
-- **Proves:** The Professional exercises at Advanced difficulty.
+- **Proves:** The Expert exercises at Advanced difficulty.
 - **Opens exercises:** Bratty Nay (Advanced), Tongue-out with a crescendo (Advanced), Tongue-out bright "a" (Advanced), Nine-tone scale (Advanced), Five-note minor run (Advanced), Pentatonic run (Advanced), Chromatic run (Advanced), Octave-and-a-half arpeggio (Advanced)
 - **Opens lessons:** none
 - **Check:** Bratty Nay at Intermediate, 80% right; Tongue-out with a crescendo at Intermediate, 80% right; Tongue-out bright "a" at Intermediate, 80% right

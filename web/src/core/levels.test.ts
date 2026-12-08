@@ -14,10 +14,10 @@ import { onlyOpen, planFor, PROGRAMS } from './programs';
 const exName = (id: string) => (copy.ex as Record<string, { name: string }>)[id].name;
 
 describe('singer levels (Big build 8, Part 3)', () => {
-  it('sixteen: Beginner, Intermediate, Advanced, Professional, 1 to 4; the names in levels.json, one place', () => {
+  it('sixteen: Beginner, Intermediate, Advanced, Expert, 1 to 4; the names in levels.json, one place', () => {
     expect(LEVEL_NAMES).toHaveLength(16);
     expect(LEVEL_NAMES[0]).toBe('Beginner 1');
-    expect(LEVEL_NAMES[15]).toBe('Professional 4');
+    expect(LEVEL_NAMES[15]).toBe('Expert 4');
     const file = JSON.parse(readFileSync(new URL('../../public/levels.json', import.meta.url), 'utf8')) as { names: string[] };
     expect(file.names).toEqual(LEVEL_NAMES);
     expect(Object.keys(SKILL)).toHaveLength(16);
@@ -38,7 +38,7 @@ describe('singer levels (Big build 8, Part 3)', () => {
     expect(new Set(placed).size).toBe(placed.length);
     expect([...placed].sort()).toEqual(EXERCISES.map((e) => e.id).sort());
     expect(BAND_EXERCISES.beginner.flat()).toEqual(expect.arrayContaining(['hiss', 'farinelli', 'pulses', 'sustain', 'vfe', 'mum', 'gee', 'staccato', 'match', 'holdnote']));
-    expect(BAND_EXERCISES.professional.flat()).toEqual(expect.arrayContaining(['vibrato', 'nay', 'arp19']));
+    expect(BAND_EXERCISES.expert.flat()).toEqual(expect.arrayContaining(['vibrato', 'nay', 'arp19']));
   });
 
   it('every lesson is placed; harder difficulties open later; a level opens its own', () => {

@@ -2,7 +2,7 @@ import { EXERCISES, levelsOf, type Exercise, type Level } from './exercises';
 import { LESSONS, type Lesson } from './lessons';
 
 /* Singer levels (Big build 8, Part 3: "the skill wall"). Sixteen of them:
-   Beginner, Intermediate, Advanced and Professional, each 1 to 4. A level is
+   Beginner, Intermediate, Advanced and Expert, each 1 to 4. A level is
    a skill proven by a level check, never points. It is its own thing,
    apart from each exercise's difficulty (Beginner, Intermediate, Advanced)
    and from the experience answered at set-up.
@@ -16,11 +16,11 @@ import { LESSONS, type Lesson } from './lessons';
 export type SingerLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
 export const LEVEL_COUNT = 16;
 export const ALL_LEVELS = Array.from({ length: LEVEL_COUNT }, (_, i) => (i + 1) as SingerLevel);
-export type Band = 'beginner' | 'intermediate' | 'advanced' | 'professional';
-export const BAND_ORDER: readonly Band[] = ['beginner', 'intermediate', 'advanced', 'professional'];
+export type Band = 'beginner' | 'intermediate' | 'advanced' | 'expert';
+export const BAND_ORDER: readonly Band[] = ['beginner', 'intermediate', 'advanced', 'expert'];
 export const bandOfLevel = (n: SingerLevel): Band => BAND_ORDER[Math.floor((n - 1) / 4)];
 export const stepOfLevel = (n: SingerLevel): 1 | 2 | 3 | 4 => (((n - 1) % 4) + 1) as 1 | 2 | 3 | 4;
-const BAND_WORD: Record<Band, string> = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced', professional: 'Professional' };
+const BAND_WORD: Record<Band, string> = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced', expert: 'Expert' };
 /** the fallback names; the ones shown come from public/levels.json (data/levels.ts) */
 export const LEVEL_NAMES: readonly string[] = ALL_LEVELS.map((n) => `${BAND_WORD[bandOfLevel(n)]} ${stepOfLevel(n)}`);
 
@@ -54,7 +54,7 @@ export const BAND_EXERCISES: Record<Band, readonly [readonly string[], readonly 
     ['threerun', 'run5', 'turns', 'bends'],
     ['octleap', 'bwoop', 'octrep', 'messa', 'harm3', 'harm5'],
   ],
-  professional: [
+  expert: [
     ['minor5', 'penta', 'chrom', 'ninetone', 'arp19'],
     ['tonguecresc', 'nay', 'brighta', 'vibrato'],
   ],
@@ -241,7 +241,7 @@ export const SKILL: Readonly<Record<SingerLevel, string>> = {
   13: 'The Advanced exercises at Advanced difficulty.',
   14: 'Longer runs in other scales, and wide arpeggios.',
   15: 'Bright tone, twang and vibrato.',
-  16: 'The Professional exercises at Advanced difficulty.',
+  16: 'The Expert exercises at Advanced difficulty.',
 };
 
 /** the singer's level from their saved level checks: the highest passed; 1 with none */

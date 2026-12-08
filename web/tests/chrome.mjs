@@ -261,7 +261,7 @@ class Page {
   }
 }
 
-/** every exercise and lesson open, for the checks written before singer levels (a level the app keeps, Professional 4) */
+/** every exercise and lesson open, for the checks written before singer levels (a level the app keeps, Expert 4) */
 export const OPEN_ALL = `(() => {
   const get = Storage.prototype.getItem;
   Storage.prototype.getItem = function (k) {

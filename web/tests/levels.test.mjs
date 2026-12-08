@@ -53,7 +53,7 @@ try {
     await go('/train/cat/tone', `!!document.querySelector('#ex-nay')`);
     const line = await page.eval(`document.querySelector('#ex-nay .ex-locked')?.textContent ?? null`);
     const mum = await page.eval(`!!document.querySelector('#ex-mum .ex-locked')`);
-    check('lock-line', line === fill(copy.singer.opens, { name: 'Professional 2' }) && !mum, `Bratty Nay says "${line}"; Mum locked ${mum}`);
+    check('lock-line', line === fill(copy.singer.opens, { name: 'Expert 2' }) && !mum, `Bratty Nay says "${line}"; Mum locked ${mum}`);
   }
   if (want('lock-screen')) {
     await page.eval(`localStorage.setItem('rp.level.nay', '1')`);
@@ -65,7 +65,7 @@ try {
       await page.tap('#ex-locked-check');
       opened = await page.waitFor(`location.hash === '#/profile/level/14' && !!document.querySelector('#level-check')`, 5000);
     }
-    check('lock-screen', !start && line === fill(copy.singer.opens, { name: 'Professional 2' }) && opened, `Start shown ${start}; "${line}"; the check opened ${opened}`);
+    check('lock-screen', !start && line === fill(copy.singer.opens, { name: 'Expert 2' }) && opened, `Start shown ${start}; "${line}"; the check opened ${opened}`);
   }
   if (want('warmups-open')) {
     await page.eval(`localStorage.setItem('rp.level.liptrill', '3')`);

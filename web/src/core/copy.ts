@@ -12,6 +12,8 @@ export const copy = {
     name: 'Repertoire',
     tabsLabel: 'Sections',
   },
+  /* the Coach tab, until coaches arrive (Big build 9, draft) */
+  coachTab: { soon: 'Coaches are coming.' },
   tabs: {
     home: 'Home',
     train: 'Train',
@@ -251,7 +253,7 @@ export const copy = {
     noCheck: 'Nothing to score here: just read.',
     missing: 'That lesson is not here.',
     toFree: 'Free sing',
-    toRoutines: 'Routines',
+    toRoutines: 'More programs',
     toLine: 'Learn a song',
     toPart: 'Practice a part',
   },
@@ -805,7 +807,7 @@ export const copy = {
     },
     daily: 'Daily warm-up',
     missing: 'That exercise is not here.',
-    routines: 'More routines',
+    routines: 'More programs',
     mins: '{n} min',
     steps: '{n} exercises',
     minsSteps: 'About {mins} min · {n} exercises',

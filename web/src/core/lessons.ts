@@ -925,7 +925,7 @@ const MIND: Lesson[] = [
       p('For many people, the worry is not the noise. It is "they will know I am singing". That is a real barrier, and a common one.'),
       p('Quiet work is real work: humming, lip trills, straw singing and breath exercises build the voice. Many courses start with exactly these.'),
       p('Singing at speaking volume is enough to work on notes, breath, vowels and phrasing.'),
-      ex('Quiet session: a few hisses, lip trills, straw singing, hums.', 'Train has a Quiet routine made of these.'),
+      ex('Quiet session: a few hisses, lip trills, straw singing, hums.', 'Train has a Quiet session made of these.'),
     ],
     check: [
       q('Is a quiet session real practice?', ['Yes', 'No'], 0, 'Many courses start with exactly these.'),
