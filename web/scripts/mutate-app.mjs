@@ -56,7 +56,7 @@ const MUTATIONS = [
   { test: 'fixline', what: 'the quiet read while the voice is still sounding', file: 'src/core/noisy.ts',
     from: '    const from = prev.t + prev.d + SING_LAG + QUIET_TAIL;', to: '    const from = prev.t + 0.05;', checks: ['noisy-voice-alone'] },
   { test: 'fixline', what: 'too noisy said as nothing sung', file: 'src/screens/ExerciseScreen.tsx',
-    from: ': quiet.current && tooNoisy(quiet.current) ? copy.train.noisy : copy.train.nothingSung}', to: ': copy.train.nothingSung}', checks: ['noisy-music-only'] },
+    from: ': quiet.current && tooNoisy(quiet.current) ? copy.train.noisy : tooQuietNow.current ? copy.train.tooQuiet : copy.train.nothingSung}', to: ': copy.train.nothingSung}', checks: ['noisy-music-only'] },
   /* Big build 6, Part 5: the owner's overview on Team */
   { test: 'ai', online: true, what: 'the overview shown to an admin', file: 'src/screens/Team.tsx',
     from: "{me?.role === 'owner' && <OwnerOverview />}", to: '{me && <OwnerOverview />}', checks: ['overview-owner-screen'] },
@@ -605,11 +605,11 @@ const MUTATIONS = [
     from: "        {(kind === 'cycle' || kind === 'guided' || kind === 'glide' || (kind === 'timed' && !withMic)) && (", to: '        {true && (', checks: ['start-only'] },
   { test: "train", what: "the score folds octaves when Any octave is off", file: E, from: "    const s = bubbleScore(plan.notes, line.t, line.m, HOP, anyOctave, within);\n    if (!s.sung", to: "    const s = bubbleScore(plan.notes, line.t, line.m, HOP, true, within);\n    if (!s.sung", checks: ["any-octave"] },
   { test: 'train', what: 'a result is not saved', file: E,
-    from: '    const where = await saveResult(resultRow(e, out, sungLevel));', to: "    const where = await Promise.resolve('phone' as const);", checks: ['progress-phone'] },
+    from: '    const where = await (savedAs ?? saveResult(resultRow(e, out, sungLevel)));', to: "    const where = await Promise.resolve('phone' as const);", checks: ['progress-phone'] },
   { test: 'train', what: 'a routine moves on by itself', file: E,
     from: '    setShown((s) => (s ? { ...s, where } : s));', to: "    setShown((s) => (s ? { ...s, where } : s));\n    if (routine && nextId) setTimeout(() => navigate(routineRoute(routine, step + 1), 'screen'), 1000);", checks: ['routine'] },
   { test: 'train', what: 'the range found is not kept', file: E,
-    from: "            void saveRange(r, 'test');", to: '', checks: ['range-check'] },
+    from: "            const saved = saveRange(r, 'test');", to: "            const saved = Promise.resolve({ where: 'phone' as const });", checks: ['range-check'] },
   { test: 'train', what: 'exercises ignore your range', file: 'src/data/range.ts',
     from: '  return k ? { lo: k.lo, hi: k.hi } : DEFAULT_RANGE;', to: '  return DEFAULT_RANGE;', checks: ['range-used'] },
   { test: 'train', what: 'no Carry on without it on an exercise', file: E,
@@ -661,7 +661,7 @@ const MUTATIONS = [
     from: ': readout.d > 0 ? copy.train.readHigh', to: ': readout.d < 0 ? copy.train.readHigh', checks: ['long-soft'] },
   /* signed in (run with RP_ONLINE=1) */
   { test: 'train', online: true, what: 'the level never reaches the results table (22 Nov)', file: 'src/data/results.ts',
-    from: "insert({ student_id: id, ...row });", to: "insert({ student_id: id, ...row, level: null });", checks: ['level-online'] },
+    from: "insert({ id: rid, student_id: id, ...row });", to: "insert({ id: rid, student_id: id, ...row, level: null });", checks: ['level-online'] },
   { test: 'train', online: true, what: 'an exercise take goes up as a song take', file: 'src/data/takes.ts',
     from: "kind: t.free ? 'free' : t.exercise ? 'exercise' : 'song'", to: "kind: t.free ? 'free' : 'song'", checks: ['ex-take-online'] },
   { test: 'train', online: true, what: 'an exercise take is listed with the songs\' takes', file: 'src/data/takes.ts',
@@ -722,7 +722,7 @@ const MUTATIONS = [
   { test: "train", what: "Match the note gives 2.4 s again at Intermediate", file: "src/core/pitch.ts", from: "export const MATCH_WINDOW = 5;", to: "export const MATCH_WINDOW = 2.4;", checks: ["match-window"] },
   { test: "train", what: "the hidden try shows its line", file: "src/ui/Bubbles.tsx", from: "      const hiddenNote = (i: number) => !!reveal && at < (reveal[rungOf(i)] ?? -Infinity);", to: "      const hiddenNote = (i: number) => !!reveal && false && at < (reveal[rungOf(i)] ?? -Infinity);", checks: ["match-blind"] },
   { test: "train", what: "no line or bubble while holding a note", file: E, from: "        ) : partShown ? (", to: "        ) : false ? (", checks: ["hold-map","match-wait"] },
-  { test: "train", what: "no warning when the mic hears the tone", file: E, from: "          if (steady) setToneHeard(true);", to: "          void steady;", checks: ["match-tone"] },
+  { test: "train", what: "no warning when the mic hears the tone", file: E, from: "          if (steady) {\n            setToneHeard(true);", to: "          if (steady && false) {\n            setToneHeard(true);", checks: ["match-tone"] },
   { test: "train", what: "Match the tone is scored before the headphone test", file: E, from: "    if (kind === 'tone' && e.lineOnly) return { kind: 'none' };\n", to: "", checks: ["match-tone"] },
   { test: "train", what: "no tone plays", file: E, from: "      : p.kind === 'tone' ? [toneStep(p.m, TONE_LEAD + p.secs, { listen: withMic, monitor: hear ? monitorOf(hearVol) : 0 })]", to: "      : p.kind === 'tone' ? []", checks: ["match-tone"] },
   { test: "train", what: "a new best hiss is never said", file: E, from: " + (shown.o.seconds > bestBefore ? ' ' + copy.train.newBest : '')}", to: "}", checks: ["hiss-best"] },
@@ -797,7 +797,7 @@ const MUTATIONS = [
   { test: 'train', what: 'the result does not say the level', file: E,
     from: "          {shown.o.kind === 'pitch' && hasLevels(e) && <p", to: "          {shown.o.kind === 'none' && hasLevels(e) && <p", checks: ['levels'] },
   { test: 'train', what: 'the result kept without its level', file: E,
-    from: '    const where = await saveResult(resultRow(e, out, sungLevel));', to: '    const where = await saveResult(resultRow({ ...e, levels: undefined, engine: { kind: \'guided\', mins: 1 } }, out, sungLevel));', checks: ['levels'] },
+    from: '    const where = await (savedAs ?? saveResult(resultRow(e, out, sungLevel)));', to: '    const where = await (savedAs ?? saveResult(resultRow({ ...e, levels: undefined, engine: { kind: \'guided\', mins: 1 } }, out, sungLevel)));', checks: ['levels'] },
   { test: 'train', what: 'the level picked is not remembered', file: E,
     from: '    setLevelFor(base.id, v);\n', to: '', checks: ['levels'] },
   /* Robert, 22 Nov */
@@ -855,7 +855,7 @@ const MUTATIONS = [
     from: "    if (kind === 'wobble') return wobbleOutcome();", to: '', checks: ['vibrato', 'vibrato-again'] },
   /* 25 Nov: Vibrato's speed and width on the account; last time from it when signed in, from this phone when not */
   { test: 'train', online: true, what: 'Vibrato\'s speed and width never reach the account', file: 'src/data/results.ts',
-    from: "insert({ student_id: id, ...row });", to: "insert({ student_id: id, ...row, wobble_rate: null, wobble_width: null });", checks: ['vibrato-online'] },
+    from: "insert({ id: rid, student_id: id, ...row });", to: "insert({ id: rid, student_id: id, ...row, wobble_rate: null, wobble_width: null });", checks: ['vibrato-online'] },
   { test: 'train', online: true, what: 'signed in, last time from this phone', file: 'src/data/wobble.ts',
     from: 'return wobbleLast(await accountResults(id), lastWobbleFor(id));', to: "return wobbleLast('out', lastWobbleFor(id));", checks: ['vibrato-online'] },
   { test: 'train', online: true, what: 'the account\'s Vibrato sessions not read', file: 'src/data/results.ts',
@@ -1132,7 +1132,7 @@ const MUTATIONS = [
   { test: 'weeks', online: true, what: 'wins compared across levels', file: 'src/core/weeks.ts',
     from: "    const k = r.app_ex_id + '|' + (r.level ?? '');\n    groups.set(k, [...(groups.get(k) ?? []), r]);\n  }\n  const prev", to: "    const k = r.app_ex_id;\n    groups.set(k, [...(groups.get(k) ?? []), r]);\n  }\n  const prev", checks: ['wins-first'] },
   { test: 'weeks', online: true, what: 'wins not first on the page', file: 'src/screens/Weeks.tsx',
-    from: "      <div className=\"card\" id=\"week-wins\">\n        <h2>{copy.week.wins}</h2>\n        {wins.length ? <ul className=\"wins\">{wins.map((x) => <WinRow key={x.id + ':' + x.level} w={x} />)}</ul> : <><p id=\"week-no-wins\">{copy.week.noWins}</p><p className=\"hint\">{copy.week.noWinsHow}</p></>}\n      </div>\n\n      <div className=\"card\" id=\"week-showed\">\n        <h2>{copy.week.showed}</h2>\n        <p id=\"week-days\">{fill(copy.week.days, { n: s.practiced, of })}</p>\n        {s.rest > 0 && <p className=\"hint\" id=\"week-rest\">{s.rest === 1 ? copy.week.restOne : fill(copy.week.rest, { n: s.rest })}</p>}\n        <p id=\"week-done\">{fill(copy.week.done, { n: s.exercises, m: s.lessons })}</p>\n        {planned != null && <p id=\"week-plan\">{fill(copy.week.plan, { n: s.planDays, of })}</p>}\n      </div>\n\n", to: "      <div className=\"card\" id=\"week-showed\">\n        <h2>{copy.week.showed}</h2>\n        <p id=\"week-days\">{fill(copy.week.days, { n: s.practiced, of })}</p>\n        {s.rest > 0 && <p className=\"hint\" id=\"week-rest\">{s.rest === 1 ? copy.week.restOne : fill(copy.week.rest, { n: s.rest })}</p>}\n        <p id=\"week-done\">{fill(copy.week.done, { n: s.exercises, m: s.lessons })}</p>\n        {planned != null && <p id=\"week-plan\">{fill(copy.week.plan, { n: s.planDays, of })}</p>}\n      </div>\n\n      <div className=\"card\" id=\"week-wins\">\n        <h2>{copy.week.wins}</h2>\n        {wins.length ? <ul className=\"wins\">{wins.map((x) => <WinRow key={x.id + ':' + x.level} w={x} />)}</ul> : <><p id=\"week-no-wins\">{copy.week.noWins}</p><p className=\"hint\">{copy.week.noWinsHow}</p></>}\n      </div>\n\n", checks: ['wins-first'] },
+    from: "      <div className=\"card\" id=\"week-wins\">\n        <h2>{copy.week.wins}</h2>\n        {wins.length ? <ul className=\"wins\">{wins.map((x) => <WinRow key={x.id + ':' + x.level} w={x} />)}</ul> : <><p id=\"week-no-wins\">{copy.week.noWins}</p><p className=\"hint\">{copy.week.noWinsHow}</p></>}\n      </div>\n\n      {/* the weekly challenge, after the wins (Big build 8, Part 5) */}\n      <Challenge />\n      <div className=\"card\" id=\"week-showed\">\n        <h2>{copy.week.showed}</h2>\n        <p id=\"week-days\">{fill(copy.week.days, { n: s.practiced, of })}</p>\n        {s.rest > 0 && <p className=\"hint\" id=\"week-rest\">{s.rest === 1 ? copy.week.restOne : fill(copy.week.rest, { n: s.rest })}</p>}\n        <p id=\"week-done\">{fill(copy.week.done, { n: s.exercises, m: s.lessons })}</p>\n        {planned != null && <p id=\"week-plan\">{fill(copy.week.plan, { n: s.planDays, of })}</p>}\n      </div>\n\n", to: "      <div className=\"card\" id=\"week-showed\">\n        <h2>{copy.week.showed}</h2>\n        <p id=\"week-days\">{fill(copy.week.days, { n: s.practiced, of })}</p>\n        {s.rest > 0 && <p className=\"hint\" id=\"week-rest\">{s.rest === 1 ? copy.week.restOne : fill(copy.week.rest, { n: s.rest })}</p>}\n        <p id=\"week-done\">{fill(copy.week.done, { n: s.exercises, m: s.lessons })}</p>\n        {planned != null && <p id=\"week-plan\">{fill(copy.week.plan, { n: s.planDays, of })}</p>}\n      </div>\n\n      <div className=\"card\" id=\"week-wins\">\n        <h2>{copy.week.wins}</h2>\n        {wins.length ? <ul className=\"wins\">{wins.map((x) => <WinRow key={x.id + ':' + x.level} w={x} />)}</ul> : <><p id=\"week-no-wins\">{copy.week.noWins}</p><p className=\"hint\">{copy.week.noWinsHow}</p></>}\n      </div>\n\n", checks: ['wins-first'] },
   { test: 'weeks', online: true, what: '"Not now" does not put it off', file: 'src/screens/Weeks.tsx',
     from: "onClick={() => markSeen(due.from)}>{copy.week.later}</button>", to: "onClick={() => void due.from}>{copy.week.later}</button>", checks: ['wrapup-later'] },
   { test: 'weeks', online: true, what: 'a rest day called missed', file: 'src/core/copy.ts',
@@ -1221,6 +1221,23 @@ const MUTATIONS = [
     from: "  return me?.role === 'owner' || me?.role === 'admin';", to: "  return me !== undefined;", checks: ['team-hidden'] },
   { test: 'account', online: true, what: 'every tool offered to anyone', file: 'src/core/roles.ts',
     from: "  if (!me?.role) return [];\n  if (me.role === 'owner') return POWERS;", to: "  if (me?.role !== 'none') return POWERS;", checks: ['team-no-role'] },
+  /* Big build 8, Part 2: results that missed the account are sent later, once (tests/tracking.test.mjs) */
+  { test: 'tracking', online: true, what: 'an unsent result is never sent', file: 'src/data/results.ts',
+    from: "    const todo = all.filter((k) => k.by === me && !k.online && k.id);", to: "    const todo = all.filter((k) => k.by === me && !k.online && k.id && false);", checks: ['unsent-sent'] },
+  { test: 'tracking', online: true, what: 'a result sent again without its id', file: 'src/data/results.ts',
+    from: "      const { error } = await supabase.from('results').upsert(todo.map((k) => ({ id: k.id, student_id: me, created_at: k.created_at, ...rowOf(k) })),\n        { onConflict: 'id', ignoreDuplicates: true });",
+    to: "      const { error } = await supabase.from('results').insert(todo.map((k) => ({ student_id: me, created_at: k.created_at, ...rowOf(k) })));", checks: ['lost-answer'] },
+  /* Big build 8, Parts 3, 4 and 9: locks, level checks, Coach me, drafts (tests/levels.test.mjs) */
+  { test: 'levels', what: 'nothing ever locked', file: 'src/core/levels.ts',
+    from: "  if (opensAt(id, difficulty) <= level) return true;", to: "  if (opensAt(id, difficulty) <= 99) return true;", checks: ['lock-line', 'lock-screen'] },
+  { test: 'levels', what: 'a warm-up locked', file: 'src/core/levels.ts',
+    from: "  if (NEVER_LOCKED_EX.has(id)) return 1;", to: "  if (NEVER_LOCKED_EX.has(id)) return 16;", checks: ['warmups-open'] },
+  { test: 'levels', what: 'what a singer had is lost', file: 'src/core/levels.ts',
+    from: "  return !!kept.ex.get(id)?.has(difficulty);", to: "  return !!kept.ex.get(id)?.has(-1);", checks: ['kept-open'] },
+  { test: 'levels', what: 'a passed check never gives the level', file: 'src/core/levels.ts',
+    from: "  return (ok.length ? Math.max(...ok) : 1) as SingerLevel;", to: "  return (ok.length ? 1 : 1) as SingerLevel;", checks: ['check-pass'] },
+  { test: 'levels', what: 'Coach me starts without a warm-up', file: 'src/core/coach.ts',
+    from: "  for (const id of warm.slice(0, warmN)) add(", to: "  for (const id of warm.slice(0, 0)) add(", checks: ['coach-two-taps'] },
 ];
 
 function edit(dir, { file, from, to }) {
@@ -1262,7 +1279,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

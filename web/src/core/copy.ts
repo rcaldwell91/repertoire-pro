@@ -898,6 +898,7 @@ export const copy = {
     nothingSung: 'Nothing sung, so nothing scored.',
     // draft words (6 Dec, Big build 6, Part 9)
     noisy: 'Too noisy to score. Try somewhere quieter.',
+    tooQuiet: 'Too quiet to score. Sing closer or louder.',
     saved: 'Saved',
     savedPhone: 'Saved on this phone',
     timedWait: 'Starts timing at your first sound.',

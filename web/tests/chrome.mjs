@@ -23,7 +23,8 @@ function proxyTrust() {
   return ['--ignore-certificate-errors-spki-list=' + spki];
 }
 
-export async function launch({ mic, allowMic, online = false }) {
+export async function launch(opts = {}) {
+  const { mic, allowMic, online = false } = opts;
   const port = nextPort++;
   const profile = mkdtempSync(join(tmpdir(), 'rp-chrome-'));
   const args = [
@@ -55,6 +56,9 @@ export async function launch({ mic, allowMic, online = false }) {
   const first = list.find((t) => t.type === 'page');
   const page = new Page(await connect(first.webSocketDebuggerUrl), first.id);
   await page.ready();
+  /* singer levels (Big build 8, Part 3): the checks written before levels open everything, as
+     the app did then; a check of the locks themselves launches with { locks: true } */
+  if (!opts?.locks) await page.addInitScript(OPEN_ALL);
   return {
     page,
     browser,
@@ -254,3 +258,13 @@ class Page {
     return Buffer.from(r.data, 'base64');
   }
 }
+
+/** every exercise and lesson open, for the checks written before singer levels (a level the app keeps, Professional 4) */
+export const OPEN_ALL = `(() => {
+  const get = Storage.prototype.getItem;
+  Storage.prototype.getItem = function (k) {
+    const v = get.call(this, k);
+    if (v == null && typeof k === 'string' && k.startsWith('rp.singer.')) return JSON.stringify({ level: 16, ex: {}, lessons: [] });
+    return v;
+  };
+})()`;

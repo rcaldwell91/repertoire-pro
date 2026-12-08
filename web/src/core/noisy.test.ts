@@ -37,3 +37,24 @@ describe('too noisy to score (Big build 6, Part 9)', () => {
     expect(tooNoisy({ n: 3, notes: 3 })).toBe(false);
   });
 });
+
+describe('too quiet to judge (Big build 8, Part 2)', async () => {
+  const { tooQuiet } = await import('./noisy');
+  const notes = Array.from({ length: 10 }, (_, i) => ({ t: i, d: 0.5 }));
+  const all = notes.map(() => true);
+  const line = (heard: (k: number) => boolean) => {
+    const t: number[] = [], m: number[] = [];
+    for (let i = 0; i < 200; i++) {
+      const at = i * 0.05;
+      t.push(at);
+      m.push(heard(Math.floor(at)) && at % 1 < 0.5 ? 60 : NaN);
+    }
+    return { t, m };
+  };
+  it('a take heard on most notes is judged; one heard on a few is not scored', () => {
+    const loud = line(() => true), quiet = line((k) => k < 3), missed = line((k) => k % 3 !== 2);
+    expect(tooQuiet(notes, all, loud.t, loud.m, 0.05)).toBe(false);
+    expect(tooQuiet(notes, all, missed.t, missed.m, 0.05)).toBe(false);
+    expect(tooQuiet(notes, all, quiet.t, quiet.m, 0.05)).toBe(true);
+  });
+});

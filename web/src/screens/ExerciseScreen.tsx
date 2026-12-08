@@ -19,7 +19,7 @@ import {
 } from '../core/pitch';
 import { isRight } from '../core/takes';
 import { fixFor, type Fix } from '../core/fixline';
-import { quietReadings, tooNoisy } from '../core/noisy';
+import { quietReadings, tooNoisy, tooQuiet } from '../core/noisy';
 import { FixLine } from '../ui/FixLine';
 import { cueFor, pickReminder, SPOTS, type Spot } from '../core/tension';
 import { clock as clockText } from '../core/time';
@@ -332,6 +332,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   const heard = useRef(false);
   const [fix, setFix] = useState<Fix | null>(null);
   const quiet = useRef<{ n: number; notes: number } | null>(null);
+  const tooQuietNow = useRef(false);
   useEffect(() => {
     if (listening) heard.current = true;
   }, [listening]);
@@ -401,6 +402,9 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     if (kind === 'wobble') return wobbleOutcome();
     const s = bubbleScore(plan.notes, line.t, line.m, HOP, anyOctave, within);
     if (!s.sung || e.lineOnly || !s.n) return { kind: 'none' };
+    /* heard too little to judge: not scored, and it says so (Big build 8, Part 2) */
+    tooQuietNow.current = tooQuiet(plan.notes, s.counted, line.t, line.m, HOP);
+    if (tooQuietNow.current) return { kind: 'none' };
     const rounds = s.rounds.sung < s.rounds.of ? s.rounds : undefined;
     if (kind !== 'match') return { kind: 'pitch', hits: s.hits, n: s.n, rounds };
     return { kind: 'pitch', hits: s.hits, n: s.n, rounds, landing: landed(plan.notes.filter((_, i) => s.counted[i]).map((n) => ({ m: n.m, from: n.t, to: n.t + n.d }))) };
@@ -674,6 +678,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   function start(ev: SyntheticEvent) {
     setFix(null);
     quiet.current = null;
+    tooQuietNow.current = false;
     cueTurn.current = -1;
     setJumpCue('');
     partLanding.current = [];
@@ -1253,7 +1258,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
           {shown.o.kind === 'none' && !shown.range && !shown.rest && (
             <p className="hint" id="ex-unscored">
               {shown.noMic ? copy.train.noMicScore : e.lineOnly ? copy.train.lineOnly : measures(e) === 'none' ? copy.train.notScored
-                : quiet.current && tooNoisy(quiet.current) ? copy.train.noisy : copy.train.nothingSung}
+                : quiet.current && tooNoisy(quiet.current) ? copy.train.noisy : tooQuietNow.current ? copy.train.tooQuiet : copy.train.nothingSung}
             </p>
           )}
           {ticks && (

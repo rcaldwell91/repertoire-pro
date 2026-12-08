@@ -50,3 +50,32 @@ export function quietReadings(played: readonly P[], t: ArrayLike<number>, m: Arr
 export function tooNoisy(q: { n: number; notes: number }): boolean {
   return q.n >= QUIET_MIN && q.notes / q.n >= QUIET_SHARE;
 }
+
+/* Too quiet to judge (Big build 8, Part 2): a correct singer the mic barely
+   heard was scored 0% (the accuracy audit: a real voice 30 dB under a
+   normal take was read on only a fifth of its notes' time, every reading on
+   the note). Now a take where fewer than QUIET_HEARD of the counted notes
+   were heard for the time a note needs is not scored, and it says so; it
+   can be sung again. A loud wrong note is still heard, so it still scores
+   low. Read from your line only: the mic and the sound set-up are not
+   touched. Draft number. */
+export const QUIET_HEARD = 0.4;
+
+interface Sung {
+  readonly t: number;
+  readonly d: number;
+  readonly need?: number;
+}
+
+/** too little of the notes heard to score this take */
+export function tooQuiet(notes: readonly Sung[], counted: readonly boolean[], t: ArrayLike<number>, m: ArrayLike<number>, hop: number): boolean {
+  let of = 0, heard = 0;
+  notes.forEach((n, k) => {
+    if (!counted[k]) return;
+    of++;
+    let got = 0;
+    for (let i = 0; i < t.length; i++) if (t[i] >= n.t && t[i] < n.t + n.d && Number.isFinite(m[i])) got += hop;
+    if (got >= (n.need ?? n.d * 0.5) - 1e-9) heard++;
+  });
+  return of > 0 && heard / of < QUIET_HEARD;
+}

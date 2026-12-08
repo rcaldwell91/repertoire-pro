@@ -525,7 +525,22 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ No headphones: the app's own piano leaking from the speaker into the mic (with a room's echo) doesn't stop a clean take being scored; music in the room still does — test: `fixline:noisy-speaker-leak`, `fixline:noisy-music-only`
 - ✓ A change to the plan under way reaches the account; with no signal it is kept on the phone, says "Not sent yet. Sent once you're online.", and is sent when back online — test: `fixline:fix-add-offline`
 - ✓ Every round of every scored exercise plays its reference note first, each key it moves to included (Robert, 3 Dec) — test: `unit:core/leadnotes.test.ts:runs, scales, held notes and Vibrato: before every round, as it moves up a key and down`, `unit:core/leadnotes.test.ts:Sing the interval and Match the note: each turn starts with its note played alone`
-- ✗ The new separator code live on the GPU service: its deploy tool can't connect from this session (the network allows no gRPC); waits on Robert's decision on how to deploy it (Your taps)
+- ✗ The new separator code live on the GPU service: Robert chose "deploy from GitHub" (Build 8, Part 1); the deploy step is in (.github/workflows/deploy-separator.yml) and waits on Robert's decision to put the GPU service's key in GitHub's settings (Your taps)
+
+## 14. Big build 8 (Robert, 8 Dec)
+
+- ✓ A result finished with no signal reaches the account when back online, with the time it was sung, once; one the account already has is never saved twice — test: `tracking:unsent-sent`, `tracking:lost-answer`, `unit:data/results.test.ts:an unsent copy the account already has isn't counted again; one it lacks is`
+- ✓ One range test, one result — test: `train:range-check`
+- ✓ The fix line times when the voice arrives apart from how in tune it is — test: `unit:core/fixline.test.ts:Big build 8, Part 2: on time but a little sharp (in the band) is not late; late from a note before is`
+- ✓ A take heard on too few of its notes is not scored and says so, never 0% for a quiet singer — test: `unit:core/noisy.test.ts:a take heard on most notes is judged; one heard on a few is not scored`
+- ✓ Singer levels: 16, names in one file; never locked: the 14 warm-ups, Voice care, the range test; nothing a singer had is lost; programs never hold a locked item — test: `levels:lock-line`, `levels:lock-screen`, `levels:warmups-open`, `levels:kept-open`, `unit:core/levels.test.ts:a program never holds a locked item and is never empty, at Beginner 1, every day of every preset`
+- ✓ A level check passed gives the level; its checks use only exercises judged accurate — test: `levels:check-pass`, `unit:core/levels.test.ts:a check uses only exercises Part 2 judged accurate enough, at those difficulties`
+- ✓ The ladder in docs/levels.md is the app's — test: `unit:core/levels.test.ts:web/docs/levels.md holds the ladder as the app has it`
+- ✓ Coach me: two taps, a warm-up first, never a locked step, adapts by its own rules (docs/coach.md) — test: `levels:coach-two-taps`, `unit:core/coach.test.ts:after a take: under 60% easier or again, two tries then on; 60-84% next; 85% up if open; not scored: offered again`, `unit:core/coach.test.ts:the doc holds the rules table as the app has it`
+- ✓ Records per exercise and difficulty; one weekly challenge from the weakest area — test: `unit:core/challenge.test.ts:a record is per exercise and difficulty, never mixed, from scored takes only`, `unit:core/challenge.test.ts:the challenge: the weakest area's weakest exercise, from the weeks before; steady all week`
+- ✓ No demo or guide note shows for an exercise without one — test: `levels:no-media`
+- ✓ A key is suggested only when the range and the song's notes are known well enough — test: `unit:core/keysuggest.test.ts:nothing when the song is still being read, has too little singing, or nothing within the limit fits`
+- ✓ The harmony drafts are marked as drafts — test: `levels:harmony-draft`
 
 ## Decided by Robert, 13 Oct
 

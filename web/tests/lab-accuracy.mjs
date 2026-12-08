@@ -75,7 +75,7 @@ if (SHARD == null) {
     p.on('exit', ok);
   }));
   await Promise.all(kids);
-  spawnSync(process.execPath, [join(WEB, 'scripts/accuracy-report.mjs'), join(OUT, 'accuracy.jsonl')], { stdio: 'inherit' });
+  spawnSync(process.execPath, ['--import', join(WEB, 'scripts/ai/ts-register.mjs'), join(WEB, 'scripts/accuracy-report.mjs'), join(OUT, 'accuracy.jsonl')], { stdio: 'inherit' });
   process.exit(0);
 }
 
@@ -93,7 +93,7 @@ const P = await import('../src/core/pitch.ts');
 const { LiveTrace, HOP } = await import('../src/audio/pitch/core.ts');
 const { loadCrepe } = await import('../src/audio/pitch/weights.ts');
 const { fixFor } = await import('../src/core/fixline.ts');
-const { quietReadings, tooNoisy } = await import('../src/core/noisy.ts');
+const { quietReadings, tooNoisy, tooQuiet } = await import('../src/core/noisy.ts');
 const { isRight } = await import('../src/core/takes.ts');
 const crepe = await loadCrepe();
 if (!crepe) throw new Error('the octave model did not load (CREPE_DIR)');
@@ -206,7 +206,8 @@ function appScore(pl, line) {
     if (!voiced) return null;
     if (n.part === 'wait') {
       let on = 0;
-      for (let i = 0; i < line.t.length; i++) if (line.t[i] >= n.t - ARRIVE && isRight(line.m[i], n.m, false, pl.within)) on += HOP;
+      /* this part's own time only: in the app each part listens on its own */
+      for (let i = 0; i < line.t.length; i++) if (line.t[i] >= n.t - ARRIVE && line.t[i] < n.t + n.d && isRight(line.m[i], n.m, false, pl.within)) on += HOP;
       return on >= P.HOLD_TO_COUNT - 1e-6;
     }
     return P.steadyShare(line.t, line.m, HOP, n.m, n.t, n.d, false, pl.within * 100) >= P.STEADY_SHARE;
@@ -360,7 +361,9 @@ for (const j of mine) {
       if (j2 != null && line.t[j2] < t0 + 0.5) onset.push(Math.round(1000 * (line.t[j2] - t0)));
     }
     const fx = pl.how === 'bubble' && app.n ? fixFor(pl.notes.filter((_, i) => app.counted[i]), line.t, line.m, { anyOctave: false, hits: app.hits, n: app.n })?.fix ?? null : null;
-    const noisy = pl.played.length ? tooNoisy(quietReadings(pl.played, line.t, line.m)) : false;
+    /* not scored, as the app: too noisy, or (Big build 8) too quiet to judge */
+    const noisy = (pl.played.length ? tooNoisy(quietReadings(pl.played, line.t, line.m)) : false) ||
+      (pl.how === 'bubble' && app.n > 0 && tooQuiet(pl.notes, app.counted, line.t, line.m, HOP));
     /* repeatability: the same take, the mic starting a little later */
     let repeat = null;
     if (j.cond === 'clean' && KEY.includes(j.id) && ['right', 'flat-out'].includes(j.c.name)) {

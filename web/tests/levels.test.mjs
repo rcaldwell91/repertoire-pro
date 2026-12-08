@@ -1,0 +1,144 @@
+/* Big build 8, Parts 3, 4, 6 and 9 on the built app, signed out (a phone's
+   own singer): locks, a level check, Coach me, the media slot and the
+   harmony drafts.
+   - lock-line: a locked exercise stays in its list with "Opens at …".
+   - lock-screen: opened, it shows that line and "Take the check" in place
+     of Start; the button opens that level's check.
+   - warmups-open: a warm-up at Advanced difficulty starts as ever.
+   - kept-open: an exercise the singer already has a result for stays open.
+   - check-pass: Beginner 2's check (its lesson check, all right) passes,
+     gives the level, and Profile shows "Singer level: Beginner 2".
+   - coach-two-taps: Coach me: two taps, then a warm-up first, never a
+     locked step.
+   - no-media: an exercise with no demo or guide note shows neither.
+   - harmony-draft: the harmony drafts are marked as drafts.
+   Prints one line per check; exits 1 if any fails. */
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { launch, sleep } from './chrome.mjs';
+import { serve } from './harness.mjs';
+import { copy, fill } from '../src/core/copy.ts';
+import { LESSONS } from '../src/core/lessons.ts';
+/* what Beginner 1 opens (core/levels: the 14 warm-ups and the range test at any difficulty; Breath and Clean starts at Beginner) */
+const WARM = ['posture', 'neckrelease', 'tensioncheck', 'restnote', 'liptrill', 'buzz', 'raspberry', 'tonguetrill', 'straw', 'cheekpuffs', 'chewhum', 'hum', 'tonguefwd', 'siren', 'rangecheck'];
+const B1 = ['hiss', 'farinelli', 'pulses', 'sustain', 'vfe', 'mum', 'gee', 'staccato'];
+const openAtStart = (id, d) => WARM.includes(id) || (B1.includes(id) && d === 1);
+
+const WEB = fileURLToPath(new URL('..', import.meta.url));
+const REPO = resolve(WEB, '..');
+const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
+const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
+const want = (n) => !ONLY.length || ONLY.includes(n);
+const results = [];
+function check(name, ok, detail) {
+  results.push({ name, ok });
+  console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' - ' + detail : ''));
+}
+const { server, URL_APP } = await serve(REPO, APP);
+const env = await launch({ locks: true });
+const { page } = env;
+let loads = 0;
+const go = async (hash, ready, ms = 10000) => {
+  await page.goto(URL_APP + '?load=' + ++loads + '#' + hash);
+  return page.waitFor(ready, ms);
+};
+const text = (sel) => page.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent ?? null`);
+
+try {
+  await go('/train', `!!document.querySelector('main h1')`);
+  await page.eval(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('rp.range', JSON.stringify({ lo: 48, hi: 67, at: '2026-12-01T00:00:00Z', by: 'test' }))`);
+
+  if (want('lock-line')) {
+    await go('/train/cat/tone', `!!document.querySelector('#ex-nay')`);
+    const line = await page.eval(`document.querySelector('#ex-nay .ex-locked')?.textContent ?? null`);
+    const mum = await page.eval(`!!document.querySelector('#ex-mum .ex-locked')`);
+    check('lock-line', line === fill(copy.singer.opens, { name: 'Professional 2' }) && !mum, `Bratty Nay says "${line}"; Mum locked ${mum}`);
+  }
+  if (want('lock-screen')) {
+    await page.eval(`localStorage.setItem('rp.level.nay', '1')`);
+    await go('/train/ex/nay', `!!document.querySelector('#ex-locked') || !!document.querySelector('#ex-start')`);
+    const start = await page.eval(`!!document.querySelector('#ex-start')`);
+    const line = await text('#ex-locked-line');
+    let opened = false;
+    if (!start) {
+      await page.tap('#ex-locked-check');
+      opened = await page.waitFor(`location.hash === '#/profile/level/14' && !!document.querySelector('#level-check')`, 5000);
+    }
+    check('lock-screen', !start && line === fill(copy.singer.opens, { name: 'Professional 2' }) && opened, `Start shown ${start}; "${line}"; the check opened ${opened}`);
+  }
+  if (want('warmups-open')) {
+    await page.eval(`localStorage.setItem('rp.level.liptrill', '3')`);
+    const ok = await go('/train/ex/liptrill', `!!document.querySelector('#ex-start')`);
+    check('warmups-open', ok && !(await page.eval(`!!document.querySelector('#ex-locked')`)), `Lip trills at Advanced: Start ${ok}`);
+  }
+  if (want('kept-open')) {
+    await page.eval(`localStorage.setItem('rp.results', JSON.stringify([{ kind: 'practice', label: 'Bratty Nay', app_ex_id: 'nay', level: 1, pct: 70, created_at: new Date().toISOString(), online: false }]))`);
+    await go('/train', `!!document.querySelector('main h1')`);
+    await sleep(800);
+    const ok = await go('/train/ex/nay', `!!document.querySelector('#ex-start')`);
+    check('kept-open', ok, `Bratty Nay, sung before: Start ${ok}`);
+    await page.eval(`localStorage.removeItem('rp.results'); localStorage.removeItem('rp.singer.out')`);
+  }
+  if (want('check-pass')) {
+    await go('/profile/level/2', `!!document.querySelector('#level-check')`);
+    const lessonStep = await page.eval(`document.querySelector('#level-lesson')?.dataset.lesson ?? null`);
+    const takes = await page.eval(`document.querySelectorAll('.level-step[data-ex]').length`);
+    const L = LESSONS.find((l) => l.id === lessonStep);
+    let passed = false, level = null;
+    if (L && !takes) {
+      await page.tap('#level-open-lesson');
+      await page.waitFor(`!!document.querySelector('#check-q')`, 5000);
+      for (const q of L.check) {
+        await page.tap(`.lesson-options .choice[data-i="${q.answer}"]`);
+        if (await page.waitFor(`!!document.querySelector('#check-next')`, 1500)) await page.tap('#check-next');
+      }
+      await page.waitFor(`!!document.querySelector('#check-back-level')`, 5000);
+      await page.tap('#check-back-level');
+      passed = await page.waitFor(`!!document.querySelector('#level-passed')`, 5000);
+      await sleep(800);
+      await go('/profile', `!!document.querySelector('#go-levels')`);
+      await sleep(500);
+      level = await text('#go-levels');
+    }
+    check('check-pass', !!L && passed && level === fill(copy.singer.yours, { name: 'Beginner 2' }),
+      `the check's lesson ${lessonStep}, takes ${takes}; passed ${passed}; Profile says "${level}"`);
+  }
+  if (want('coach-two-taps')) {
+    await page.eval(`sessionStorage.removeItem('rp.coach.now'); localStorage.removeItem('rp.singer.out'); localStorage.removeItem('rp.results')`);
+    await go('/home', `!!document.querySelector('#go-coach')`);
+    await page.tap('#go-coach');
+    await page.waitFor(`!!document.querySelector('#coach-mins')`, 5000);
+    await page.tap('#coach-mins [data-mins="20"]');
+    await page.waitFor(`!!document.querySelector('#coach-feel')`, 3000);
+    await page.tap('#coach-feel [data-feel="good"]');
+    await page.waitFor(`!!document.querySelector('#coach-step')`, 3000);
+    const now = await page.eval(`JSON.parse(sessionStorage.getItem('rp.coach.now') || 'null')`);
+    const first = now?.queue?.[0];
+    const locked = (now?.queue ?? []).filter((s) => s.kind === 'ex' && !openAtStart(s.ex, s.difficulty));
+    await page.tap('#coach-stop');
+    const ended = await page.waitFor(`!!document.querySelector('#coach-wins')`, 3000);
+    check('coach-two-taps', first?.kind === 'ex' && first.role === 'warmup' && !locked.length && ended,
+      `first step ${first?.ex} (${first?.role}); ${now?.queue?.length} steps; locked ${locked.map((s) => s.ex).join(',') || 'none'}; Stop ends it ${ended}`);
+  }
+  if (want('no-media')) {
+    await go('/train/ex/mum', `!!document.querySelector('#ex-start')`);
+    await sleep(1500);
+    check('no-media', !(await page.eval(`!!document.querySelector('#ex-media')`)), 'Mum has no demo or guide note: nothing shown');
+  }
+  if (want('harmony-draft')) {
+    await page.eval(`localStorage.setItem('rp.singer.out', JSON.stringify({ level: 16, ex: {}, lessons: [] }))`);
+    const ok = await go('/train/ex/harm3', `!!document.querySelector('#ex-draft-tag')`);
+    const tag = await text('#ex-draft-tag');
+    check('harmony-draft', ok && tag === fill(copy.train.exDraft, { who: 'Ja Ronn' }), `"${tag}"`);
+  }
+  check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
+} catch (e) {
+  check('setup', false, e.message);
+} finally {
+  await env.close();
+  server.close();
+}
+await sleep(10);
+const failed = results.filter((r) => !r.ok).length;
+console.log(failed ? `\n${failed} of ${results.length} checks FAILED` : `\nall ${results.length} checks passed`);
+process.exit(failed ? 1 : 0);

@@ -98,7 +98,9 @@ try {
       await page.eval(`window.dispatchEvent(new Event('online'))`);
       const sent = await page.waitFor(`JSON.parse(localStorage.getItem('rp.results') || '[]').some((r) => r.id === ${JSON.stringify(id)} && r.online)`, 15000);
       await sleep(500);
-      check('lost-answer', r.status === 201 && sent && onAccount(id).length === 1, `put on the account ${r.status}; the phone's copy marked sent ${sent}; on the account ${onAccount(id).length}`);
+      /* the take's rows on the account, by its time, whatever their id: one */
+      const same = rest('GET', `/rest/v1/results?select=id&student_id=eq.${ME}&app_ex_id=eq.mum&created_at=eq.${encodeURIComponent(at)}`, TOKEN).json ?? [];
+      check('lost-answer', r.status === 201 && sent && same.length === 1, `put on the account ${r.status}; the phone's copy marked sent ${sent}; that take on the account ${same.length} time(s)`);
     }
   }
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));

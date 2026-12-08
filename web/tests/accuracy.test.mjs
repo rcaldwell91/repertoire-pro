@@ -1,7 +1,7 @@
 /* Big build 8, Part 2: the scoring accuracy audit's key cases, as a
    standing check. Runs the lab (tests/lab-accuracy.mjs) on the key
    exercises (one of each way of scoring), both real voices, clean and in
-   made-up room noise and a quiet voice, then checks the standard
+   made-up room noise and a quiet and a very quiet voice, then checks the standard
    (scripts/accuracy-report.mjs STANDARD, all drafts):
    - every right take (on the note, and inside the band) scores 90% or more;
    - every take past the band, or a half step off, scores 10% or less;
@@ -21,9 +21,9 @@ const WEB = fileURLToPath(new URL('..', import.meta.url));
 const OUT = mkdtempSync(join(tmpdir(), 'rp-acc-check-'));
 const KEY = process.env.KEY || 'mum,run5,chrom,sustain,interval,match,holdnote,matchtone';
 const r = spawnSync(process.execPath, ['--import', './scripts/ai/ts-register.mjs', 'tests/lab-accuracy.mjs'], {
-  cwd: WEB, env: { ...process.env, OUT, IDS: KEY, KEY, CONDS: process.env.CONDS || 'clean,noise,quiet20' }, stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 26,
+  cwd: WEB, env: { ...process.env, OUT, IDS: KEY, KEY, CONDS: process.env.CONDS || 'clean,noise,quiet20,quiet30' }, stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 26,
 });
-const report = spawnSync(process.execPath, [join(WEB, 'scripts/accuracy-report.mjs'), join(OUT, 'accuracy.jsonl'), '--json', join(OUT, 'report.json')], { encoding: 'utf8' });
+const report = spawnSync(process.execPath, ['--import', join(WEB, 'scripts/ai/ts-register.mjs'), join(WEB, 'scripts/accuracy-report.mjs'), join(OUT, 'accuracy.jsonl'), '--json', join(OUT, 'report.json')], { encoding: 'utf8' });
 if (r.status !== 0 || report.status !== 0) {
   console.log('FAIL setup: the lab did not run (RP_VOICES, RP_MUSIC, CREPE_DIR?)');
   process.exit(1);
