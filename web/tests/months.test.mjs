@@ -15,7 +15,7 @@ import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
-import { serve } from './harness.mjs';
+import { serve, resultsKeptOnPhone } from './harness.mjs';
 import { strayWords } from './checks.mjs';
 import { copy, fill } from '../src/core/copy.ts';
 import { keyName } from '../src/core/notemap.ts';
@@ -63,6 +63,9 @@ const clearProgramsSince = (since) => rest('POST', '/rest/v1/rpc/clear_my_test_p
 const { server, URL_APP } = await serve(REPO, APP);
 const env = await launch({ mic: process.env.RP_MIC, allowMic: true, online: true });
 const { page } = env;
+/* made-up results stay on the phone; the account shows only this run's (Big build 8) */
+const SINCE = new Date(Date.now() - 60e3).toISOString();
+await resultsKeptOnPhone(page, SINCE);
 let loads = 0;
 const go = async (hash, ready, ms = 15000) => {
   await page.goto(URL_APP + '?load=' + ++loads + '#' + hash);
@@ -151,7 +154,7 @@ try {
   check('breath-months', !!hiss && seeded(hiss.rows).join('|') === [row(M2, fill(copy.month.secs, { v: 12 })), row(M1, fill(copy.month.secs, { v: 15.5 }))].join('|'), JSON.stringify(hiss?.rows));
   const daysM = await metric('m-days');
   const allDays = new Set(seeds.map((s) => s.day));
-  const acct = rest('GET', `/rest/v1/results?select=created_at&student_id=eq.${ME}&created_at=gte.${encodeURIComponent(new Date(M2 + '-01T00:00:00').toISOString())}`, TOKEN).json ?? [];
+  const acct = rest('GET', `/rest/v1/results?select=created_at&student_id=eq.${ME}&created_at=gte.${encodeURIComponent(new Date(M2 + '-01T00:00:00').toISOString())}&created_at=gte.${encodeURIComponent(SINCE)}`, TOKEN).json ?? [];
   const takes = rest('GET', `/rest/v1/takes?select=created_at&student_id=eq.${ME}&created_at=gte.${encodeURIComponent(new Date(M2 + '-01T00:00:00').toISOString())}`, TOKEN).json ?? [];
   for (const r of [...acct, ...takes]) allDays.add(dayOf(r.created_at));
   const since = dayOf(S.user.created_at);

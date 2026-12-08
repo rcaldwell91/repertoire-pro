@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
-import { serve } from './harness.mjs';
+import { serve, resultsKeptOnPhone } from './harness.mjs';
 import { copy, fill } from '../src/core/copy.ts';
 import { dayOf, streakDays } from '../src/core/streak.ts';
 import { LESSONS } from '../src/core/lessons.ts';
@@ -59,6 +59,8 @@ const said = (n) => (n < 1 ? null : fill(n === 1 ? copy.streak.one : copy.streak
 const { server, URL_APP } = await serve(REPO, APP);
 const env = await launch({ mic: MIC, allowMic: true, online: true });
 const { page } = env;
+/* made-up results stay on the phone (Big build 8); this check reads the account's own as it is */
+await resultsKeptOnPhone(page);
 let loads = 0;
 const go = async (hash, ready, ms = 15000) => {
   await page.goto(URL_APP + '?load=' + ++loads + '#' + hash);

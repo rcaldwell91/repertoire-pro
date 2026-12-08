@@ -244,7 +244,9 @@ class Page {
         }
         let body = null;
         try { body = JSON.parse(p.request.postData ?? 'null'); } catch { /* not json */ }
-        Promise.resolve(this.faker?.({ url: p.request.url, headers: p.request.headers, body })).then((r) => {
+        Promise.resolve(this.faker?.({ url: p.request.url, method: p.request.method, headers: p.request.headers, body })).then((r) => {
+          /* { pass: true, url? }: let it through to the real server, its address changed if given (Big build 8) */
+          if (r?.pass) return void this.c.send('Fetch.continueRequest', { requestId: p.requestId, ...(r.url ? { url: r.url } : {}) });
           void this.c.send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: r?.status ?? 200, responseHeaders: cors,
             body: Buffer.from(JSON.stringify(r?.body ?? {})).toString('base64') });
         });

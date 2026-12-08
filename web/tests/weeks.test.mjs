@@ -23,7 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
-import { serve } from './harness.mjs';
+import { serve, resultsKeptOnPhone } from './harness.mjs';
 import { strayWords } from './checks.mjs';
 import { copy, fill } from '../src/core/copy.ts';
 import { dayOf } from '../src/core/streak.ts';
@@ -70,6 +70,8 @@ const ratingsTable = () => rest('GET', '/rest/v1/weekly_ratings?select=week&limi
 const { server, URL_APP } = await serve(REPO, APP);
 const env = await launch({ mic: process.env.RP_MIC, allowMic: true, online: true });
 const { page } = env;
+/* made-up results stay on the phone; the account shows only this run's (Big build 8) */
+await resultsKeptOnPhone(page, new Date(Date.now() - 60e3).toISOString());
 let loads = 0;
 const go = async (hash, ready, ms = 15000) => {
   await page.goto(URL_APP + '?load=' + ++loads + '#' + hash);

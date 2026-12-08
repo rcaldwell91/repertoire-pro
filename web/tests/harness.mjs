@@ -372,3 +372,25 @@ export const ANDROID = `(() => {
     return out;
   });
 })();`;
+
+/* Big build 8: a phone result not yet on the account is now sent when the
+   singer is signed in (data/results sendResults), with the time it was
+   sung. The checks that put made-up results on the phone, for a signed-in
+   test singer, would send them to the test account, dated days or weeks
+   back, where clear_my_test_results (the last six hours only) can't reach
+   them. This keeps them on the phone, as before the build: the app's sends
+   of unsent results (their address carries on_conflict) are refused, as
+   with no signal; every other save goes through. With `since`, the
+   account also shows the page only the results saved from then on, so
+   results an earlier run left there don't count. */
+export function resultsKeptOnPhone(page, since = null) {
+  return page.fake('*rest/v1/results*', (r) => {
+    if (r.url.includes('on_conflict=')) return { status: 503, body: { message: 'test: made-up results stay on the phone' } };
+    if (since && (r.method === 'GET' || r.method === 'HEAD')) {
+      const u = new URL(r.url);
+      u.searchParams.append('created_at', 'gte.' + since);
+      return { pass: true, url: u.toString() };
+    }
+    return { pass: true };
+  });
+}
