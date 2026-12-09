@@ -5,7 +5,8 @@ import { copy, fill } from '../core/copy';
 import { CATEGORIES, EXERCISES, levelsOf, type Exercise } from '../core/exercises';
 import { keyName } from '../core/notemap';
 import { keptRange, onRange, pullRange } from '../data/range';
-import { difficultiesOf, exerciseOpen, opensAt } from '../core/levels';
+import { difficultiesOf, exerciseOpen, levelLabelOf, opensAt } from '../core/levels';
+import { LOCKS_ON } from '../core/settings';
 import { levelName, useSingerLevel } from '../data/levels';
 import { back, exRoute, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
@@ -46,7 +47,13 @@ export function TrainCategory(props: { id: string }) {
        no own difficulty beside the span, no "what it measures" */
     const lv = levelsOf(e);
     const level = lv.length > 1 ? fill(copy.train.levelSpan, { from: copy.levels[lv[0].level], to: copy.levels[lv[lv.length - 1].level] }) : copy.levels[e.own];
-    return <span className="ex-tags">{fill(e.quiet ? copy.train.tagLineQuiet : copy.train.tagLine, { level })}</span>;
+    const tags = fill(e.quiet ? copy.train.tagLineQuiet : copy.train.tagLine, { level });
+    /* nothing locked (LOCKS_ON off): the singer level it opens at, as a plain label */
+    const label = !LOCKS_ON ? levelLabelOf(e.id, first) : null;
+    return <>
+      <span className="ex-tags">{tags}</span>
+      {label != null && <span className="ex-tags ex-level" data-level={label}>{levelName(label)}</span>}
+    </>;
   };
   return (
     <section className="cat-page" id={'cat-' + cat.id} data-colour={cat.colour}>

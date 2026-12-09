@@ -1,5 +1,6 @@
 import { EXERCISES, levelsOf, type Exercise, type Level } from './exercises';
 import { LESSONS, type Lesson } from './lessons';
+import { LOCKS_ON } from './settings';
 
 /* Singer levels (Big build 8, Part 3: "the skill wall"). Sixteen of them:
    Beginner, Intermediate, Advanced and Expert, each 1 to 4. A level is
@@ -106,6 +107,14 @@ export function lessonOpensAt(l: Pick<Lesson, 'id' | 'area'>): SingerLevel {
   return LESSON_LEVEL[l.id] ?? 1;
 }
 
+/** The level an item is labelled with while nothing is locked: where it opens, or null for what is never locked. */
+export function levelLabelOf(id: string, difficulty: Level): SingerLevel | null {
+  return NEVER_LOCKED_EX.has(id) ? null : opensAt(id, difficulty);
+}
+export function lessonLabelOf(l: Pick<Lesson, 'id' | 'area'>): SingerLevel | null {
+  return NEVER_LOCKED_AREAS.has(l.area) ? null : lessonOpensAt(l);
+}
+
 /** what is already the singer's, whatever their level: anything they have a
     saved result for (an exercise at a difficulty, or a lesson's check).
     Nothing they had is lost (Robert). */
@@ -115,12 +124,15 @@ export interface Kept {
 }
 export const NOTHING_KEPT: Kept = { ex: new Map(), lessons: new Set() };
 
-export function exerciseOpen(id: string, difficulty: Level, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = false): boolean {
+/** With LOCKS_ON off (the setting, core/settings), nothing is locked for anyone. `locksOn` is a parameter so both ways can be tested. */
+export function exerciseOpen(id: string, difficulty: Level, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = false, locksOn = LOCKS_ON): boolean {
+  if (!locksOn) return true;
   if (PAID_PLAN_OPENS_ALL && paid) return true;
   if (opensAt(id, difficulty) <= level) return true;
   return !!kept.ex.get(id)?.has(difficulty);
 }
-export function lessonOpen(l: Pick<Lesson, 'id' | 'area'>, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = false): boolean {
+export function lessonOpen(l: Pick<Lesson, 'id' | 'area'>, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = false, locksOn = LOCKS_ON): boolean {
+  if (!locksOn) return true;
   if (PAID_PLAN_OPENS_ALL && paid) return true;
   return lessonOpensAt(l) <= level || kept.lessons.has(l.id);
 }

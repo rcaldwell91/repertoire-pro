@@ -1,3 +1,4 @@
+import { LOCKS_ON } from './settings';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BINS } from './bins';
@@ -55,14 +56,30 @@ describe('singer levels (Big build 8, Part 3)', () => {
 
   it('nothing lost: what a singer already has a result for stays open, whatever their level', () => {
     const kept = { ex: new Map([['vibrato', new Set([3])]]), lessons: new Set(['nashville']) };
-    expect(exerciseOpen('vibrato', 3, 1)).toBe(false);
-    expect(exerciseOpen('vibrato', 3, 1, kept)).toBe(true);
-    expect(lessonOpen(LESSONS.find((l) => l.id === 'nashville')!, 1, kept)).toBe(true);
+    expect(exerciseOpen('vibrato', 3, 1, undefined, false, true)).toBe(false);
+    expect(exerciseOpen('vibrato', 3, 1, kept, false, true)).toBe(true);
+    expect(lessonOpen(LESSONS.find((l) => l.id === 'nashville')!, 1, kept, false, true)).toBe(true);
   });
 
   it('the paid plan way in is one setting, switched off', () => {
     expect(PAID_PLAN_OPENS_ALL).toBe(false);
-    expect(exerciseOpen('vibrato', 3, 1, undefined, true)).toBe(false);
+    expect(exerciseOpen('vibrato', 3, 1, undefined, true, true)).toBe(false);
+  });
+
+  it('LOCKS_ON is one setting, switched off: with it off nothing is locked for anyone, with it on the lock rules stand', () => {
+    expect(LOCKS_ON).toBe(false);
+    /* off: every exercise at every difficulty and every lesson is open at Beginner 1 */
+    for (const e of EXERCISES) for (const d of difficultiesOf(e)) expect(exerciseOpen(e.id, d, 1), `${e.id} ${d}`).toBe(true);
+    for (const l of LESSONS) expect(lessonOpen(l, 1), l.id).toBe(true);
+    /* on: today's rules, exactly */
+    expect(exerciseOpen('vibrato', 3, 1, undefined, false, true)).toBe(false);
+    expect(exerciseOpen('mum', 1, 1, undefined, false, true)).toBe(true);
+    expect(lessonOpen(LESSONS.find((l) => l.id === 'nashville')!, 1, undefined, false, true)).toBe(false);
+  });
+
+  it('with nothing locked, a program and Coach me plan keep every item they would have had', () => {
+    const open = (id: string, d: 1 | 2 | 3) => exerciseOpen(id, d, 1);
+    expect(onlyOpen([{ kind: 'ex', role: 'focus', id: 'mum', level: 3, mins: 2, key: 'k' }], { open })).toEqual([{ kind: 'ex', role: 'focus', id: 'mum', level: 3, mins: 2, key: 'k' }]);
   });
 
   it('a level is the highest check passed; with none, Beginner 1', () => {
@@ -96,8 +113,8 @@ describe('singer levels (Big build 8, Part 3)', () => {
   });
 
   it('a program never holds a locked item and is never empty, at Beginner 1, every day of every preset', () => {
-    const open = (id: string, d: 1 | 2 | 3) => exerciseOpen(id, d, 1);
-    const lessonOk = (id: string) => lessonOpen(LESSONS.find((l) => l.id === id) ?? { id, area: 'care' }, 1);
+    const open = (id: string, d: 1 | 2 | 3) => exerciseOpen(id, d, 1, undefined, false, true);
+    const lessonOk = (id: string) => lessonOpen(LESSONS.find((l) => l.id === id) ?? { id, area: 'care' }, 1, undefined, false, true);
     const sameGroup = (id: string) => Object.keys(BINS).filter((k) => BINS[k].sub === BINS[id]?.sub);
     for (const p of PROGRAMS) {
       for (let d = 0; d < p.days; d++) {

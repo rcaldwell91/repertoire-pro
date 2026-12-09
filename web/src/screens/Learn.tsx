@@ -6,7 +6,8 @@ import { copy, fill } from '../core/copy';
 import { AREAS, lessonById, lessonResultId, lessonsIn, type AreaId, type Block, type Lesson } from '../core/lessons';
 import { listenRound, type ListenQuestion } from '../core/learn-games';
 import { keptResults, saveResult } from '../data/results';
-import { checkFor, lessonOpen, lessonOpensAt, type SingerLevel } from '../core/levels';
+import { checkFor, lessonLabelOf, lessonOpen, lessonOpensAt, type SingerLevel } from '../core/levels';
+import { LOCKS_ON } from '../core/settings';
 import { checkLessonHeard, checkNow, levelName, useSingerLevel } from '../data/levels';
 import { useConductor, useSnapshot } from '../shell/conductor-context';
 import { useUser } from '../shell/hooks';
@@ -64,6 +65,7 @@ export function LearnArea(props: { id: AreaId }) {
           <span className="ex-text">
             <strong>{l.title}</strong>
             {done(l.id, me) && <span className="ex-tags lesson-done">{copy.learn.done}</span>}
+            {!LOCKS_ON && lessonLabelOf(l) != null && <span className="ex-tags ex-level" data-level={lessonLabelOf(l)!}>{levelName(lessonLabelOf(l)!)}</span>}
             {!lessonOpen(l, singer.level, singer.kept) && <span className="ex-tags ex-locked" data-opens={lessonOpensAt(l)}>{fill(copy.singer.opens, { name: levelName(lessonOpensAt(l)) })}</span>}
           </span>
           <ChevronRight size={22} strokeWidth={2} aria-hidden="true" />
@@ -211,6 +213,7 @@ export function LessonScreen(props: { id: string }) {
       <h1>{l.title}</h1>
       <p className="hint">{l.line}</p>
       <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>
+      {!LOCKS_ON && lessonLabelOf(l) != null && <p className="hint lesson-level" id="lesson-level" data-level={lessonLabelOf(l)!}>{levelName(lessonLabelOf(l)!)}</p>}
       {/* not open yet at this singer level (Big build 8, Part 3): what opens it, and its check */}
       {!open && (
         <div className="card" id="lesson-locked" data-opens={lessonOpensAt(l)}>

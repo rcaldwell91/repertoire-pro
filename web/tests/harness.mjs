@@ -1,7 +1,10 @@
 /* The test web server and the sound probe, shared by the browser tests. */
 import { createServer } from 'node:http';
-import { createReadStream, existsSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, mkdtempSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 
 /** GitHub Pages, locally: the repo at /repertoire-pro/, the build at app/ */
 export async function serve(REPO, APP) {
@@ -393,4 +396,14 @@ export function resultsKeptOnPhone(page, since = null) {
     }
     return { pass: true };
   });
+}
+
+/* Big build 10: the app built with its lock rules switched on (LOCKS_ON, core/settings,
+   is off in the app). Built from the source in `src` (the repo's web/, or a broken copy's
+   folder when RP_SRC_DIR says so), into a folder of its own. Pass it as the app to serve. */
+export function buildLocksOn(src = process.env.RP_SRC_DIR || fileURLToPath(new URL('..', import.meta.url))) {
+  const out = mkdtempSync(join(tmpdir(), 'rp-locks-on-'));
+  const r = spawnSync('npx', ['vite', 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], { cwd: src, encoding: 'utf8', env: { ...process.env, VITE_LOCKS_ON: '1' } });
+  if (r.status !== 0) throw new Error('the locks-on build failed: ' + r.stderr);
+  return out;
 }

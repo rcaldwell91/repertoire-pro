@@ -7,7 +7,8 @@ import { BELT, BIG } from './program-tuning';
 
 /* Coach me (Big build 8, Part 4): each rule in docs/coach.md, checked. */
 const range = { lo: 48, hi: 67 };
-const openAt = (lv: number) => (id: string, d: 1 | 2 | 3) => exerciseOpen(id, d, lv as 1);
+/* the lock rules, switched on (they are off in the app: core/settings LOCKS_ON) */
+const openAt = (lv: number) => (id: string, d: 1 | 2 | 3) => exerciseOpen(id, d, lv as 1, undefined, false, true);
 const base = (over: Partial<CoachIn> = {}): CoachIn => ({
   mins: 20, feel: 'good', range, open: openAt(1), lessonOpen: () => true,
   pool: opensExercises(1).map((s) => s.ex).filter((id, i, a) => a.indexOf(id) === i), recent: [], ...over,

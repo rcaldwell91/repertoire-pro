@@ -554,6 +554,10 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ Every exercise goal line is at most 8 words — test: `unit:core/cuts.test.ts:every exercise goal line is at most 8 words`, `wording:goal-line`
 - ✓ Set-up offers four goals (pick all that apply); a goal picked before reads as the one it was merged into, for the screen and the AI — test: `setup:goals-four`, `setup:goals-old-picks`, `unit:core/setup.test.ts:a singer's old picks read as the merged goals: each once, in order, unknown ones dropped`, `unit:core/ai.test.ts:a goal picked before the four-goal set-up reads as the goal it was merged into, said once`
 
+## 16. Big build 10 (Robert, 8 and 9 Dec)
+
+- ✓ LOCKS_ON is one setting, switched off: with it off nothing is locked for anyone (exercise, difficulty, lesson, program step, Coach me step), each item shows its level as a plain label, and singer levels, level checks, placement and "Singer level" still work; with it on the lock rules of Big build 8 stand — test: `levels:nothing-locked-list`, `levels:nothing-locked-exercise`, `levels:nothing-locked-lesson`, `levels:nothing-locked-coach`, `levels:levels-still-work`, `levels:lock-line`, `levels:lock-screen`, `unit:core/levels.test.ts:LOCKS_ON is one setting, switched off: with it off nothing is locked for anyone, with it on the lock rules stand`
+
 ## Decided by Robert, 13 Oct
 
 1. A mic another app holds: no automatic retry. The Start tap lets go and asks once more, and if it is still held the app says "Another app is using the microphone. Tap Start to try again."

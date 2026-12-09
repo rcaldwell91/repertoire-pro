@@ -46,7 +46,8 @@ import { routineNow } from '../shell/routine-session';
 import { review, toStored, type Review } from '../shell/take-review';
 import { useYourLine, yourLine } from '../shell/your-line';
 import { draftFor, dropDraft, keepDraft, takeOf, type Draft } from '../data/take-draft';
-import { checkFor, exerciseOpen, opensAt, type SingerLevel } from '../core/levels';
+import { checkFor, exerciseOpen, levelLabelOf, opensAt, type SingerLevel } from '../core/levels';
+import { LOCKS_ON } from '../core/settings';
 import { checkHeard, checkNow, levelName, useSingerLevel } from '../data/levels';
 import { coachHeard } from '../data/coachme';
 import { recordOf } from '../core/challenge';
@@ -1321,6 +1322,8 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
           <ol className="ex-steps" id="ex-how">
             {stepsFor(e.id, { cooldown: down, level: e.level }).map((t) => <li key={t}>{t}</li>)}
           </ol>
+          {/* nothing locked (LOCKS_ON off): the singer level this opens at, as a plain label */}
+          {!LOCKS_ON && !routine && levelLabelOf(base.id, sungLevel) != null && <p className="hint ex-level-label" id="ex-level-label" data-level={levelLabelOf(base.id, sungLevel)!}>{levelName(levelLabelOf(base.id, sungLevel)!)}</p>}
           {/* not open yet at this singer level (Big build 8, Part 3): what opens it, and its check; never inside a routine or a program */}
           {locked && (
             <div className="card" id="ex-locked" data-opens={opens}>

@@ -13,11 +13,23 @@
      locked step.
    - no-media: an exercise with no demo or guide note shows neither.
    - harmony-draft: the harmony drafts are marked as drafts.
+   Big build 10 (Part 1): the lock checks above run on the app built with its
+   LOCKS_ON setting switched on (the app itself has it off). Then, on the
+   app as it ships (LOCKS_ON off):
+   - nothing-locked-list: no exercise row says "Opens at", and each shows its
+     level as a plain label.
+   - nothing-locked-exercise: an exercise shows Start (no lock, no check button)
+     and its level label.
+   - nothing-locked-lesson: a lesson opens, with its level label.
+   - nothing-locked-coach: Coach me runs, and its steps start.
+   - levels-still-work: Profile shows "Singer level", the levels page and a
+     level's check still open.
    Prints one line per check; exits 1 if any fails. */
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
-import { serve } from './harness.mjs';
+import { buildLocksOn, serve } from './harness.mjs';
 import { copy, fill } from '../src/core/copy.ts';
 import { LESSONS } from '../src/core/lessons.ts';
 /* what Beginner 1 opens (core/levels: the 14 warm-ups and the range test at any difficulty; Breath and Clean starts at Beginner) */
@@ -35,7 +47,8 @@ function check(name, ok, detail) {
   results.push({ name, ok });
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' - ' + detail : ''));
 }
-const { server, URL_APP } = await serve(REPO, APP);
+const APP_ON = buildLocksOn();
+const { server, URL_APP } = await serve(REPO, APP_ON);
 const env = await launch({ locks: true });
 const { page } = env;
 let loads = 0;
@@ -146,6 +159,70 @@ try {
 } finally {
   await env.close();
   server.close();
+}
+
+/* the app as it ships: LOCKS_ON off, a singer at Beginner 1 (locks:true here only means the test doesn't open everything) */
+{
+  const off = await serve(REPO, APP);
+  const e2 = await launch({ locks: true });
+  const pg = e2.page;
+  let n = 0;
+  const to = async (hash, ready, ms = 10000) => {
+    await pg.goto(off.URL_APP + '?load=' + ++n + '#' + hash);
+    return pg.waitFor(ready, ms);
+  };
+  const names = JSON.parse(readFileSync(resolve(WEB, 'public/levels.json'), 'utf8')).names;
+  const plain = (t) => /^(Beginner|Intermediate|Advanced|Expert) [1-4]$/.test(t ?? '');
+  try {
+    await to('/train', `!!document.querySelector('main h1')`);
+    await pg.eval(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('rp.range', JSON.stringify({ lo: 48, hi: 67, at: '2026-12-01T00:00:00Z', by: 'test' }))`);
+
+    if (want('nothing-locked-list')) {
+      await to('/train/cat/tone', `!!document.querySelector('#ex-nay')`);
+      const info = await pg.eval(`({ locked: document.querySelectorAll('.ex-locked').length, opensText: /Opens at/.test(document.body.innerText),
+        rows: [...document.querySelectorAll('.ex-row')].filter((r) => r.querySelector('.ex-level')).length, all: document.querySelectorAll('.ex-row').length,
+        nay: document.querySelector('#ex-nay .ex-level')?.textContent ?? null, nayLevel: Number(document.querySelector('#ex-nay .ex-level')?.dataset.level) })`);
+      check('nothing-locked-list', info.locked === 0 && !info.opensText && info.rows === info.all && plain(info.nay) && info.nay === names[info.nayLevel - 1],
+        `locks shown ${info.locked}; "Opens at" ${info.opensText}; rows with a level label ${info.rows} of ${info.all}; Bratty Nay: "${info.nay}"`);
+    }
+    if (want('nothing-locked-exercise')) {
+      const ok = await to('/train/ex/nay', `!!document.querySelector('#ex-start') || !!document.querySelector('#ex-locked')`);
+      const info = await pg.eval(`({ start: !!document.querySelector('#ex-start'), locked: !!document.querySelector('#ex-locked'), check: !!document.querySelector('#ex-locked-check'), label: document.querySelector('#ex-level-label')?.textContent ?? null })`);
+      check('nothing-locked-exercise', ok && info.start && !info.locked && !info.check && plain(info.label), `Start ${info.start}; lock ${info.locked}; label "${info.label}"`);
+    }
+    if (want('nothing-locked-lesson')) {
+      await to('/learn/lesson/nashville', `!!document.querySelector('#lesson-body') || !!document.querySelector('#lesson-locked')`);
+      const info = await pg.eval(`({ body: !!document.querySelector('#lesson-body'), locked: !!document.querySelector('#lesson-locked'), label: document.querySelector('#lesson-level')?.textContent ?? null })`);
+      check('nothing-locked-lesson', info.body && !info.locked && plain(info.label), `lesson shown ${info.body}; lock ${info.locked}; label "${info.label}"`);
+    }
+    if (want('nothing-locked-coach')) {
+      await pg.eval(`sessionStorage.removeItem('rp.coach.now')`);
+      await to('/home', `!!document.querySelector('#go-coach')`);
+      await pg.tap('#go-coach');
+      await pg.waitFor(`!!document.querySelector('#coach-mins')`, 5000);
+      await pg.tap('#coach-mins [data-mins="30"]');
+      await pg.waitFor(`!!document.querySelector('#coach-feel')`, 3000);
+      await pg.tap('#coach-feel [data-feel="good"]');
+      const started = await pg.waitFor(`!!document.querySelector('#coach-step')`, 3000);
+      const now = await pg.eval(`JSON.parse(sessionStorage.getItem('rp.coach.now') || 'null')`);
+      await pg.tap('#coach-stop');
+      check('nothing-locked-coach', started && (now?.queue?.length ?? 0) > 1, `${now?.queue?.length} steps, first ${now?.queue?.[0]?.ex}`);
+    }
+    if (want('levels-still-work')) {
+      await to('/profile', `!!document.querySelector('#go-levels')`);
+      const yours = await pg.eval(`document.querySelector('#go-levels')?.textContent ?? null`);
+      const page1 = await to('/profile/levels', `!!document.querySelector('#level-now')`);
+      const now = await pg.eval(`document.querySelector('#level-now')?.textContent ?? null`);
+      const chk = await to('/profile/level/2', `!!document.querySelector('#level-check')`);
+      check('levels-still-work', yours === fill(copy.singer.yours, { name: 'Beginner 1' }) && page1 && now === yours && chk, `Profile "${yours}"; levels page ${page1}; Beginner 2's check opens ${chk}`);
+    }
+    check('no-page-errors-off', !pg.errors.length, pg.errors.slice(0, 3).join(' | '));
+  } catch (e) {
+    check('setup-off', false, e.message);
+  } finally {
+    await e2.close();
+    off.server.close();
+  }
 }
 await sleep(10);
 const failed = results.filter((r) => !r.ok).length;

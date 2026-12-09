@@ -1262,6 +1262,15 @@ const MUTATIONS = [
     from: '    const now = OLD_GOALS[g] ?? GOALS.find((x) => x.id === g)?.id;', to: '    const now = GOALS.find((x) => x.id === g)?.id;', checks: ['goals-old-picks'] },
   { test: 'setup', what: 'set-up offers nine goals again', file: 'src/core/setup.ts',
     from: "  { id: 'runs', name: 'Sing runs, riffs and vibrato' },\n] as const;", to: "  { id: 'runs', name: 'Sing runs, riffs and vibrato' },\n  { id: 'x1', name: 'a' }, { id: 'x2', name: 'b' },\n] as const;", checks: ['goals-four'] },
+  /* Big build 10, Part 1: LOCKS_ON */
+  { test: 'levels', what: 'the locks are on in the shipped app', file: 'src/core/settings.ts',
+    from: "export const LOCKS_ON: boolean = env.VITE_LOCKS_ON === '1';", to: "export const LOCKS_ON: boolean = env.VITE_LOCKS_ON !== '0';", checks: ['nothing-locked-list', 'nothing-locked-exercise'] },
+  { test: 'levels', what: 'with locks off, a lesson is still locked', file: 'src/core/levels.ts',
+    from: "export function lessonOpen(l: Pick<Lesson, 'id' | 'area'>, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = false, locksOn = LOCKS_ON): boolean {\n  if (!locksOn) return true;", to: "export function lessonOpen(l: Pick<Lesson, 'id' | 'area'>, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = false, locksOn = LOCKS_ON): boolean {", checks: ['nothing-locked-lesson'] },
+  { test: 'levels', what: 'with locks on, an exercise is open to everyone', file: 'src/core/levels.ts',
+    from: "  if (!locksOn) return true;\n  if (PAID_PLAN_OPENS_ALL && paid) return true;\n  if (opensAt", to: "  if (true) return true;\n  if (PAID_PLAN_OPENS_ALL && paid) return true;\n  if (opensAt", checks: ['lock-line', 'lock-screen'] },
+  { test: 'levels', what: 'the level label is missing from the exercise list', file: 'src/screens/TrainCategory.tsx',
+    from: "const label = !LOCKS_ON ? levelLabelOf(e.id, first) : null;", to: "const label = null as number | null;", checks: ['nothing-locked-list'] },
 ];
 
 function edit(dir, { file, from, to }) {
@@ -1307,7 +1316,7 @@ for (const m of RUN) {
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',
-      env: { ...process.env, APP_DIR: join(dir, 'app'), ONLY: m.checks.join(',') },
+      env: { ...process.env, APP_DIR: join(dir, 'app'), RP_SRC_DIR: dir, ONLY: m.checks.join(',') },
     });
     const out = r.stdout + r.stderr;
     const missed = m.checks.filter((c) => !new RegExp('^FAIL ' + c + '\\b', 'm').test(out));
