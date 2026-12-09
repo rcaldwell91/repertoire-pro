@@ -1,6 +1,7 @@
-import { EXERCISES, levelsOf, type Exercise, type Level } from './exercises';
+import { EXERCISES, levelsOf, ROUTINES, type Exercise, type Level } from './exercises';
 import { LESSONS, type Lesson } from './lessons';
-import { LOCKS_ON } from './settings';
+import { BINS } from './bins';
+import { FREE_CHECK_PASS, LOCKS_ON } from './settings';
 
 /* Singer levels (Big build 8, Part 3: "the skill wall"). Sixteen of them:
    Beginner, Intermediate, Advanced and Expert, each 1 to 4. A level is
@@ -28,83 +29,133 @@ export const LEVEL_NAMES: readonly string[] = ALL_LEVELS.map((n) => `${BAND_WORD
 /** One setting: a paid plan opens everything. Switched off (no paid plan yet). */
 export const PAID_PLAN_OPENS_ALL = false;
 
-/** Never locked (Robert): all 14 warm-ups, every Voice care lesson, Free
-    sing, Learn a song, Practice a part of a song, the range test. */
-export const NEVER_LOCKED_EX: ReadonlySet<string> = new Set([
-  'posture', 'neckrelease', 'tensioncheck', 'restnote', 'liptrill', 'buzz', 'raspberry', 'tonguetrill', 'straw', 'cheekpuffs', 'chewhum', 'hum', 'tonguefwd', 'siren',
-  'rangecheck',
-]);
+/* ---------------- the ladder (Robert, 8 Dec: replaces Big build 8's mechanical split) ----------------
+   Every level has one clear skill, in the order a voice develops, and
+   something new. Each exercise OPENS at the level below, at its easiest
+   difficulty; its next difficulty opens 2 levels later, its third 4 levels
+   later, capped at level 16. Warm-ups follow the same rule, except Lip
+   trills' octave level (Intermediate 3) and octave-and-a-half level
+   (Advanced 3). */
+export interface LadderRow {
+  /** the one skill this level is about, in plain words (Robert's) */
+  readonly skill: string;
+  readonly exercises: readonly string[];
+  /** a session on Train's "More sessions" page */
+  readonly routines: readonly string[];
+  readonly lessons: readonly string[];
+}
+export const LADDER: Readonly<Record<SingerLevel, LadderRow>> = {
+  1: { skill: 'steady air, loose body', exercises: ['hiss', 'farinelli', 'pulses', 'sustain', 'holdnote', 'posture', 'neckrelease', 'liptrill', 'siren'], routines: [],
+    lessons: ['howsound', 'support', 'habit', 'plan', 'heard', 'stick'] },
+  2: { skill: 'start a note cleanly and land on it', exercises: ['mum', 'gee', 'match', 'threestep', 'hum', 'tensioncheck'], routines: ['quiet'],
+    lessons: ['onset', 'echo', 'highlow', 'notenames', 'steps'] },
+  3: { skill: 'move between notes in tune', exercises: ['loo', 'laga', 'blah', 'tonguetip', 'buzz', 'raspberry'], routines: ['cooldown'],
+    lessons: ['major', 'degrees', 'sharpflat', 'range'] },
+  4: { skill: 'clear words on the notes', exercises: ['redleather', 'uniqueny', 'peterpiper', 'lipstongue', 'pops', 'chewhum', 'restnote'], routines: [],
+    lessons: ['bars', 'form', 'learnsong', 'tosong', 'coach'] },
+  5: { skill: 'chest to head without a crack', exercises: ['noo', 'wah', 'descend', 'goo', 'straw'], routines: [],
+    lessons: ['registers', 'cracks', 'phrase', 'key', 'recorded'] },
+  6: { skill: 'hear it, then sing it', exercises: ['interval', 'matchtone', 'mee', 'tongueout', 'tonguetrill'], routines: [],
+    lessons: ['jumps', 'onethreefive', 'intervals', 'third', 'slow'] },
+  7: { skill: 'open sound, even vowels', exercises: ['yawnsigh', 'guh', 'vowels', 'cheekpuffs'], routines: ['intermediate'],
+    lessons: ['vowels', 'tone', 'majorminor', 'dminor'] },
+  8: { skill: 'short notes and stamina', exercises: ['staccato', 'vfe', 'tonguefwd'], routines: [],
+    lessons: ['andof', 'movekey', 'choosekey', 'pick', 'mic'] },
+  9: { skill: 'short runs, clean', exercises: ['threerun', 'run5', 'turns'], routines: [],
+    lessons: ['pentatonic', 'relative', 'keychords'] },
+  10: { skill: 'up to the top without pushing', exercises: ['nay', 'bwoop', 'octrep'], routines: [],
+    lessons: ['myths', 'function', 'wrongnote'] },
+  11: { skill: 'loud and soft on one note', exercises: ['messa', 'tonguecresc'], routines: ['advanced'],
+    lessons: ['perform', 'sevenths', 'nerves'] },
+  12: { skill: 'wide leaps', exercises: ['octleap', 'arp19'], routines: [],
+    lessons: ['blues', 'click'] },
+  13: { skill: 'longer runs in other scales', exercises: ['minor5', 'penta', 'ninetone'], routines: [],
+    lessons: ['modes', 'band'] },
+  14: { skill: 'hold your own part', exercises: ['harm3', 'harm5'], routines: [],
+    lessons: ['harmony'] },
+  15: { skill: 'bright, quick, exact', exercises: ['chrom', 'bends', 'brighta'], routines: [],
+    lessons: ['nashville'] },
+  16: { skill: 'vibrato', exercises: ['vibrato'], routines: [],
+    lessons: ['vibrato'] },
+};
+
+/** Never locked (Robert, 8 Dec): the range check, the daily warm-up (and Today's plan and cool-down: every step in
+    them plays for everyone, even steps from higher levels), every Voice care lesson, Free sing, Learn a song, Practice a part. */
+export const NEVER_LOCKED_EX: ReadonlySet<string> = new Set(['rangecheck']);
+export const NEVER_LOCKED_ROUTINES: ReadonlySet<string> = new Set(['daily', 'today', 'todaycool']);
 export const NEVER_LOCKED_AREAS: ReadonlySet<Lesson['area']> = new Set(['care']);
 
-/** Robert's draft bands, by sub-group, in his order; split in two for
-    each band's first two levels */
-export const BAND_EXERCISES: Record<Band, readonly [readonly string[], readonly string[]]> = {
-  beginner: [
-    /* Breath; Clean starts */
-    ['hiss', 'farinelli', 'pulses', 'sustain', 'vfe', 'mum', 'gee', 'staccato'],
-    /* Pitch; Words (all nine) */
-    ['match', 'holdnote', 'loo', 'laga', 'blah', 'redleather', 'uniqueny', 'peterpiper', 'lipstongue', 'pops', 'tonguetip'],
-  ],
-  intermediate: [
-    /* Registers; Pitch */
-    ['noo', 'wah', 'descend', 'goo', 'guh', 'threestep'],
-    /* Ear; Tone; Vowels */
-    ['interval', 'matchtone', 'mee', 'tongueout', 'yawnsigh', 'vowels'],
-  ],
-  advanced: [
-    ['threerun', 'run5', 'turns', 'bends'],
-    ['octleap', 'bwoop', 'octrep', 'messa', 'harm3', 'harm5'],
-  ],
-  expert: [
-    ['minor5', 'penta', 'chrom', 'ninetone', 'arp19'],
-    ['tonguecresc', 'nay', 'brighta', 'vibrato'],
-  ],
-};
+/** Lip trills' own rule (Robert): its octave level opens at Intermediate 3, its octave-and-a-half level at Advanced 3 */
+const OPENS_OWN: Readonly<Record<string, readonly number[]>> = { liptrill: [1, 7, 11] };
+
+const EX_FIRST = new Map<string, SingerLevel>();
+const ROUTINE_FIRST = new Map<string, SingerLevel>();
+export const LESSON_LEVEL: Readonly<Record<string, SingerLevel>> = (() => {
+  const out: Record<string, SingerLevel> = {};
+  for (const n of ALL_LEVELS) {
+    for (const id of LADDER[n].exercises) EX_FIRST.set(id, n);
+    for (const id of LADDER[n].routines) ROUTINE_FIRST.set(id, n);
+    for (const id of LADDER[n].lessons) out[id] = n;
+  }
+  return out;
+})();
 
 /** an exercise's difficulties: its levels, or Sing the interval's three jump levels */
 export function difficultiesOf(e: Exercise): Level[] {
   return e.engine.kind === 'interval' ? [1, 2, 3] : levelsOf(e).map((l) => l.level);
 }
 
-/** The singer level that opens an exercise at a difficulty; 1 for what is
-    never locked. In each band: its first level opens the first half at the
-    exercise's easiest difficulty, its second level the second half; its
-    third level opens Intermediate difficulty, its fourth Advanced. */
+/** The singer level that opens an exercise at a difficulty; 1 for what is never locked. Its easiest difficulty opens at its
+    place in the ladder, the next 2 levels later, the third 4 later, capped at 16. */
 export function opensAt(id: string, difficulty: Level): SingerLevel {
   if (NEVER_LOCKED_EX.has(id)) return 1;
+  const first = EX_FIRST.get(id);
+  if (!first) return 1;
   const e = EXERCISES.find((x) => x.id === id);
-  for (const [b, band] of BAND_ORDER.entries()) {
-    const half = BAND_EXERCISES[band].findIndex((list) => list.includes(id));
-    if (half < 0) continue;
-    const first = b * 4 + 1 + half;
-    const easiest = e ? Math.min(...difficultiesOf(e)) : 1;
-    if (difficulty <= easiest) return first as SingerLevel;
-    return (b * 4 + 1 + Math.min(3, difficulty)) as SingerLevel;
-  }
-  return 1;
+  const ds = e ? [...difficultiesOf(e)].sort((a, b) => a - b) : [1];
+  const rank = Math.max(0, ds.filter((d) => d <= difficulty).length - 1);
+  const own = OPENS_OWN[id];
+  if (own) return Math.min(LEVEL_COUNT, own[Math.min(rank, own.length - 1)]) as SingerLevel;
+  return Math.min(LEVEL_COUNT, first + 2 * rank) as SingerLevel;
 }
 
-/** Lessons, placed by what each needs the singer to know already (their
-    order in each area), beside the exercises they explain. Voice care is
-    never locked. */
-export const LESSON_LEVEL: Readonly<Record<string, SingerLevel>> = {
-  /* Ear: by the order it carries; each beside the exercise it trains */
-  highlow: 1, echo: 2, sharpflat: 2, phrase: 5, jumps: 6, onethreefive: 6, majorminor: 7, wrongnote: 8,
-  /* Theory: by the order it carries */
-  notenames: 1, steps: 1, major: 2, degrees: 2, key: 3, bars: 3, form: 3, third: 4, choosekey: 4,
-  movekey: 5, dminor: 6, andof: 6, relative: 7, intervals: 7, keychords: 8,
-  function: 9, sevenths: 10, blues: 10, band: 11, harmony: 11, click: 12,
-  pentatonic: 13, modes: 13, nashville: 14,
-  /* How your voice works: beside Breath, Clean starts, Registers, Vowels, Tone, Messa di voce */
-  howsound: 1, support: 1, onset: 1, range: 1, myths: 1, registers: 5, cracks: 5, vowels: 6, tone: 6, vibrato: 10,
-  /* The mind: nothing to know first */
-  recorded: 1, slow: 1, habit: 1, plan: 1, nerves: 1, heard: 1,
-  /* Practice: learning songs from the start; picking and moving a key beside the theory they need; performing later */
-  stick: 1, learnsong: 1, coach: 1, tosong: 3, pick: 4, mic: 5, perform: 9,
-};
 export function lessonOpensAt(l: Pick<Lesson, 'id' | 'area'>): SingerLevel {
   if (NEVER_LOCKED_AREAS.has(l.area)) return 1;
   return LESSON_LEVEL[l.id] ?? 1;
+}
+/** a session on Train's "More sessions" page */
+export function routineOpensAt(key: string): SingerLevel {
+  if (NEVER_LOCKED_ROUTINES.has(key)) return 1;
+  return ROUTINE_FIRST.get(key) ?? 1;
+}
+
+/** What a lesson needs known first (the lessons it builds on), read from the lessons' own words (Big build 10).
+    Every one opens at the same level or earlier (levels.test.ts). */
+export const LESSON_NEEDS: Readonly<Record<string, readonly string[]>> = {
+  echo: ['highlow'], sharpflat: ['echo'], phrase: ['echo'], jumps: ['key'], onethreefive: ['degrees', 'key'], wrongnote: ['jumps', 'phrase'],
+  steps: ['notenames'], major: ['steps'], degrees: ['major'], key: ['major', 'degrees'], third: ['steps'], dminor: ['major'],
+  intervals: ['steps', 'key'], relative: ['major', 'key'], keychords: ['degrees', 'key'], function: ['keychords'], sevenths: ['keychords', 'third'],
+  blues: ['keychords', 'function'], band: ['form', 'bars', 'keychords'], nashville: ['keychords', 'degrees'], harmony: ['third', 'intervals', 'function'],
+  modes: ['major', 'pentatonic'], pentatonic: ['major'], andof: ['bars'], click: ['bars'], choosekey: ['key', 'range'], movekey: ['key', 'steps'], pick: ['range'],
+  support: ['howsound'], onset: ['support'], cracks: ['registers'], vowels: ['registers'], tone: ['vowels'], vibrato: ['tone', 'support'], myths: ['howsound'],
+  learnsong: ['stick'], tosong: ['learnsong'],
+};
+
+/** The free tier (Robert, 8 Dec): free singers get Beginner 1 and 2 and Intermediate 1 and 2, and everything never locked. Only a mark, in
+    the data and the owner overview: it locks nothing, and singers are not shown it. */
+export const FREE_LEVELS: readonly SingerLevel[] = [1, 2, 5, 6];
+export const isFreeLevel = (n: number): boolean => (FREE_LEVELS as readonly number[]).includes(n);
+export const freeExercise = (id: string, difficulty: Level): boolean => NEVER_LOCKED_EX.has(id) || isFreeLevel(opensAt(id, difficulty));
+export const freeLesson = (l: Pick<Lesson, 'id' | 'area'>): boolean => NEVER_LOCKED_AREAS.has(l.area) || isFreeLevel(lessonOpensAt(l));
+export const freeRoutine = (key: string): boolean => NEVER_LOCKED_ROUTINES.has(key) || isFreeLevel(routineOpensAt(key));
+
+/** how much of the app carries the free mark (the owner overview) */
+export function freeCounts(): { exercises: { free: number; all: number }; lessons: { free: number; all: number }; sessions: { free: number; all: number } } {
+  const ex = EXERCISES.flatMap((e) => difficultiesOf(e).map((d) => freeExercise(e.id, d)));
+  const ls = LESSONS.map((l) => freeLesson(l));
+  const rs = Object.keys(ROUTINES).map(freeRoutine);
+  const c = (a: boolean[]) => ({ free: a.filter(Boolean).length, all: a.length });
+  return { exercises: c(ex), lessons: c(ls), sessions: c(rs) };
 }
 
 /** The level an item is labelled with while nothing is locked: where it opens, or null for what is never locked. */
@@ -113,6 +164,9 @@ export function levelLabelOf(id: string, difficulty: Level): SingerLevel | null 
 }
 export function lessonLabelOf(l: Pick<Lesson, 'id' | 'area'>): SingerLevel | null {
   return NEVER_LOCKED_AREAS.has(l.area) ? null : lessonOpensAt(l);
+}
+export function routineLabelOf(key: string): SingerLevel | null {
+  return NEVER_LOCKED_ROUTINES.has(key) ? null : routineOpensAt(key);
 }
 
 /** what is already the singer's, whatever their level: anything they have a
@@ -135,6 +189,11 @@ export function lessonOpen(l: Pick<Lesson, 'id' | 'area'>, level: SingerLevel, k
   if (!locksOn) return true;
   if (PAID_PLAN_OPENS_ALL && paid) return true;
   return lessonOpensAt(l) <= level || kept.lessons.has(l.id);
+}
+
+/** a session on "More sessions": open to everyone with LOCKS_ON off; with it on, from its level */
+export function routineOpen(key: string, level: SingerLevel, locksOn = LOCKS_ON): boolean {
+  return !locksOn || routineOpensAt(key) <= level;
 }
 
 /* ---------------- level checks ---------------- */
@@ -209,9 +268,11 @@ export interface LevelCheck {
   readonly takes: readonly CheckStep[];
   /** a lesson check, where one fits: every answer right */
   readonly lesson?: string;
+  /** the share each take must reach, where it isn't CHECK_PASS (the free tier's check) */
+  readonly pass?: number;
 }
 
-/** the exercises (and difficulties) a level opens, beyond the level before */
+/** the exercises (and difficulties) a level opens */
 export function opensExercises(n: SingerLevel): CheckStep[] {
   const out: CheckStep[] = [];
   for (const e of EXERCISES) for (const d of difficultiesOf(e)) if (!NEVER_LOCKED_EX.has(e.id) && opensAt(e.id, d) === n) out.push({ ex: e.id, difficulty: d });
@@ -220,15 +281,23 @@ export function opensExercises(n: SingerLevel): CheckStep[] {
 export function opensLessons(n: SingerLevel): string[] {
   return LESSONS.filter((l) => !NEVER_LOCKED_AREAS.has(l.area) && lessonOpensAt(l) === n).map((l) => l.id);
 }
+export function opensRoutines(n: SingerLevel): string[] {
+  return Object.keys(ROUTINES).filter((k) => !NEVER_LOCKED_ROUTINES.has(k) && routineOpensAt(k) === n);
+}
 
 /** A level's check proves what the level before it trains: takes of what
     that level opened (the judged ones only), and one of its lessons'
     checks. Beginner 1 is where everyone starts: no check. */
-export function checkFor(n: SingerLevel, judged: Readonly<Record<string, readonly Level[]>> = JUDGED): LevelCheck | null {
+export function checkFor(n: SingerLevel, judged: Readonly<Record<string, readonly Level[]>> = JUDGED, tier: Tier = 'all'): LevelCheck | null {
   if (n === 1) return null;
+  /* the free tier's second way into Intermediate 1 (Robert, 8 Dec): Beginner 1 and 2 exercises, at Intermediate difficulty, 90% right */
+  if (n === FREE_ENTRY_LEVEL && tier === 'free') return freeEntryCheck(judged);
   const prev = (n - 1) as SingerLevel;
-  const pool = opensExercises(prev).filter((s) => judged[s.ex]?.includes(s.difficulty));
-  /* one of each sub-group, in Robert's order, before a second from any */
+  /* the level's own skill first: its own exercises at their easiest difficulty, in the ladder's order; then a harder difficulty of an earlier one */
+  const own = LADDER[prev].exercises;
+  const rank = (s: CheckStep) => (own.includes(s.ex) && opensAt(s.ex, s.difficulty) === prev && s.difficulty === Math.min(...difficultiesOf(EXERCISES.find((e) => e.id === s.ex)!)) ? own.indexOf(s.ex) : 100);
+  const pool = opensExercises(prev).filter((s) => judged[s.ex]?.includes(s.difficulty)).sort((a, b) => rank(a) - rank(b));
+  /* one of each exercise before a second from any */
   const takes: CheckStep[] = [];
   for (const s of pool) if (takes.length < CHECK_TAKES && !takes.some((x) => x.ex === s.ex)) takes.push(s);
   const lesson = opensLessons(prev).find((id) => (LESSONS.find((l) => l.id === id)?.check?.length ?? 0) > 0);
@@ -236,25 +305,27 @@ export function checkFor(n: SingerLevel, judged: Readonly<Record<string, readonl
   return { to: n, takes, ...(lesson ? { lesson } : {}) };
 }
 
-/** the one line on what each level proves (draft) */
-export const SKILL: Readonly<Record<SingerLevel, string>> = {
-  1: 'Where everyone starts.',
-  2: 'Steady breath and clean starts, at Beginner difficulty.',
-  3: 'Landing notes and clear words, at Beginner difficulty.',
-  4: 'The Beginner exercises at Intermediate difficulty.',
-  5: 'The Beginner exercises at Advanced difficulty.',
-  6: 'Moving between chest and head voice, and three-note steps.',
-  7: 'Hearing jumps, matching a tone, and even vowels.',
-  8: 'The Intermediate exercises at Intermediate difficulty.',
-  9: 'The Intermediate exercises at Advanced difficulty.',
-  10: 'Short runs and turns, cleanly.',
-  11: 'Leaps across the range, and a swell on one note.',
-  12: 'The Advanced exercises at Intermediate difficulty.',
-  13: 'The Advanced exercises at Advanced difficulty.',
-  14: 'Longer runs in other scales, and wide arpeggios.',
-  15: 'Bright tone, twang and vibrato.',
-  16: 'The Expert exercises at Advanced difficulty.',
-};
+/** which plan a singer is on, for the one rule that differs: 'free' (the free tier) or anyone else ('all') */
+export type Tier = 'free' | 'all';
+/** Intermediate 1: the level free singers, who can't practice Beginner 3 and 4, reach by the other check */
+export const FREE_ENTRY_LEVEL: SingerLevel = 5;
+/** the takes of the free tier's check: exercises that open at Beginner 1 and 2 (their first difficulty), at Intermediate difficulty, judged */
+export function freeEntryCheck(judged: Readonly<Record<string, readonly Level[]>> = JUDGED): LevelCheck | null {
+  const takes: CheckStep[] = [];
+  for (const n of [1, 2] as const) {
+    for (const e of EXERCISES) {
+      if (takes.length >= CHECK_TAKES) break;
+      if (!LADDER[n].exercises.includes(e.id) || NEVER_LOCKED_EX.has(e.id) || takes.some((x) => x.ex === e.id)) continue;
+      if (difficultiesOf(e).includes(2) && judged[e.id]?.includes(2)) takes.push({ ex: e.id, difficulty: 2 });
+    }
+  }
+  return takes.length ? { to: FREE_ENTRY_LEVEL, takes, pass: FREE_CHECK_PASS } : null;
+}
+
+/** the one skill each level is about (Robert's words), as lines for screens */
+export const SKILL: Readonly<Record<SingerLevel, string>> = Object.fromEntries(ALL_LEVELS.map((n) => [n, LADDER[n].skill])) as Record<SingerLevel, string>;
+/** a skill as a sentence: capital, full stop */
+export const skillLine = (n: SingerLevel): string => SKILL[n].charAt(0).toUpperCase() + SKILL[n].slice(1) + '.';
 
 /** the singer's level from their saved level checks: the highest passed; 1 with none */
 export function levelFrom(passed: readonly number[]): SingerLevel {
@@ -264,7 +335,7 @@ export function levelFrom(passed: readonly number[]): SingerLevel {
 
 /** a check passes when every take reached CHECK_PASS and the lesson check (if any) was all right */
 export function checkPassed(c: LevelCheck, takes: ReadonlyArray<{ ex: string; pct: number | null } | undefined>, lessonAllRight: boolean | null): boolean {
-  const all = c.takes.every((s, i) => takes[i]?.ex === s.ex && takes[i]?.pct != null && (takes[i]?.pct as number) >= CHECK_PASS * 100);
+  const all = c.takes.every((s, i) => takes[i]?.ex === s.ex && takes[i]?.pct != null && (takes[i]?.pct as number) >= (c.pass ?? CHECK_PASS) * 100);
   return all && (!c.lesson || lessonAllRight === true);
 }
 
@@ -276,19 +347,31 @@ export function placementFor(experience: number): SingerLevel | null {
 }
 
 /** The ladder in words, for web/docs/levels.md (checked to match: levels.test.ts) */
-export function ladderMarkdown(names: readonly string[], exName: (id: string) => string, judged: Readonly<Record<string, readonly Level[]>> = JUDGED): string {
+export function ladderMarkdown(names: readonly string[], exName: (id: string) => string, judged: Readonly<Record<string, readonly Level[]>> = JUDGED,
+  routineName: (key: string) => string = (k) => k): string {
   const diff = (d: Level) => ['', 'Beginner', 'Intermediate', 'Advanced'][d];
   const out: string[] = [];
   for (const n of ALL_LEVELS) {
     const ex = opensExercises(n);
     const ls = opensLessons(n);
+    const rs = opensRoutines(n);
     const c = checkFor(n, judged);
-    out.push(`### ${n}. ${names[n - 1]}`, '', `- **Proves:** ${SKILL[n]}`);
+    const fresh = LADDER[n].exercises.filter((id) => !NEVER_LOCKED_EX.has(id));
+    const warm = fresh.filter((id) => BINS[id]?.bin === 'Warm-ups').length;
+    out.push(`### ${n}. ${names[n - 1]}`, '', `- **Skill:** ${skillLine(n)}`);
+    out.push(`- **Proves:** ${n === 1 ? 'Where everyone starts. No check.' : skillLine((n - 1) as SingerLevel)}`);
     out.push(`- **Opens exercises:** ${ex.length ? ex.map((s) => `${exName(s.ex)} (${diff(s.difficulty)})`).join(', ') : 'none'}`);
+    out.push(`- **Opens sessions:** ${rs.length ? rs.map(routineName).join(', ') : 'none'}`);
     out.push(`- **Opens lessons:** ${ls.length ? ls.map((id) => LESSONS.find((l) => l.id === id)?.title ?? id).join('; ') : 'none'}`);
+    out.push(`- **New here:** ${fresh.length - warm} exercises, ${warm} warm-ups, ${rs.length} sessions, ${ls.length} lessons. In all, ${ex.length} exercise difficulties open.`);
+    out.push(`- **Free tier:** ${isFreeLevel(n) ? 'yes' : 'no'}`);
     out.push(`- **Check:** ${n === 1 ? 'none (where everyone starts)' : !c ? 'none yet: nothing judged accurate enough to check it on' :
       [...c.takes.map((s) => `${exName(s.ex)} at ${diff(s.difficulty)}, ${Math.round(CHECK_PASS * 100)}% right`), ...(c.lesson ? [`the "${LESSONS.find((l) => l.id === c.lesson)?.title}" check, all right`] : [])].join('; ')}`);
-    out.push(`- **Thin:** ${ex.length + ls.length <= 3 ? 'yes' : 'no'} (${ex.length} exercise difficulties, ${ls.length} lessons)`, '');
+    if (n === FREE_ENTRY_LEVEL) {
+      const f = freeEntryCheck(judged);
+      out.push(`- **Free tier's other check:** ${f ? f.takes.map((s) => `${exName(s.ex)} at ${diff(s.difficulty)}, ${Math.round(FREE_CHECK_PASS * 100)}% right`).join('; ') : 'none'}`);
+    }
+    out.push(`- **Thin:** ${fresh.length - warm <= 2 ? 'yes (2 or fewer new exercises)' : 'no'}`, '');
   }
   return out.join('\n');
 }

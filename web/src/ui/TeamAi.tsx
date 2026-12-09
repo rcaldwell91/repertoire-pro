@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { copy, fill } from '../core/copy';
+import { freeCounts } from '../core/levels';
 import { adminCall } from '../data/roles';
 
 /* The Team screen's AI parts (Big build 5, Part B and C). The server decides
@@ -54,6 +55,11 @@ export function OwnerOverview() {
         <h3>{copy.ai.splits}</h3>
         <ul className="del-list" id="overview-splits">{three(o.splits).map((t) => <li key={t}>{t}</li>)}</ul>
         <p className="hint">{fill(copy.ai.splitsFrom, { day: o.splits_counted_from })}</p>
+        <h3>{copy.ai.freeTier}</h3>
+        <p className="line" id="overview-free">{(() => {
+          const f = freeCounts();
+          return fill(copy.ai.freeMark, { ex: `${f.exercises.free} of ${f.exercises.all}`, ls: `${f.lessons.free} of ${f.lessons.all}`, rs: `${f.sessions.free} of ${f.sessions.all}` });
+        })()}</p>
         {[copy.ai.paying, copy.ai.moneyIn, copy.ai.billsOut].map((t) => (
           <p className="line overview-not-yet" key={t}><strong>{t}</strong><br />{copy.ai.notYet}</p>
         ))}

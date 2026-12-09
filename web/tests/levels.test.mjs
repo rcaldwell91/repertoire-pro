@@ -4,7 +4,8 @@
    - lock-line: a locked exercise stays in its list with "Opens at …".
    - lock-screen: opened, it shows that line and "Take the check" in place
      of Start; the button opens that level's check.
-   - warmups-open: a warm-up at Advanced difficulty starts as ever.
+   - sessions-lock: "More sessions" lists each session with its own opening level.
+   - daily-open: the daily warm-up plays every step, even one from a higher level.
    - kept-open: an exercise the singer already has a result for stays open.
    - check-pass: Beginner 2's check (its takes, handed back at 90%, and its
      lesson check answered all right) passes,
@@ -21,6 +22,7 @@
    - nothing-locked-exercise: an exercise shows Start (no lock, no check button)
      and its level label.
    - nothing-locked-lesson: a lesson opens, with its level label.
+   - ladder-labels: Robert's ladder shows: Mum, Noo, Bratty Nay, the sessions and a lesson each say their level.
    - nothing-locked-coach: Coach me runs, and its steps start.
    - levels-still-work: Profile shows "Singer level", the levels page and a
      level's check still open.
@@ -32,11 +34,6 @@ import { launch, sleep } from './chrome.mjs';
 import { buildLocksOn, serve } from './harness.mjs';
 import { copy, fill } from '../src/core/copy.ts';
 import { LESSONS } from '../src/core/lessons.ts';
-/* what Beginner 1 opens (core/levels: the 14 warm-ups and the range test at any difficulty; Breath and Clean starts at Beginner) */
-const WARM = ['posture', 'neckrelease', 'tensioncheck', 'restnote', 'liptrill', 'buzz', 'raspberry', 'tonguetrill', 'straw', 'cheekpuffs', 'chewhum', 'hum', 'tonguefwd', 'siren', 'rangecheck'];
-const B1 = ['hiss', 'farinelli', 'pulses', 'sustain', 'vfe', 'mum', 'gee', 'staccato'];
-const openAtStart = (id, d) => WARM.includes(id) || (B1.includes(id) && d === 1);
-
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
@@ -65,8 +62,9 @@ try {
   if (want('lock-line')) {
     await go('/train/cat/tone', `!!document.querySelector('#ex-nay')`);
     const line = await page.eval(`document.querySelector('#ex-nay .ex-locked')?.textContent ?? null`);
-    const mum = await page.eval(`!!document.querySelector('#ex-mum .ex-locked')`);
-    check('lock-line', line === fill(copy.singer.opens, { name: 'Expert 2' }) && !mum, `Bratty Nay says "${line}"; Mum locked ${mum}`);
+    await go('/train/cat/breath', `!!document.querySelector('#ex-hiss')`);
+    const hiss = await page.eval(`!!document.querySelector('#ex-hiss .ex-locked')`);
+    check('lock-line', line === fill(copy.singer.opens, { name: 'Advanced 2' }) && !hiss, `Bratty Nay says "${line}"; Steady hiss (Beginner 1) locked ${hiss}`);
   }
   if (want('lock-screen')) {
     await page.eval(`localStorage.setItem('rp.level.nay', '1')`);
@@ -76,14 +74,25 @@ try {
     let opened = false;
     if (!start) {
       await page.tap('#ex-locked-check');
-      opened = await page.waitFor(`location.hash === '#/profile/level/14' && !!document.querySelector('#level-check')`, 5000);
+      opened = await page.waitFor(`location.hash === '#/profile/level/10' && !!document.querySelector('#level-check')`, 5000);
     }
-    check('lock-screen', !start && line === fill(copy.singer.opens, { name: 'Expert 2' }) && opened, `Start shown ${start}; "${line}"; the check opened ${opened}`);
+    check('lock-screen', !start && line === fill(copy.singer.opens, { name: 'Advanced 2' }) && opened, `Start shown ${start}; "${line}"; the check opened ${opened}`);
   }
-  if (want('warmups-open')) {
-    await page.eval(`localStorage.setItem('rp.level.liptrill', '3')`);
-    const ok = await go('/train/ex/liptrill', `!!document.querySelector('#ex-start')`);
-    check('warmups-open', ok && !(await page.eval(`!!document.querySelector('#ex-locked')`)), `Lip trills at Advanced: Start ${ok}`);
+  if (want('sessions-lock')) {
+    await go('/train/routines', `!!document.querySelector('#routine-quiet')`);
+    const rows = await page.eval(`Object.fromEntries([...document.querySelectorAll('.btn-row[id^="routine-"]')].map((r) => [r.id.replace('routine-', ''), r.querySelector('.ex-locked')?.textContent ?? null]))`);
+    const want2 = { quiet: 'Beginner 2', cooldown: 'Beginner 3', intermediate: 'Intermediate 3', advanced: 'Advanced 3' };
+    const ok = Object.entries(want2).every(([k, lv]) => rows[k] === fill(copy.singer.opens, { name: lv }));
+    await page.tap('#routine-quiet');
+    const opened = await page.waitFor(`location.hash === '#/profile/level/2' && !!document.querySelector('#level-check')`, 5000);
+    check('sessions-lock', ok && opened, `${JSON.stringify(rows)}; tapping Quiet opens Beginner 2's check ${opened}`);
+  }
+  if (want('daily-open')) {
+    /* the daily warm-up: every step plays for everyone, even a step from a higher level (step 5, Descending five-tone, opens at Intermediate 1) */
+    await page.eval(`sessionStorage.clear()`);
+    const ok = await go('/train/routine/daily/5', `!!document.querySelector('#ex-start') || !!document.querySelector('#ex-locked')`);
+    const info = await page.eval(`({ start: !!document.querySelector('#ex-start'), locked: !!document.querySelector('#ex-locked'), name: document.querySelector('main h1')?.textContent ?? null })`);
+    check('daily-open', ok && info.start && !info.locked, `${info.name} inside the daily warm-up: Start ${info.start}; lock ${info.locked}`);
   }
   if (want('kept-open')) {
     await page.eval(`localStorage.setItem('rp.results', JSON.stringify([{ kind: 'practice', label: 'Bratty Nay', app_ex_id: 'nay', level: 1, pct: 70, created_at: new Date().toISOString(), online: false }]))`);
@@ -136,11 +145,18 @@ try {
     await page.waitFor(`!!document.querySelector('#coach-step')`, 3000);
     const now = await page.eval(`JSON.parse(sessionStorage.getItem('rp.coach.now') || 'null')`);
     const first = now?.queue?.[0];
-    const locked = (now?.queue ?? []).filter((s) => s.kind === 'ex' && !openAtStart(s.ex, s.difficulty));
+    const steps = (now?.queue ?? []).filter((x) => x.kind === 'ex' && x.ex !== 'interval');
     await page.tap('#coach-stop');
     const ended = await page.waitFor(`!!document.querySelector('#coach-wins')`, 3000);
+    /* every step the session holds opens: its exercise page at that difficulty shows Start, never a lock */
+    const locked = [];
+    for (const x of steps) {
+      await page.eval(`localStorage.setItem('rp.level.${x.ex}', '${x.difficulty}')`);
+      await go('/train/ex/' + x.ex, `!!document.querySelector('#ex-start') || !!document.querySelector('#ex-locked')`);
+      if (!(await page.eval(`!!document.querySelector('#ex-start')`))) locked.push(x.ex + ' ' + x.difficulty);
+    }
     check('coach-two-taps', first?.kind === 'ex' && first.role === 'warmup' && !locked.length && ended,
-      `first step ${first?.ex} (${first?.role}); ${now?.queue?.length} steps; locked ${locked.map((s) => s.ex).join(',') || 'none'}; Stop ends it ${ended}`);
+      `first step ${first?.ex} (${first?.role}); ${now?.queue?.length} steps; locked ${locked.join(', ') || 'none'}; Stop ends it ${ended}`);
   }
   if (want('no-media')) {
     await go('/train/ex/mum', `!!document.querySelector('#ex-start')`);
@@ -172,6 +188,7 @@ try {
     return pg.waitFor(ready, ms);
   };
   const names = JSON.parse(readFileSync(resolve(WEB, 'public/levels.json'), 'utf8')).names;
+  const text2 = (sel) => pg.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent ?? null`);
   const plain = (t) => /^(Beginner|Intermediate|Advanced|Expert) [1-4]$/.test(t ?? '');
   try {
     await to('/train', `!!document.querySelector('main h1')`);
@@ -194,6 +211,17 @@ try {
       await to('/learn/lesson/nashville', `!!document.querySelector('#lesson-body') || !!document.querySelector('#lesson-locked')`);
       const info = await pg.eval(`({ body: !!document.querySelector('#lesson-body'), locked: !!document.querySelector('#lesson-locked'), label: document.querySelector('#lesson-level')?.textContent ?? null })`);
       check('nothing-locked-lesson', info.body && !info.locked && plain(info.label), `lesson shown ${info.body}; lock ${info.locked}; label "${info.label}"`);
+    }
+    if (want('ladder-labels')) {
+      await to('/train/cat/tone', `!!document.querySelector('#ex-mum')`);
+      const tone = await pg.eval(`Object.fromEntries([...document.querySelectorAll('.ex-row')].map((r) => [r.id.replace('ex-', ''), r.querySelector('.ex-level')?.textContent ?? null]))`);
+      await to('/train/routines', `!!document.querySelector('#routine-quiet')`);
+      const rs = await pg.eval(`Object.fromEntries([...document.querySelectorAll('.btn-row[id^="routine-"]')].map((r) => [r.id.replace('routine-', ''), r.querySelector('.ex-level')?.textContent ?? null]))`);
+      await to('/learn/lesson/major', `!!document.querySelector('#lesson-level')`);
+      const lesson = await text2('#lesson-level');
+      const ok = tone.mum === names[1] && tone.gee === names[1] && tone.noo === names[4] && tone.nay === names[9] && tone.mee === names[5]
+        && rs.quiet === names[1] && rs.cooldown === names[2] && rs.intermediate === names[6] && rs.advanced === names[10] && lesson === names[2];
+      check('ladder-labels', ok, `Mum ${tone.mum}, Noo ${tone.noo}, Bratty Nay ${tone.nay}; Quiet ${rs.quiet}, Cool-down ${rs.cooldown}, Intermediate ${rs.intermediate}, Advanced ${rs.advanced}; The major scale ${lesson}`);
     }
     if (want('nothing-locked-coach')) {
       await pg.eval(`sessionStorage.removeItem('rp.coach.now')`);

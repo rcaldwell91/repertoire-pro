@@ -8,3 +8,6 @@
 type Env = { env?: Record<string, string | undefined> };
 const env = (import.meta as unknown as Env).env ?? {};
 export const LOCKS_ON: boolean = env.VITE_LOCKS_ON === '1';
+
+/** The free tier's check into Intermediate 1: each take this share right (Robert, 8 Dec: 90 is a guess until measured; one setting). */
+export const FREE_CHECK_PASS = 0.9;

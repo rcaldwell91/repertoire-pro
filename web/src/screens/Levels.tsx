@@ -4,7 +4,8 @@ import { ChevronRight } from 'lucide-react';
 import { copy, fill } from '../core/copy';
 import { exercise } from '../core/exercises';
 import { LESSONS } from '../core/lessons';
-import { ALL_LEVELS, CHECK_PASS, checkFor, checkPassed, LEVEL_COUNT, SKILL, type SingerLevel } from '../core/levels';
+import { ALL_LEVELS, CHECK_PASS, checkFor, checkPassed, JUDGED, LEVEL_COUNT, SKILL, skillLine, type SingerLevel } from '../core/levels';
+import { tierNow } from '../data/tier';
 import { checkNow, levelName, saveLevelCheck, setCheckNow, useSingerLevel, type CheckNow, type CheckTake } from '../data/levels';
 import { draftFor, dropDraft, takeOf } from '../data/take-draft';
 import { exerciseKey, saveTake } from '../data/takes';
@@ -36,7 +37,7 @@ export function LevelsPage() {
           onClick={() => navigate(levelRoute(n), 'screen')}>
           <span className="ex-text">
             <strong>{levelName(n)}</strong>
-            <span className="ex-plain">{SKILL[n]}</span>
+            <span className="ex-plain">{skillLine(n)}</span>
             {n <= level && <span className="ex-tags">{copy.singer.reached}</span>}
           </span>
           {n > 1 && <ChevronRight size={22} strokeWidth={2} aria-hidden="true" />}
@@ -51,7 +52,7 @@ const nameOf = (id: string) => (copy.ex as Record<string, { name: string }>)[id]
 
 export function LevelCheckPage(props: { n: number }) {
   const n = Math.max(1, Math.min(LEVEL_COUNT, Math.round(props.n))) as SingerLevel;
-  const c = useMemo(() => checkFor(n), [n]);
+  const c = useMemo(() => checkFor(n, JUDGED, tierNow()), [n]);
   const { level } = useSingerLevel();
   /* this level's check under way, or a fresh one */
   const [now, setNow] = useState<CheckNow>(() => {
@@ -106,19 +107,19 @@ export function LevelCheckPage(props: { n: number }) {
     }
     setKept(true);
   };
-  const firstShort = c ? c.takes.findIndex((_, i) => !((takes[i]?.pct ?? 0) >= CHECK_PASS * 100)) : -1;
+  const firstShort = c ? c.takes.findIndex((_, i) => !((takes[i]?.pct ?? 0) >= (c.pass ?? CHECK_PASS) * 100)) : -1;
   const work = !c ? '' : firstShort >= 0 ? nameOf(c.takes[firstShort].ex) : c.lesson ? LESSONS.find((l) => l.id === c.lesson)?.title ?? '' : '';
 
   return (
     <section className="level-check" id="level-check" data-level={n}>
       <BackButton label={copy.singer.title} onBack={() => back('/profile/levels')} />
       <h1>{levelName(n)}</h1>
-      <p className="ex-desc" id="level-skill">{SKILL[n]}</p>
+      <p className="ex-desc" id="level-skill">{n > 1 ? fill(copy.singer.proves, { skill: SKILL[(n - 1) as SingerLevel] }) : skillLine(n)}</p>
       {n <= level && <p className="hint" id="level-reached">{copy.singer.reached}</p>}
       {!c && <p className="hint" id="level-none">{copy.singer.none}</p>}
       {c && (
         <>
-          <p className="hint" id="level-each">{fill(copy.singer.each, { pct: Math.round(CHECK_PASS * 100) })}</p>
+          <p className="hint" id="level-each">{fill(copy.singer.each, { pct: Math.round((c.pass ?? CHECK_PASS) * 100) })}</p>
           {c.takes.map((s, i) => {
             const t = takes[i];
             return (

@@ -90,12 +90,14 @@ export function buildSession(x: CoachIn): CoachStep[] {
     used += secsOf(s, x.range);
   };
   /* a warm-up always first: one, or two in a longer session; gentle ones when sore or tired */
-  const warm = sore || tired ? GENTLE : WARMUPS;
+  /* (warm-ups have levels now, so only the open ones: Big build 10) */
+  const openOnes = (list: readonly string[]) => list.filter((id) => lowestOpen(id, x.open) != null);
+  const warm = openOnes(sore || tired ? GENTLE : WARMUPS);
   const warmN = x.mins >= 20 && !sore ? 2 : 1;
   for (const id of warm.slice(0, warmN)) add({ kind: 'ex', ex: id, difficulty: lowestOpen(id, x.open) ?? 1, role: 'warmup' });
   /* sore: gentle exercises only, then it ends */
   if (sore) {
-    for (const id of GENTLE.slice(warmN)) if (used + secsOf({ kind: 'ex', ex: id, difficulty: 1, role: 'focus' }, x.range) <= budget) add({ kind: 'ex', ex: id, difficulty: 1, role: 'focus' });
+    for (const id of openOnes(GENTLE).filter((g) => !out.some((o) => o.kind === 'ex' && o.ex === g))) if (used + secsOf({ kind: 'ex', ex: id, difficulty: 1, role: 'focus' }, x.range) <= budget) add({ kind: 'ex', ex: id, difficulty: 1, role: 'focus' });
     return out;
   }
   /* the focus: today's program, or the singer's weakest exercises at their level */

@@ -39,9 +39,9 @@ describe('Coach me rules (Big build 8, Part 4)', () => {
   });
 
   it('a program under way: its focus, in order; no program: weakest recent first', () => {
-    const p = buildSession(base({ program: [{ id: 'staccato', level: 1 }, { id: 'mum', level: 1 }] }));
+    const p = buildSession(base({ open: openAt(16), program: [{ id: 'staccato', level: 1 }, { id: 'mum', level: 1 }] }));
     expect(exs(p).filter((s) => s.role === 'focus').map((s) => s.ex).slice(0, 2)).toEqual(['staccato', 'mum']);
-    const w = buildSession(base({ pool: ['mum', 'gee', 'staccato'], recent: [{ app_ex_id: 'mum', pct: 95 }, { app_ex_id: 'gee', pct: 20 }, { app_ex_id: 'staccato', pct: 70 }] }));
+    const w = buildSession(base({ open: openAt(16), pool: ['mum', 'gee', 'staccato'], recent: [{ app_ex_id: 'mum', pct: 95 }, { app_ex_id: 'gee', pct: 20 }, { app_ex_id: 'staccato', pct: 70 }] }));
     expect(exs(w).filter((s) => s.role === 'focus')[0].ex).toBe('gee');
   });
 

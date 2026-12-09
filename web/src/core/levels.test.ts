@@ -1,17 +1,18 @@
-import { LOCKS_ON } from './settings';
+import { FREE_CHECK_PASS, LOCKS_ON } from './settings';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BINS } from './bins';
 import { copy } from './copy';
-import { EXERCISES } from './exercises';
+import { EXERCISES, ROUTINES } from './exercises';
 import { LESSONS } from './lessons';
 import {
-  ALL_LEVELS, BAND_EXERCISES, checkFor, checkPassed, CHECK_PASS, difficultiesOf, exerciseOpen, JUDGED, ladderMarkdown, LESSON_LEVEL, lessonOpen, LEVEL_NAMES,
-  levelFrom, NEVER_LOCKED_EX, opensAt, PAID_PLAN_OPENS_ALL, placementFor, SKILL, type SingerLevel,
+  ALL_LEVELS, checkFor, checkPassed, CHECK_PASS, difficultiesOf, exerciseOpen, FREE_LEVELS, freeCounts, freeExercise, freeLesson, freeRoutine, JUDGED, LADDER, ladderMarkdown,
+  LESSON_LEVEL, LESSON_NEEDS, lessonOpen, LEVEL_NAMES, levelFrom, NEVER_LOCKED_EX, opensAt, PAID_PLAN_OPENS_ALL, placementFor, routineOpen, SKILL, type SingerLevel,
 } from './levels';
 import { onlyOpen, planFor, PROGRAMS } from './programs';
 
-/* Big build 8, Part 3: singer levels (all drafts). */
+/* Big build 8, Part 3: singer levels (all drafts); the ladder is Robert's of 8 Dec (Big build 10, Part 2). */
+const EX_FIRST_LEVEL = (id: string) => ALL_LEVELS.find((n) => LADDER[n].exercises.includes(id));
 const exName = (id: string) => (copy.ex as Record<string, { name: string }>)[id].name;
 
 describe('singer levels (Big build 8, Part 3)', () => {
@@ -24,34 +25,100 @@ describe('singer levels (Big build 8, Part 3)', () => {
     expect(Object.keys(SKILL)).toHaveLength(16);
   });
 
-  it('never locked: all 14 warm-ups at every difficulty, the range test, every Voice care lesson', () => {
-    const warm = Object.keys(BINS).filter((id) => BINS[id].bin === 'Warm-ups');
-    expect(warm).toHaveLength(14);
-    for (const id of [...warm, 'rangecheck']) {
-      expect(NEVER_LOCKED_EX.has(id)).toBe(true);
-      for (const d of difficultiesOf(EXERCISES.find((e) => e.id === id)!)) expect(exerciseOpen(id, d, 1)).toBe(true);
+  it("the ladder is Robert's (8 Dec): every id is real, placed once; everything else is never locked", () => {
+    const ex = ALL_LEVELS.flatMap((n) => LADDER[n].exercises), rs = ALL_LEVELS.flatMap((n) => LADDER[n].routines), ls = ALL_LEVELS.flatMap((n) => LADDER[n].lessons);
+    for (const [list, all, what] of [[ex, EXERCISES.map((e) => e.id), 'exercise'], [rs, Object.keys(ROUTINES), 'session'], [ls, LESSONS.map((l) => l.id), 'lesson']] as const) {
+      expect(new Set(list).size, `${what} placed twice`).toBe(list.length);
+      for (const id of list) expect(all, `${what} ${id} does not exist`).toContain(id);
     }
-    for (const l of LESSONS.filter((x) => x.area === 'care')) expect(lessonOpen(l, 1)).toBe(true);
+    expect(EXERCISES.map((e) => e.id).filter((id) => !ex.includes(id))).toEqual(['rangecheck']);
+    expect(Object.keys(ROUTINES).filter((k) => !rs.includes(k)).sort()).toEqual(['daily', 'today', 'todaycool']);
+    expect(LESSONS.filter((l) => !ls.includes(l.id)).every((l) => l.area === 'care')).toBe(true);
+    expect(LADDER[1].skill).toBe('steady air, loose body');
+    expect(LADDER[16].skill).toBe('vibrato');
+    expect(LADDER[16].exercises).toEqual(['vibrato']);
+    expect(LADDER[2].routines).toEqual(['quiet']);
+    expect([3, 7, 11].map((n) => LADDER[n as SingerLevel].routines.join())).toEqual(['cooldown', 'intermediate', 'advanced']);
   });
 
-  it("every exercise is in Robert's draft bands or never locked, once", () => {
-    const placed = [...NEVER_LOCKED_EX, ...Object.values(BAND_EXERCISES).flatMap(([a, b]) => [...a, ...b])];
-    expect(new Set(placed).size).toBe(placed.length);
-    expect([...placed].sort()).toEqual(EXERCISES.map((e) => e.id).sort());
-    expect(BAND_EXERCISES.beginner.flat()).toEqual(expect.arrayContaining(['hiss', 'farinelli', 'pulses', 'sustain', 'vfe', 'mum', 'gee', 'staccato', 'match', 'holdnote']));
-    expect(BAND_EXERCISES.expert.flat()).toEqual(expect.arrayContaining(['vibrato', 'nay', 'arp19']));
+  it('never locked: the range check, the daily warm-up, every Voice care lesson (with locks on, at Beginner 1)', () => {
+    expect([...NEVER_LOCKED_EX]).toEqual(['rangecheck']);
+    for (const d of difficultiesOf(EXERCISES.find((e) => e.id === 'rangecheck')!)) expect(exerciseOpen('rangecheck', d, 1, undefined, false, true)).toBe(true);
+    for (const k of ['daily', 'today', 'todaycool']) expect(routineOpen(k, 1, true), k).toBe(true);
+    for (const l of LESSONS.filter((x) => x.area === 'care')) expect(lessonOpen(l, 1, undefined, false, true)).toBe(true);
+    /* warm-ups have levels now */
+    expect(opensAt('posture', 1)).toBe(1);
+    expect(opensAt('hum', 1)).toBe(2);
+    expect(opensAt('straw', 1)).toBe(5);
+    expect(opensAt('tonguefwd', 1)).toBe(8);
   });
 
-  it('every lesson is placed; harder difficulties open later; a level opens its own', () => {
-    for (const l of LESSONS.filter((x) => x.area !== 'care')) expect(LESSON_LEVEL[l.id], l.id).toBeGreaterThanOrEqual(1);
+  it('an exercise opens at its level; its next difficulty 2 levels later, its third 4 later, capped at 16; Lip trills are the exception', () => {
+    expect([1, 2, 3].map((d) => opensAt('mum', d as 1))).toEqual([2, 4, 6]);
+    expect([1, 2, 3].map((d) => opensAt('hiss', d as 1))).toEqual([1, 1, 1]); /* a single difficulty */
+    expect([1, 2, 3].map((d) => opensAt('nay', d as 1))).toEqual([10, 12, 14]);
+    expect([1, 2, 3].map((d) => opensAt('messa', d as 1))).toEqual([11, 13, 15]);
+    expect([1, 2, 3].map((d) => opensAt('octleap', d as 1))).toEqual([12, 14, 16]);
+    expect([1, 2, 3].map((d) => opensAt('minor5', d as 1))).toEqual([13, 15, 16]); /* capped */
+    expect([2, 3].map((d) => opensAt('chrom', d as 2))).toEqual([15, 16]); /* its first difficulty is Intermediate */
+    expect(opensAt('vibrato', 3)).toBe(16);
+    expect([1, 2, 3].map((d) => opensAt('liptrill', d as 1))).toEqual([1, 7, 11]);
     for (const e of EXERCISES) {
       const ds = difficultiesOf(e);
-      for (let i = 1; i < ds.length; i++) expect(opensAt(e.id, ds[i])).toBeGreaterThanOrEqual(opensAt(e.id, ds[i - 1]));
+      for (let i = 1; i < ds.length; i++) expect(opensAt(e.id, ds[i]), e.id).toBeGreaterThanOrEqual(opensAt(e.id, ds[i - 1]));
+      for (const d of ds) expect(opensAt(e.id, d)).toBeLessThanOrEqual(16);
     }
-    expect(opensAt('mum', 1)).toBe(1);
-    expect(opensAt('match', 1)).toBe(2);
-    expect(opensAt('mum', 3)).toBe(4);
-    expect(opensAt('vibrato', 3)).toBe(14);
+  });
+
+  it('every lesson is placed, and none opens before a lesson it builds on', () => {
+    for (const l of LESSONS.filter((x) => x.area !== 'care')) expect(LESSON_LEVEL[l.id], l.id).toBeGreaterThanOrEqual(1);
+    for (const [id, needs] of Object.entries(LESSON_NEEDS)) {
+      expect(LESSON_LEVEL[id], id).toBeGreaterThanOrEqual(1);
+      for (const need of needs) expect(LESSON_LEVEL[need], `${id} needs ${need}`).toBeLessThanOrEqual(LESSON_LEVEL[id]);
+    }
+  });
+
+  it('the free tier is Beginner 1 and 2 and Intermediate 1 and 2, and what is never locked: a mark only', () => {
+    expect([...FREE_LEVELS]).toEqual([1, 2, 5, 6]);
+    expect(freeExercise('hiss', 1)).toBe(true);
+    expect(freeExercise('mum', 1)).toBe(true); /* Beginner 2 */
+    expect(freeExercise('mum', 2)).toBe(false); /* Beginner 4 */
+    expect(freeExercise('noo', 1)).toBe(true); /* Intermediate 1 */
+    expect(freeExercise('loo', 1)).toBe(false); /* Beginner 3 */
+    expect(freeExercise('rangecheck', 1)).toBe(true);
+    expect(freeLesson(LESSONS.find((l) => l.id === 'onset')!)).toBe(true);
+    expect(freeLesson(LESSONS.find((l) => l.id === 'major')!)).toBe(false);
+    expect(freeLesson(LESSONS.find((l) => l.id === 'warmup')!)).toBe(true);
+    expect(freeRoutine('quiet')).toBe(true);
+    expect(freeRoutine('cooldown')).toBe(false);
+    expect(freeRoutine('daily')).toBe(true);
+    const c = freeCounts();
+    expect(c.exercises.free).toBeGreaterThan(0);
+    expect(c.exercises.free).toBeLessThan(c.exercises.all);
+    /* a mark only: with locks off nothing is locked, free or not */
+    expect(exerciseOpen('vibrato', 3, 1)).toBe(true);
+  });
+
+  it("free singers' other way into Intermediate 1: Beginner 1 and 2 exercises at Intermediate difficulty, 90% right; nobody else gets it", () => {
+    const c = checkFor(5, JUDGED, 'free');
+    expect(c?.pass).toBe(FREE_CHECK_PASS);
+    expect(FREE_CHECK_PASS).toBe(0.9);
+    expect(c?.takes.length).toBeGreaterThan(0);
+    for (const s of c!.takes) {
+      expect(s.difficulty).toBe(2);
+      expect(JUDGED[s.ex]).toContain(2);
+      expect([1, 2]).toContain(EX_FIRST_LEVEL(s.ex));
+    }
+    expect(c?.lesson).toBeUndefined();
+    /* at 89% it fails, at 90% it passes */
+    expect(checkPassed(c!, c!.takes.map((s) => ({ ex: s.ex, pct: 89 })), null)).toBe(false);
+    expect(checkPassed(c!, c!.takes.map((s) => ({ ex: s.ex, pct: 90 })), null)).toBe(true);
+    /* anyone else gets the usual check (80%, with a lesson), and no other level changes */
+    const usual = checkFor(5, JUDGED, 'all');
+    expect(usual?.pass).toBeUndefined();
+    expect(usual?.takes.some((s) => s.difficulty === 2)).toBe(false);
+    expect(checkFor(6, JUDGED, 'free')).toEqual(checkFor(6, JUDGED, 'all'));
+    expect(checkFor(3, JUDGED, 'free')).toEqual(checkFor(3, JUDGED, 'all'));
   });
 
   it('nothing lost: what a singer already has a result for stays open, whatever their level', () => {
@@ -73,7 +140,8 @@ describe('singer levels (Big build 8, Part 3)', () => {
     for (const l of LESSONS) expect(lessonOpen(l, 1), l.id).toBe(true);
     /* on: today's rules, exactly */
     expect(exerciseOpen('vibrato', 3, 1, undefined, false, true)).toBe(false);
-    expect(exerciseOpen('mum', 1, 1, undefined, false, true)).toBe(true);
+    expect(exerciseOpen('sustain', 1, 1, undefined, false, true)).toBe(true);
+    expect(exerciseOpen('mum', 1, 1, undefined, false, true)).toBe(false);
     expect(lessonOpen(LESSONS.find((l) => l.id === 'nashville')!, 1, undefined, false, true)).toBe(false);
   });
 
@@ -93,7 +161,7 @@ describe('singer levels (Big build 8, Part 3)', () => {
       for (const s of c?.takes ?? []) expect(JUDGED[s.ex]?.includes(s.difficulty), `${n}: ${s.ex} ${s.difficulty}`).toBe(true);
     }
     /* and none from an exercise not judged, even when it is the level's */
-    const c = checkFor(3, { mum: [1] });
+    const c = checkFor(3, { liptrill: [1] });
     expect(c?.takes ?? []).toEqual([]);
   });
 
@@ -127,12 +195,12 @@ describe('singer levels (Big build 8, Part 3)', () => {
       }
     }
     /* with nothing open beyond the start, a locked item steps down or swaps, never stays */
-    expect(onlyOpen([{ kind: 'ex', role: 'focus', id: 'mum', level: 3, mins: 2, key: 'k' }], { open })).toEqual([{ kind: 'ex', role: 'focus', id: 'mum', level: 1, mins: 2, key: 'k' }]);
+    expect(onlyOpen([{ kind: 'ex', role: 'focus', id: 'sustain', level: 3, mins: 2, key: 'k' }], { open })).toEqual([{ kind: 'ex', role: 'focus', id: 'sustain', level: 1, mins: 2, key: 'k' }]);
   });
 
   it('web/docs/levels.md holds the ladder as the app has it', () => {
     const doc = readFileSync(new URL('../../docs/levels.md', import.meta.url), 'utf8');
-    const want = ladderMarkdown(LEVEL_NAMES, exName);
+    const want = ladderMarkdown(LEVEL_NAMES, exName, undefined, (k) => (copy.routineNames as Record<string, string>)[k] ?? k);
     const from = doc.indexOf('<!-- ladder -->'), to = doc.indexOf('<!-- /ladder -->');
     expect(from).toBeGreaterThan(0);
     expect(doc.slice(from + '<!-- ladder -->'.length, to).trim()).toBe(want.trim());
