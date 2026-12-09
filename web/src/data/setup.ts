@@ -1,4 +1,4 @@
-import type { Experience, SetUp, SignUpForm } from '../core/setup';
+import { experienceGiven, type Experience, type SetUp, type SignUpForm } from '../core/setup';
 import { supabase } from './auth';
 
 /* Making an account, and what the set-up asks (Robert, 3 Dec).
@@ -21,7 +21,7 @@ export async function signUp(f: SignUpForm, backTo: string): Promise<SignUpResul
       password: f.password,
       options: {
         emailRedirectTo: backTo,
-        data: { display_name: f.name.trim(), username: f.username.trim(), phone: f.phone.trim() },
+        data: { display_name: f.name.trim(), username: f.username.trim(), phone: f.phone.trim(), exp_open: true },
       },
     });
     if (error) {
@@ -53,8 +53,8 @@ export async function loadExperience(): Promise<Experience | null> {
   const id = await myId();
   if (!id) return null;
   const { data } = await supabase.from('profiles').select('experience').eq('id', id).maybeSingle();
-  const v = Number(data?.experience);
-  return v === 1 || v === 2 || v === 3 ? v : null;
+  const { data: s } = await supabase.auth.getSession();
+  return experienceGiven(Number(data?.experience), s.session?.user?.user_metadata?.exp_open === true);
 }
 
 /** Save the experience level; says whether it reached the account. */
@@ -62,6 +62,7 @@ export async function saveExperience(v: Experience): Promise<boolean> {
   const id = await myId();
   if (!id) return false;
   const { error } = await supabase.from('profiles').update({ experience: v }).eq('id', id);
+  if (!error) await supabase.auth.updateUser({ data: { exp_open: false } }).catch(() => null);
   return !error;
 }
 

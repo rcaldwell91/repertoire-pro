@@ -9,6 +9,12 @@
    then a fresh test account made here (rp-test3-<time>), with one result and
    one recording, is deleted for real through the screen: it can't sign in
    afterwards and its recording is gone.
+   Then a brand-new singer, signing up through the screen the way a tester will (Big build 11), then deleted
+   through the screen:
+   - welcome-asks-experience: after the range, the welcome asks "Beginner / Some experience / Experienced" (the database
+     fills in 2 for every new account; it used to skip the question) and the answer is kept;
+   - range-next-welcome: after the range check, "Next" goes back to the welcome steps, not on to Advanced 4's Octave leaps;
+   - new-account-removed: the new singer's account is deleted through the screen and can't sign in afterwards.
    Prints one line per check; exits 1 if any fails. */
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -27,7 +33,7 @@ const MIC = process.env.RP_MIC;
 const ONLINE = process.env.RP_ONLINE === '1';
 
 const ALL = ['offline-proved', 'download-offered', 'download-same-bytes', 'download-named', 'delete-signed-out', 'team-hidden',
-  ...(ONLINE ? ['delete-says-what', 'delete-offers-download', 'delete-asks-first', 'team-no-role', 'delete-real'] : [])];
+  ...(ONLINE ? ['delete-says-what', 'delete-offers-download', 'delete-asks-first', 'team-no-role', 'delete-real', 'welcome-asks-experience', 'range-next-welcome', 'new-account-removed'] : [])];
 const results = [];
 /* the sign-in service and the database, as the app reaches them */
 function rest(method, path, token, body) {
@@ -163,6 +169,52 @@ try {
       '-H', 'apikey: ' + SUPABASE_KEY, '-H', 'authorization: Bearer ' + tok], { encoding: 'utf8' });
     check('delete-real', up === '200' && shown[1] === fill(copy.del.takes, { n: 1 }) && shown[2] === fill(copy.del.results, { n: 1 }) && done && after !== 200 && file !== '200',
       `${FRESH}: recording uploaded ${up}; the screen said ${JSON.stringify(shown.slice(1, 3))}; "${copy.del.done}" ${done}; signing in afterwards ${after}; the recording afterwards ${file}`);
+
+    /* ---- a brand-new singer, as a tester arrives (Big build 11) ---- */
+    const NEW = `rp-test3-new-${Date.now()}@example.com`;
+    const fillIn = (sel, v) => page.eval(`(() => { const r = document.querySelector(${JSON.stringify(sel)}); r.focus();
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(r, ${JSON.stringify(v)});
+      r.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await go('/profile/account', `!!document.querySelector('#sign-out') || !!document.querySelector('#go-make-account')`);
+    if (await page.eval(`!!document.querySelector('#sign-out')`)) { await page.tap('#sign-out'); await page.waitFor(`!!document.querySelector('#go-make-account')`, 5000); }
+    await page.tap('#go-make-account');
+    await page.waitFor(`!!document.querySelector('#sign-up')`, 5000);
+    await fillIn('#new-name', 'New Singer'); await fillIn('#new-username', 'new_' + Date.now().toString(36)); await fillIn('#new-email', NEW);
+    await fillIn('#new-phone', '555 010 0100'); await fillIn('#new-password', password(NEW));
+    await page.tap('#make-account');
+    if (!(await page.waitFor(`location.hash === '#/profile/welcome'`, 20000))) throw new Error('the new singer was not taken to the welcome');
+    await page.eval(`localStorage.removeItem('rp.range')`);
+    /* the range check, then Next */
+    await go('/train/ex/rangecheck', `!!document.querySelector('#ex-start')`);
+    await page.tap('#ex-start');
+    const ranged = await page.waitFor(`!!document.querySelector('#ex-next')`, 90000);
+    if (ranged) await page.tap('#ex-next');
+    await sleep(1500);
+    const nextTo = await page.eval(`location.hash`);
+    check('range-next-welcome', ranged && nextTo === '#/profile/welcome', `Next after the range check went to ${nextTo}`);
+    /* the welcome: the experience question, which the database's default used to hide */
+    await page.waitFor(`!!document.querySelector('#welcome-experience') || !!document.querySelector('#welcome-done')`, 8000);
+    const asks = await page.eval(`!!document.querySelector('#welcome-experience')`);
+    let given = null;
+    if (asks) {
+      await page.tap('#exp-1');
+      await page.waitFor(`!!document.querySelector('#welcome-done')`, 8000);
+      /* the answer is saved after the screen moves on: give the save a moment */
+      await page.waitFor(`!document.querySelector('.problem')`, 3000);
+      await sleep(2500);
+      const tokN = rest('POST', '/auth/v1/token?grant_type=password', null, { email: NEW, password: password(NEW) }).json;
+      const prof = rest('GET', `/rest/v1/profiles?select=experience&id=eq.${tokN?.user?.id}`, tokN?.access_token).json;
+      given = { experience: prof?.[0]?.experience, open: tokN?.user?.user_metadata?.exp_open };
+    }
+    check('welcome-asks-experience', asks && given?.experience === 1 && given?.open === false, `asked ${asks}; kept ${JSON.stringify(given)}`);
+    /* remove the throwaway account through the screen */
+    await go('/profile/account/delete', `document.querySelector('#del-start')?.disabled === false`, 15000);
+    await page.tap('#del-start');
+    await page.waitFor(`!!document.querySelector('#del-yes')`, 3000);
+    await page.tap('#del-yes');
+    const gone = await page.waitFor(`document.querySelector('#del-done')?.textContent === ${JSON.stringify(copy.del.done)}`, 20000);
+    const back = rest('POST', '/auth/v1/token?grant_type=password', null, { email: NEW, password: password(NEW) }).status;
+    check('new-account-removed', gone && back !== 200, `deleted through the screen: ${gone}; signing in afterwards ${back}`);
   }
 } catch (e) {
   const why = 'the test stopped: ' + String(e.message || e).split('\n')[0];

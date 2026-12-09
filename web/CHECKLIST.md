@@ -525,7 +525,7 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ No headphones: the app's own piano leaking from the speaker into the mic (with a room's echo) doesn't stop a clean take being scored; music in the room still does — test: `fixline:noisy-speaker-leak`, `fixline:noisy-music-only`
 - ✓ A change to the plan under way reaches the account; with no signal it is kept on the phone, says "Not sent yet. Sent once you're online.", and is sent when back online — test: `fixline:fix-add-offline`
 - ✓ Every round of every scored exercise plays its reference note first, each key it moves to included (Robert, 3 Dec) — test: `unit:core/leadnotes.test.ts:runs, scales, held notes and Vibrato: before every round, as it moves up a key and down`, `unit:core/leadnotes.test.ts:Sing the interval and Match the note: each turn starts with its note played alone`
-- ✗ The new separator code live on the GPU service: Robert chose "deploy from GitHub" (Build 8, Part 1); the deploy step is in (.github/workflows/deploy-separator.yml) and waits on Robert's decision to put the GPU service's key in GitHub's settings (Your taps)
+- ✓ The separator is deployed from GitHub (Build 11, 9 Dec: the Modal key is in GitHub's secrets; the deploy ran, and live the 6th split in a day was refused for one test account while another under the limit split a song to the end) — test: `unit:core/deploy.test.ts:reads the Modal token only from the repository secrets, never from a file, and never prints it`, `unit:core/deploy.test.ts:runs when the separator code reaches main, and by hand`
 
 ## 14. Big build 8 (Robert, 8 Dec)
 
@@ -568,6 +568,9 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ Checkout opens for the chosen plan and interval, and Stripe's return address comes back to the billing screen, not Home — test: `billing:checkout`, `unit:core/billing.test.ts:Checkout is a subscription for the signed-in account`
 - ✓ One-tap cancel is Stripe's portal, at the period's end, with no refund asked for — test: `billing:portal-grace`, `unit:core/billing.test.ts:the portal cancels in one tap`
 - ✗ Billing end to end in Stripe's sandbox (subscribe, renew, cancel, failed card into grace and then free limits, coming back), read back from Stripe and from the database: the database asked for Robert's yes to apply scripts/db/2026-12-09-billing.sql and none came, and there is no Stripe account yet; held until both, Robert's decision (Your taps)
+- ✓ A brand-new singer is asked their experience in the welcome steps (the database fills 2 for every new account, which used to hide the question), and the answer is kept — test: `account:welcome-asks-experience`, `unit:core/setup.test.ts:the database's 2 for a new account counts as not answered until the person answers`
+- ✓ After the range check, "Next" goes back to the welcome steps (or Train), never on to the next exercise in Range, which for a new singer was Advanced 4's Octave leaps — test: `account:range-next-welcome`, `unit:core/setup.test.ts:Next after the range check: the welcome while it is unfinished, otherwise Train; never the next exercise in Range`
+- ✓ A new singer who signs up through the screen can delete the account through the screen and can't sign in afterwards — test: `account:new-account-removed`
 
 ## Decided by Robert, 13 Oct
 

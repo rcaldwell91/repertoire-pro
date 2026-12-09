@@ -60,3 +60,23 @@ describe('sign-up and set-up (3 Dec)', () => {
     expect(signUpProblem({ ...form, password: 'short' })).toBe('password');
   });
 });
+
+
+describe('a new singer is asked their experience, and "Next" after the range check goes back to the welcome (Big build 11)', () => {
+  it("the database's 2 for a new account counts as not answered until the person answers", async () => {
+    const { experienceGiven } = await import('./setup');
+    expect(experienceGiven(2, true)).toBeNull();
+    expect(experienceGiven(1, true)).toBeNull();
+    expect(experienceGiven(2, false)).toBe(2);
+    expect(experienceGiven(3, false)).toBe(3);
+    expect(experienceGiven(null, false)).toBeNull();
+    expect(experienceGiven(0, false)).toBeNull();
+  });
+  it('Next after the range check: the welcome while it is unfinished, otherwise Train; never the next exercise in Range', async () => {
+    const { afterRangeRoute } = await import('./setup');
+    expect(afterRangeRoute(true, null)).toBe('/profile/welcome');
+    expect(afterRangeRoute(true, undefined)).toBe('/profile/welcome');
+    expect(afterRangeRoute(true, 1)).toBe('/train');
+    expect(afterRangeRoute(false, null)).toBe('/train');
+  });
+});

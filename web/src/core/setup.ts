@@ -127,6 +127,20 @@ export function welcomeStep(hasRange: boolean, experience: number | null | undef
   return 'done';
 }
 
+/** The experience answer a new account really gave. The database fills 2 ("Some experience") for every new
+    account, so until the person answers it in the welcome steps (the account's "exp_open" mark, set at sign-up,
+    cleared by the answer) it counts as not answered: otherwise the question is never asked (Big build 11). */
+export function experienceGiven(stored: number | null | undefined, open: boolean): 1 | 2 | 3 | null {
+  if (open) return null;
+  return stored === 1 || stored === 2 || stored === 3 ? stored : null;
+}
+
+/** Where "Next" goes after the range check: back to the welcome steps while they aren't finished,
+    otherwise Train. Never on to the next exercise in Range, which for a new singer is Advanced 4. */
+export function afterRangeRoute(signedIn: boolean, experience: number | null | undefined): '/profile/welcome' | '/train' {
+  return signedIn && !experience ? '/profile/welcome' : '/train';
+}
+
 /** After their first exercise, the rest is asked, once, until they finish
     or close it (it stays in Profile either way). */
 export function askTheRest(signedIn: boolean, exercisesDone: number, s: SetUp): boolean {

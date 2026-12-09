@@ -1,6 +1,8 @@
 /* Goal: understand the exercise and start it; then sing its notes; then see what was measured. */
 import { dayOf } from '../core/streak';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { afterRangeRoute } from '../core/setup';
+import { loadExperience } from '../data/setup';
 import type { SyntheticEvent } from 'react';
 import { Settings } from 'lucide-react';
 import { copy, fill } from '../core/copy';
@@ -34,7 +36,7 @@ import { exerciseKey, saveTake } from '../data/takes';
 import { keptSpots, saveSpots } from '../data/tension';
 import { useConductor, useSnapshot } from '../shell/conductor-context';
 import { micBlockedBrowser } from '../shell/env';
-import { useTakes } from '../shell/hooks';
+import { useTakes, useUser } from '../shell/hooks';
 import { pianoStep } from '../shell/piano-step';
 import { toneStep } from '../shell/tone';
 import { back, exRoute, exTakesRoute, levelRoute, navigate, routineRoute } from '../shell/router';
@@ -122,6 +124,17 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
      remembered for this exercise; in a routine, the step's own level
      (Robert, 4 Nov), capped at the exercise's top level */
   const levels = levelsOf(base);
+  /* who is signed in, and what they said about their experience (for "Next" after the range check) */
+  const me = useUser();
+  const [welcomeExp, setWelcomeExp] = useState<number | null>(null);
+  useEffect(() => {
+    if (base.id !== 'rangecheck' || !me) return;
+    let live = true;
+    void loadExperience().then((v) => live && setWelcomeExp(v));
+    return () => {
+      live = false;
+    };
+  }, [base.id, me]);
   const [exLevel, setExLevelNow] = useState<Level>(() => (routine ? stepLevel ?? 1 : levelFor(base.id) ?? base.level));
   /* the Cool-down steps down from the middle of the range (Robert, 4 Nov) */
   const down = !!routine && !!ROUTINES[routine].down;
@@ -1010,6 +1023,8 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
      a level was applied, so Next always went to the group's first, and on
      that one did nothing) */
   const nextId = steps ? steps[step + 1] : nextInGroup(e.id);
+  /* after the range check, "Next" goes back to the welcome steps (or Train), never on to the next exercise in Range (Big build 11) */
+  const afterRange = e.id === 'rangecheck' && !steps ? afterRangeRoute(!!me, welcomeExp) : null;
   /* the proper name is the title; the plain words under it (Robert, 28 Oct) */
   const name = copy.ex[e.id].name;
   const plain = (copy.ex[e.id] as { plain?: string }).plain;
@@ -1295,7 +1310,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
             <button type="button" className="btn btn-quiet" id="ex-again" onClick={start}>{copy.train.tryAgain}</button>
             {nextId ? (
               <button type="button" className="btn" id="ex-next"
-                onClick={() => navigate(routine ? routineRoute(routine, step + 1) : exRoute(nextId), 'screen')}>
+                onClick={() => navigate(afterRange ?? (routine ? routineRoute(routine, step + 1) : exRoute(nextId)), 'screen')}>
                 {routine ? fill(copy.train.next, { name: copy.ex[nextId].name }) : copy.train.nextOne}
               </button>
             ) : (

@@ -1257,6 +1257,11 @@ const MUTATIONS = [
     from: ".replace(/^#/, '').split('?')[0];", to: ".replace(/^#/, '');", checks: ['checkout'] },
   { test: 'billing', online: true, what: 'the limits show to anyone, without the switch', file: 'src/data/billing.ts',
     from: "  return mine.can_open && previewOn();", to: "  return mine.can_open;", checks: ['no-limits-off'] },
+  /* Big build 11: what the live walk of a brand-new singer found */
+  { test: 'account', online: true, what: 'a new singer is never asked their experience', file: 'src/data/setup.ts',
+    from: "s.session?.user?.user_metadata?.exp_open === true", to: "s.session?.user?.user_metadata?.exp_open === 'never'", checks: ['welcome-asks-experience'] },
+  { test: 'account', online: true, what: 'Next after the range check goes on to the next exercise in Range', file: 'src/screens/ExerciseScreen.tsx',
+    from: "afterRangeRoute(!!me, welcomeExp) : null;", to: "null : null;", checks: ['range-next-welcome'] },
   /* Big build 9, Parts 1 and 2 */
   { test: 'wording', what: 'the top band says Professional again', file: 'public/levels.json',
     from: '"Expert 1", "Expert 2", "Expert 3", "Expert 4"', to: '"Professional 1", "Professional 2", "Professional 3", "Professional 4"', checks: ['expert-name'] },
