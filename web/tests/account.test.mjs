@@ -14,6 +14,7 @@
    - welcome-asks-experience: after the range, the welcome asks "Beginner / Some experience / Experienced" (the database
      fills in 2 for every new account; it used to skip the question) and the answer is kept;
    - range-next-welcome: after the range check, "Next" goes back to the welcome steps, not on to Advanced 4's Octave leaps;
+   - new-singer-no-billing: with billing off the server tells an ordinary new singer billing is off, that they can't open its screens, and refuses the billing function (Big build 11, Part 3);
    - new-account-removed: the new singer's account is deleted through the screen and can't sign in afterwards.
    Prints one line per check; exits 1 if any fails. */
 import { readFileSync } from 'node:fs';
@@ -33,7 +34,7 @@ const MIC = process.env.RP_MIC;
 const ONLINE = process.env.RP_ONLINE === '1';
 
 const ALL = ['offline-proved', 'download-offered', 'download-same-bytes', 'download-named', 'delete-signed-out', 'team-hidden',
-  ...(ONLINE ? ['delete-says-what', 'delete-offers-download', 'delete-asks-first', 'team-no-role', 'delete-real', 'welcome-asks-experience', 'range-next-welcome', 'new-account-removed'] : [])];
+  ...(ONLINE ? ['delete-says-what', 'delete-offers-download', 'delete-asks-first', 'team-no-role', 'delete-real', 'welcome-asks-experience', 'range-next-welcome', 'new-singer-no-billing', 'new-account-removed'] : [])];
 const results = [];
 /* the sign-in service and the database, as the app reaches them */
 function rest(method, path, token, body) {
@@ -207,6 +208,13 @@ try {
       given = { experience: prof?.[0]?.experience, open: tokN?.user?.user_metadata?.exp_open };
     }
     check('welcome-asks-experience', asks && given?.experience === 1 && given?.open === false, `asked ${asks}; kept ${JSON.stringify(given)}`);
+    /* billing is off and shut to an ordinary singer, on the server */
+    const tokB = rest('POST', '/auth/v1/token?grant_type=password', null, { email: NEW, password: password(NEW) }).json?.access_token;
+    const planB = rest('POST', '/rest/v1/rpc/my_plan', tokB, {}).json;
+    const fnB = await (await fetch(SUPABASE_URL + '/functions/v1/billing', { method: 'POST', headers: { apikey: SUPABASE_KEY, authorization: 'Bearer ' + tokB, 'content-type': 'application/json' }, body: '{"action":"checkout","plan":"plan1","interval":"month"}' })).json().catch(() => null);
+    const subB = rest('GET', '/rest/v1/subscriptions?select=*', tokB);
+    check('new-singer-no-billing', planB?.billing_on === false && planB?.can_open === false && planB?.access === 'free' && fnB?.error === 'not_allowed' && subB.status === 403,
+      `my_plan ${JSON.stringify({ billing_on: planB?.billing_on, can_open: planB?.can_open, access: planB?.access })}; the billing function says ${JSON.stringify(fnB)}; reading subscriptions ${subB.status}`);
     /* remove the throwaway account through the screen */
     await go('/profile/account/delete', `document.querySelector('#del-start')?.disabled === false`, 15000);
     await page.tap('#del-start');

@@ -1,4 +1,4 @@
--- NOT APPLIED (9 Dec 2026, Big build 10, Part 4). Billing, TEST MODE ONLY (Stripe's sandbox).
+-- APPLIED 9 Dec 2026 (Big build 11) after a dry run that rolled back; read back after. (Written in Big build 10, Part 4.) Billing, TEST MODE ONLY (Stripe's sandbox).
 -- Robert, 8 Dec: nobody pays yet; tier names and prices are not decided (they live in
 -- web/src/core/billing.ts, one file, each marked "placeholder, Robert to decide").
 --
@@ -83,11 +83,11 @@ $$;
 -- Only ever asked about oneself (p must be the caller), so a singer can't learn who else is a tester.
 create or replace function public.billing_allowed(p uuid default auth.uid()) returns boolean
 language sql stable security definer set search_path = public as $$
-  select p is not null and p = auth.uid() and (
-    public.role_of(p) = 'owner'
+  select coalesce(p is not null and p = auth.uid() and (
+    coalesce(public.role_of(p) = 'owner', false)
     or exists (select 1 from auth.users u where u.id = p and u.email in ('rp-test@example.com', 'rp-test2@example.com', 'rp-coach@example.com'))
     or coalesce((select billing_on from public.billing_settings where id = 1), false)
-  );
+  ), false);
 $$;
 
 -- my plan, for me only: what the app shows and what the limits read
