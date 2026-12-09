@@ -1246,7 +1246,7 @@ const MUTATIONS = [
   { test: 'wording', what: 'the top band says Professional again', file: 'public/levels.json',
     from: '"Expert 1", "Expert 2", "Expert 3", "Expert 4"', to: '"Professional 1", "Professional 2", "Professional 3", "Professional 4"', checks: ['expert-name'] },
   { test: 'wording', what: "Train's link says More routines again", file: 'src/core/copy.ts',
-    from: "routines: 'More programs',", to: "routines: 'More routines',", checks: ['no-routine-word'] },
+    from: "routines: 'More sessions',", to: "routines: 'More routines',", checks: ['no-routine-word'] },
   { test: 'wording', what: 'a lesson says routine again', file: 'src/core/lessons.ts',
     from: "'Train has a Quiet session made of these.'", to: "'Train has a Quiet routine made of these.'", checks: ['no-routine-word'] },
   { test: 'wording', what: 'the Coach tab is blank again', file: 'src/screens/TabPage.tsx',

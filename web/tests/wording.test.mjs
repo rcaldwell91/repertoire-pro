@@ -61,7 +61,7 @@ try {
     /* the lesson's own line, and Train's link */
     await go('/train', `!!document.querySelector('#more-routines')`);
     const link = await page.eval(`document.querySelector('#more-routines')?.textContent ?? null`);
-    check('no-routine-word', bad.length === 0 && link === copy.train.routines && link === 'More programs', `Train's link says "${link}"; screens that say routine: ${bad.join(', ') || 'none'}`);
+    check('no-routine-word', bad.length === 0 && link === copy.train.routines && link === 'More sessions', `Train's link says "${link}"; screens that say routine: ${bad.join(', ') || 'none'}`);
   }
 
   if (want('coach-tab-line')) {
