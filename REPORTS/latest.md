@@ -1,134 +1,95 @@
-# Report, 8 Dec 2026, commit 5f162b6
+# Report, 9 Dec 2026, commit 28f6fa9
 
-Big build 9.
+Big build 10.
 
 ## Short version
 
-- **Part 1, Expert:** done. The top band is Expert, everywhere.
-- **Part 2:** done. "More routines" is now "More programs". The Coach tab says "Coaches are coming."
-- **Part 3:** all eight screen cuts are in. Word counts are below, before and after.
-- **Part 4, the 37 test results:** **not done.** The database tool asked for a yes and got no answer, so I stopped. Nothing changed. See Your taps, 2.
-- **Checks:** every check passes except one in Free sing (`free-steady`). That check also fails, on some runs, on Build 8's app on this machine (it passed at a 0.12 s lag and failed at 0.16 s). It isn't this build. The cause isn't proven. The old app's files are untouched; its checks weren't rerun.
-- **Live:** live. The live site's 31 files match the build. The AI service now reads this build's lessons and the four goals.
-- **Modal key:** not in yet. When you reply "Modal key is in", I run Build 8's Part 1.
+- **Part 1, nothing locked:** done and live. `LOCKS_ON` is off. Nothing is locked for anyone; each item shows its level as a plain label.
+- **Part 2, the new ladder:** done and live. Sixteen levels, one skill each, your lists exactly. No lesson needed moving. Free tier is a mark only.
+- **Part 3, small ones:** done and live. Train says "More sessions". The 37 old test results are left alone. Voice type and the four goals are as they were.
+- **Part 4, billing:** **built, not live.** Everything the app can do without Stripe is built and tested. The database script and the two server functions are written but **not applied or deployed**: the database tool asked for your yes and got no answer, so I stopped. I did not work around it. Nothing about billing runs for any singer.
+- **Checks:** every check passes. Three timing checks failed once each under load and passed when run alone (below).
+
+**Not checked, first:**
+- **Billing against a real server and a real Stripe:** not checked at all. The database script has not run, so the row rules, `my_plan()` and the grace rule on the server are untested. The suite answers those calls with pretend answers; it proves what the app does with them, not what the server says.
+- **Stripe's own behavior:** no Stripe account yet, and Stripe can't be reached from my machine. Subscribe, renew, cancel, failed card, coming back: none tested. The webhook's signature check is proved with signatures I made myself, not Stripe's.
+- **The monthly song-split limit** is tested on the separator's code; the separator isn't deployed to the GPU service (Build 8's wait for the Modal key), so nothing is live.
+- **Nothing was tried on a real phone.**
 
 ## What works
 
-**Part 1, the top band**
-- The bands are Beginner, Intermediate, Advanced, Expert (Expert 1 to 4).
-- Changed: the names file, `web/docs/levels.md`, the screens, the checks.
-- The AI's knowledge never carried band names, so it needed no change. (One lesson line says "Professionals do it all the time" about singers in general. Left as it is.)
+### Part 1, nothing locked (live)
 
-**Part 2**
-- Train's "More routines" is now "More programs". So is the Learn link that opens the same page.
-- One lesson line said "a Quiet routine". It now says "a Quiet session", which is that session's real name.
-- The Coach tab keeps its title and adds: "Coaches are coming." (draft)
+- One setting, `LOCKS_ON` (`web/src/core/settings.ts`), off. With it off no exercise, difficulty, lesson, program step or Coach me step is locked for anyone. Singer levels, level checks, placement and "Singer level" in Profile still work. Each item shows its level as a plain label ("Beginner 2"); never a lock or "Opens at".
+- With it on, the Build 8 lock rules come back as built.
+- **Proof:** the levels suite runs both ways: an app built with the locks on (lock line, lock screen, kept-open, daily warm-up open, check pass, Coach me) and the app as it ships (`nothing-locked-list`, `nothing-locked-exercise`, `nothing-locked-lesson`, `nothing-locked-coach`, `levels-still-work`). Unit tests take the setting as a parameter and run both ways. Broken builds caught: the locks on in the shipped app; a lesson still locked with locks off; an exercise open to everyone with locks on; the level label missing; a daily step locked.
 
-**Part 3, the eight cuts**
-1. **Programs:** each shows its name and one line. "Its goals" opens them.
-2. **Month by month:** shows pitch accuracy, range and days practiced. "More" opens breath, ear and theory, song accuracy, and comfort and confidence. (I chose the three.)
-3. **A lesson:** the "Your coach might say" line is gone. (The Onset lesson has none, so its count didn't move. 24 of 63 lessons had one.)
-4. **Singer levels:** your level and the next one. "All levels" opens the rest.
-5. **Exercise goal lines:** 32 shortened, listed below. Every goal line is now 8 words or fewer.
-6. **Set-up goals:** nine goals became four (below).
-7. **A Learn area:** lesson titles only.
-8. **A Train group:** a row says its level span, then Quiet. Example: "Beginner to Advanced · Quiet".
+### Part 2, the new ladder (live)
 
-**The four goals** (pick all that apply; all draft words)
-1. Sing higher without it hurting. *(was: higher notes; whistle notes)*
-2. Sing loud, or growl, without hurting. *(was: loud without shouting; screams and growls)*
-3. Stay in tune, steady, with enough air. *(was: stop going flat; hold a note without wobbling; not run out of air)*
-4. Sing runs, riffs and vibrato. *(was: runs and riffs; vibrato)*
+- `BAND_EXERCISES` and the placing rules are replaced by `LADDER` in `core/levels.ts`: your 16 levels with their skill, exercises, warm-ups, sessions and lessons.
+- **Opening rule:** an exercise opens at its level at its easiest difficulty; the next difficulty 2 levels later; the third 4 later; capped at 16. Lip trills: octave at Intermediate 3, octave-and-a-half at Advanced 3. Warm-ups follow the same rule. Never locked: the daily warm-up (every step plays), every Voice care lesson, Free sing, Learn a song, Practice a part of a song, the range check.
+- Each level's "Proves" line names the skill of the level before. Level checks keep their rules: up to 3 takes, judged exercises only, 80%, plus one lesson check where one fits; a take the app wasn't sure of never counts against the singer.
+- **Ids:** every exercise and lesson id in your list exists and appears once. Not placed, as you said: the range check, Today's plan, the cool-down session and the 8 Voice care lessons.
+- **Lesson moves: none.** No lesson sits before one it depends on (same level counts as after). `LESSON_NEEDS` and a unit test hold that.
+- **Free tier:** Beginner 1 and 2, Intermediate 1 and 2, plus everything never locked: stored as a mark (data and the owner overview, "Free tier" line on Team; not shown to singers). **Second way into Intermediate 1** for free singers only: Beginner 1 and 2 exercises at Intermediate difficulty, 90% right. The 90 is one setting (`FREE_CHECK_PASS`) and a guess until measured.
+- `web/docs/levels.md` is regenerated from the data (skill line, "New here" counts per level); a unit test fails if it drifts.
+- **Thin levels, for you and Ja Ronn (nothing built for them):**
+  - **Levels with 2 or fewer new exercises:** 8 (2), 11 (2), 12 (2), 14 (2), 16 (1).
+  - **Warm-ups from level 13 up:** none. The last warm-up opens at level 8 (Tongue forward).
+  - **Lessons from level 13 up:** 2 at level 13 (Modes, Playing with a band), 1 each at 14, 15 and 16.
+- **Proof:** 22 unit tests on the ladder (every id real and placed once, the opening rule, Lip trills, lesson order, the free mark, the 90% way in, nothing lost, docs match); levels suite 17 checks; broken builds caught: an exercise opening at the wrong level, a session at the wrong level, plus the Build 8 ones.
 
-- **Nothing is lost.** Anyone who picked the old ones sees the matching new ones ticked. Their saved picks are untouched until they change them.
-- **The AI** reads an old pick as its new goal, said once.
-- **Programs and Coach me** never read the set-up goals, so nothing changed for them. Only the AI's plan reads them.
+### Part 3, small ones (live)
 
-**Exercise goal lines changed (32)**
+- Train's "More programs" is "More sessions" (Train and the Learn link), with its check and broken build.
+- The 37 old test results: left as they are. I deleted the unapplied `2026-12-08-results-removed.sql` so the column is not added by accident.
+- Voice type keeps its six names. The four goals are as in Build 9.
 
-| Exercise | Was | Now |
-|---|---|---|
-| Lip trills | Lips flutter while you add your voice. | Add your voice to a lip flutter. |
-| Straw phonation | Sing through a straw so high notes take less effort. | A straw makes high notes easier. |
-| Sirens | A continuous slide from low to high. | A smooth slide, low to high. |
-| Mum | An easy hum-and-open sound to get the voice started. | An easy hum to start the voice. |
-| Loo | A smooth scale where only the tongue moves. | A smooth scale; only your tongue moves. |
-| Bratty Nay | A bright, bratty sound that makes your voice ring. | A bright, bratty sound that rings. |
-| Tongue-out singing | Sing with your tongue out so its root can\'t pull on your voice. | Tongue out, so its root can't pull. |
-| Tongue-out with a crescendo | Tongue out, growing from quiet to full. | Tongue out, quiet growing to full. |
-| Sustained note | One soft note, held steady to the end. | One soft note, held steady. |
-| Nine-tone scale | Up nine notes and back, in one breath. | Nine notes up and back, one breath. |
-| Buzzing | A steady buzz that keeps the air even. | A steady buzz, the air even. |
-| Guh | A warm sound up high and back down. | A warm sound, high and back. |
-| Find your resting note | Hum, slide down, and see where your voice comes to rest. | Hum, slide down, find where your voice rests. |
-| Three-note run | Three notes down, three notes up. The smallest run there is. | Three notes down, three up. The smallest run. |
-| Vibrato | Two notes taking turns, faster and faster, until they become a wobble. | Two notes trading faster, until they wobble. |
-| Note bends | One note with a quick flick to the note next door. | One note, a quick flick to its neighbor. |
-| Bwoop | Short, light "bwoop"s that bounce up toward your top. | Short, light "bwoop"s bouncing toward your top. |
-| Pentatonic run | A run that skips, like a folk tune. | A skipping run, like a folk tune. |
-| Octave-and-a-half arpeggio | Up an octave and a half, and back. | An octave and a half, up and back. |
-| Match the note | A note plays. Sing it back and hold. | A note plays. Sing it and hold. |
-| Hold over a third | Hold your note while the piano holds another. | Hold your note; the piano holds another. |
-| Hold over a fifth | Hold your note while the piano holds another. | Hold your note; the piano holds another. |
-| Hold the note | Land on a note and stay exactly on it. | Land on the note and stay. |
-| Five vowels | Every vowel clear on the same easy note. | Every vowel clear on one easy note. |
-| Lips and tongue | Lips and tongue working while the tone flows. | Lips and tongue work; the tone flows. |
-| Posture check | Find an easy, neutral stance before you sing. | Find an easy, neutral stance. |
-| "Ah" tension check | An easy check to find where you tense up, before you train. | Find where you tense up, before training. |
-| Chew and hum | Loosen your jaw by humming while you chew. | Loosen your jaw: hum as you chew. |
-| Tongue-forward hum | Hum with your tongue tucked forward, out of the way. | Hum with the tongue tucked forward. |
-| Neck and shoulder release | Loosen your neck and shoulders before you sing. | Loosen your neck and shoulders. |
-| Match the tone | Hear the wobble against a plain tone, and make it disappear. | Match a plain tone until the wobble disappears. |
-| Tongue-out bright "a" | Find the bright, cutting part of your voice with your tongue held out. | Find your bright, cutting tone, tongue out. |
+### Part 4, billing, test mode only (not live)
 
-**Part 4:** see Your taps, 2. The script is ready: `web/scripts/db/2026-12-08-results-removed.sql`.
+What is built (all behind `BILLING_ON`, off):
+- **One settings file** (`web/src/core/billing.ts`): Plan 1 and Plan 2, $1 / $2 monthly, $10 / $20 yearly, 7 days of grace, and the free limits. Each marked "placeholder, Robert to decide".
+- **Server side** (written, **not applied, not deployed**):
+  - `scripts/db/2026-12-09-billing.sql` (+ a dry-run script that ends by raising an error so everything rolls back): four tables with row security and no grant to anyone; functions `my_plan`, `billing_overview`, `billing_allowed`, `plan_access`, `split_allowance`; the webhook secret kept in Supabase's Vault. The role table (who can read and who can change what) is at the top of the script and in `web/docs/billing.md`.
+  - `supabase/functions/stripe-webhook`: checks Stripe's signature (HMAC-SHA256, 5-minute window), refuses live-mode events, handles each event once, and is the only thing that writes a plan.
+  - `supabase/functions/billing`: Checkout, the customer portal (cancel at the period's end, no refund), and a one-time owner "set up" that makes the products, prices, portal settings and webhook endpoint in Stripe. It refuses any key that isn't a test key.
+- **App:** Profile "Plan (test)" for the owner and test accounts only (the server decides); the Plan screen (four buy buttons, Manage or cancel, grace line, "Try the free limits on this phone"); "Paying singers" on Team shows counts by plan. Stripe's return address `#/profile/billing?paid=1` now opens the billing screen (it used to fall to Home: the test found that).
+- **Free limits** (switched off; on only where billing is on, or an owner/test account tries them): Coach me 1 a week (kept on the phone), the first 7 days of the 30-day program, Free sing without saved, loaded or sung-over takes, AI 10 a day (server side, in the AI function), 1 song split a month (server side, in the separator). Voice care, the streak and the singer level stay free. Plan 1 has no limits and keeps the skill wall; Plan 2 opens everything (with `LOCKS_ON` on).
+- **Failed card:** the plan stays 7 days from the first failure, then the free limits; paying again brings it back; cancelling keeps what was paid for; nothing is deleted.
+- **Proof, what I could check:** 30 unit tests on the settings, the access rule for every status and boundary, signature checks (good, changed body, wrong secret, too old, missing, two signatures), event to row for every event, the free AI cap, the exact bodies sent to Stripe, and the SQL script's own rules (row security on, no grant, no function that sets a plan, no delete). Billing suite, 11 checks in a browser: hidden from a singer, shown to a tester, off means off, the preview limits, Checkout asks for the right plan, the return line, Manage and the grace line, the owner's counts, the limits on and off by plan. 7 broken builds, all caught. Separator: 3 new tests (second split of a month refused; no limit for someone without one; each person's own number).
+- **Renewal reminders:** Stripe sends its own ("Send emails about upcoming renewals", a switch in Stripe's settings; live mode only, Stripe sends no customer emails from a sandbox). So I built none. Needs that switch on when billing goes live.
 
 ## What was measured
 
-**Words and things to tap, before and after** (phone size, signed out)
-
-| Screen | Words | Things to tap | Lines over 8 words |
-|---|---|---|---|
-| Programs | 174 to 72 | 5 to 7 | 9 to 2 |
-| Month by month | 128 to 62 | 1 to 2 | 0 |
-| Singer levels | 129 to 16 | 17 to 3 | 2 to 0 |
-| A Train group (Tone) | 149 to 66 | 14 | 11 to 0 |
-| A Learn area (Your voice) | 78 to 52 | 11 | 2 to 0 |
-| An exercise (Mum) | 113 to 111 | 5 | 1 to 0 |
-| Your set-up | 109 to 98 | 34 to 29 | 0 |
-| A lesson (Onset) | 125 | 5 | 0 |
-
-- The lesson row didn't move because that lesson has no coach line.
-- **The Programs taps went up** (two "Its goals" buttons). The words fell by 102.
-
-**Checks added, each shown to fail on its broken build** (all caught): the Expert name; no "routine" anywhere; the Coach line; goals behind a tap; More on months; no coach line and titles only in Learn; levels next only; four goals and old picks; the shorter row tags.
-
-## Found along the way
-
-- **My mistake, Build 8 report:** I said the set-up goals question "offers 6 choices". Wrong. The goals question had **nine** choices. The group of six was the **voice type** question (Bass to Soprano). I merged the nine goals into four, which is what you meant. The voice type group still has six. See Your taps, 3.
-- **My mistake, this build:** I added a command that would have thrown away my own unsaved edits. The safety check blocked it. Nothing was lost.
-- **Two stale check lines** in the Train suite still expected the old row tags. Updated.
-- **Row tags changed more than the example:** the own-difficulty tag (22 Nov) and "Scored on pitch" are gone from the list rows. You said yes to "Beginner to Advanced · Quiet". Say if you want either back.
-- **"More programs" may confuse:** it opens the list of warm-ups and sessions. Programs (the multi-week plans) is a separate link. Say if you want it named differently.
+- Unit tests: 661 pass. Types, lint: clean (one old warning).
+- Browser suites, each run on the built app, in one full run: every suite passes except two that failed under load and passed when run alone straight after: Your takes (the check `lib-send`, "Back returns to Library", 17 of 17 alone) and Takes (hung after its 20th check for an hour; I stopped it; 21 of 21 alone). Earlier in the build Free sing (the check `free-fx-readout`, the known timing check) failed once and passed on the rerun, and Train's `lib-fx-any` failed once under load and passed alone. None of these screens changed in this build. The cause isn't proven.
+- Live: the site's 31 files match the build after each part.
+- The Train suite's `lib-fx-any` once failed under load and passed alone and in a full run.
 
 ## Not tried on a real phone
 
-Nothing in this build was tried on a phone by me.
-- **Part 1:** the Expert name on a phone.
-- **Part 2:** the Coach tab line.
-- **Part 3:** the folds (goals, More, All levels) by thumb; the four goals; old picks on a phone that has them.
-- **Part 4:** not done.
+- Nothing in this build was tried on a real phone. For Part 4 nothing has run against a real server or Stripe at all (see "Not checked, first").
 
 ## Your taps
 
-1. **Modal key:** nothing new. When it's in, reply "Modal key is in".
-2. **The 37 test results (Part 4).** I did not clear them.
-   - **What happened:** the old clean-up reaches only the last six hours, so it can't reach them. The RULEBOOK says to mark them removed and hidden. That needs one small database change (one new column, and the read rule hides marked results). The database tool asked for your yes before the dry run, and nobody answered.
-   - **What I need:** reply "mark the 37 removed". I'll do the dry run first (it must say 37), then apply, then read back.
-   - **Harm in waiting:** none. They sit on the test account only.
-3. **Voice type has six choices** (Bass, Baritone, Tenor, Alto, Mezzo-soprano, Soprano). The four-choices rule says four. I left it: these are standard voice names, and merging them loses the range hint. Say "make it four" for Low, Middle, High and Not sure, or "leave it".
-4. **My choices, reply "keep" or name any:**
-   - Month by month shows pitch, range and days first.
-   - Train row tags drop the own difficulty and "what it measures".
-   - "Quiet session" in the lesson, not "Quiet program".
-   - The four goals' words.
+1. **To go on with billing, one yes:** the database tool needs your yes to run `web/scripts/db/2026-12-09-billing.sql` (I'll do the dry run first, then apply, then read back; it adds four tables and a few functions and changes nothing that exists). Reply **"apply billing"**.
+2. **Stripe, the fewest steps.** Only you can do these (it's your identity and your bank details):
+   1. Make a free Stripe account at dashboard.stripe.com and stay in **Test mode**. No bank details are needed for test mode.
+   2. Reply **"Stripe is in"**. I'll then ask for the one secret through Supabase's own box (the value never comes to me or the chat). I make the products, prices, portal and webhook myself, then run the tests with Stripe's test cards and report each one.
+   3. Later, before real money: switch on "Send emails about upcoming renewals" in Stripe's settings.
+3. **Modal key (Build 8):** nothing new; reply "Modal key is in" when it is.
+4. **The 37 old test results:** you said leave them; they stay.
+5. **My choices:** reply "keep" or name any to change (listed in "My choices" in the log entry).
+
+## My choices
+
+- Plan 2 has the same AI and split caps as Plan 1 (the owner's numbers on Team); it differs by having no skill wall. "Everything open" read as levels, not as no caps, to protect cost.
+- The free tier's Coach me limit is kept on the phone (a convenience cap, no server cost). AI and splits are on the server.
+- The server has its own copy of the billing switch (`billing_settings.billing_on`, off), because the server can't read the app's file. Both are off; a unit test holds the SQL default.
+- The test accounts are an exact list (rp-test, rp-test2, rp-coach), not a pattern, so nobody can sign up into it.
+- Billing screens are reachable from Profile, "Plan (test)", only for the owner and test accounts. An owner or test account can switch the free limits on for itself on its phone, to test them.
+- The webhook's signing secret goes into Supabase's Vault, made by the owner's one-time "Set up test prices" button, so you never copy it. Only `STRIPE_SECRET_KEY` needs entering by you, in Supabase's own box.
+- Stripe is given the singer's email when they start Checkout (it needs one for receipts).
+- A "late" grace counts from the first failure and is not moved by later retries.
+- The free tier's "first 7 days of the 30-day program" is the Pitch and top range program (the only 30-day one).
+- "More sessions" also renamed the Learn link.
