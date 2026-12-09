@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { copy, fill } from '../core/copy';
 import { freeCounts } from '../core/levels';
 import { adminCall } from '../data/roles';
+import { billingOverview } from '../data/billing';
+import { PLANS } from '../core/billing';
 
 /* The Team screen's AI parts (Big build 5, Part B and C). The server decides
    who sees what: the owner sees AI use per day (calls, people, estimated
@@ -33,9 +35,11 @@ interface Overview {
 /** the owner's overview (Build 6, Part 5; decided 1 Dec): totals only, never names or anyone's data */
 export function OwnerOverview() {
   const [o, setO] = useState<Overview | null>(null);
+  const [paying, setPaying] = useState<{ plan1: number; plan2: number; in_grace: number } | null>(null);
   useEffect(() => {
     let live = true;
     void adminCall<Overview>('owner_overview', {}).then((r) => live && r.ok && setO(r.data));
+    void billingOverview().then((b) => live && setPaying(b));
     return () => {
       live = false;
     };
@@ -60,7 +64,8 @@ export function OwnerOverview() {
           const f = freeCounts();
           return fill(copy.ai.freeMark, { ex: `${f.exercises.free} of ${f.exercises.all}`, ls: `${f.lessons.free} of ${f.lessons.all}`, rs: `${f.sessions.free} of ${f.sessions.all}` });
         })()}</p>
-        {[copy.ai.paying, copy.ai.moneyIn, copy.ai.billsOut].map((t) => (
+        <p className="line overview-not-yet" id="overview-paying"><strong>{copy.ai.paying}</strong><br />{paying ? fill(copy.ai.payingCounts, { p1: PLANS.plan1.name, p2: PLANS.plan2.name, a: paying.plan1, b: paying.plan2, g: paying.in_grace }) : copy.ai.notYet}</p>
+        {[copy.ai.moneyIn, copy.ai.billsOut].map((t) => (
           <p className="line overview-not-yet" key={t}><strong>{t}</strong><br />{copy.ai.notYet}</p>
         ))}
       </div>

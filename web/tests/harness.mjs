@@ -401,6 +401,13 @@ export function resultsKeptOnPhone(page, since = null) {
 /* Big build 10: the app built with its lock rules switched on (LOCKS_ON, core/settings,
    is off in the app). Built from the source in `src` (the repo's web/, or a broken copy's
    folder when RP_SRC_DIR says so), into a folder of its own. Pass it as the app to serve. */
+/* Big build 10, Part 4: the app built with BILLING_ON switched on (it is off in the app). */
+export function buildBillingOn(src = process.env.RP_SRC_DIR || fileURLToPath(new URL('..', import.meta.url))) {
+  const out = mkdtempSync(join(tmpdir(), 'rp-billing-on-'));
+  const r = spawnSync('npx', ['vite', 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], { cwd: src, encoding: 'utf8', env: { ...process.env, VITE_BILLING_ON: '1' } });
+  if (r.status !== 0) throw new Error('the billing-on build failed: ' + r.stderr);
+  return out;
+}
 export function buildLocksOn(src = process.env.RP_SRC_DIR || fileURLToPath(new URL('..', import.meta.url))) {
   const out = mkdtempSync(join(tmpdir(), 'rp-locks-on-'));
   const r = spawnSync('npx', ['vite', 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], { cwd: src, encoding: 'utf8', env: { ...process.env, VITE_LOCKS_ON: '1' } });

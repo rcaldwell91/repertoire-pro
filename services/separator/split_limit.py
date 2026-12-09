@@ -54,3 +54,44 @@ class SplitLimit:
         except Exception:
             self._at = self._now()       # don't ask again for a minute
         return self._default if self._value is None else self._value
+
+
+MONTHLY_URL = f'https://{PROJECT}.supabase.co/rest/v1/rpc/split_allowance'
+
+
+def fetch_monthly(token: str) -> int:
+    """The songs this person may split a month (Big build 10, Part 4): 0 for no limit.
+    The database says 1 for a free singer only once its billing flag is on; before
+    that (and if the function isn't there yet) the answer is 0."""
+    req = urllib.request.Request(MONTHLY_URL, data=b'{}', method='POST', headers={
+        'apikey': PUBLISHABLE_KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'})
+    with urllib.request.urlopen(req, timeout=5) as r:
+        v = json.loads(r.read())
+    m = v.get('monthly') if isinstance(v, dict) else None
+    if not isinstance(m, int) or isinstance(m, bool) or m < 0:
+        raise ValueError('not a limit')
+    return m
+
+
+class MonthlyLimit:
+    """The same, for the monthly number. Unlike the daily number (the owner's, the same for
+    everyone) this one is each person's own, so it is kept per sign-in, for a minute.
+    Before any has been read, or if the database can't be reached: no limit (0)."""
+    def __init__(self, fetch: Callable[[str], int] = fetch_monthly, now: Callable[[], float] = time.time, fresh_s: float = FRESH_S):
+        self._fetch = fetch
+        self._now = now
+        self._fresh_s = fresh_s
+        self._kept: dict[str, tuple[float, int]] = {}
+
+    def __call__(self, token: str) -> int:
+        hit = self._kept.get(token)
+        if hit and self._now() - hit[0] < self._fresh_s:
+            return hit[1]
+        try:
+            v = self._fetch(token)
+        except Exception:
+            v = hit[1] if hit else 0
+        if len(self._kept) > 500:
+            self._kept.clear()                      # a small cache, never a growing one
+        self._kept[token] = (self._now(), v)
+        return v

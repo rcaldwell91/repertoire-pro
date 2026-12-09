@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { openCtx, useSingerLevel } from '../data/levels';
+import { givesNow, usePlan } from '../data/billing';
 import { copy, fill } from '../core/copy';
 import type { Level, RoutineStep } from '../core/exercises';
 import { lessonById } from '../core/lessons';
@@ -43,6 +44,7 @@ const writeDay = (k: string, v: string) => {
 
 export function ProgramToday(props: { run: Run }) {
   const run = props.run;
+  usePlan();
   const p = programById(run.program)!;
   const me = useUser()?.id ?? 'signed-out';
   const [today] = useState(() => dayOf(Date.now()));
@@ -135,6 +137,19 @@ export function ProgramToday(props: { run: Run }) {
             <button type="button" className="btn btn-start" id="program-next" onClick={() => void startRun(next.id, run.adjust)}>{fill(copy.program.nextGo, { name: next.name })}</button>
           </>
         )}
+        <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/train/program', 'screen')}>{copy.program.progress}</button>
+      </section>
+    );
+  }
+
+  /* the free plan has the first days of the 30-day program (Big build 10, Part 4; only where limits apply: billing on, or an owner/test account trying them) */
+  const cap = givesNow()?.programDays ?? null;
+  if (cap !== null && p.days === 30 && index >= cap) {
+    return (
+      <section className="card routine" id="today" data-from="program">
+        <p className="ex-label">{copy.train.today}</p>
+        <h2 id="today-name">{p.name}</h2>
+        <p id="program-limit">{fill(copy.billing.limitProgram, { n: cap })}</p>
         <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/train/program', 'screen')}>{copy.program.progress}</button>
       </section>
     );

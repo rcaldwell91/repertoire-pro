@@ -1242,6 +1242,21 @@ const MUTATIONS = [
     from: "  return (ok.length ? Math.max(...ok) : 1) as SingerLevel;", to: "  return (ok.length ? 1 : 1) as SingerLevel;", checks: ['check-pass'] },
   { test: 'levels', what: 'Coach me starts without a warm-up', file: 'src/core/coach.ts',
     from: "  for (const id of warm.slice(0, warmN)) add(", to: "  for (const id of warm.slice(0, 0)) add(", checks: ['coach-two-taps'] },
+  /* Big build 10, Part 4: billing, test mode only */
+  { test: 'billing', online: true, what: 'billing is on in the shipped app', file: 'src/core/billing.ts',
+    from: "env.VITE_BILLING_ON === '1'", to: "env.VITE_BILLING_ON !== 'never'", checks: ['off-means-off'] },
+  { test: 'billing', online: true, what: 'a Plan 1 singer gets the free limits', file: 'src/core/billing.ts',
+    from: "  if (access === 'free') {\n    return { access, wall: true,", to: "  if (access !== 'plan2') {\n    return { access, wall: true,", checks: ['on-free-limits'] },
+  { test: 'billing', online: true, what: 'a free singer keeps Free sing takes', file: 'src/screens/FreeSing.tsx',
+    from: "givesNow()?.freeSingTakes === false", to: "givesNow()?.freeSingTakes === 'never'", checks: ['on-free-limits', 'preview-limits'] },
+  { test: 'billing', online: true, what: 'a singer the server did not let in sees the Plan entry', file: 'src/screens/ProfilePage.tsx',
+    from: "{plan?.can_open && (", to: "{plan && (", checks: ['billing-hidden'] },
+  { test: 'billing', online: true, what: 'the Coach me weekly limit is never kept', file: 'src/data/coachme.ts',
+    from: "    localStorage.setItem(WEEK(who), JSON.stringify({ week: weekKey(now), n: coachWeekUsed(who, now) + 1 }));", to: "    localStorage.setItem(WEEK(who), JSON.stringify({ week: weekKey(now), n: 0 }));", checks: ['preview-limits'] },
+  { test: 'billing', online: true, what: "Stripe's return address opens Home", file: 'src/shell/router.ts',
+    from: ".replace(/^#/, '').split('?')[0];", to: ".replace(/^#/, '');", checks: ['checkout'] },
+  { test: 'billing', online: true, what: 'the limits show to anyone, without the switch', file: 'src/data/billing.ts',
+    from: "  return mine.can_open && previewOn();", to: "  return mine.can_open;", checks: ['no-limits-off'] },
   /* Big build 9, Parts 1 and 2 */
   { test: 'wording', what: 'the top band says Professional again', file: 'public/levels.json',
     from: '"Expert 1", "Expert 2", "Expert 3", "Expert 4"', to: '"Professional 1", "Professional 2", "Professional 3", "Professional 4"', checks: ['expert-name'] },
@@ -1314,7 +1329,7 @@ for (const m of RUN) {
     const b = spawnSync('npx', ['vite', 'build', '--outDir', join(dir, 'app'), '--emptyOutDir', '--logLevel', 'error'], { cwd: dir, encoding: 'utf8' });
     if (b.status !== 0) throw new Error('broken copy did not build: ' + b.stderr);
     /* the checks (from the real test file) against the broken build */
-    const suite = { song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
+    const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
       volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {

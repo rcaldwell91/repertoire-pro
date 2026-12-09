@@ -8,6 +8,7 @@ import { myRole } from '../data/roles';
 import { navigate, type Route } from '../shell/router';
 import { fixLineOn, setFixLineOn } from '../shell/settings';
 import { levelName, useSingerLevel } from '../data/levels';
+import { loadPlan, usePlan } from '../data/billing';
 
 const ENTRIES: Array<[string, Route]> = [
   [copy.profile.account, '/profile/account'],
@@ -25,11 +26,14 @@ export function ProfilePage() {
   useEffect(() => {
     let live = true;
     void myRole().then((r) => live && setRole(r));
+    void loadPlan();
     return () => {
       live = false;
     };
   }, []);
   const singer = useSingerLevel();
+  /* the billing screen only for the owner and the test accounts: the server says (can_open) */
+  const plan = usePlan();
   return (
     <>
       <h1>{copy.tabs.profile}</h1>
@@ -48,6 +52,12 @@ export function ProfilePage() {
       {showsTeam(role) && (
         <button type="button" className="btn btn-quiet btn-row" id="go-team" onClick={() => navigate('/profile/team', 'screen')}>
           <span>{copy.profile.team}</span>
+          <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
+      {plan?.can_open && (
+        <button type="button" className="btn btn-quiet btn-row" id="go-billing" onClick={() => navigate('/profile/billing', 'screen')}>
+          <span>{copy.billing.go}</span>
           <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
         </button>
       )}

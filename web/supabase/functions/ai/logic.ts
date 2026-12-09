@@ -30,6 +30,11 @@ export function refusal(l: Limits, c: Counts, kind: Kind, retry: boolean): Refus
   return null;
 }
 
+/** the free plan's lower daily cap (Big build 10, Part 4): the owner's number or the free number, whichever is lower. Only used when the server's billing flag is on. */
+export function capFor(l: Limits, access: 'free' | 'plan1' | 'plan2', freeDaily: number): Limits {
+  return access === 'free' ? { ...l, daily_calls: Math.min(l.daily_calls, freeDaily) } : l;
+}
+
 /** what a call cost, in US dollars, from its usage and the owner's prices (per million tokens) */
 export interface Usage {
   readonly input_tokens: number;

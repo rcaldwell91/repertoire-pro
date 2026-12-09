@@ -8,7 +8,8 @@ import { CHECK_PASS, checkFor, JUDGED, NEVER_LOCKED_EX, lessonOpen, type SingerL
 import { dayOf } from '../core/streak';
 import { easesAfter, planFor, programById, dayIndex } from '../core/programs';
 import { askAi } from '../data/ai';
-import { coachNow, setCoachNow, type CoachNow } from '../data/coachme';
+import { coachBegan, coachBlocked, coachNow, setCoachNow, type CoachNow } from '../data/coachme';
+import { usePlan } from '../data/billing';
 import { levelName, openCtx, useSingerLevel } from '../data/levels';
 import { checkinBefore, keptCheckins, keptRun } from '../data/programs';
 import { rangeNow } from '../data/range';
@@ -35,6 +36,7 @@ const nameOf = (id: string) => (copy.ex as Record<string, { name: string }>)[id]
 export function CoachMe() {
   const me = useUser()?.id ?? null;
   const singer = useSingerLevel();
+  usePlan();
   const songs = useSongs();
   const [now, setNow] = useState<CoachNow | null>(coachNow);
   const [mins, setMins] = useState<Minutes | null>(null);
@@ -56,6 +58,7 @@ export function CoachMe() {
     const queue = buildSession({ mins, feel, range: rangeNow(), open: ctx.open, lessonOpen: ctx.lessonOpen, program, pool, recent,
       easedYesterday: easesAfter(checkinBefore(today, keptCheckins())), lesson, hasSong });
     const v: CoachNow = { mins, feel, queue, at: 0, takes: [] };
+    coachBegan(me);
     setCoachNow(v);
     setNow(v);
   };
@@ -82,7 +85,8 @@ export function CoachMe() {
     <section className="coach-me" id="coach-me">
       <BackButton label={copy.tabs.home} onBack={() => back('/home')} />
       <h1>{copy.coachMe.title}</h1>
-      {!now && !mins && (
+      {!now && coachBlocked(me) && <p className="line" id="coach-limit">{copy.billing.limitCoach}</p>}
+      {!now && !mins && !coachBlocked(me) && (
         <div className="choices" role="radiogroup" id="coach-mins" aria-label={copy.coachMe.time}>
           <p className="line">{copy.coachMe.time}</p>
           {MINUTES.map((m) => (

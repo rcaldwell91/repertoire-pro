@@ -128,9 +128,11 @@ describe('singer levels (Big build 8, Part 3)', () => {
     expect(lessonOpen(LESSONS.find((l) => l.id === 'nashville')!, 1, kept, false, true)).toBe(true);
   });
 
-  it('the paid plan way in is one setting, switched off', () => {
-    expect(PAID_PLAN_OPENS_ALL).toBe(false);
-    expect(exerciseOpen('vibrato', 3, 1, undefined, true, true)).toBe(false);
+  it('Plan 2 opens everything (one setting); nobody is on it until the billing layer says so; Plan 1 and free keep the wall', () => {
+    expect(PAID_PLAN_OPENS_ALL).toBe(true);
+    expect(exerciseOpen('vibrato', 3, 1, undefined, false, true)).toBe(false);
+    expect(exerciseOpen('vibrato', 3, 1, undefined, true, true)).toBe(true);
+    expect(exerciseOpen('vibrato', 3, 1, undefined, undefined, true)).toBe(false);
   });
 
   it('LOCKS_ON is one setting, switched off: with it off nothing is locked for anyone, with it on the lock rules stand', () => {

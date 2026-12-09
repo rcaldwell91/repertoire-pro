@@ -30,6 +30,7 @@ import { SetUpScreen } from '../screens/SetUpScreen';
 import { HomePage } from '../screens/HomePage';
 import { DeleteAccount } from '../screens/DeleteAccount';
 import { PartSongs, PractisePart } from '../screens/PractisePart';
+import { Billing } from '../screens/Billing';
 import { Team } from '../screens/Team';
 import type { AreaId } from '../core/lessons';
 import { ConductorContext } from './conductor-context';
@@ -62,6 +63,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/profile/account/delete': () => <DeleteAccount />,
   '/sing/part': () => <PartSongs />,
   '/profile/team': () => <Team />,
+  '/profile/billing': () => <Billing />,
   '/train/programs': () => <ProgramPick />,
   '/train/program': () => <ProgramProgress />,
   '/train/week': () => <WeekWrapUp />,

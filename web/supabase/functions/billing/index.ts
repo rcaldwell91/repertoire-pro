@@ -1,0 +1,109 @@
+/* Billing: Checkout and the customer portal (Big build 10, Part 4, TEST MODE ONLY).
+   POST { action: 'checkout', plan, interval } -> { url }  Stripe Checkout on Stripe's own page
+        { action: 'portal' }                   -> { url }  the customer portal (cancel, card, invoices)
+        { action: 'setup' }                    -> the owner only: makes the products and prices (once) and the portal's settings
+   - The key is the Supabase secret STRIPE_SECRET_KEY: never in the app, the repo, a report or a log. A key
+     that is not a test-mode key (sk_test_ / rk_test_) is refused: this build is the sandbox only.
+   - Only a signed-in account the server lets open the billing screens (billing_allowed(): the owner and
+     the test accounts while BILLING_ON is off). What plan anyone has is never set here: only the signed webhook does that.
+   Deployed with verify_jwt on. Source: web/supabase/functions/billing. */
+import { createClient } from 'npm:@supabase/supabase-js@2.117.2';
+import { fromPriceKey, priceKey, type Interval, type PlanId } from '../../../src/core/billing.ts';
+import { testKey } from '../stripe-webhook/logic.ts';
+import { APP, checkoutBody, portalConfigBody, priceBodies, webhookBody } from './logic.ts';
+
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+const URL_ = Deno.env.get('SUPABASE_URL')!;
+const db = createClient(URL_, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false, autoRefreshToken: false } });
+
+async function stripe(path: string, key: string, body?: string, method = body ? 'POST' : 'GET') {
+  const r = await fetch('https://api.stripe.com' + path, { method, headers: { Authorization: 'Bearer ' + key, ...(body ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {}) }, body });
+  const j = await r.json().catch(() => null);
+  return { ok: r.ok, status: r.status, json: j as Record<string, any> | null };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  if (req.method !== 'POST') return reply(405, { error: 'bad_request' });
+
+  const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
+  const { data: got } = await db.auth.getUser(jwt);
+  const user = got?.user;
+  if (!user) return reply(401, { error: 'signed_out' });
+  if (!user.email_confirmed_at) return reply(403, { error: 'not_confirmed' });
+
+  /* who may: asked as this person (billing_allowed only answers for the caller) */
+  const me = createClient(URL_, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: 'Bearer ' + jwt } }, auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: allowed } = await me.rpc('billing_allowed');
+  if (allowed !== true) return reply(403, { error: 'not_allowed' });
+
+  const key = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
+  if (!key) return reply(503, { error: 'not_ready' });
+  if (!testKey(key)) return reply(503, { error: 'live_key_refused' });
+
+  let body: { action?: string; plan?: string; interval?: string };
+  try {
+    body = JSON.parse(await req.text());
+  } catch {
+    return reply(400, { error: 'bad_request' });
+  }
+
+  if (body.action === 'setup') {
+    const { data: role } = await me.rpc('my_role');
+    if ((role as { role?: string } | null)?.role !== 'owner') return reply(403, { error: 'owner_only' });
+    const made: string[] = [];
+    for (const p of priceBodies()) {
+      const have = await stripe(`/v1/prices?lookup_keys[]=${priceKey(p.plan, p.interval)}&active=true`, key);
+      if (have.ok && (have.json?.data?.length ?? 0) > 0) continue;
+      const r = await stripe('/v1/prices', key, p.body);
+      if (!r.ok) return reply(502, { error: 'stripe_failed', status: r.status });
+      made.push(priceKey(p.plan, p.interval));
+    }
+    const confs = await stripe('/v1/billing_portal/configurations?active=true&limit=20', key);
+    const mine = (confs.json?.data ?? []).find((c: any) => c.metadata?.app === 'repertoire-pro');
+    if (!mine) {
+      const r = await stripe('/v1/billing_portal/configurations', key, portalConfigBody());
+      if (!r.ok) return reply(502, { error: 'stripe_failed', status: r.status });
+      made.push('portal');
+    }
+    /* the webhook endpoint: made once; Stripe shows its signing secret only now, so it goes straight into Vault (never to the phone, a log or a reply) */
+    const hookUrl = URL_ + '/functions/v1/stripe-webhook';
+    const kept = (await db.rpc('read_webhook_secret')).data as string | null;
+    const eps = await stripe('/v1/webhook_endpoints?limit=100', key);
+    const have = (eps.json?.data ?? []).some((e: any) => e.url === hookUrl && e.status === 'enabled');
+    if (!have || !kept) {
+      const r = await stripe('/v1/webhook_endpoints', key, webhookBody(hookUrl));
+      if (!r.ok || !r.json?.secret) return reply(502, { error: 'stripe_failed', status: r.status });
+      const { error } = await db.rpc('store_webhook_secret', { p: r.json.secret });
+      if (error) return reply(502, { error: 'not_ready' });
+      made.push('webhook');
+    }
+    return reply(200, { ok: true, made });
+  }
+
+  if (body.action === 'checkout') {
+    const plan = body.plan as PlanId, interval = body.interval as Interval;
+    if (!['plan1', 'plan2'].includes(plan) || !['month', 'year'].includes(interval)) return reply(400, { error: 'bad_request' });
+    const found = await stripe(`/v1/prices?lookup_keys[]=${priceKey(plan, interval)}&active=true`, key);
+    const price = found.json?.data?.[0]?.id as string | undefined;
+    if (!found.ok || !price || !fromPriceKey(found.json?.data?.[0]?.lookup_key)) return reply(503, { error: 'not_ready' });
+    const { data: c } = await db.from('billing_customers').select('stripe_customer_id').eq('user_id', user.id).maybeSingle();
+    const r = await stripe('/v1/checkout/sessions', key, checkoutBody({ price, user: user.id, email: user.email ?? null, customer: (c?.stripe_customer_id as string | undefined) ?? null }));
+    if (!r.ok || !r.json?.url) return reply(502, { error: 'stripe_failed', status: r.status });
+    return reply(200, { url: r.json.url });
+  }
+
+  if (body.action === 'portal') {
+    const { data: c } = await db.from('billing_customers').select('stripe_customer_id').eq('user_id', user.id).maybeSingle();
+    const { data: s } = await db.from('subscriptions').select('stripe_customer_id').eq('user_id', user.id).maybeSingle();
+    const customer = (c?.stripe_customer_id ?? s?.stripe_customer_id) as string | undefined;
+    if (!customer) return reply(404, { error: 'no_customer' });
+    const confs = await stripe('/v1/billing_portal/configurations?active=true&limit=20', key);
+    const mine = (confs.json?.data ?? []).find((x: any) => x.metadata?.app === 'repertoire-pro');
+    const r = await stripe('/v1/billing_portal/sessions', key, `customer=${encodeURIComponent(customer)}&return_url=${encodeURIComponent(APP)}${mine ? '&configuration=' + encodeURIComponent(mine.id) : ''}`);
+    if (!r.ok || !r.json?.url) return reply(502, { error: 'stripe_failed', status: r.status });
+    return reply(200, { url: r.json.url });
+  }
+  return reply(400, { error: 'bad_request' });
+});

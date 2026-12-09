@@ -12,7 +12,8 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.12.0';
 import { createClient } from 'npm:@supabase/supabase-js@2.117.2';
 import { CARE_LESSONS, EXERCISE_IDS, LESSON_IDS, PRESET_IDS, RESEARCH, SETUP_NAMES } from './knowledge.ts';
-import { adjustSchema, assistantSchema, helpSchema, planProfile, planSchema, readIn, refusal, type In, type Kind, type Limits, type Outcome } from './logic.ts';
+import { FREE_LIMITS } from '../../../src/core/billing.ts';
+import { adjustSchema, assistantSchema, capFor, helpSchema, planProfile, planSchema, readIn, refusal, type In, type Kind, type Limits, type Outcome } from './logic.ts';
 import { ADJUST, ASSISTANT, HELP, PLAN, RULES } from './prompts.ts';
 
 const CORS = {
@@ -107,7 +108,15 @@ Deno.serve(async (req) => {
     return n ?? 0;
   };
   const [today, plansToday, lastMinute] = await Promise.all([count(midnight.toISOString(), false), count(midnight.toISOString(), true), count(minute, false)]);
-  const no = refusal(s as Limits, { today, plansToday, lastMinute }, x.kind, 'retry' in x && x.retry);
+  /* the free plan has fewer messages a day, but only once the server's billing flag is on (Big build 10, Part 4; off: nobody is limited) */
+  let limits = s as Limits;
+  const { data: bill } = await db.from('billing_settings').select('billing_on').eq('id', 1).maybeSingle();
+  if (bill?.billing_on) {
+    const { data: sub } = await db.from('subscriptions').select('plan,status,current_period_end,grace_until').eq('user_id', user.id).maybeSingle();
+    const { data: acc } = await db.rpc('plan_access', { p_plan: sub?.plan ?? null, p_status: sub?.status ?? null, p_end: sub?.current_period_end ?? null, p_grace: sub?.grace_until ?? null });
+    limits = capFor(limits, acc === 'plan1' || acc === 'plan2' ? acc : 'free', FREE_LIMITS.aiMessagesPerDay);
+  }
+  const no = refusal(limits, { today, plansToday, lastMinute }, x.kind, 'retry' in x && x.retry);
   if (no) {
     await db.from('ai_calls').delete().eq('id', row.id);
     return refuse(no === 'off' ? 503 : 429, no);

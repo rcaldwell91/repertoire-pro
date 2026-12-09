@@ -143,8 +143,8 @@ def web():
     def spawn(job: str) -> None:
         Separator().separate.spawn(job)                  # only the job id goes to the GPU, never audio
 
-    from split_limit import SplitLimit
-    return api.make_api(DictStore(store_dict), VolumeFiles(files_vol), Verifier(), spawn, sep_core.seconds_of, daily=SplitLimit())
+    from split_limit import MonthlyLimit, SplitLimit
+    return api.make_api(DictStore(store_dict), VolumeFiles(files_vol), Verifier(), spawn, sep_core.seconds_of, daily=SplitLimit(), monthly=MonthlyLimit())
 
 
 @app.function(image=web_image, schedule=modal.Period(minutes=10), timeout=120)

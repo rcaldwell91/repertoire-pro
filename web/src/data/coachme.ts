@@ -1,5 +1,7 @@
 import { adapt, type AdaptSaid, type CoachStep, type Feel, type Minutes } from '../core/coach';
 import type { Level } from '../core/exercises';
+import { weekKey } from '../core/billing';
+import { givesNow } from './billing';
 import { openCtx } from './levels';
 
 /* A Coach me session under way (Big build 8, Part 4), kept for this visit
@@ -49,4 +51,29 @@ export function coachHeard(ex: string, difficulty: Level, pct: number | null): b
   const a = adapt(c.queue, c.at, pct, openCtx().open);
   setCoachNow({ ...c, queue: a.queue, at: a.next, takes: [...c.takes, { ex, difficulty, pct }], said: a.said, over: a.next >= a.queue.length });
   return true;
+}
+
+/* The free plan's Coach me limit (Big build 10, Part 4): sessions begun this week
+   (Monday to Sunday), kept on this phone for this person. It only applies where
+   limits apply at all (billing on, or an owner/test account trying them). */
+const WEEK = (who: string | null) => 'rp.coach.week.' + (who ?? 'out');
+export function coachWeekUsed(who: string | null, now = Date.now()): number {
+  try {
+    const v = JSON.parse(localStorage.getItem(WEEK(who)) || 'null') as { week: string; n: number } | null;
+    return v && v.week === weekKey(now) ? v.n : 0;
+  } catch {
+    return 0;
+  }
+}
+export function coachBegan(who: string | null, now = Date.now()): void {
+  try {
+    localStorage.setItem(WEEK(who), JSON.stringify({ week: weekKey(now), n: coachWeekUsed(who, now) + 1 }));
+  } catch {
+    /* nowhere to keep it */
+  }
+}
+/** true when this person has used this week's Coach me session(s) and the free limits apply to them */
+export function coachBlocked(who: string | null, now = Date.now()): boolean {
+  const cap = givesNow()?.coachSessionsPerWeek ?? null;
+  return cap !== null && coachWeekUsed(who, now) >= cap;
 }

@@ -26,8 +26,13 @@ const BAND_WORD: Record<Band, string> = { beginner: 'Beginner', intermediate: 'I
 /** the fallback names; the ones shown come from public/levels.json (data/levels.ts) */
 export const LEVEL_NAMES: readonly string[] = ALL_LEVELS.map((n) => `${BAND_WORD[bandOfLevel(n)]} ${stepOfLevel(n)}`);
 
-/** One setting: a paid plan opens everything. Switched off (no paid plan yet). */
-export const PAID_PLAN_OPENS_ALL = false;
+/** One setting: Plan 2 opens everything (Robert, 8 Dec: Plan 1 keeps the skill wall). It only matters with LOCKS_ON on and billing on. */
+export const PAID_PLAN_OPENS_ALL = true;
+/** who is on Plan 2 right now: the billing layer says (data/billing); nobody, until it does */
+let planTwo: () => boolean = () => false;
+export const readPlanTwoFrom = (f: () => boolean): void => {
+  planTwo = f;
+};
 
 /* ---------------- the ladder (Robert, 8 Dec: replaces Big build 8's mechanical split) ----------------
    Every level has one clear skill, in the order a voice develops, and
@@ -179,13 +184,13 @@ export interface Kept {
 export const NOTHING_KEPT: Kept = { ex: new Map(), lessons: new Set() };
 
 /** With LOCKS_ON off (the setting, core/settings), nothing is locked for anyone. `locksOn` is a parameter so both ways can be tested. */
-export function exerciseOpen(id: string, difficulty: Level, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = false, locksOn = LOCKS_ON): boolean {
+export function exerciseOpen(id: string, difficulty: Level, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = planTwo(), locksOn = LOCKS_ON): boolean {
   if (!locksOn) return true;
   if (PAID_PLAN_OPENS_ALL && paid) return true;
   if (opensAt(id, difficulty) <= level) return true;
   return !!kept.ex.get(id)?.has(difficulty);
 }
-export function lessonOpen(l: Pick<Lesson, 'id' | 'area'>, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = false, locksOn = LOCKS_ON): boolean {
+export function lessonOpen(l: Pick<Lesson, 'id' | 'area'>, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = planTwo(), locksOn = LOCKS_ON): boolean {
   if (!locksOn) return true;
   if (PAID_PLAN_OPENS_ALL && paid) return true;
   return lessonOpensAt(l) <= level || kept.lessons.has(l.id);

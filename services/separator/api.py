@@ -36,9 +36,12 @@ def no(status: int, why: str) -> JSONResponse:
 
 def make_api(store: J.Store, files: J.Files, verifier: Verifier, spawn: Callable[[str], None],
              seconds_of: Callable[[bytes], float], now: Callable[[], float] = time.time,
-             daily: Optional[Callable[[str], int]] = None) -> FastAPI:
+             daily: Optional[Callable[[str], int]] = None,
+             monthly: Optional[Callable[[str], int]] = None) -> FastAPI:
     """daily: the songs a person may split today, asked with their own sign-in
-    (split_limit.SplitLimit, the owner's number from Team); None: jobs.DAILY_JOBS."""
+    (split_limit.SplitLimit, the owner's number from Team); None: jobs.DAILY_JOBS.
+    monthly: the songs a person may split this month (the free plan's one, only
+    when the database's billing flag is on; 0 or None: no monthly limit)."""
     api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
     api.add_middleware(CORSMiddleware, allow_origins=APP_ORIGINS, allow_origin_regex=TEST_ORIGINS, allow_methods=['GET', 'POST', 'DELETE'],
                        allow_headers=['Authorization', 'Content-Type'], max_age=600)
@@ -82,16 +85,21 @@ def make_api(store: J.Store, files: J.Files, verifier: Verifier, spawn: Callable
         limit = None
         if daily is not None:
             limit = await run_in_threadpool(daily, bearer(request.headers.get('authorization')))
-        return await run_in_threadpool(start, user, data, secs, limit)
+        month = None
+        if monthly is not None:
+            month = await run_in_threadpool(monthly, bearer(request.headers.get('authorization')))
+        return await run_in_threadpool(start, user, data, secs, limit, month)
 
-    def start(user: str, data: bytes, secs: float, limit: Optional[int] = None):
+    def start(user: str, data: bytes, secs: float, limit: Optional[int] = None, month: Optional[int] = None):
         job = J.new_id()
         t = now()
-        why = J.claim(store, user, job, t, limit)
+        why = J.claim(store, user, job, t, limit, month)
         if why == 'yours':
             return no(429, 'one at a time')
         if why == 'today':
             return no(429, 'daily limit')
+        if why == 'month':
+            return no(429, 'monthly limit')
         if why == 'full':
             return no(503, 'busy')
         try:

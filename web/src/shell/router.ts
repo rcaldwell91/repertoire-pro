@@ -39,6 +39,8 @@ export const ROUTES = [
   '/train/coach',
   /* demos and guide notes, for the owner and content designers (Big build 8, Part 6) */
   '/profile/content',
+  /* billing, test mode only (Big build 10, Part 4) */
+  '/profile/billing',
 ] as const;
 export type Route = string;
 export const SONG_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)$/;
@@ -131,7 +133,8 @@ export function tabOf(route: Route): Tab {
 }
 
 function read(): Route | null {
-  const h = location.hash.replace(/^#/, '');
+  /* a query after the address is ignored (Stripe sends the singer back to #/profile/billing?paid=1) */
+  const h = location.hash.replace(/^#/, '').split('?')[0];
   return isRoute(h) ? h : null;
 }
 

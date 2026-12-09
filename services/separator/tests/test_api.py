@@ -267,3 +267,36 @@ def test_the_limit_kept_when_the_database_cant_be_reached():
     t[0] = 61
     assert lim('a') == 3                       # unreachable: the last number stands
     assert SplitLimit(lambda tok: (_ for _ in ()).throw(OSError()))('a') == 5   # never read: Robert's 5
+
+
+def test_the_free_plans_monthly_limit_the_second_split_of_a_month_is_refused_on_the_server(songs, store, files):
+    """Big build 10, Part 4 (only once the database's billing flag is on): a free
+    singer may split 1 song a month. The separator is told with the person's own
+    sign-in and counts the splits itself; someone with no monthly limit is not held."""
+    from split_limit import MonthlyLimit
+    c = TestClient(make_api(store, files, Verifier(fetch=lambda: {'keys': [JWK]}), lambda job: None,
+                            lambda b: S.seconds_of(b, ffmpeg()), daily=lambda tok: 5,
+                            monthly=MonthlyLimit(lambda tok: 1 if __import__('jwt').decode(tok, options={'verify_signature': False})['sub'] == 'free-1' else 0, fresh_s=0)))
+
+    def one(user):
+        r = up(c, songs['short'], auth(user))
+        if r.status_code == 202:
+            J.finish(store, files, r.json()['job'], 'done')
+        return r
+
+    assert one('free-1').status_code == 202
+    r = one('free-1')
+    assert (r.status_code, r.json()['error']) == (429, 'monthly limit')    # the 2nd of the month: refused
+    for _ in range(3):
+        assert one('paid-1').status_code == 202                           # no monthly limit: only the daily one
+
+
+def test_no_monthly_limit_when_the_database_cant_say():
+    from split_limit import MonthlyLimit
+    assert MonthlyLimit(lambda tok: (_ for _ in ()).throw(OSError()))('a') == 0
+
+
+def test_the_monthly_number_is_each_persons_own_not_kept_for_everyone():
+    from split_limit import MonthlyLimit
+    m = MonthlyLimit(lambda tok: 1 if tok == 'free' else 0)
+    assert (m('free'), m('paid'), m('free'), m('paid')) == (1, 0, 1, 0)

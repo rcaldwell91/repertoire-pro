@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { copy, fill } from '../core/copy';
+import { givesNow, usePlan } from '../data/billing';
 import { clock } from '../core/time';
 import { keyName } from '../core/notemap';
 import { closeness, cleanName, freeName, inView, readout, Follow, FREE_KEY, type Readout } from '../core/freesing';
@@ -44,6 +45,9 @@ const NO_LINE = new Float32Array(0);
 type Mode = 'sing' | 'hear';
 
 export function FreeSing() {
+  usePlan();
+  /* the free plan: Free sing is usable, but takes can't be saved, loaded or sung over (Big build 10, Part 4; only where limits apply) */
+  const noTakes = givesNow()?.freeSingTakes === false;
   const c = useConductor();
   const snap = useSnapshot();
   const playing = c.active() && snap.owner === OWNER;
@@ -255,7 +259,7 @@ export function FreeSing() {
     let live = true;
     void takesFor(FREE_KEY).then((ts) => {
       const t = ts.find((x) => x.id === h.takeId);
-      if (live && t) singOver(null, t);
+      if (live && t && !noTakes) singOver(null, t);
     });
     return () => {
       live = false;
@@ -336,7 +340,8 @@ export function FreeSing() {
               <button type="button" className="btn btn-quiet" id="free-hear" onClick={(e) => hearTake(e, rv.url, rv.take.songAt, null)}>
                 {hearingThis ? copy.take.stop : copy.take.hear}
               </button>
-              <button type="button" className="btn" id="free-keep" onClick={() => setNaming(freeName(new Date()))}>{copy.free.keep}</button>
+              {!noTakes && <button type="button" className="btn" id="free-keep" onClick={() => setNaming(freeName(new Date()))}>{copy.free.keep}</button>}
+              {noTakes && <p className="hint" id="free-limit">{copy.billing.limitFreeSing}</p>}
               <button type="button" className="btn btn-quiet" id="free-throw" onClick={throwAway}>{copy.free.throwAway}</button>
             </div>
           ) : (
@@ -352,9 +357,11 @@ export function FreeSing() {
       )}
 
       <div className="free-more">
-        <button type="button" className="btn btn-quiet" id="free-open-takes" aria-expanded={showTakes} onClick={() => setShowTakes(!showTakes)}>
-          {showTakes ? copy.free.hideTakes : copy.free.takes}
-        </button>
+        {!noTakes && (
+          <button type="button" className="btn btn-quiet" id="free-open-takes" aria-expanded={showTakes} onClick={() => setShowTakes(!showTakes)}>
+            {showTakes ? copy.free.hideTakes : copy.free.takes}
+          </button>
+        )}
         <button type="button" className="btn btn-quiet" id="free-open-sound" aria-expanded={showSound} onClick={() => setShowSound(!showSound)}>
           {showSound ? copy.free.hideSound : copy.free.sound}
         </button>
@@ -392,7 +399,7 @@ export function FreeSing() {
         </section>
       )}
 
-      {showTakes && (
+      {showTakes && !noTakes && (
         <section className="free-takes" id="free-takes" aria-label={copy.free.takes}>
           {takes && !takes.length && <p className="line" id="free-no-takes">{copy.free.noTakes}</p>}
           <TakesList songId={FREE_KEY} playing={playing && mode === 'hear' ? heard?.id ?? null : null}

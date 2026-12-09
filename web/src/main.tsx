@@ -8,6 +8,7 @@ import { App } from './shell/App';
 import { startRouter } from './shell/router';
 import { startTheme } from './shell/theme';
 import { startAuth } from './data/auth';
+import { startBilling } from './data/billing';
 import { resumeSplits, watchSignIns } from './data/split';
 import { startTakeSync } from './data/takes';
 import { startRatingSync } from './data/weeks';
@@ -47,6 +48,7 @@ void startAuth().finally(() => {
   startRunSync();
   startResultSync();
   startLevels();
+  startBilling();
   void loadLevelNames();
   startMadeSync();
 });

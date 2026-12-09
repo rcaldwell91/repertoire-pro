@@ -87,6 +87,14 @@ def today(now: float) -> str:
     return time.strftime('%Y-%m-%d', time.gmtime(now))
 
 
+def month_of(now: float) -> str:
+    return time.strftime('%Y-%m', time.gmtime(now))
+
+
+def used_month(store: Store, user: str, now: float) -> int:
+    return int(store.get(f'month:{month_of(now)}:{user}', 0) or 0)
+
+
 def used_today(store: Store, user: str, now: float) -> int:
     return int(store.get(f'day:{today(now)}:{user}', 0) or 0)
 
@@ -101,13 +109,16 @@ def counted(store: Store, user: str, now: float) -> None:
     d = today(now)
     store.put(f'day:{d}:{user}', used_today(store, user, now) + 1)
     store.put(f'day:{d}', total_today(store, now) + 1)
+    store.put(f'month:{month_of(now)}:{user}', used_month(store, user, now) + 1)
 
 
-def claim(store: Store, user: str, job: str, now: float, daily: Optional[int] = None) -> Optional[str]:
+def claim(store: Store, user: str, job: str, now: float, daily: Optional[int] = None, monthly: Optional[int] = None) -> Optional[str]:
     """Take this person's one turn and one of the shared slots for a new job.
     None if taken; otherwise why not: 'yours' (they already have one
-    running), 'today' (they have used today's songs) or 'full' (every slot
-    is busy). daily: songs per person per day (default DAILY_JOBS; 0 = no limit)."""
+    running), 'today' (they have used today's songs), 'month' (they have used
+    this month's: the free plan, Big build 10 Part 4) or 'full' (every slot
+    is busy). daily: songs per person per day (default DAILY_JOBS; 0 = no limit).
+    monthly: songs per person per month (None or 0 = no limit)."""
     limit = DAILY_JOBS if daily is None else daily
     key = 'user:' + user
     if not store.put(key, job, skip_if_exists=True):
@@ -120,6 +131,9 @@ def claim(store: Store, user: str, job: str, now: float, daily: Optional[int] = 
     if limit > 0 and used_today(store, user, now) >= limit:
         store.pop(key)
         return 'today'
+    if monthly and monthly > 0 and used_month(store, user, now) >= monthly:
+        store.pop(key)
+        return 'month'
     for n in range(MAX_JOBS):
         s = f'slot:{n}'
         if store.put(s, job, skip_if_exists=True):
