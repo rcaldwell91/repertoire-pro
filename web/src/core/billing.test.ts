@@ -1,78 +1,221 @@
 import { createHmac } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { accessOf, BILLING_ON, fromPriceKey, FREE_LIMITS, gives, GRACE_DAYS, graceEnd, PLANS, priceCents, priceKey, weekKey, type Subscription } from './billing';
-import { checkoutBody, form, portalConfigBody, priceBodies, WEBHOOK_EVENTS, webhookBody } from '../../supabase/functions/billing/logic';
+import {
+  accessOf, accessWithTrial, afterTrial, BILLING_ON, cancelOffers, CANCEL_DISCOUNTS, checkOffered, dataState, deleteOn, fromPriceKey, gives, GRACE_DAYS, graceEnd, groupPrice,
+  KEEP_DAYS, levelReachable, mayStartTrial, newSongsLeft, OFFER, PAUSE_MONTHS, PLAN_IDS, planWith, PLANS, priceCents, priceKey, saleEnds, saleOpen, SALE_FIRST, SALE_MONTHS, SALE_OFF,
+  salePrice, saleTellFrom, savedTakeHasRoom, SONG_PACKS, songListHasRoom, TRIAL_AT_SIGNUP, TRIAL_DAYS, TRIAL_NEEDS_CARD, TRIAL_PLAN, TRIAL_SPLITS, trialEnd, warningDue, weekKey,
+  type Subscription,
+} from './billing';
 import { capFor } from '../../supabase/functions/ai/logic';
+import { checkoutBody, form, packBodies, portalConfigBody, priceBodies, saleCouponBody, WEBHOOK_EVENTS, webhookBody } from '../../supabase/functions/billing/logic';
 import { change, signatureOk, testKey, type StripeEvent } from '../../supabase/functions/stripe-webhook/logic';
 
 const DAY = 86400e3;
 const T0 = Date.UTC(2026, 11, 9, 12);
-const sub = (o: Partial<Subscription>): Subscription => ({ plan: 'plan1', interval: 'month', status: 'active', periodEnd: T0 + 10 * DAY, graceUntil: null, cancelsAtEnd: false, ...o });
+const sub = (o: Partial<Subscription>): Subscription => ({ plan: 'planA', interval: 'month', status: 'active', periodEnd: T0 + 10 * DAY, graceUntil: null, cancelsAtEnd: false, ...o });
+const sql = (f: string) => readFileSync(new URL('../../scripts/db/' + f, import.meta.url), 'utf8');
 
-describe('billing (Big build 10, Part 4): test mode only, switched off', () => {
-  it('BILLING_ON is one setting, switched off in the shipped app', () => {
+describe('the money plan (Robert, 9 Dec, Big build 12): test mode only, switched off', () => {
+  it('BILLING_ON is one setting, switched off in the shipped app, and so is the server\'s copy', () => {
     expect(BILLING_ON).toBe(false);
-    const sql = readFileSync(new URL('../../scripts/db/2026-12-09-billing.sql', import.meta.url), 'utf8');
-    expect(sql).toMatch(/billing_on boolean not null default false/);
+    expect(sql('2026-12-09-billing.sql')).toMatch(/billing_on boolean not null default false/);
   });
 
-  it('the plans are Plan 1 and Plan 2 at $1, $2, $10, $20, with 7 days of grace: placeholders, in the one settings file', () => {
-    expect(PLANS.plan1).toEqual({ name: 'Plan 1', month: 1, year: 10 });
-    expect(PLANS.plan2).toEqual({ name: 'Plan 2', month: 2, year: 20 });
-    expect(GRACE_DAYS).toBe(7);
+  it("three paid plans at Robert's prices, named Plan A, Plan B, Plan C (names are placeholders), all in the one settings file", () => {
+    expect(PLAN_IDS).toEqual(['planA', 'planB', 'planC']);
+    expect(PLANS.planA).toEqual({ name: 'Plan A', month: 9.99, year: 59.99 });
+    expect(PLANS.planB).toEqual({ name: 'Plan B', month: 19.99, year: 119.99 });
+    expect(PLANS.planC).toEqual({ name: 'Plan C', month: 29.99, year: 179.99 });
     const file = readFileSync(new URL('./billing.ts', import.meta.url), 'utf8');
-    expect((file.match(/placeholder, Robert to decide/g) ?? []).length).toBeGreaterThanOrEqual(3);
-    /* the numbers live nowhere else in the app's code */
+    expect((file.match(/placeholder, Robert to decide/g) ?? []).length).toBeGreaterThanOrEqual(5);
     for (const f of ['../data/billing.ts', '../screens/Billing.tsx']) {
       const text = (() => { try { return readFileSync(new URL(f, import.meta.url), 'utf8'); } catch { return ''; } })();
-      expect(text).not.toMatch(/\$\s?\d|unit_amount|GRACE_DAYS\s*=/);
+      expect(text).not.toMatch(/\$\s?\d|unit_amount|GRACE_DAYS\s*=|TRIAL_DAYS\s*=/);
     }
   });
 
-  it('the free limits are the ones Robert named; Plan 1 has none of them and keeps the skill wall; Plan 2 has no wall', () => {
-    expect(FREE_LIMITS).toEqual({ coachSessionsPerWeek: 1, programDays: 7, splitsPerMonth: 1, aiMessagesPerDay: 10, freeSingTakes: false });
-    const f = gives('free'), p1 = gives('plan1'), p2 = gives('plan2');
-    expect([f.coachSessionsPerWeek, f.programDays, f.splitsPerMonth, f.aiMessagesPerDay, f.freeSingTakes, f.voiceCare]).toEqual([1, 7, 1, 10, false, true]);
-    expect([p1.coachSessionsPerWeek, p1.programDays, p1.splitsPerMonth, p1.aiMessagesPerDay, p1.freeSingTakes, p1.wall]).toEqual([null, null, null, null, true, true]);
-    expect([p2.coachSessionsPerWeek, p2.freeSingTakes, p2.wall]).toEqual([null, true, false]);
+  it('what each plan gives is Robert\'s list', () => {
+    const f = gives('free'), a = gives('planA'), b = gives('planB'), c = gives('planC');
+    expect([f.aiMessagesPerDay, a.aiMessagesPerDay, b.aiMessagesPerDay, c.aiMessagesPerDay]).toEqual([2, 20, 50, 50]);
+    expect([f.planChangesPerDay, a.planChangesPerDay, b.planChangesPerDay, c.planChangesPerDay]).toEqual([0, 1, 3, 5]);
+    expect([f.songsOnList, a.songsOnList, b.songsOnList, c.songsOnList]).toEqual([2, 5, 10, 25]);
+    expect([f.newSongsPerMonth, a.newSongsPerMonth, b.newSongsPerMonth, c.newSongsPerMonth]).toEqual([2, 5, 10, 25]);
+    expect([f.savedTakes, a.savedTakes, b.savedTakes, c.savedTakes]).toEqual([0, 25, 50, null]);
+    expect([f.remembers, a.remembers, b.remembers, c.remembers]).toEqual([false, true, true, true]);
+    expect([f.coachMeEveryDay, a.coachMeEveryDay, b.coachMeEveryDay, c.coachMeEveryDay]).toEqual([false, true, true, true]);
+    expect(f.coachMePerWeek).toBe(1);
+    expect([f.programDays, a.programDays]).toEqual([3, null]);
+    expect([f.presetPrograms, a.presetPrograms]).toEqual([false, true]);
+    expect([f.aiPlan, a.aiPlan]).toEqual([false, true]);
+    expect([f.practicePart, a.practicePart, b.practicePart, c.practicePart]).toEqual([false, false, true, true]);
+    expect([f.performancePrep, b.performancePrep, c.performancePrep]).toEqual([false, false, true]);
+    expect([f.singOver, a.singOver, b.singOver, c.singOver]).toEqual([false, true, true, true]);
+    expect([f.levelWay, a.levelWay, b.levelWay, c.levelWay]).toEqual(['placed', 'checks-capped', 'checks', 'open']);
+    expect(f.alwaysOpen).toBe(true);
+  });
+
+  it('the first plan that has a feature is the one a locked thing names', () => {
+    expect(planWith('practicePart')).toBe('planB');
+    expect(planWith('performancePrep')).toBe('planC');
+    expect(planWith('presetPrograms')).toBe('planA');
+    expect(planWith('singOver')).toBe('planA');
+  });
+
+  it('levels: free is placed at Beginner 1 or Intermediate 1 with no leveling up; A reaches 1 to 8 by checks and may test into 9, 10, 13, 14; B all 16 by checks; C all open with no checks', () => {
+    expect([1, 2, 5, 6, 9].map((n) => levelReachable('free', n))).toEqual([true, false, true, false, false]);
+    expect([8, 9, 10, 11, 12, 13, 14, 15, 16].map((n) => levelReachable('planA', n))).toEqual([true, true, true, false, false, true, true, false, false]);
+    expect(Array.from({ length: 16 }, (_, i) => levelReachable('planB', i + 1)).every(Boolean)).toBe(true);
+    expect(Array.from({ length: 16 }, (_, i) => levelReachable('planC', i + 1)).every(Boolean)).toBe(true);
+    expect(checkOffered('free', 5)).toBe(true);
+    expect(checkOffered('free', 2)).toBe(false);
+    expect(checkOffered('planA', 11)).toBe(false);
+    expect(checkOffered('planB', 11)).toBe(true);
+    expect(checkOffered('planC', 11)).toBe(false);
+  });
+
+  it('songs: the list has room up to the plan\'s number; new songs a month are the plan\'s, a trial has its own; saved takes by plan', () => {
+    expect(songListHasRoom('free', 1)).toBe(true);
+    expect(songListHasRoom('free', 2)).toBe(false);
+    expect(songListHasRoom('planC', 24)).toBe(true);
+    expect(newSongsLeft('planA', 3)).toBe(2);
+    expect(newSongsLeft('planA', 9)).toBe(0);
+    expect(newSongsLeft('planC', 2, true)).toBe(TRIAL_SPLITS - 2);
+    expect(savedTakeHasRoom('free', 0)).toBe(false);
+    expect(savedTakeHasRoom('planA', 24)).toBe(true);
+    expect(savedTakeHasRoom('planA', 25)).toBe(false);
+    expect(savedTakeHasRoom('planC', 100000)).toBe(true);
+  });
+
+  it('song packs are sold in packs, not singles, with placeholder sizes and prices', () => {
+    expect(SONG_PACKS.length).toBeGreaterThanOrEqual(2);
+    for (const p of SONG_PACKS) expect(p.songs).toBeGreaterThan(1);
+    const bodies = packBodies().map((x) => decodeURIComponent(x.body));
+    expect(bodies.length).toBe(SONG_PACKS.length);
+    expect(bodies[0]).toContain('lookup_key=songpack_' + SONG_PACKS[0].id);
+    expect(bodies[0]).toContain('unit_amount=' + Math.round(SONG_PACKS[0].price * 100));
+    expect(bodies[0]).not.toContain('recurring');
   });
 
   it('a price key says which plan and interval it is, and back', () => {
-    for (const plan of ['plan1', 'plan2'] as const) for (const interval of ['month', 'year'] as const) expect(fromPriceKey(priceKey(plan, interval))).toEqual({ plan, interval });
-    expect(fromPriceKey('plan3_monthly')).toBeNull();
+    for (const plan of PLAN_IDS) for (const interval of ['month', 'year'] as const) expect(fromPriceKey(priceKey(plan, interval))).toEqual({ plan, interval });
+    expect(fromPriceKey('plan1_monthly')).toBeNull();
     expect(fromPriceKey(undefined)).toBeNull();
-    expect(priceCents('plan1', 'month')).toBe(100);
-    expect(priceCents('plan2', 'year')).toBe(2000);
+    expect(priceCents('planA', 'month')).toBe(999);
+    expect(priceCents('planC', 'year')).toBe(17999);
   });
 
-  it('who has what: paid until the period ends; a failed card keeps the plan for the grace, then free; cancelled keeps what was paid; nothing is ever deleted', () => {
+  it('who has what: paid until the period ends; a failed card keeps the plan for the grace, then free; cancelled keeps what was paid for; a paused account keeps everything', () => {
     expect(accessOf(null, T0)).toBe('free');
-    expect(accessOf(sub({}), T0)).toBe('plan1');
-    expect(accessOf(sub({ plan: 'plan2', status: 'trialing' }), T0)).toBe('plan2');
-    expect(accessOf(sub({ cancelsAtEnd: true }), T0 + 9 * DAY)).toBe('plan1');
-    expect(accessOf(sub({}), T0 + 10 * DAY + 1)).toBe('free'); // the period is over and no renewal came
+    expect(accessOf(sub({}), T0)).toBe('planA');
+    expect(accessOf(sub({ plan: 'planC', status: 'trialing' }), T0)).toBe('planC');
+    expect(accessOf(sub({ cancelsAtEnd: true }), T0 + 9 * DAY)).toBe('planA');
+    expect(accessOf(sub({}), T0 + 10 * DAY + 1)).toBe('free');
     const failing = sub({ status: 'past_due', graceUntil: T0 + 7 * DAY });
-    expect(accessOf(failing, T0 + 6 * DAY)).toBe('plan1');
-    expect(accessOf(failing, T0 + 7 * DAY)).toBe('plan1');
+    expect(accessOf(failing, T0 + 6 * DAY)).toBe('planA');
+    expect(accessOf(failing, T0 + 7 * DAY)).toBe('planA');
     expect(accessOf(failing, T0 + 7 * DAY + 1)).toBe('free');
     expect(accessOf(sub({ status: 'unpaid', graceUntil: null }), T0)).toBe('free');
-    expect(accessOf(sub({ status: 'canceled' }), T0 + 5 * DAY)).toBe('plan1');
+    expect(accessOf(sub({ status: 'canceled' }), T0 + 5 * DAY)).toBe('planA');
     expect(accessOf(sub({ status: 'canceled' }), T0 + 11 * DAY)).toBe('free');
-    for (const status of ['incomplete', 'incomplete_expired', 'paused'] as const) expect(accessOf(sub({ status }), T0)).toBe('free');
+    expect(accessOf(sub({ status: 'paused', periodEnd: T0 - 100 * DAY }), T0)).toBe('planA');
+    for (const status of ['incomplete', 'incomplete_expired'] as const) expect(accessOf(sub({ status }), T0)).toBe('free');
   });
 
   it("the grace is 7 days from the first failure; a later retry doesn't move it", () => {
+    expect(GRACE_DAYS).toBe(7);
     expect(graceEnd(T0, null)).toBe(T0 + 7 * DAY);
     expect(graceEnd(T0 + 3 * DAY, T0 + 7 * DAY)).toBe(T0 + 7 * DAY);
-    expect(graceEnd(T0 + 9 * DAY, T0 + 7 * DAY)).toBe(T0 + 16 * DAY); // an old, spent grace starts again
+    expect(graceEnd(T0 + 9 * DAY, T0 + 7 * DAY)).toBe(T0 + 16 * DAY);
   });
 
   it("a week runs Monday to Sunday on the phone's calendar", () => {
-    const monday = weekKey(new Date(2026, 11, 7, 9).getTime());
-    expect(monday).toBe('2026-12-07');
+    expect(weekKey(new Date(2026, 11, 7, 9).getTime())).toBe('2026-12-07');
     expect(weekKey(new Date(2026, 11, 13, 23).getTime())).toBe('2026-12-07');
     expect(weekKey(new Date(2026, 11, 14, 0, 5).getTime())).toBe('2026-12-14');
+  });
+});
+
+describe('the trial is one thing the settings control (Robert, 9 Dec, Big build 12)', () => {
+  it('the settings: 14 days by default (7 or 14), no card needed, not at sign-up, 5 new songs; the plan it gives is Plan C', () => {
+    expect([TRIAL_DAYS, TRIAL_NEEDS_CARD, TRIAL_AT_SIGNUP, TRIAL_SPLITS, TRIAL_PLAN]).toEqual([14, false, false, 5, 'planC']);
+  });
+  it('the database keeps the same trial settings and the same limits as the app', () => {
+    const t = sql('2026-12-10-money-plan.sql');
+    expect(t).toMatch(new RegExp(`trial_days integer not null default ${TRIAL_DAYS}`));
+    expect(t).toMatch(/trial_needs_card boolean not null default false/);
+    expect(t).toMatch(/trial_at_signup boolean not null default false/);
+    expect(t).toMatch(new RegExp(`trial_splits integer not null default ${TRIAL_SPLITS}`));
+    for (const a of ['free', ...PLAN_IDS] as const) {
+      const g = gives(a);
+      const row = `('${a}', ${g.newSongsPerMonth}, ${g.savedTakes === null ? 'null' : g.savedTakes}, ${g.aiMessagesPerDay}, ${g.planChangesPerDay})`;
+      expect(t).toContain(row);
+    }
+  });
+  it('a trial gives Plan C until it ends; a paid plan wins; after it, free', () => {
+    const tr = { startedAt: T0, endsAt: trialEnd(T0) };
+    expect(trialEnd(T0)).toBe(T0 + 14 * DAY);
+    expect(trialEnd(T0, 7)).toBe(T0 + 7 * DAY);
+    expect(accessWithTrial(null, tr, T0 + DAY)).toBe('planC');
+    expect(accessWithTrial(null, tr, T0 + 14 * DAY + 1)).toBe('free');
+    expect(accessWithTrial(sub({ plan: 'planB' }), tr, T0 + DAY)).toBe('planB');
+    expect(accessWithTrial(null, null, T0)).toBe('free');
+  });
+  it('one trial per account, and per card when a card is used', () => {
+    expect(mayStartTrial(false, false, false)).toBe(true);
+    expect(mayStartTrial(true, false, false)).toBe(false);
+    expect(mayStartTrial(false, true, true)).toBe(false);
+    expect(mayStartTrial(false, true, false)).toBe(true);
+  });
+  it('after a card trial nothing is charged by itself: no answer means free', () => {
+    expect(afterTrial(null)).toBe('free');
+    expect(afterTrial('free')).toBe('free');
+    expect(afterTrial('pay')).toBe('pay');
+  });
+});
+
+describe('stopping and pausing (Robert, 9 Dec, Big build 12)', () => {
+  it('paid data is shown while paying, hidden for 30 days after stopping, then deleted; the warning comes before', () => {
+    expect(KEEP_DAYS).toBe(30);
+    expect(dataState(null, T0)).toBe('shown');
+    expect(dataState(T0, T0 + 1)).toBe('hidden');
+    expect(dataState(T0, T0 + 29 * DAY)).toBe('hidden');
+    expect(dataState(T0, T0 + 30 * DAY)).toBe('deleted');
+    expect(deleteOn(T0)).toBe(T0 + 30 * DAY);
+    expect(warningDue(T0, T0 + 10 * DAY)).toBe(false);
+    expect(warningDue(T0, T0 + 24 * DAY)).toBe(true);
+    expect(warningDue(T0, T0 + 31 * DAY)).toBe(false);
+  });
+  it('the cancel screen offers a pause of 1, 2 or 3 months, then a discount that depends on how long they have been paying', () => {
+    expect(PAUSE_MONTHS).toEqual([1, 2, 3]);
+    expect(cancelOffers(10).discount).toBeNull();
+    expect(cancelOffers(100).discount).toEqual({ percentOff: CANCEL_DISCOUNTS[1].percentOff, months: 3 });
+    expect(cancelOffers(400).discount?.percentOff).toBe(CANCEL_DISCOUNTS[2].percentOff);
+    expect(cancelOffers(10).pause).toEqual([1, 2, 3]);
+  });
+});
+
+describe('duo, family and the sale (Robert, 9 Dec, Big build 12)', () => {
+  it('a duo is 1.5 times the single price at sign-up, 1.8 times when added later; a family of four 2.5 times', () => {
+    expect(groupPrice('planA', 'month', 'duo')).toBe(14.99);
+    expect(groupPrice('planA', 'month', 'duo', 'later')).toBe(17.98);
+    expect(groupPrice('planB', 'year', 'family')).toBe(299.97);
+  });
+  it('the first 1,000 paying singers get half off for a year, from the real count', () => {
+    expect([SALE_FIRST, SALE_OFF, SALE_MONTHS]).toEqual([1000, 0.5, 12]);
+    expect(salePrice(9.99)).toBe(5);
+    expect(saleOpen(999)).toBe(true);
+    expect(saleOpen(1000)).toBe(false);
+    expect(saleOpen(0)).toBe(true);
+    const ends = saleEnds(Date.UTC(2026, 11, 9));
+    expect(new Date(ends).toISOString().slice(0, 10)).toBe('2027-12-09');
+    expect(saleTellFrom(ends)).toBeLessThan(ends);
+    const coupon = decodeURIComponent(saleCouponBody());
+    expect(coupon).toContain('percent_off=50');
+    expect(coupon).toContain('duration_in_months=12');
+  });
+  it('each offer moment is its own setting', () => {
+    expect(Object.keys(OFFER).sort()).toEqual(['afterFirstCheck', 'afterRange', 'onLocked']);
   });
 });
 
@@ -115,7 +258,7 @@ describe('an event becomes the change to one account (Big build 10, Part 4)', ()
   const ev = (type: string, object: Record<string, unknown>, created = Math.floor(T0 / 1000)): StripeEvent => ({ id: 'evt_' + type, type, created, data: { object } });
   const subscription = (o: Record<string, unknown> = {}) => ({
     id: 'sub_1', customer: 'cus_1', status: 'active', cancel_at_period_end: false, metadata: { user_id: 'u1' },
-    items: { data: [{ current_period_end: Math.floor((T0 + 30 * DAY) / 1000), price: { lookup_key: 'plan2_yearly' } }] }, ...o,
+    items: { data: [{ current_period_end: Math.floor((T0 + 30 * DAY) / 1000), price: { lookup_key: 'planC_yearly' } }] }, ...o,
   });
 
   it('Checkout finishing links the Stripe customer to the account named in the session', () => {
@@ -124,11 +267,11 @@ describe('an event becomes the change to one account (Big build 10, Part 4)', ()
   });
   it('a subscription gives the plan, the interval, the period end and the status, read from its price', () => {
     const c = change(ev('customer.subscription.created', subscription()), null);
-    expect(c).toMatchObject({ kind: 'row', customer: 'cus_1', user: 'u1', patch: { plan: 'plan2', interval: 'year', status: 'active', cancel_at_period_end: false, grace_until: null } });
+    expect(c).toMatchObject({ kind: 'row', customer: 'cus_1', user: 'u1', patch: { plan: 'planC', interval: 'year', status: 'active', cancel_at_period_end: false, grace_until: null } });
     if (c.kind === 'row') expect(c.patch.current_period_end).toBe(new Date(T0 + 30 * DAY).toISOString());
   });
   it("the period end is read from the subscription too, in the older API shape", () => {
-    const c = change(ev('customer.subscription.updated', subscription({ items: { data: [{ price: { lookup_key: 'plan1_monthly' } }] }, current_period_end: Math.floor((T0 + 5 * DAY) / 1000) })), null);
+    const c = change(ev('customer.subscription.updated', subscription({ items: { data: [{ price: { lookup_key: 'planA_monthly' } }] }, current_period_end: Math.floor((T0 + 5 * DAY) / 1000) })), null);
     if (c.kind === 'row') expect(c.patch.current_period_end).toBe(new Date(T0 + 5 * DAY).toISOString());
   });
   it('cancelling in the portal keeps the plan to the period end and shows it', () => {
@@ -155,15 +298,15 @@ describe('an event becomes the change to one account (Big build 10, Part 4)', ()
     const rowOf = (c: ReturnType<typeof change>): Subscription => {
       if (c.kind !== 'row') throw new Error('no row');
       const p = c.patch;
-      return { plan: p.plan ?? 'plan2', interval: p.interval ?? 'year', status: p.status as Subscription['status'], periodEnd: p.current_period_end ? Date.parse(p.current_period_end) : T0 + 30 * DAY, graceUntil: p.grace_until ? Date.parse(p.grace_until) : null, cancelsAtEnd: !!p.cancel_at_period_end };
+      return { plan: p.plan ?? 'planC', interval: p.interval ?? 'year', status: p.status as Subscription['status'], periodEnd: p.current_period_end ? Date.parse(p.current_period_end) : T0 + 30 * DAY, graceUntil: p.grace_until ? Date.parse(p.grace_until) : null, cancelsAtEnd: !!p.cancel_at_period_end };
     };
     const subscribed = rowOf(change(ev('customer.subscription.created', subscription()), null));
-    expect(accessOf(subscribed, T0)).toBe('plan2');
+    expect(accessOf(subscribed, T0)).toBe('planC');
     const failed = { ...subscribed, ...rowOf(change(ev('invoice.payment_failed', { customer: 'cus_1' }), null)), periodEnd: T0 - DAY };
-    expect(accessOf(failed, T0 + 6 * DAY)).toBe('plan2');
+    expect(accessOf(failed, T0 + 6 * DAY)).toBe('planC');
     expect(accessOf(failed, T0 + 8 * DAY)).toBe('free');
     const back = { ...failed, ...rowOf(change(ev('invoice.paid', { customer: 'cus_1' }), null)), periodEnd: T0 + 40 * DAY };
-    expect(accessOf(back, T0 + 8 * DAY)).toBe('plan2');
+    expect(accessOf(back, T0 + 8 * DAY)).toBe('planC');
   });
 });
 
@@ -173,10 +316,10 @@ describe("what the billing function asks Stripe for (Big build 10, Part 4)", () 
   });
   it('the four prices are the placeholders, monthly and yearly, each with its lookup key', () => {
     const p = priceBodies();
-    expect(p.map((x) => `${x.plan}/${x.interval}`)).toEqual(['plan1/month', 'plan1/year', 'plan2/month', 'plan2/year']);
+    expect(p.map((x) => `${x.plan}/${x.interval}`)).toEqual(['planA/month', 'planA/year', 'planB/month', 'planB/year', 'planC/month', 'planC/year']);
     const decoded = p.map((x) => decodeURIComponent(x.body));
-    expect(decoded.map((b) => /unit_amount=(\d+)/.exec(b)?.[1])).toEqual(['100', '1000', '200', '2000']);
-    expect(decoded.map((b) => /lookup_key=(\w+)/.exec(b)?.[1])).toEqual(['plan1_monthly', 'plan1_yearly', 'plan2_monthly', 'plan2_yearly']);
+    expect(decoded.map((b) => /unit_amount=(\d+)/.exec(b)?.[1])).toEqual(['999', '5999', '1999', '11999', '2999', '17999']);
+    expect(decoded.map((b) => /lookup_key=(\w+)/.exec(b)?.[1])).toEqual(['planA_monthly', 'planA_yearly', 'planB_monthly', 'planB_yearly', 'planC_monthly', 'planC_yearly']);
   });
   it('Checkout is a subscription for the signed-in account, with no card before it (this is the only place a card is asked)', () => {
     const b = decodeURIComponent(checkoutBody({ price: 'price_1', user: 'u1', email: 'a@b.c', customer: null }));
@@ -226,12 +369,26 @@ describe("the billing tables' rules (Big build 10, Part 4)", () => {
   });
 });
 
-describe('the free plan\'s AI cap (Big build 10, Part 4)', () => {
-  const l = { enabled: true, daily_calls: 50, daily_plans: 3, burst_per_minute: 10 };
-  it('free gets the lower of the owner\'s number and 10; a plan keeps the owner\'s number', () => {
-    expect(capFor(l, 'free', FREE_LIMITS.aiMessagesPerDay).daily_calls).toBe(10);
-    expect(capFor({ ...l, daily_calls: 5 }, 'free', 10).daily_calls).toBe(5);
-    expect(capFor(l, 'plan1', 10).daily_calls).toBe(50);
-    expect(capFor(l, 'plan2', 10).daily_calls).toBe(50);
+describe("the AI's daily caps follow the plan (Big build 12)", () => {
+  const l = { enabled: true, daily_calls: 100, daily_plans: 10, burst_per_minute: 10 };
+  it('each plan gets the lower of the owner\'s number and its own; a plan change counts for plans', () => {
+    expect([capFor(l, 'free'), capFor(l, 'planA'), capFor(l, 'planB'), capFor(l, 'planC')].map((x) => x.daily_calls)).toEqual([2, 20, 50, 50]);
+    expect([capFor(l, 'free'), capFor(l, 'planA'), capFor(l, 'planB'), capFor(l, 'planC')].map((x) => x.daily_plans)).toEqual([0, 1, 3, 5]);
+    expect(capFor({ ...l, daily_calls: 5 }, 'planC').daily_calls).toBe(5);
+  });
+});
+
+describe('a song pack bought (Big build 12)', () => {
+  const ev = (o: Record<string, unknown>): StripeEvent => ({ id: 'evt_p', type: 'checkout.session.completed', created: 1765000000, data: { object: { id: 'cs_1', mode: 'payment', client_reference_id: 'u1', payment_status: 'paid', ...o } } });
+  it('adds the pack\'s songs from the settings file, never a number the event carries', () => {
+    expect(change(ev({ metadata: { pack: 'pack5', songs: 999 } }), null)).toEqual({ kind: 'pack', user: 'u1', songs: SONG_PACKS[0].songs, ref: 'cs_1' });
+  });
+  it('an unknown pack, an unpaid one, or no account adds nothing', () => {
+    expect(change(ev({ metadata: { pack: 'pack1000' } }), null).kind).toBe('none');
+    expect(change(ev({ metadata: { pack: 'pack5' }, payment_status: 'unpaid' }), null).kind).toBe('none');
+    expect(change(ev({ metadata: { pack: 'pack5' }, client_reference_id: null }), null).kind).toBe('none');
+  });
+  it('a plan bought through Checkout still links the customer', () => {
+    expect(change(ev({ mode: 'subscription', customer: 'cus_1' }), null)).toEqual({ kind: 'link', user: 'u1', customer: 'cus_1' });
   });
 });

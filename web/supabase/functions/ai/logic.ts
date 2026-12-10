@@ -2,6 +2,8 @@
    unit tests check the very same lines the server runs (src/core/ai.test.ts).
    Big build 5, Part B: who may call, how often, what is sent, what comes back. */
 
+import { gives, type Access } from '../../../src/core/billing.ts';
+
 export const KINDS = ['help', 'assistant', 'plan', 'adjust'] as const;
 export type Kind = (typeof KINDS)[number];
 
@@ -30,9 +32,11 @@ export function refusal(l: Limits, c: Counts, kind: Kind, retry: boolean): Refus
   return null;
 }
 
-/** the free plan's lower daily cap (Big build 10, Part 4): the owner's number or the free number, whichever is lower. Only used when the server's billing flag is on. */
-export function capFor(l: Limits, access: 'free' | 'plan1' | 'plan2', freeDaily: number): Limits {
-  return access === 'free' ? { ...l, daily_calls: Math.min(l.daily_calls, freeDaily) } : l;
+/** the plan's daily caps (Big builds 10 and 12): the owner's number or the plan's, whichever is lower, for AI messages and for
+    changes to the lesson plan (free: none; A 1; B 3; C 5). Only used when the server's billing flag is on. */
+export function capFor(l: Limits, access: Access): Limits {
+  const g = gives(access);
+  return { ...l, daily_calls: Math.min(l.daily_calls, g.aiMessagesPerDay), daily_plans: Math.min(l.daily_plans, g.planChangesPerDay) };
 }
 
 /** what a call cost, in US dollars, from its usage and the owner's prices (per million tokens) */

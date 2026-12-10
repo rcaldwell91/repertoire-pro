@@ -47,7 +47,7 @@ type Mode = 'sing' | 'hear';
 export function FreeSing() {
   usePlan();
   /* the free plan: Free sing is usable, but takes can't be saved, loaded or sung over (Big build 10, Part 4; only where limits apply) */
-  const noTakes = givesNow()?.freeSingTakes === false;
+  const noTakes = givesNow()?.singOver === false;
   const c = useConductor();
   const snap = useSnapshot();
   const playing = c.active() && snap.owner === OWNER;

@@ -1,4 +1,5 @@
 import type { ResultRow } from '../core/results';
+import { givesNow } from './billing';
 import { onUser, supabase, user } from './auth';
 
 /* What each exercise left behind, saved straight away (RULEBOOK 3), as the
@@ -65,7 +66,8 @@ export async function saveResult(row: ResultRow): Promise<'online' | 'phone'> {
     const { data } = await supabase.auth.getSession();
     const id = data.session?.user?.id;
     by = id;
-    if (id) {
+    /* the free plan: scores show but are not kept online; the day stays on this phone, so the streak is kept (Robert, 9 Dec) */
+    if (id && givesNow()?.remembers !== false) {
       /* the level in its own column (Robert, 22 Nov) */
       const { error } = await supabase.from('results').insert({ id: rid, student_id: id, ...row });
       online = !error;

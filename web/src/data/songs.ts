@@ -31,12 +31,17 @@ export interface Song {
   readonly level?: { readonly full?: number; readonly first30?: number };
   /** the account that added it (3 Dec); none for songs added before */
   readonly owner?: string;
+  /** moved off the list (Robert, 9 Dec): kept, with its split voice and music, and putting it back is free and uses no new-song credit */
+  readonly offList?: boolean;
 }
 
 /** the songs this person sees: their own and the ones with no owner */
 export function visibleTo<T extends { owner?: string }>(songs: readonly T[], me: string | null | undefined): T[] {
   return songs.filter((s) => !s.owner || s.owner === me);
 }
+
+/** the songs that count against the plan's list */
+export const onList = <T extends { offList?: boolean }>(songs: readonly T[]): T[] => songs.filter((s) => !s.offList);
 
 export function hasOf(s: Song): SongHas {
   return { state: s.state, full: !!(s.voice && s.music), first30: !!(s.voice30 && s.music30), problem: s.problem };

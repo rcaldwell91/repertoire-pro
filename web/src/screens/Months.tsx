@@ -13,6 +13,7 @@ import { byOf, keptRatings, myRows, pullRatings, rangesFound, type Mine } from '
 import { useUser } from '../shell/hooks';
 import { back } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
+import { NotKept } from '../ui/NotKept';
 import { exName } from './Weeks';
 
 /* Month by month (Robert, Big build 4, Part 3): one page, reached from the
@@ -93,6 +94,7 @@ export function MonthByMonth() {
     <section className="months" id="months">
       <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
       <h1>{copy.month.title}</h1>
+      <NotKept />
       <p className="hint">{copy.month.line}</p>
       {mine.from === 'unreached' && <p className="hint" id="months-unreached">{copy.month.unreached}</p>}
 

@@ -40,7 +40,11 @@ Deno.serve(async (req) => {
   const { data: old } = cust ? await db.from('subscriptions').select('grace_until').eq('stripe_customer_id', cust).maybeSingle() : { data: null };
   const c = change(ev, (old?.grace_until as string | null) ?? null);
 
-  if (c.kind === 'link') {
+  if (c.kind === 'pack') {
+    /* once per order: the same order again adds nothing (the server's add_song_credits) */
+    const { error } = await db.rpc('add_song_credits', { p: c.user, p_songs: c.songs, p_ref: c.ref });
+    if (error) return json(500, { error: 'try_again' });
+  } else if (c.kind === 'link') {
     const { error } = await db.from('billing_customers').upsert({ user_id: c.user, stripe_customer_id: c.customer });
     if (error) return json(500, { error: 'try_again' });
   } else if (c.kind === 'row') {

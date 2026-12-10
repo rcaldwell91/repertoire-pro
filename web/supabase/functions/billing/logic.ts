@@ -1,6 +1,6 @@
 /* What the billing function asks Stripe for, with no network, so a test can read it.
    Stripe's API takes form-encoded bodies with bracketed names. */
-import { priceCents, PLANS, priceKey, type Interval, type PlanId } from '../../../src/core/billing.ts';
+import { GROUP_SIZE, groupPrice, packKey, PLAN_IDS, priceCents, PLANS, priceKey, SALE_MONTHS, SALE_OFF, SONG_PACKS, type GroupKind, type Interval, type PlanId } from '../../../src/core/billing.ts';
 
 export const APP = 'https://rcaldwell91.github.io/repertoire-pro/app/#/profile/billing';
 
@@ -19,7 +19,7 @@ export function form(o: Record<string, unknown>, prefix = ''): string[] {
 /** the products' prices, each with the lookup key the webhook reads the plan back from */
 export function priceBodies(): { plan: PlanId; interval: Interval; body: string }[] {
   const out: { plan: PlanId; interval: Interval; body: string }[] = [];
-  for (const plan of ['plan1', 'plan2'] as PlanId[]) {
+  for (const plan of PLAN_IDS) {
     for (const interval of ['month', 'year'] as Interval[]) {
       out.push({
         plan, interval,
@@ -28,7 +28,7 @@ export function priceBodies(): { plan: PlanId; interval: Interval; body: string 
           unit_amount: priceCents(plan, interval),
           lookup_key: priceKey(plan, interval),
           recurring: { interval },
-          product_data: { name: `Repertoire ${PLANS[plan].name} (test, placeholder price)` },
+          product_data: { name: `Repertoire ${PLANS[plan].name} (test, placeholder name)` },
           metadata: { app: 'repertoire-pro', plan },
         }).join('&'),
       });
@@ -37,7 +37,34 @@ export function priceBodies(): { plan: PlanId; interval: Interval; body: string 
   return out;
 }
 
-export function checkoutBody(o: { price: string; user: string; email: string | null; customer: string | null }): string {
+/** the song packs: one-time prices, each with its own lookup key (placeholder sizes and prices) */
+export function packBodies(): { id: string; body: string }[] {
+  return SONG_PACKS.map((p) => ({
+    id: p.id,
+    body: form({
+      currency: 'usd', unit_amount: Math.round(p.price * 100), lookup_key: packKey(p.id),
+      product_data: { name: `Repertoire song pack: ${p.songs} new songs (test, placeholder)` },
+      metadata: { app: 'repertoire-pro', pack: p.id, songs: p.songs },
+    }).join('&'),
+  }));
+}
+
+/** a group's price (duo or family) as a one-off Stripe price: the single price times the multiple, per interval */
+export function groupPriceBody(plan: PlanId, interval: Interval, kind: GroupKind, how: 'signup' | 'later'): string {
+  return form({
+    currency: 'usd', unit_amount: Math.round(groupPrice(plan, interval, kind, how) * 100), recurring: { interval },
+    lookup_key: `${plan}_${kind}${kind === 'duo' ? '_' + how : ''}_${interval === 'year' ? 'yearly' : 'monthly'}`,
+    product_data: { name: `Repertoire ${PLANS[plan].name}, ${kind} of ${GROUP_SIZE[kind]} (test)` },
+    metadata: { app: 'repertoire-pro', plan, group: kind, how },
+  }).join('&');
+}
+
+/** the sale: half off for SALE_MONTHS months (a coupon), made once; whether a singer gets it is the server's count, not Stripe's */
+export function saleCouponBody(): string {
+  return form({ id: 'repertoire_sale_half_off', percent_off: SALE_OFF * 100, duration: 'repeating', duration_in_months: SALE_MONTHS, name: 'Launch sale (test)' }).join('&');
+}
+
+export function checkoutBody(o: { price: string; user: string; email: string | null; customer: string | null; coupon?: string | null; trialDays?: number | null }): string {
   return form({
     mode: 'subscription',
     'line_items': [{ price: o.price, quantity: 1 }],
@@ -46,7 +73,8 @@ export function checkoutBody(o: { price: string; user: string; email: string | n
     client_reference_id: o.user,
     customer: o.customer ?? undefined,
     customer_email: o.customer ? undefined : o.email ?? undefined,
-    subscription_data: { metadata: { user_id: o.user } },
+    subscription_data: { metadata: { user_id: o.user }, ...(o.trialDays ? { trial_period_days: o.trialDays } : {}) },
+    discounts: o.coupon ? [{ coupon: o.coupon }] : undefined,
     payment_method_collection: 'always',
   }).join('&');
 }
@@ -68,4 +96,18 @@ export function portalConfigBody(): string {
 export const WEBHOOK_EVENTS = ['checkout.session.completed', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', 'invoice.paid', 'invoice.payment_failed'] as const;
 export function webhookBody(url: string): string {
   return form({ url, enabled_events: [...WEBHOOK_EVENTS], description: 'Repertoire (test mode)', metadata: { app: 'repertoire-pro' } }).join('&');
+}
+
+/** a song pack bought once (not a subscription) */
+export function packCheckoutBody(o: { price: string; user: string; email: string | null; customer: string | null; pack: string }): string {
+  return form({
+    mode: 'payment',
+    line_items: [{ price: o.price, quantity: 1 }],
+    success_url: APP + '?paid=1',
+    cancel_url: APP + '?paid=0',
+    client_reference_id: o.user,
+    customer: o.customer ?? undefined,
+    customer_email: o.customer ? undefined : o.email ?? undefined,
+    metadata: { pack: o.pack, user_id: o.user },
+  }).join('&');
 }

@@ -8,14 +8,15 @@
    - billing-testers: an account the server says may open it sees "Plan (test)" in Profile; the screen says test mode.
    - off-means-off: even when the server says billing is on and the account is free, this app (BILLING_ON off) limits nothing and shows a singer no Plan entry.
    - no-limits-off: with limits not switched on, a "free" answer limits nothing (Free sing keeps its takes, Coach me starts).
-   - preview-limits: switching "try the free limits" on gives the free limits to that account on that phone only:
+   - preview-limits: showing the free plan on this phone gives the free limits to that account on that phone only, and names this week's free set (6 items):
      Free sing has no saved takes, Coach me stops after one session this week.
+   - song-list-cap: showing free, two songs fill the list (Add is off); one moved off makes room; put back, full again; both songs kept.
    - checkout: a plan button asks the billing function for that plan and interval, and the answer's address is opened;
      the screen says the thanks line when it comes back.
    - portal-grace: with a customer there is "Manage or cancel"; a failed card shows the grace line.
    - owner-paying: the owner's Team overview shows paying singers by plan when the server counts them.
    On the app built with BILLING_ON on:
-   - on-free-limits: a free singer has the limits with no switch; Plan 1 and Plan 2 singers do not.
+   - on-free-limits: a free singer has the limits with no switch; Plan A, B and C singers do not.
    - on-no-pay-screen-for-others: billing_on with an ordinary singer: no Plan entry in Profile ... only the testers' (can_open) one.
    - no-page-errors.
    Prints one line per check; exits 1 if any fails. */
@@ -106,7 +107,7 @@ try {
       const entry = await has(page, '#go-billing');
       await go('/profile/billing', `!!document.querySelector('main h1')`);
       await sleep(800);
-      const none = await has(page, '#billing-test') || await has(page, '#buy-plan1-month');
+      const none = await has(page, '#billing-test') || await has(page, '#buy-planA-month');
       check('billing-hidden', !entry && !none, `Plan entry ${entry}; pay buttons on the screen ${none}`);
     }
     if (want('billing-testers')) {
@@ -118,7 +119,7 @@ try {
       const opened = await page.waitFor(`!!document.querySelector('#billing-test')`, 6000);
       const line = await text(page, '#billing-test');
       const buttons = await page.eval(`[...document.querySelectorAll('[id^="buy-"]')].map((b) => b.textContent.trim())`);
-      const wantBtns = ['plan1', 'plan2'].flatMap((p) => ['month', 'year'].map((i) => fill(i === 'year' ? copy.billing.year : copy.billing.month, { plan: PLANS[p].name, price: '$' + PLANS[p][i] })));
+      const wantBtns = ['planA', 'planB', 'planC'].flatMap((p) => ['month', 'year'].map((i) => fill(i === 'year' ? copy.billing.year : copy.billing.month, { plan: PLANS[p].name, price: '$' + PLANS[p][i] })));
       check('billing-testers', shown && opened && label?.includes(copy.billing.go) && line === copy.billing.testMode && JSON.stringify(buttons) === JSON.stringify(wantBtns),
         `entry "${label}"; the screen says "${line}"; buttons ${JSON.stringify(buttons)}`);
     }
@@ -152,10 +153,12 @@ try {
     if (want('preview-limits')) {
       mine = plan({ can_open: true, access: 'free' });
       await clearPhone(page);
-      await go('/profile/billing', `!!document.querySelector('#billing-preview')`);
-      await page.tap('#billing-preview');
+      await go('/profile/billing', `!!document.querySelector('#preview-free')`);
+      await page.tap('#preview-free');
       await sleep(600);
-      const on = await text(page, '#billing-preview + span');
+      const on = await text(page, '#billing-preview-on');
+      const list = await text(page, '#billing-limits');
+      const week = await text(page, '#billing-week');
       await go('/sing/free', `!!document.querySelector('#free-open-sound')`);
       await sleep(1000);
       const noTakes = !(await has(page, '#free-open-takes'));
@@ -169,31 +172,64 @@ try {
       await go('/train/coach', `!!document.querySelector('#coach-limit')`, 8000);
       const limit = await text(page, '#coach-limit');
       const none = !(await has(page, '#coach-mins'));
-      /* a plan with no limits: none of it */
-      mine = plan({ can_open: true, access: 'plan1', plan: 'plan1', interval: 'month', status: 'active', renews_at: '2027-01-01T00:00:00Z' });
+      /* a plan with no limits: none of it (Plan A has Coach me every day) */
+      await go('/profile/billing', `!!document.querySelector('#preview-planA')`);
+      await page.tap('#preview-planA');
+      await sleep(600);
       await go('/train/coach', `!!document.querySelector('#coach-mins') || !!document.querySelector('#coach-limit')`);
       const freed = await has(page, '#coach-mins');
-      check('preview-limits', on === copy.billing.tryLimitsOn && noTakes && limit === copy.billing.limitCoach && none && freed,
-        `switch says "${on}"; Free sing without saved takes ${noTakes}; Coach me says "${limit}"; Plan 1 starts again ${freed}`);
+      check('preview-limits', on === fill(copy.billing.previewOn, { plan: copy.billing.previewFree }) && !!list && list.includes(fill(copy.billing.sumAi, { n: 2 })) && !!week && week.startsWith(copy.billing.thisWeek.split('{')[0]) && week.split(',').length === 6 && noTakes && limit === copy.billing.limitCoach && none && freed,
+        `switch says "${on}"; this week "${week}"; the list says "${list}"; Free sing without saved takes ${noTakes}; Coach me says "${limit}"; Plan A starts again ${freed}`);
+      await page.eval(`localStorage.removeItem('rp.billing.preview')`);
       await clearPhone(page);
+    }
+    if (want('song-list-cap')) {
+      /* free shown on this phone: a list of 2 is full; moving one off makes room, putting it back fills it again (nothing is split) */
+      mine = plan({ can_open: true, access: 'free' });
+      await go('/profile/billing', `!!document.querySelector('#preview-free')`);
+      await page.tap('#preview-free');
+      await sleep(400);
+      await page.eval(`(async () => { const q = indexedDB.open('repertoire-app'); const d = await new Promise((ok) => (q.onsuccess = () => ok(q.result)));
+        await new Promise((ok) => { const t = d.transaction('songs', 'readwrite'); const st = t.objectStore('songs');
+          for (const id of ['cap-1', 'cap-2']) st.put({ id, title: 'Cap ' + id, created: Date.now(), fileName: 'x.mp3', file: new Blob(['x']), state: 'new' });
+          t.oncomplete = ok; }); d.close(); })()`);
+      await go('/sing/learn', `!!document.querySelector('#add-song')`);
+      await page.waitFor(`!!document.querySelector('[data-song="cap-2"]')`, 6000);
+      const fullBefore = await page.eval(`document.querySelector('#add-song').disabled`) && await has(page, '#song-list-full');
+      await page.eval(`document.querySelector('#songs-move-off').open = true`);
+      await page.tap('#move-off-cap-1');
+      await page.waitFor(`!document.querySelector('[data-song="cap-1"]')`, 4000);
+      const room = !(await page.eval(`document.querySelector('#add-song').disabled`));
+      await page.eval(`document.querySelector('#songs-off-list').open = true`);
+      await page.tap('#put-back-cap-1');
+      await page.waitFor(`!!document.querySelector('[data-song="cap-1"]')`, 4000);
+      const fullAgain = await page.eval(`document.querySelector('#add-song').disabled`);
+      const kept = await page.eval(`(async () => { const q = indexedDB.open('repertoire-app'); const d = await new Promise((ok) => (q.onsuccess = () => ok(q.result)));
+        const all = await new Promise((ok) => { const r = d.transaction('songs').objectStore('songs').getAll(); r.onsuccess = () => ok(r.result); });
+        d.close(); return all.filter((x) => x.id.startsWith('cap-')).map((x) => x.id + ':' + x.state).join(' '); })()`);
+      check('song-list-cap', fullBefore && room && fullAgain && kept === 'cap-1:new cap-2:new',
+        `2 songs fill the free list ${fullBefore}; one moved off makes room ${room}; put back fills it again ${fullAgain}; both kept, not split: ${kept}`);
+      await page.eval(`(async () => { const q = indexedDB.open('repertoire-app'); const d = await new Promise((ok) => (q.onsuccess = () => ok(q.result)));
+        await new Promise((ok) => { const t = d.transaction('songs', 'readwrite'); t.objectStore('songs').delete('cap-1'); t.objectStore('songs').delete('cap-2'); t.oncomplete = ok; }); d.close(); })()`);
+      await page.eval(`localStorage.removeItem('rp.billing.preview')`);
     }
     if (want('checkout')) {
       mine = plan({ can_open: true });
       checkoutUrl = null;
       sent.length = 0;
-      await go('/profile/billing', `!!document.querySelector('#buy-plan2-year')`);
+      await go('/profile/billing', `!!document.querySelector('#buy-planC-year')`);
       checkoutUrl = 'about:blank#stripe-would-open-here';
-      await page.tap('#buy-plan2-year');
+      await page.tap('#buy-planC-year');
       await sleep(1200);
       const asked = sent.at(-1);
       await go('/profile/billing?paid=1', `!!document.querySelector('#billing-said')`);
       const thanks = await text(page, '#billing-said');
-      check('checkout', asked?.action === 'checkout' && asked?.plan === 'plan2' && asked?.interval === 'year' && thanks === copy.billing.paid,
+      check('checkout', asked?.action === 'checkout' && asked?.plan === 'planC' && asked?.interval === 'year' && thanks === copy.billing.paid,
         `asked ${JSON.stringify(asked)}; coming back says "${thanks}"`);
     }
     if (want('portal-grace')) {
       const soon = new Date(Date.now() + 3 * 86400e3).toISOString();
-      mine = plan({ can_open: true, access: 'plan1', plan: 'plan1', interval: 'month', status: 'past_due', grace_until: soon, has_customer: true });
+      mine = plan({ can_open: true, access: 'planA', plan: 'planA', interval: 'month', status: 'past_due', grace_until: soon, has_customer: true });
       sent.length = 0;
       await go('/profile/billing', `!!document.querySelector('#billing-grace')`);
       const grace = await text(page, '#billing-grace');
@@ -201,16 +237,16 @@ try {
       checkoutUrl = 'about:blank#portal';
       await page.tap('#billing-manage');
       await sleep(1000);
-      check('portal-grace', manage && !!grace && grace.includes(PLANS.plan1.name) && sent.at(-1)?.action === 'portal',
+      check('portal-grace', manage && !!grace && grace.includes(PLANS.planA.name) && sent.at(-1)?.action === 'portal',
         `grace "${grace}"; Manage ${manage}; asked ${JSON.stringify(sent.at(-1))}`);
     }
     if (want('owner-paying')) {
       mine = plan({ can_open: true });
-      overview = { plan1: 3, plan2: 1, in_grace: 1, billing_on: false };
+      overview = { planA: 3, planB: 2, planC: 1, in_grace: 1, billing_on: false };
       await go('/profile/team', `!!document.querySelector('#overview-paying')`);
       const line = await page.eval(`document.querySelector('#overview-paying')?.innerText.replace(/\\s+/g, ' ') ?? null`);
       overview = null;
-      check('owner-paying', line === `${copy.ai.paying} ` + fill(copy.ai.payingCounts, { p1: PLANS.plan1.name, p2: PLANS.plan2.name, a: 3, b: 1, g: 1 }), `shows "${line}"`);
+      check('owner-paying', line === `${copy.ai.paying} ` + fill(copy.ai.payingCounts, { p1: PLANS.planA.name, p2: PLANS.planB.name, p3: PLANS.planC.name, a: 3, b: 2, c: 1, g: 1 }), `shows "${line}"`);
     }
   });
 
@@ -224,15 +260,15 @@ try {
         await go('/sing/free', `!!document.querySelector('#free-open-sound')`);
         await sleep(1000);
         const freeNoTakes = !(await has(page, '#free-open-takes')) && !(await has(page, '#free-keep'));
-        mine = plan({ billing_on: true, can_open: false, access: 'plan1', plan: 'plan1', interval: 'month', status: 'active' });
+        mine = plan({ billing_on: true, can_open: false, access: 'planA', plan: 'planA', interval: 'month', status: 'active' });
         await go('/sing/free', `!!document.querySelector('#free-open-sound')`);
         await sleep(1000);
-        const p1Takes = await has(page, '#free-open-takes');
-        mine = plan({ billing_on: true, can_open: false, access: 'plan2', plan: 'plan2', interval: 'year', status: 'active' });
+        const aTakes = await has(page, '#free-open-takes');
+        mine = plan({ billing_on: true, can_open: false, access: 'planC', plan: 'planC', interval: 'year', status: 'active' });
         await go('/sing/free', `!!document.querySelector('#free-open-sound')`);
         await sleep(1000);
-        const p2Takes = await has(page, '#free-open-takes');
-        check('on-free-limits', freeNoTakes && p1Takes && p2Takes, `free: no saved takes ${freeNoTakes}; Plan 1 keeps them ${p1Takes}; Plan 2 keeps them ${p2Takes}`);
+        const cTakes = await has(page, '#free-open-takes');
+        check('on-free-limits', freeNoTakes && aTakes && cTakes, `free: no saved takes ${freeNoTakes}; Plan A keeps them ${aTakes}; Plan C keeps them ${cTakes}`);
       }
       if (want('on-no-pay-screen-for-others')) {
         mine = plan({ billing_on: true, can_open: false, access: 'free' });

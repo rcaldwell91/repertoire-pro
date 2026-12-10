@@ -15,6 +15,7 @@ import {
 import { useUser } from '../shell/hooks';
 import { back, exRoute, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
+import { NotKept } from '../ui/NotKept';
 import { useRun } from './Programs';
 import { isAiProgram } from '../core/aiplan';
 import { AiWeek } from '../ui/AiWeek';
@@ -214,6 +215,7 @@ export function WeekWrapUp() {
     <section className="week-wrapup" id="week-wrapup" data-week={w.n} data-from={w.from}>
       <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
       <h1>{fill(copy.week.title, { n: w.n })}</h1>
+      <NotKept />
       <p className="hint" id="week-dates">{fill(copy.week.dates, { from: shortDay(w.from), to: shortDay(w.to) })}</p>
       {mine.from === 'unreached' && <p className="hint" id="week-unreached">{copy.week.unreached}</p>}
 

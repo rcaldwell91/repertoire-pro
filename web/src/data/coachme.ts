@@ -74,6 +74,6 @@ export function coachBegan(who: string | null, now = Date.now()): void {
 }
 /** true when this person has used this week's Coach me session(s) and the free limits apply to them */
 export function coachBlocked(who: string | null, now = Date.now()): boolean {
-  const cap = givesNow()?.coachSessionsPerWeek ?? null;
+  const cap = givesNow()?.coachMePerWeek ?? null;
   return cap !== null && coachWeekUsed(who, now) >= cap;
 }

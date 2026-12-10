@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { readPlanTwoFrom } from '../core/levels';
-import { BILLING_ON, gives, type Access, type Gives, type Interval, type PlanId } from '../core/billing';
+import { readEveryLevelOpenFrom, readFreeSetFrom } from '../core/levels';
+import { bandOfSingerLevel, inWeeklySet } from '../core/weekly';
+import { singerLevel } from './levels';
+import { BILLING_ON, gives, weekKey, type Access, type Gives, type Interval, type PlanId } from '../core/billing';
 import { SUPABASE_KEY, SUPABASE_URL } from './config';
 import { accessToken, onUser, supabase, user } from './auth';
 
@@ -27,17 +29,23 @@ let mine: MyPlan | null = null;
 const listeners = new Set<() => void>();
 const tell = () => listeners.forEach((f) => f());
 
+/* The owner and the test accounts can preview each plan on their own phone: the app then behaves as that plan.
+   Only the app's own limits and screens follow it; what the server enforces (new songs, AI messages, saved takes)
+   still follows the account's real plan. */
 const PREVIEW = 'rp.billing.preview';
-export function previewOn(): boolean {
+export type PreviewAs = Access | null;
+export function previewAs(): PreviewAs {
   try {
-    return localStorage.getItem(PREVIEW) === '1';
+    const v = localStorage.getItem(PREVIEW);
+    return v === 'free' || v === '1' ? 'free' : v === 'planA' || v === 'planB' || v === 'planC' ? v : null;
   } catch {
-    return false;
+    return null;
   }
 }
-export function setPreview(on: boolean): void {
+export const previewOn = (): boolean => previewAs() !== null;
+export function setPreviewAs(a: PreviewAs): void {
   try {
-    if (on) localStorage.setItem(PREVIEW, '1');
+    if (a) localStorage.setItem(PREVIEW, a);
     else localStorage.removeItem(PREVIEW);
   } catch {
     /* nothing to keep it in */
@@ -68,13 +76,25 @@ export function limitsActive(): boolean {
   if (BILLING_ON && mine.billing_on) return true;
   return mine.can_open && previewOn();
 }
+/** the access that applies to this person now: the one they are previewing (owner and test accounts), else the server's; null when no limit applies */
+export function accessNow(): Access | null {
+  if (!limitsActive() || !mine) return null;
+  return mine.can_open && !(BILLING_ON && mine.billing_on) ? previewAs() ?? mine.access : mine.access;
+}
 /** what this person gets now; everything, when no limit applies to them */
 export function givesNow(): Gives | null {
-  return limitsActive() && mine ? gives(mine.access) : null;
+  const a = accessNow();
+  return a ? gives(a) : null;
 }
 
-/* Plan 2 opens everything, when limits apply to this person and the server says Plan 2 */
-readPlanTwoFrom(() => limitsActive() && mine?.access === 'plan2');
+/* Plan C opens every level, when limits apply to this person and the server says Plan C */
+readEveryLevelOpenFrom(() => accessNow() === 'planC');
+/* The free plan: only this week's set (2 exercises, 2 warm-ups, 2 lessons from the singer's band) is open, with what is always open (Robert, 9 Dec) */
+readFreeSetFrom((kind, id) => {
+  if (accessNow() !== 'free') return true;
+  const band = bandOfSingerLevel(singerLevel());
+  return inWeeklySet(kind, id, band, weekKey(Date.now())) ? (band === 'beginner' ? 4 : 8) : false;
+});
 
 export function usePlan(): MyPlan | null {
   const [, force] = useState(0);
@@ -120,11 +140,11 @@ export async function askBilling(body: Record<string, unknown>): Promise<{ ok: t
 }
 
 /** the owner's counts for the Team overview; null when the server won't say (not the owner, or not set up yet) */
-export async function billingOverview(): Promise<{ plan1: number; plan2: number; in_grace: number; billing_on: boolean } | null> {
+export async function billingOverview(): Promise<{ planA: number; planB: number; planC: number; in_grace: number; billing_on: boolean } | null> {
   try {
     const { data, error } = await supabase.rpc('billing_overview');
-    const d = data as { plan1?: unknown; plan2?: unknown; in_grace?: unknown } | null;
-    return error || !d || typeof d.plan1 !== 'number' || typeof d.plan2 !== 'number' || typeof d.in_grace !== 'number' ? null : (data as { plan1: number; plan2: number; in_grace: number; billing_on: boolean });
+    const d = data as { planA?: unknown; planB?: unknown; planC?: unknown; in_grace?: unknown } | null;
+    return error || !d || typeof d.planA !== 'number' || typeof d.planB !== 'number' || typeof d.planC !== 'number' || typeof d.in_grace !== 'number' ? null : (data as { planA: number; planB: number; planC: number; in_grace: number; billing_on: boolean });
   } catch {
     return null;
   }

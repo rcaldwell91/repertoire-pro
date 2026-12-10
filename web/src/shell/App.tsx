@@ -22,6 +22,7 @@ import { KindTakes, LibraryPage, TakeFolders, type Kind } from '../screens/Libra
 import { TrainPage } from '../screens/TrainPage';
 import { TrainCategory } from '../screens/TrainCategory';
 import { TrainRoutines } from '../screens/TrainRoutines';
+import { TakeFullNote } from '../ui/TakeFullNote';
 import { ExerciseScreen } from '../screens/ExerciseScreen';
 import { ExerciseTakes } from '../screens/ExerciseTakes';
 import { TabBar } from '../ui/TabBar';
@@ -128,6 +129,7 @@ export function App(props: { conductor: Conductor }) {
             leaving by it stops the sound and the mic at once (onRoute, above) */}
         {/* the assistant: one button on every screen, never while singing (Big build 5) */}
         <Assistant route={route} />
+        <TakeFullNote />
         <TabBar active={tabOf(route)} onPick={(t) => navigate(('/' + t) as Route, 'tab')} />
       </div>
     </ConductorContext.Provider>

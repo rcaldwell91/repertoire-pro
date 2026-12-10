@@ -17,11 +17,11 @@ for (const [who, email] of [['rp-test', EMAIL], ['rp-test2', OUTSIDER_EMAIL], ['
   const t = await login(email);
   const p = (await rpc('my_plan', t)).j;
   out(`${who} my_plan`, JSON.stringify({ billing_on: p?.billing_on, can_open: p?.can_open, access: p?.access }));
-  for (const tb of ['subscriptions', 'billing_customers', 'stripe_events', 'billing_settings']) {
+  for (const tb of ['subscriptions', 'billing_customers', 'stripe_events', 'billing_settings', 'plan_limits', 'trials', 'song_credits']) {
     const r = await call('GET', `/rest/v1/${tb}?select=*`, t);
     out(`${who} read ${tb}`, `${r.status} ${r.status === 200 ? 'rows ' + (r.j?.length ?? '?') : r.j?.message ?? ''}`);
   }
-  const w = await call('POST', '/rest/v1/subscriptions', t, { user_id: '00000000-0000-0000-0000-000000000001', plan: 'plan2', status: 'active' });
+  const w = await call('POST', '/rest/v1/subscriptions', t, { user_id: '00000000-0000-0000-0000-000000000001', plan: 'planC', status: 'active' });
   out(`${who} write subscriptions`, `${w.status} ${w.j?.message ?? ''}`);
   const u = await call('PATCH', '/rest/v1/billing_settings?id=eq.1', t, { billing_on: true });
   out(`${who} switch billing on`, `${u.status} ${u.j?.message ?? ''}`);
@@ -29,7 +29,16 @@ for (const [who, email] of [['rp-test', EMAIL], ['rp-test2', OUTSIDER_EMAIL], ['
   out(`${who} store_webhook_secret`, `${(await rpc('store_webhook_secret', t, { p: 'x' })).status}`);
   out(`${who} read_webhook_secret`, `${(await rpc('read_webhook_secret', t)).status}`);
   out(`${who} split_allowance`, JSON.stringify((await rpc('split_allowance', t)).j));
+  /* Big build 12: the server-only doors stay shut to a person */
+  out(`${who} access_of`, `${(await rpc('access_of', t, { p: '00000000-0000-0000-0000-000000000001' })).status}`);
+  out(`${who} start_trial_with_card`, `${(await rpc('start_trial_with_card', t, { p: '00000000-0000-0000-0000-000000000001', p_fingerprint: 'x' })).status}`);
+  out(`${who} add_song_credits`, `${(await rpc('add_song_credits', t, { p: '00000000-0000-0000-0000-000000000001', p_songs: 99, p_ref: 'x' })).status}`);
+  const w2 = await call('POST', '/rest/v1/song_credits', t, { user_id: '00000000-0000-0000-0000-000000000001', songs: 99 });
+  out(`${who} write song_credits`, `${w2.status} ${w2.j?.message ?? ''}`);
+  const w3 = await call('PATCH', '/rest/v1/plan_limits?access=eq.free', t, { new_songs_a_month: 99 });
+  out(`${who} change plan_limits`, `${w3.status} ${w3.j?.message ?? ''}`);
 }
+for (const fn of ['start_trial', 'ensure_signup_trial', 'access_of', 'add_song_credits']) out(`signed out ${fn}`, `${(await rpc(fn, null)).status}`);
 const a = await rpc('my_plan', null);
 out('signed out my_plan', `${a.status} ${a.j?.message ?? a.text}`);
 out('signed out read subscriptions', `${(await call('GET', '/rest/v1/subscriptions?select=*', null)).status}`);

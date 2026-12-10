@@ -1,5 +1,6 @@
 /* Billing: Checkout and the customer portal (Big build 10, Part 4, TEST MODE ONLY).
    POST { action: 'checkout', plan, interval } -> { url }  Stripe Checkout on Stripe's own page
+        { action: 'pack', pack }               -> { url }  a song pack, one payment (Big build 12)
         { action: 'portal' }                   -> { url }  the customer portal (cancel, card, invoices)
         { action: 'setup' }                    -> the owner only: makes the products and prices (once) and the portal's settings
    - The key is the Supabase secret STRIPE_SECRET_KEY: never in the app, the repo, a report or a log. A key
@@ -8,9 +9,9 @@
      the test accounts while BILLING_ON is off). What plan anyone has is never set here: only the signed webhook does that.
    Deployed with verify_jwt on. Source: web/supabase/functions/billing. */
 import { createClient } from 'npm:@supabase/supabase-js@2.117.2';
-import { fromPriceKey, priceKey, type Interval, type PlanId } from '../../../src/core/billing.ts';
+import { fromPriceKey, packKey, priceKey, SONG_PACKS, type Interval, type PlanId } from '../../../src/core/billing.ts';
 import { testKey } from '../stripe-webhook/logic.ts';
-import { APP, checkoutBody, portalConfigBody, priceBodies, webhookBody } from './logic.ts';
+import { APP, checkoutBody, packBodies, packCheckoutBody, portalConfigBody, priceBodies, webhookBody } from './logic.ts';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -60,6 +61,13 @@ Deno.serve(async (req) => {
       if (!r.ok) return reply(502, { error: 'stripe_failed', status: r.status });
       made.push(priceKey(p.plan, p.interval));
     }
+    for (const p of packBodies()) {
+      const have = await stripe(`/v1/prices?lookup_keys[]=${packKey(p.id)}&active=true`, key);
+      if (have.ok && (have.json?.data?.length ?? 0) > 0) continue;
+      const r = await stripe('/v1/prices', key, p.body);
+      if (!r.ok) return reply(502, { error: 'stripe_failed', status: r.status });
+      made.push(packKey(p.id));
+    }
     const confs = await stripe('/v1/billing_portal/configurations?active=true&limit=20', key);
     const mine = (confs.json?.data ?? []).find((c: any) => c.metadata?.app === 'repertoire-pro');
     if (!mine) {
@@ -84,12 +92,25 @@ Deno.serve(async (req) => {
 
   if (body.action === 'checkout') {
     const plan = body.plan as PlanId, interval = body.interval as Interval;
-    if (!['plan1', 'plan2'].includes(plan) || !['month', 'year'].includes(interval)) return reply(400, { error: 'bad_request' });
+    if (!['planA', 'planB', 'planC'].includes(plan) || !['month', 'year'].includes(interval)) return reply(400, { error: 'bad_request' });
     const found = await stripe(`/v1/prices?lookup_keys[]=${priceKey(plan, interval)}&active=true`, key);
     const price = found.json?.data?.[0]?.id as string | undefined;
     if (!found.ok || !price || !fromPriceKey(found.json?.data?.[0]?.lookup_key)) return reply(503, { error: 'not_ready' });
     const { data: c } = await db.from('billing_customers').select('stripe_customer_id').eq('user_id', user.id).maybeSingle();
     const r = await stripe('/v1/checkout/sessions', key, checkoutBody({ price, user: user.id, email: user.email ?? null, customer: (c?.stripe_customer_id as string | undefined) ?? null }));
+    if (!r.ok || !r.json?.url) return reply(502, { error: 'stripe_failed', status: r.status });
+    return reply(200, { url: r.json.url });
+  }
+
+  if (body.action === 'pack') {
+    /* a song pack: one payment on Stripe's page; the webhook adds the songs once it is paid */
+    const pack = SONG_PACKS.find((p) => p.id === (body as { pack?: string }).pack);
+    if (!pack) return reply(400, { error: 'bad_request' });
+    const found = await stripe(`/v1/prices?lookup_keys[]=${packKey(pack.id)}&active=true`, key);
+    const price = found.json?.data?.[0]?.id as string | undefined;
+    if (!found.ok || !price) return reply(503, { error: 'not_ready' });
+    const { data: c } = await db.from('billing_customers').select('stripe_customer_id').eq('user_id', user.id).maybeSingle();
+    const r = await stripe('/v1/checkout/sessions', key, packCheckoutBody({ price, user: user.id, email: user.email ?? null, customer: (c?.stripe_customer_id as string | undefined) ?? null, pack: pack.id }));
     if (!r.ok || !r.json?.url) return reply(502, { error: 'stripe_failed', status: r.status });
     return reply(200, { url: r.json.url });
   }

@@ -1,3 +1,5 @@
+import { gives, savedTakeHasRoom } from '../core/billing';
+import { accessNow } from './billing';
 import { inStore } from './db';
 import { FREE_KEY } from '../core/freesing';
 import type { Fx } from '../core/effects';
@@ -122,10 +124,20 @@ async function patch(id: string, p: Partial<StoredTake>): Promise<StoredTake | u
 }
 
 /** Keep a take: on the phone now, online when it can. */
-export async function saveTake(t: Omit<StoredTake, 'sendTo' | 'sent'>, sendTo: readonly Coach[] = []): Promise<void> {
+export async function saveTake(t: Omit<StoredTake, 'sendTo' | 'sent'>, sendTo: readonly Coach[] = []): Promise<boolean> {
+  /* the plan's room for saved takes (Robert, 9 Dec; only where limits apply): free keeps none, A 25, B 50, C no limit */
+  const a = accessNow();
+  if (a) {
+    const have = (await inStore<StoredTake[]>('takes', 'readonly', (s) => s.getAll() as IDBRequest<StoredTake[]>)).length;
+    if (!savedTakeHasRoom(a, have)) {
+      window.dispatchEvent(new CustomEvent('rp-take-full', { detail: { cap: gives(a).savedTakes } }));
+      return false;
+    }
+  }
   await inStore('takes', 'readwrite', (s) => s.put({ ...t, sendTo, sent: [] }));
   changed();
   void syncTakes();
+  return true;
 }
 
 /** Send a kept take to these coaches as well. */

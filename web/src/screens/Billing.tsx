@@ -1,8 +1,11 @@
 /* Goal: as the owner or a test account, try subscribing, managing and the free limits (test mode only). */
 import { useEffect, useState } from 'react';
-import { FREE_LIMITS, PLANS, type Interval, type PlanId } from '../core/billing';
+import { gives, PLAN_IDS, PLANS, weekKey, type Access, type Interval, type PlanId } from '../core/billing';
 import { copy, fill } from '../core/copy';
-import { askBilling, loadPlan, previewOn, setPreview, usePlan, type BillingError } from '../data/billing';
+import { LESSONS } from '../core/lessons';
+import { bandOfSingerLevel, weeklySet } from '../core/weekly';
+import { singerLevel } from '../data/levels';
+import { askBilling, loadPlan, previewAs, setPreviewAs, usePlan, type BillingError } from '../data/billing';
 import { myRole } from '../data/roles';
 import { back } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
@@ -12,6 +15,23 @@ import { BackButton } from '../ui/BackButton';
    nothing. Stripe's own page takes the card; the app never sees it. */
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+/** what a plan gives, in draft words (real wording is written at screen design) */
+function summary(a: Access): string[] {
+  const g = gives(a);
+  return [
+    fill(copy.billing.sumAi, { n: g.aiMessagesPerDay }),
+    g.coachMeEveryDay ? copy.billing.sumCoachDaily : fill(copy.billing.sumCoachWeekly, { n: g.coachMePerWeek ?? 1 }),
+    fill(copy.billing.sumSongs, { list: g.songsOnList, month: g.newSongsPerMonth }),
+    g.savedTakes === null ? copy.billing.sumTakesAll : g.savedTakes === 0 ? copy.billing.sumTakesNone : fill(copy.billing.sumTakes, { n: g.savedTakes }),
+    g.programDays === null ? copy.billing.sumProgramsAll : fill(copy.billing.sumProgramsDays, { n: g.programDays }),
+    g.remembers ? copy.billing.sumRemembers : copy.billing.sumForgets,
+  ];
+}
+/** the free plan's set this week, by name (draft; the app shows it to testers only) */
+function weekNames(): string {
+  const s = weeklySet(bandOfSingerLevel(singerLevel()), weekKey(Date.now()));
+  return [...s.exercises, ...s.warmups].map((id) => (copy.ex as Record<string, { name: string }>)[id]?.name ?? id).concat(s.lessons.map((id) => LESSONS.find((l) => l.id === id)?.title ?? id)).join(', ');
+}
 const SAID: Record<BillingError, string> = {
   signed_out: copy.billing.needSignIn, not_allowed: copy.billing.notReady, not_ready: copy.billing.notReady, no_customer: copy.billing.notReady,
   live_key_refused: copy.billing.notReady, owner_only: copy.billing.notReady, failed: copy.billing.failed, offline: copy.billing.offline,
@@ -25,7 +45,7 @@ export function Billing() {
     return paid ? (paid === '1' ? copy.billing.paid : copy.billing.notPaid) : null;
   });
   const [busy, setBusy] = useState(false);
-  const [preview, setPrev] = useState(previewOn);
+  const [preview, setPrev] = useState(previewAs);
   useEffect(() => {
     void loadPlan();
     void myRole().then((r) => setOwner(r?.role === 'owner'));
@@ -64,7 +84,7 @@ export function Billing() {
         {me.grace_until && <p className="hint" id="billing-grace">{fill(copy.billing.grace, { plan, day: day(me.grace_until) })}</p>}
       </div>
       <h2>{copy.billing.pick}</h2>
-      {(['plan1', 'plan2'] as PlanId[]).flatMap((p) =>
+      {PLAN_IDS.flatMap((p) =>
         (['month', 'year'] as Interval[]).map((i) => (
           <button key={p + i} type="button" className="btn btn-quiet btn-row" id={`buy-${p}-${i}`} disabled={busy} onClick={() => void pick(p, i)}>
             <span>{fill(i === 'year' ? copy.billing.year : copy.billing.month, { plan: PLANS[p].name, price: '$' + PLANS[p][i] })}</span>
@@ -76,18 +96,20 @@ export function Billing() {
           <span>{copy.billing.manage}</span>
         </button>
       )}
-      <h2>{copy.billing.tryLimits}</h2>
-      <label className="row" htmlFor="billing-preview">
-        <input id="billing-preview" type="checkbox" checked={preview} onChange={(e) => { setPreview(e.target.checked); setPrev(e.target.checked); void loadPlan(); }} />
-        <span>{preview ? copy.billing.tryLimitsOn : copy.billing.tryLimits}</span>
-      </label>
+      <h2>{copy.billing.tryPlan}</h2>
+      <div className="choices" role="radiogroup" id="billing-preview" aria-label={copy.billing.tryPlan}>
+        {([null, 'free', ...PLAN_IDS] as Array<Access | null>).map((a) => (
+          <button key={a ?? 'off'} type="button" className="choice" role="radio" aria-checked={preview === a} id={'preview-' + (a ?? 'off')}
+            onClick={() => { setPreviewAs(a); setPrev(a); void loadPlan(); }}>
+            {a === null ? copy.billing.previewOff : a === 'free' ? copy.billing.previewFree : PLANS[a as PlanId].name}
+          </button>
+        ))}
+      </div>
+      {preview && <p className="hint" id="billing-preview-on">{fill(copy.billing.previewOn, { plan: preview === 'free' ? copy.billing.previewFree : PLANS[preview as PlanId].name })}</p>}
       <ul className="del-list" id="billing-limits">
-        <li>{copy.billing.limitCoach}</li>
-        <li>{fill(copy.billing.limitProgram, { n: FREE_LIMITS.programDays })}</li>
-        <li>{copy.billing.limitSplit}</li>
-        <li>{copy.billing.limitAi}</li>
-        <li>{copy.billing.limitFreeSing}</li>
+        {summary(preview ?? me.access).map((t) => <li key={t}>{t}</li>)}
       </ul>
+      {(preview ?? me.access) === 'free' && <p className="hint" id="billing-week">{fill(copy.billing.thisWeek, { names: weekNames() })}</p>}
       {owner && (
         <button type="button" className="btn btn-quiet btn-row" id="billing-setup" disabled={busy} onClick={() => void go({ action: 'setup' }, () => setSaid(copy.billing.setupDone))}>
           <span>{copy.billing.setup}</span>

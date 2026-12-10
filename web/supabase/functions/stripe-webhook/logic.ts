@@ -3,7 +3,7 @@
       t=..., v1=HMAC-SHA256(secret, "t.payload")), made recently.
    2. An event becomes the change to one account's subscription row.
    Nothing here reads a key; the signing secret comes in as an argument. */
-import { fromPriceKey, graceEnd, type Interval, type PlanId } from '../../../src/core/billing.ts';
+import { fromPriceKey, graceEnd, SONG_PACKS, type Interval, type PlanId } from '../../../src/core/billing.ts';
 
 const enc = new TextEncoder();
 const hex = (b: ArrayBuffer): string => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -64,6 +64,7 @@ export interface Row {
 export type Change =
   | { readonly kind: 'link'; readonly user: string; readonly customer: string }
   | { readonly kind: 'row'; readonly customer: string; readonly user: string | null; readonly patch: Partial<Omit<Row, 'user_id'>> }
+  | { readonly kind: 'pack'; readonly user: string; readonly songs: number; readonly ref: string }
   | { readonly kind: 'none'; readonly why: string };
 
 const str = (v: unknown): string | null => (typeof v === 'string' && v ? v : null);
@@ -90,6 +91,14 @@ export function change(ev: StripeEvent, earlierGrace: string | null): Change {
   switch (ev.type) {
     case 'checkout.session.completed': {
       const user = str(o.client_reference_id);
+      /* a song pack (one payment, not a plan): how many songs comes from the settings file, never from the event */
+      if (o.mode === 'payment') {
+        const pack = SONG_PACKS.find((p) => p.id === str((o.metadata as Record<string, unknown> | undefined)?.pack));
+        const ref = str(o.id);
+        if (!user || !pack || !ref) return { kind: 'none', why: 'a payment that is not a song pack' };
+        if (o.payment_status !== 'paid') return { kind: 'none', why: 'a pack not paid yet' };
+        return { kind: 'pack', user, songs: pack.songs, ref };
+      }
       const customer = idOf(o.customer);
       return user && customer ? { kind: 'link', user, customer } : { kind: 'none', why: 'checkout without an account or a customer' };
     }

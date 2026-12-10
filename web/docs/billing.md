@@ -1,64 +1,99 @@
-# Billing (Big build 10, Part 4): test mode only
+# Billing: the money plan (Big builds 10 and 12), test mode only, switched off
 
 Nobody pays yet. Everything here uses Stripe's sandbox (test mode). No live key is used, stored or accepted:
-both server functions refuse any key that does not start `sk_test_` or `rk_test_`.
+both server functions refuse any key that does not start `sk_test_` or `rk_test_`. Robert has no Stripe account yet,
+so nothing here has been run against Stripe.
 
 ## The switches and the settings (one file)
 
-- `web/src/core/billing.ts` is the only place the numbers live. `BILLING_ON` is off.
-  Plan names (Plan 1, Plan 2), prices ($1, $2 a month; $10, $20 a year), the 7 days of grace and every free limit
-  are placeholders: **placeholder, Robert to decide**.
-- With `BILLING_ON` off no singer sees a pay screen or a limit. The owner and the test accounts
+- `web/src/core/billing.ts` is the only place the numbers live. `BILLING_ON` is off; `LOCKS_ON` (core/settings.ts) is off.
+  Every name, price and number Robert has not fixed is marked **placeholder, Robert to decide**.
+- With `BILLING_ON` off no singer sees a price, a limit, a lock or an upgrade line. The owner and the test accounts
   (rp-test, rp-test2, rp-coach) can open **Profile, Plan (test)**; the server decides who (`billing_allowed()`).
-  On that screen an owner or test account can switch "Try the free limits on this phone" on, to test the limits on themselves.
-- The database keeps its own copy of the flag (`billing_settings.billing_on`, off). Limits that are enforced on the server
-  (AI messages, song splits) apply only when it is on.
+  There they can show any plan on their own phone ("Try a plan on this phone": Off, Free, Plan A, Plan B, Plan C).
+- The database keeps its own copy of the flag (`billing_settings.billing_on`, off) and of the limits it enforces
+  (`plan_limits`). A unit test holds the database's numbers and the settings file together.
 
-## What a plan gives
+## What each plan gives (Robert, 9 Dec)
 
-| | Free | Plan 1 | Plan 2 |
-|---|---|---|---|
-| Coach me | 1 session a week | no limit | no limit |
-| The 30-day program | first 7 days | all | all |
-| Song splits | 1 a month (and the owner's daily number) | the owner's daily number | the owner's daily number |
-| AI messages | 10 a day (or the owner's number if lower) | the owner's number | the owner's number |
-| Voice care | free | free | free |
-| Free sing | usable; takes can't be saved, loaded or sung over | full | full |
-| Streak and singer level | remembered | remembered | remembered |
-| Skill wall (only with LOCKS_ON) | yes | yes | no: everything open |
+| | Free | Plan A | Plan B | Plan C |
+|---|---|---|---|---|
+| Price a month / a year | | $9.99 / $59.99 | $19.99 / $119.99 | $29.99 / $179.99 |
+| Levels | placed at Beginner 1 or Intermediate 1; no leveling up | Beginner and Intermediate by checks; Advanced 1, 2 and Expert 1, 2 if tested into | all 16 by checks | all open, no checks |
+| What is open | a weekly set (2 exercises, 2 warm-ups, 2 lessons from the band), plus the daily warm-up, range test, Voice care | | | |
+| Scores, saved takes, wrap-ups, monthly measures | scores show, not kept; streak kept | kept | kept | kept |
+| Coach me | once a week, from what is open | every day | every day | every day |
+| Programs | first 3 days of the 30-day program | the preset programs | the preset programs | the preset programs |
+| AI lesson plan, changes a day | none | 1 | 3 | 5 |
+| AI messages a day | 2 | 20 | 50 | 50 |
+| Practice a part of a song | | | yes | yes |
+| Prepare for a performance | | | | yes |
+| Free sing | works; takes not saved, loaded or sung over | sing over saved takes | same | same |
+| Songs on the list / new a month / saved takes | 2 / 2 / none | 5 / 5 / 25 | 10 / 10 / 50 | 25 / 25 / no limit |
+
+- **The weekly set** (`core/weekly.ts`): the same for every free singer in a band. The pools are the band's exercises,
+  warm-ups and lessons (not Voice care) in ladder order; week N takes items 2N and 2N+1 of each pool, wrapping round.
+  Weeks count from Monday 4 Jan 2021. No randomness, nothing per person.
+- **A plan change** is any change the singer asks the AI to make to their lesson plan. Asking questions is not one.
+- **New songs a month** are counted on the server, per account, by the separator (the monthly count from Build 10):
+  `split_allowance()` gives the plan's number (a running trial: `TRIAL_SPLITS`) plus the packs bought that month.
+  A song moved off the list stays on the phone; putting it back splits nothing and uses no credit.
+- **Song packs**: extra new songs, sold in packs (5, 15, 40 songs at $4.99, $12.99, $29.99: placeholders).
+  One payment on Stripe's page; the webhook adds the songs once it is paid, once per order. How many songs a pack
+  holds comes from the settings file, never from the payment.
+- **Downloads**: a take can be saved to the phone. A song's split voice and music never can (a unit test checks the
+  app has one download path, and it saves takes only).
+
+## Where a song lives today (nothing about this changed in Build 12)
+
+| What | Where | How long |
+|---|---|---|
+| The song file the singer picks | their phone only (the browser's own storage, `songs`) | until they delete the song or the account |
+| The split voice and music | their phone only, beside the song | the same |
+| While splitting | the separator on Modal (a job's upload and its voice and music files on a Modal volume) | deleted 45 minutes after the job, swept every 10 minutes: under an hour |
+| Our database (Supabase) | no song audio at all (the separator keeps each person's split counts on Modal, not the songs) | |
+| Takes the singer saves | the phone, and their account (the `takes` table and the private `takes` storage) | until they delete them |
+
+## The trial (settings; Robert has not chosen the style)
+
+`TRIAL_DAYS` (7 or 14; 14), `TRIAL_NEEDS_CARD` (off), `TRIAL_AT_SIGNUP` (off), `TRIAL_SPLITS` (5). A trial gives
+Plan C. One trial per account, and per card when a card is used (the `trials` table: one row per account, a card's
+fingerprint unique). See the Build 12 report for how each style would run in Stripe.
 
 ## Who has which plan
 
-Only Stripe's signed webhook (`supabase/functions/stripe-webhook`) writes a plan. It checks the `Stripe-Signature`
-(HMAC-SHA256 of `timestamp.body`, no more than 5 minutes old), refuses live-mode events, and handles each event once.
-The phone only asks (`my_plan()`) and shows. Nothing is ever deleted: a lapsed plan changes the row's status.
+Only Stripe's signed webhook (`supabase/functions/stripe-webhook`) writes a plan or a pack. It checks the
+`Stripe-Signature` (HMAC-SHA256 of `timestamp.body`, no more than 5 minutes old), refuses live-mode events, and handles
+each event once. The phone only asks (`my_plan()`) and shows. The server's one answer to "what does this person have"
+is `access_of()`: a paid plan, else a running trial (Plan C), else free. A paused account keeps its plan.
 
 - Subscribe: Stripe Checkout (Stripe's own page; the app never sees a card). No card at sign-up.
-- Cancel: Stripe's customer portal, in one tap, at the period's end. No refunds on our own product.
-- Failed card: the plan stays for 7 days from the first failure, then the free limits. Paying again brings it back.
+- Failed card: the plan stays for 7 days from the first failure, then free.
 - Renewal reminders: Stripe's own "Send emails about upcoming renewals" (a switch in Stripe's settings, live mode;
-  Stripe does not send customer emails from a sandbox). We send none of our own.
+  Stripe does not send customer emails from a sandbox).
 
-## What each role can change (the billing tables)
+## What each role can read and change
 
-No billing table has a grant to a signed-out or signed-in person; every door is a function.
+No billing table (`subscriptions`, `billing_customers`, `stripe_events`, `billing_settings`, `plan_limits`, `trials`,
+`song_credits`) has a grant to a signed-out or signed-in person; every door is a function. Read back live on 10 Dec
+(`scripts/billing-readback.mjs`): every direct read and write is refused for all three test accounts.
 
 | Role | Can read | Can change |
 |---|---|---|
 | Signed out | nothing | nothing |
-| Singer | their own plan (`my_plan`) | nothing |
-| Content designer | their own plan | nothing |
-| Admin (any powers) | their own plan | nothing (no billing power exists) |
-| Owner | their own plan, counts by plan (`billing_overview`) | nothing by hand |
-| Test account | their own plan; may open the billing screens | nothing by hand |
-| The server's own key (webhook, billing function) | everything | the only writer |
+| Singer | their own plan and trial (`my_plan`), their own split allowance | starts their own trial once, only where the server allows it (`start_trial`); chooses pay or free at a card trial's end (`trial_choose`) |
+| Content designer | the same as a singer | the same as a singer |
+| Admin (any powers) | the same as a singer | the same (no billing power exists) |
+| Owner | their own plan, and counts by plan, in grace and on trial (`billing_overview`) | the same as a singer; nothing by hand to anyone's plan |
+| Test account | the same as a singer; may open the billing screens and start a trial while billing is off | the same as a singer |
+| The server's own key (webhook, billing function) | everything | plans, card trials (`start_trial_with_card`), song packs (`add_song_credits`) |
 
 ## Where the code is
 
-- `scripts/db/2026-12-09-billing.sql` (and `.dryrun.sql`): the tables and functions. **Not applied**: the database
-  tool asked for Robert's yes and none came.
-- `supabase/functions/stripe-webhook`, `supabase/functions/billing`: the two server functions (not deployed yet).
-- `src/core/billing.ts`, `src/data/billing.ts`, `src/screens/Billing.tsx`: the app side.
+- `scripts/db/2026-12-09-billing.sql` and `scripts/db/2026-12-10-money-plan.sql` (each with a `.dryrun.sql`): applied
+  after dry runs that rolled back.
+- `supabase/functions/stripe-webhook`, `supabase/functions/billing`: the two server functions.
+- `src/core/billing.ts`, `src/core/weekly.ts`, `src/data/billing.ts`, `src/screens/Billing.tsx`: the app side.
 - Secrets: `STRIPE_SECRET_KEY` (a Supabase secret). The webhook's signing secret is made by Stripe when the billing
   function's setup creates the endpoint, and goes straight into Supabase's Vault (`store_webhook_secret`).
   Neither is in the app, the repo, a report or a chat.

@@ -12,7 +12,6 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.12.0';
 import { createClient } from 'npm:@supabase/supabase-js@2.117.2';
 import { CARE_LESSONS, EXERCISE_IDS, LESSON_IDS, PRESET_IDS, RESEARCH, SETUP_NAMES } from './knowledge.ts';
-import { FREE_LIMITS } from '../../../src/core/billing.ts';
 import { adjustSchema, assistantSchema, capFor, helpSchema, planProfile, planSchema, readIn, refusal, type In, type Kind, type Limits, type Outcome } from './logic.ts';
 import { ADJUST, ASSISTANT, HELP, PLAN, RULES } from './prompts.ts';
 
@@ -112,9 +111,9 @@ Deno.serve(async (req) => {
   let limits = s as Limits;
   const { data: bill } = await db.from('billing_settings').select('billing_on').eq('id', 1).maybeSingle();
   if (bill?.billing_on) {
-    const { data: sub } = await db.from('subscriptions').select('plan,status,current_period_end,grace_until').eq('user_id', user.id).maybeSingle();
-    const { data: acc } = await db.rpc('plan_access', { p_plan: sub?.plan ?? null, p_status: sub?.status ?? null, p_end: sub?.current_period_end ?? null, p_grace: sub?.grace_until ?? null });
-    limits = capFor(limits, acc === 'plan1' || acc === 'plan2' ? acc : 'free', FREE_LIMITS.aiMessagesPerDay);
+    /* what this person has: a paid plan, a trial, or free (decided in the database, access_of) */
+    const { data: acc } = await db.rpc('access_of', { p: user.id });
+    limits = capFor(limits, acc === 'planA' || acc === 'planB' || acc === 'planC' ? acc : 'free');
   }
   const no = refusal(limits, { today, plansToday, lastMinute }, x.kind, 'retry' in x && x.retry);
   if (no) {

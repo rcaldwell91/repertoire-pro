@@ -26,12 +26,18 @@ const BAND_WORD: Record<Band, string> = { beginner: 'Beginner', intermediate: 'I
 /** the fallback names; the ones shown come from public/levels.json (data/levels.ts) */
 export const LEVEL_NAMES: readonly string[] = ALL_LEVELS.map((n) => `${BAND_WORD[bandOfLevel(n)]} ${stepOfLevel(n)}`);
 
-/** One setting: Plan 2 opens everything (Robert, 8 Dec: Plan 1 keeps the skill wall). It only matters with LOCKS_ON on and billing on. */
+/** One setting: Plan C opens every level with no checks (Robert, 9 Dec). It only matters with LOCKS_ON on and billing on. */
 export const PAID_PLAN_OPENS_ALL = true;
-/** who is on Plan 2 right now: the billing layer says (data/billing); nobody, until it does */
-let planTwo: () => boolean = () => false;
-export const readPlanTwoFrom = (f: () => boolean): void => {
-  planTwo = f;
+/** who has every level open right now (Plan C): the billing layer says (data/billing); nobody, until it does */
+/** the free plan's weekly set (Big build 12): asked as (kind, id); true when it is in this week's set. Always true until the billing layer says. */
+/** true: nothing restricts it; false: not in the set; a number: in the set, open as far as that singer level (the band's top) */
+let inFreeSet: (kind: 'exercise' | 'lesson', id: string) => boolean | number = () => true;
+export const readFreeSetFrom = (f: (kind: 'exercise' | 'lesson', id: string) => boolean | number): void => {
+  inFreeSet = f;
+};
+let everyLevelOpen: () => boolean = () => false;
+export const readEveryLevelOpenFrom = (f: () => boolean): void => {
+  everyLevelOpen = f;
 };
 
 /* ---------------- the ladder (Robert, 8 Dec: replaces Big build 8's mechanical split) ----------------
@@ -184,15 +190,25 @@ export interface Kept {
 export const NOTHING_KEPT: Kept = { ex: new Map(), lessons: new Set() };
 
 /** With LOCKS_ON off (the setting, core/settings), nothing is locked for anyone. `locksOn` is a parameter so both ways can be tested. */
-export function exerciseOpen(id: string, difficulty: Level, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = planTwo(), locksOn = LOCKS_ON): boolean {
+export function exerciseOpen(id: string, difficulty: Level, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = everyLevelOpen(), locksOn = LOCKS_ON): boolean {
   if (!locksOn) return true;
   if (PAID_PLAN_OPENS_ALL && paid) return true;
+  if (!NEVER_LOCKED_EX.has(id)) {
+    const free = inFreeSet('exercise', id);
+    if (free === false) return false;
+    if (typeof free === 'number') return opensAt(id, difficulty) <= free;
+  }
   if (opensAt(id, difficulty) <= level) return true;
   return !!kept.ex.get(id)?.has(difficulty);
 }
-export function lessonOpen(l: Pick<Lesson, 'id' | 'area'>, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = planTwo(), locksOn = LOCKS_ON): boolean {
+export function lessonOpen(l: Pick<Lesson, 'id' | 'area'>, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = everyLevelOpen(), locksOn = LOCKS_ON): boolean {
   if (!locksOn) return true;
   if (PAID_PLAN_OPENS_ALL && paid) return true;
+  if (!NEVER_LOCKED_AREAS.has(l.area)) {
+    const free = inFreeSet('lesson', l.id);
+    if (free === false) return false;
+    if (typeof free === 'number') return true;
+  }
   return lessonOpensAt(l) <= level || kept.lessons.has(l.id);
 }
 

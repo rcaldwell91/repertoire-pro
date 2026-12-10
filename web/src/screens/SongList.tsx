@@ -2,9 +2,12 @@
 import { useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { ChevronRight, Music, Plus } from 'lucide-react';
-import { copy } from '../core/copy';
+import { copy, fill } from '../core/copy';
 import { listLine } from '../core/song';
-import { hasOf, holdPicked } from '../data/songs';
+import { hasOf, holdPicked, onList, updateSong } from '../data/songs';
+import { songListHasRoom } from '../core/billing';
+import { accessNow, usePlan } from '../data/billing';
+import { gives } from '../core/billing';
 import { splitPhase } from '../data/split';
 import { useSongs, useUser } from '../shell/hooks';
 import { back, navigate, songRoute } from '../shell/router';
@@ -16,7 +19,11 @@ import type { StoredTake } from '../data/takes';
 /* Learn a song: the songs on this phone, and Add a song. */
 export function SongList() {
   const me = useUser();
+  usePlan();
   const songs = useSongs();
+  /* the plan's room for songs on the list (only where limits apply) */
+  const access = accessNow();
+  const full = !!access && !!songs && !songListHasRoom(access, onList(songs).length);
   const input = useRef<HTMLInputElement>(null);
   const c = useConductor();
   const snap = useSnapshot();
@@ -47,7 +54,7 @@ export function SongList() {
               holdPicked(f);
               navigate('/sing/learn/add', 'screen');
             }} />
-          <button type="button" className="btn" id="add-song" onClick={() => input.current?.click()}>
+          <button type="button" className="btn" id="add-song" disabled={full} onClick={() => input.current?.click()}>
             <Plus size={20} strokeWidth={2.5} aria-hidden="true" style={{ verticalAlign: '-4px', marginRight: 6 }} />
             {copy.songs.add}
           </button>
@@ -60,10 +67,11 @@ export function SongList() {
           </button>
         </div>
       )}
+      {full && access && <p className="hint" id="song-list-full">{fill(copy.billing.songListFull, { n: gives(access).songsOnList })}</p>}
       <div className="gap" />
       {songs === false && <p className="line problem" id="no-storage" role="status">{copy.songs.noStorage}</p>}
-      {songs && songs.length === 0 && <p className="line">{copy.songs.none}</p>}
-      {songs && songs.map((s) => (
+      {songs && onList(songs).length === 0 && <p className="line">{copy.songs.none}</p>}
+      {songs && onList(songs).map((s) => (
         <button key={s.id} type="button" className="song-row" data-song={s.id} onClick={() => navigate(songRoute(s.id), 'screen')}>
           <Music size={24} strokeWidth={2} aria-hidden="true" />
           <span style={{ flex: 1 }}>
@@ -73,6 +81,28 @@ export function SongList() {
           <ChevronRight size={22} strokeWidth={2} aria-hidden="true" />
         </button>
       ))}
+      {access && songs && onList(songs).length > 0 && (
+        <details className="card" id="songs-move-off">
+          <summary>{copy.billing.moveOff}</summary>
+          {onList(songs).map((s) => (
+            <p className="line" key={s.id}>
+              <strong>{s.title}</strong>{' '}
+              <button type="button" className="btn btn-quiet" id={'move-off-' + s.id} onClick={() => void updateSong(s.id, { offList: true })}>{copy.billing.moveOff}</button>
+            </p>
+          ))}
+        </details>
+      )}
+      {songs && songs.some((s) => s.offList) && (
+        <details className="card" id="songs-off-list">
+          <summary>{copy.billing.offList}</summary>
+          {songs.filter((s) => s.offList).map((s) => (
+            <p className="line" key={s.id} data-song-off={s.id}>
+              <strong>{s.title}</strong>{' '}
+              <button type="button" className="btn btn-quiet" id={'put-back-' + s.id} disabled={full} onClick={() => void updateSong(s.id, { offList: false })}>{copy.billing.putBack}</button>
+            </p>
+          ))}
+        </details>
+      )}
       {me && <TakesList songId={null} showSong playing={hearing} onPlay={hear} />}
     </>
   );
