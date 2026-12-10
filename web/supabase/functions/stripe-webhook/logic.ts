@@ -65,6 +65,7 @@ export type Change =
   | { readonly kind: 'link'; readonly user: string; readonly customer: string }
   | { readonly kind: 'row'; readonly customer: string; readonly user: string | null; readonly patch: Partial<Omit<Row, 'user_id'>> }
   | { readonly kind: 'pack'; readonly user: string; readonly songs: number; readonly ref: string }
+  | { readonly kind: 'trial_card'; readonly user: string; readonly setupIntent: string; readonly customer: string | null }
   | { readonly kind: 'none'; readonly why: string };
 
 const str = (v: unknown): string | null => (typeof v === 'string' && v ? v : null);
@@ -91,6 +92,12 @@ export function change(ev: StripeEvent, earlierGrace: string | null): Change {
   switch (ev.type) {
     case 'checkout.session.completed': {
       const user = str(o.client_reference_id);
+      /* a card saved for the trial (setup mode: nothing bought, nothing ever charged); the trial starts once per account and per card */
+      if (o.mode === 'setup') {
+        const si = idOf(o.setup_intent);
+        if (!user || !si || (o.metadata as Record<string, unknown> | undefined)?.trial !== '1') return { kind: 'none', why: 'a saved card that is not for the trial' };
+        return { kind: 'trial_card', user, setupIntent: si, customer: idOf(o.customer) };
+      }
       /* a song pack (one payment, not a plan): how many songs comes from the settings file, never from the event */
       if (o.mode === 'payment') {
         const pack = SONG_PACKS.find((p) => p.id === str((o.metadata as Record<string, unknown> | undefined)?.pack));

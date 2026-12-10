@@ -1,6 +1,7 @@
 /* Billing: Checkout and the customer portal (Big build 10, Part 4, TEST MODE ONLY).
    POST { action: 'checkout', plan, interval } -> { url }  Stripe Checkout on Stripe's own page
         { action: 'pack', pack }               -> { url }  a song pack, one payment (Big build 12)
+        { action: 'trial' }                    -> { url }  the trial that needs a card: save a card, nothing bought (Big build 12)
         { action: 'portal' }                   -> { url }  the customer portal (cancel, card, invoices)
         { action: 'setup' }                    -> the owner only: makes the products and prices (once) and the portal's settings
    - The key is the Supabase secret STRIPE_SECRET_KEY: never in the app, the repo, a report or a log. A key
@@ -11,7 +12,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.117.2';
 import { fromPriceKey, packKey, priceKey, SONG_PACKS, type Interval, type PlanId } from '../../../src/core/billing.ts';
 import { testKey } from '../stripe-webhook/logic.ts';
-import { APP, checkoutBody, packBodies, packCheckoutBody, portalConfigBody, priceBodies, webhookBody } from './logic.ts';
+import { APP, checkoutBody, packBodies, packCheckoutBody, portalConfigBody, priceBodies, trialCardBody, webhookBody } from './logic.ts';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -98,6 +99,18 @@ Deno.serve(async (req) => {
     if (!found.ok || !price || !fromPriceKey(found.json?.data?.[0]?.lookup_key)) return reply(503, { error: 'not_ready' });
     const { data: c } = await db.from('billing_customers').select('stripe_customer_id').eq('user_id', user.id).maybeSingle();
     const r = await stripe('/v1/checkout/sessions', key, checkoutBody({ price, user: user.id, email: user.email ?? null, customer: (c?.stripe_customer_id as string | undefined) ?? null }));
+    if (!r.ok || !r.json?.url) return reply(502, { error: 'stripe_failed', status: r.status });
+    return reply(200, { url: r.json.url });
+  }
+
+  if (body.action === 'trial') {
+    /* the trial that needs a card (TRIAL_NEEDS_CARD on, the server's copy): save a card on Stripe's page, nothing bought */
+    const { data: b } = await db.from('billing_settings').select('trial_needs_card').eq('id', 1).maybeSingle();
+    if (!b?.trial_needs_card) return reply(400, { error: 'bad_request' });
+    const { data: had } = await db.from('trials').select('user_id').eq('user_id', user.id).maybeSingle();
+    if (had) return reply(409, { error: 'had_trial' });
+    const { data: c } = await db.from('billing_customers').select('stripe_customer_id').eq('user_id', user.id).maybeSingle();
+    const r = await stripe('/v1/checkout/sessions', key, trialCardBody({ user: user.id, email: user.email ?? null, customer: (c?.stripe_customer_id as string | undefined) ?? null }));
     if (!r.ok || !r.json?.url) return reply(502, { error: 'stripe_failed', status: r.status });
     return reply(200, { url: r.json.url });
   }

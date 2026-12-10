@@ -1,11 +1,11 @@
 /* Goal: as the owner or a test account, try subscribing, managing and the free limits (test mode only). */
 import { useEffect, useState } from 'react';
-import { gives, PLAN_IDS, PLANS, weekKey, type Access, type Interval, type PlanId } from '../core/billing';
+import { gives, PLAN_IDS, PLANS, TRIAL_NEEDS_CARD, weekKey, type Access, type Interval, type PlanId } from '../core/billing';
 import { copy, fill } from '../core/copy';
 import { LESSONS } from '../core/lessons';
 import { bandOfSingerLevel, weeklySet } from '../core/weekly';
 import { singerLevel } from '../data/levels';
-import { askBilling, loadPlan, previewAs, setPreviewAs, usePlan, type BillingError } from '../data/billing';
+import { askBilling, loadPlan, previewAs, setPreviewAs, startTrial, usePlan, type BillingError } from '../data/billing';
 import { myRole } from '../data/roles';
 import { back } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
@@ -34,7 +34,7 @@ function weekNames(): string {
 }
 const SAID: Record<BillingError, string> = {
   signed_out: copy.billing.needSignIn, not_allowed: copy.billing.notReady, not_ready: copy.billing.notReady, no_customer: copy.billing.notReady,
-  live_key_refused: copy.billing.notReady, owner_only: copy.billing.notReady, failed: copy.billing.failed, offline: copy.billing.offline,
+  live_key_refused: copy.billing.notReady, owner_only: copy.billing.notReady, had_trial: copy.billing.trialNo, failed: copy.billing.failed, offline: copy.billing.offline,
 };
 
 export function Billing() {
@@ -83,6 +83,16 @@ export function Billing() {
         {me.access !== 'free' && me.ends_at && <p className="hint" id="billing-ends">{fill(copy.billing.ends, { day: day(me.ends_at) })}</p>}
         {me.grace_until && <p className="hint" id="billing-grace">{fill(copy.billing.grace, { plan, day: day(me.grace_until) })}</p>}
       </div>
+      {/* the trial (Big build 12): one per account; with TRIAL_NEEDS_CARD on, Stripe's page saves a card and nothing is bought */}
+      {me.trial ? (
+        <p className="hint" id="billing-trial">{me.trial.running ? fill(copy.billing.trialOn, { day: day(me.trial.ends_at) }) : copy.billing.trialUsed}</p>
+      ) : (
+        <button type="button" className="btn btn-quiet btn-row" id="billing-trial-start" disabled={busy} onClick={() => {
+          if (TRIAL_NEEDS_CARD) return void go({ action: 'trial' }, (d) => { if (typeof d.url === 'string') location.assign(d.url); });
+          setBusy(true);
+          void startTrial().then((ok) => { setBusy(false); if (!ok) setSaid(copy.billing.trialNo); });
+        }}><span>{copy.billing.trialStart}</span></button>
+      )}
       <h2>{copy.billing.pick}</h2>
       {PLAN_IDS.flatMap((p) =>
         (['month', 'year'] as Interval[]).map((i) => (

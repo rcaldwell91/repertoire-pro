@@ -11,6 +11,8 @@
    - preview-limits: showing the free plan on this phone gives the free limits to that account on that phone only, and names this week's free set (6 items):
      Free sing has no saved takes, Coach me stops after one session this week.
    - song-list-cap: showing free, two songs fill the list (Add is off); one moved off makes room; put back, full again; both songs kept.
+   - trial-start: a tester with no trial starts one (the server's start_trial; no card while TRIAL_NEEDS_CARD is off); the screen says until when.
+   - trial-ended: a trial ended with no answer: Home asks pay or free; free tells the server; answered, never asked again; never an ordinary singer.
    - checkout: a plan button asks the billing function for that plan and interval, and the answer's address is opened;
      the screen says the thanks line when it comes back.
    - portal-grace: with a customer there is "Manage or cancel"; a failed card shows the grace line.
@@ -55,11 +57,13 @@ const fakeAll = (page) => page.fake('*supabase.co/*', (r) => {
   }
   if (r.url.includes('/rest/v1/rpc/')) {
     const fn = r.url.split('/rpc/')[1].split('?')[0];
-    if (fn === 'my_plan') return { body: mine };
+    if (fn === 'my_plan' || fn === 'ensure_signup_trial') return { body: mine };
     if (fn === 'billing_overview') return overview ? { body: overview } : { status: 400, body: { message: 'Only the owner can see this.' } };
     if (fn === 'my_role') return { body: { role: overview ? 'owner' : null, powers: [] } };
     if (fn === 'owner_overview') return overview ? { body: { signups: { today: 0, week: 0, month: 0 }, practised_week: 0, ai_usd: { week: 0, month: 0 }, splits: { today: 0, week: 0, month: 0 }, splits_counted_from: '2026-12-06' } } : { status: 400, body: {} };
     if (fn === 'split_limit') return { body: 5 };
+    if (fn === 'start_trial') { sent.push({ rpc: 'start_trial' }); mine = { ...mine, trial: { started_at: new Date().toISOString(), ends_at: new Date(Date.now() + 14 * 86400e3).toISOString(), running: true, choice: null } }; return { body: mine }; }
+    if (fn === 'trial_choose') { sent.push({ rpc: 'trial_choose', body: r.body }); return { status: 204, body: '' }; }
     if (fn === 'ai_limits') return { body: { enabled: true, daily_calls: 50, daily_plans: 3, burst_per_minute: 6 } };
     return { pass: true };
   }
@@ -212,6 +216,38 @@ try {
       await page.eval(`(async () => { const q = indexedDB.open('repertoire-app'); const d = await new Promise((ok) => (q.onsuccess = () => ok(q.result)));
         await new Promise((ok) => { const t = d.transaction('songs', 'readwrite'); t.objectStore('songs').delete('cap-1'); t.objectStore('songs').delete('cap-2'); t.oncomplete = ok; }); d.close(); })()`);
       await page.eval(`localStorage.removeItem('rp.billing.preview')`);
+    }
+    if (want('trial-start')) {
+      /* no trial yet: the tester's button asks the server to start one (no card while TRIAL_NEEDS_CARD is off); then it says until when */
+      mine = plan({ can_open: true, trial: null });
+      sent.length = 0;
+      await go('/profile/billing', `!!document.querySelector('#billing-trial-start')`);
+      await page.tap('#billing-trial-start');
+      const shown = await page.waitFor(`!!document.querySelector('#billing-trial')`, 6000);
+      const line = await text(page, '#billing-trial');
+      check('trial-start', shown && sent.some((x) => x.rpc === 'start_trial') && !!line && line.startsWith(copy.billing.trialOn.split('{')[0]),
+        `asked ${JSON.stringify(sent)}; the screen says "${line}"`);
+    }
+    if (want('trial-ended')) {
+      /* a trial that ended with no answer: Home asks once, pay or free; free tells the server; no card, nothing charged */
+      mine = plan({ can_open: true, access: 'free', trial: { started_at: '2026-11-01T00:00:00Z', ends_at: '2026-11-15T00:00:00Z', running: false, choice: null } });
+      sent.length = 0;
+      await go('/home', `!!document.querySelector('#trial-ended')`);
+      const asked = await text(page, '#trial-ended .line');
+      await page.tap('#trial-free');
+      await sleep(800);
+      const told = sent.find((x) => x.rpc === 'trial_choose');
+      /* answered: not asked again; an ordinary singer (not let in while billing is off) is never asked */
+      mine = plan({ can_open: true, access: 'free', trial: { started_at: '2026-11-01T00:00:00Z', ends_at: '2026-11-15T00:00:00Z', running: false, choice: 'free' } });
+      await go('/home', `!!document.querySelector('main h1')`);
+      await sleep(800);
+      const again = await has(page, '#trial-ended');
+      mine = plan({ can_open: false, access: 'free', trial: { started_at: '2026-11-01T00:00:00Z', ends_at: '2026-11-15T00:00:00Z', running: false, choice: null } });
+      await go('/home', `!!document.querySelector('main h1')`);
+      await sleep(800);
+      const other = await has(page, '#trial-ended');
+      check('trial-ended', asked === copy.billing.trialEnded && JSON.stringify(told?.body ?? '').includes('free') && !again && !other,
+        `Home says "${asked}"; Stay on free told the server ${JSON.stringify(told)}; asked again ${again}; asked an ordinary singer ${other}`);
     }
     if (want('checkout')) {
       mine = plan({ can_open: true });

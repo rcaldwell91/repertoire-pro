@@ -8,7 +8,7 @@
    Deployed with verify_jwt OFF (Stripe has no sign-in); the signature decides.
    Source: web/supabase/functions/stripe-webhook. */
 import { createClient } from 'npm:@supabase/supabase-js@2.117.2';
-import { change, signatureOk, type StripeEvent } from './logic.ts';
+import { change, signatureOk, testKey, type StripeEvent } from './logic.ts';
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -40,7 +40,18 @@ Deno.serve(async (req) => {
   const { data: old } = cust ? await db.from('subscriptions').select('grace_until').eq('stripe_customer_id', cust).maybeSingle() : { data: null };
   const c = change(ev, (old?.grace_until as string | null) ?? null);
 
-  if (c.kind === 'pack') {
+  if (c.kind === 'trial_card') {
+    /* the card's fingerprint (the same card on another account gives the same one) comes from Stripe, asked with the test key */
+    const key = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
+    if (!testKey(key)) return json(500, { error: 'try_again' });
+    const r = await fetch(`https://api.stripe.com/v1/setup_intents/${encodeURIComponent(c.setupIntent)}?expand[]=payment_method`, { headers: { Authorization: 'Bearer ' + key } });
+    const si = (await r.json().catch(() => null)) as { payment_method?: { card?: { fingerprint?: string } } } | null;
+    const fp = si?.payment_method?.card?.fingerprint ?? null;
+    if (!r.ok || !fp) return json(500, { error: 'try_again' });
+    if (c.customer) await db.from('billing_customers').upsert({ user_id: c.user, stripe_customer_id: c.customer });
+    const { error } = await db.rpc('start_trial_with_card', { p: c.user, p_fingerprint: fp });
+    if (error) return json(500, { error: 'try_again' });
+  } else if (c.kind === 'pack') {
     /* once per order: the same order again adds nothing (the server's add_song_credits) */
     const { error } = await db.rpc('add_song_credits', { p: c.user, p_songs: c.songs, p_ref: c.ref });
     if (error) return json(500, { error: 'try_again' });

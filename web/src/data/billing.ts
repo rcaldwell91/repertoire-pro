@@ -23,6 +23,10 @@ export interface MyPlan {
   readonly ends_at: string | null;
   readonly grace_until: string | null;
   readonly has_customer: boolean;
+  /** a paused subscription keeps everything until then (Big build 12) */
+  readonly paused_until?: string | null;
+  /** this account's one trial, if it had one (Big build 12) */
+  readonly trial?: { readonly started_at: string; readonly ends_at: string; readonly running: boolean; readonly choice: 'pay' | 'free' | null } | null;
 }
 
 let mine: MyPlan | null = null;
@@ -59,7 +63,8 @@ export async function loadPlan(): Promise<MyPlan | null> {
     const { data: s } = await supabase.auth.getSession();
     if (!s.session) mine = null;
     else {
-      const { data, error } = await supabase.rpc('my_plan');
+      /* with billing on, the server starts a new singer's trial first when TRIAL_AT_SIGNUP is on (its own copy decides), then answers as my_plan */
+      const { data, error } = await supabase.rpc(BILLING_ON ? 'ensure_signup_trial' : 'my_plan');
       mine = error || !data ? null : (data as MyPlan);
     }
   } catch {
@@ -96,6 +101,28 @@ readFreeSetFrom((kind, id) => {
   return inWeeklySet(kind, id, band, weekKey(Date.now())) ? (band === 'beginner' ? 4 : 8) : false;
 });
 
+/** a trial that ended with no answer yet: the singer is asked once, pay or free; no answer means free (Big build 12).
+    Only where billing reaches this person: billing on, or an owner or test account testing it. */
+export function trialToAnswer(p: MyPlan | null = mine): boolean {
+  if (!p?.trial || p.trial.running || p.trial.choice) return false;
+  if (p.access !== 'free') return false;
+  return (BILLING_ON && p.billing_on) || p.can_open;
+}
+/** start this account's one trial without a card (the server refuses a second, or when a card is needed) */
+export async function startTrial(): Promise<boolean> {
+  const { data, error } = await supabase.rpc('start_trial');
+  if (error || !data) return false;
+  mine = data as MyPlan;
+  tell();
+  return true;
+}
+/** the singer's answer at a trial's end */
+export async function answerTrial(choice: 'pay' | 'free'): Promise<boolean> {
+  const { error } = await supabase.rpc('trial_choose', { p_choice: choice });
+  if (!error) await loadPlan();
+  return !error;
+}
+
 export function usePlan(): MyPlan | null {
   const [, force] = useState(0);
   useEffect(() => {
@@ -106,13 +133,13 @@ export function usePlan(): MyPlan | null {
   return mine;
 }
 
-/** keep the plan fresh: at start and whenever someone signs in or out, but only where it can matter */
+/** keep the plan fresh: at start and whenever someone signs in or out */
 export function startBilling(): void {
   const go = () => {
     if (!user()) {
       mine = null;
       tell();
-    } else if (BILLING_ON || previewOn()) void loadPlan();
+    } else void loadPlan(); /* one small question at start: a trial that ended is asked about on Home (Big build 12) */
   };
   go();
   onUser(go);
@@ -120,7 +147,7 @@ export function startBilling(): void {
 
 /* ---------------- the functions that talk to Stripe (the server holds the key) ---------------- */
 
-export type BillingError = 'signed_out' | 'not_allowed' | 'not_ready' | 'no_customer' | 'live_key_refused' | 'owner_only' | 'failed' | 'offline';
+export type BillingError = 'signed_out' | 'not_allowed' | 'not_ready' | 'no_customer' | 'live_key_refused' | 'owner_only' | 'had_trial' | 'failed' | 'offline';
 export async function askBilling(body: Record<string, unknown>): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; why: BillingError }> {
   const token = user() ? await accessToken() : null;
   if (!token) return { ok: false, why: 'signed_out' };
@@ -133,7 +160,7 @@ export async function askBilling(body: Record<string, unknown>): Promise<{ ok: t
     const j = (await r.json().catch(() => null)) as Record<string, unknown> | null;
     if (r.ok && j && !j.error) return { ok: true, data: j };
     const why = String(j?.error ?? '') as BillingError;
-    return { ok: false, why: ['not_allowed', 'not_ready', 'no_customer', 'live_key_refused', 'owner_only', 'signed_out'].includes(why) ? why : 'failed' };
+    return { ok: false, why: ['not_allowed', 'not_ready', 'no_customer', 'live_key_refused', 'owner_only', 'had_trial', 'signed_out'].includes(why) ? why : 'failed' };
   } catch {
     return { ok: false, why: 'offline' };
   }

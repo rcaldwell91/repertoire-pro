@@ -1251,6 +1251,8 @@ const MUTATIONS = [
     from: "givesNow()?.singOver === false", to: "givesNow()?.singOver === 'never'", checks: ['on-free-limits', 'preview-limits'] },
   { test: 'billing', online: true, what: 'a song moved off the list still fills it', file: 'src/screens/SongList.tsx',
     from: "!songListHasRoom(access, onList(songs).length);", to: "!songListHasRoom(access, songs.length);", checks: ['song-list-cap'] },
+  { test: 'billing', online: true, what: 'a trial already answered is asked about again', file: 'src/data/billing.ts',
+    from: "if (!p?.trial || p.trial.running || p.trial.choice) return false;", to: "if (!p?.trial || p.trial.running) return false;", checks: ['trial-ended'] },
   { test: 'billing', online: true, what: 'a singer the server did not let in sees the Plan entry', file: 'src/screens/ProfilePage.tsx',
     from: "{plan?.can_open && (", to: "{plan && (", checks: ['billing-hidden'] },
   { test: 'billing', online: true, what: 'the Coach me weekly limit is never kept', file: 'src/data/coachme.ts',

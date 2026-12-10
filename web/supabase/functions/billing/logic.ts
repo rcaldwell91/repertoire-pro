@@ -64,7 +64,7 @@ export function saleCouponBody(): string {
   return form({ id: 'repertoire_sale_half_off', percent_off: SALE_OFF * 100, duration: 'repeating', duration_in_months: SALE_MONTHS, name: 'Launch sale (test)' }).join('&');
 }
 
-export function checkoutBody(o: { price: string; user: string; email: string | null; customer: string | null; coupon?: string | null; trialDays?: number | null }): string {
+export function checkoutBody(o: { price: string; user: string; email: string | null; customer: string | null; coupon?: string | null }): string {
   return form({
     mode: 'subscription',
     'line_items': [{ price: o.price, quantity: 1 }],
@@ -73,9 +73,27 @@ export function checkoutBody(o: { price: string; user: string; email: string | n
     client_reference_id: o.user,
     customer: o.customer ?? undefined,
     customer_email: o.customer ? undefined : o.email ?? undefined,
-    subscription_data: { metadata: { user_id: o.user }, ...(o.trialDays ? { trial_period_days: o.trialDays } : {}) },
+    /* never a Stripe trial: our trial is the server's own (trials table), so nothing is ever charged when it ends */
+    subscription_data: { metadata: { user_id: o.user } },
     discounts: o.coupon ? [{ coupon: o.coupon }] : undefined,
     payment_method_collection: 'always',
+  }).join('&');
+}
+
+/** the trial with a card (TRIAL_NEEDS_CARD on): Checkout in setup mode only saves the card. Nothing is bought, so nothing
+    can be charged when the trial ends; the webhook starts the trial once the card is saved (once per account and per card). */
+export function trialCardBody(o: { user: string; email: string | null; customer: string | null }): string {
+  return form({
+    mode: 'setup',
+    currency: 'usd',
+    payment_method_types: ['card'],
+    success_url: APP + '?trial=1',
+    cancel_url: APP + '?trial=0',
+    client_reference_id: o.user,
+    customer: o.customer ?? undefined,
+    customer_creation: o.customer ? undefined : 'always',
+    customer_email: o.customer ? undefined : o.email ?? undefined,
+    metadata: { trial: '1', user_id: o.user },
   }).join('&');
 }
 

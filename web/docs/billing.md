@@ -58,7 +58,17 @@ so nothing here has been run against Stripe.
 
 `TRIAL_DAYS` (7 or 14; 14), `TRIAL_NEEDS_CARD` (off), `TRIAL_AT_SIGNUP` (off), `TRIAL_SPLITS` (5). A trial gives
 Plan C. One trial per account, and per card when a card is used (the `trials` table: one row per account, a card's
-fingerprint unique). See the Build 12 report for how each style would run in Stripe.
+fingerprint unique). Our trial is the server's own record, never a Stripe trial, so nothing is ever charged when it
+ends: the singer is asked once on Home, pick a plan or stay on free, and no answer means free.
+
+- **No card** (both off): a tester starts it from the Plan screen (`start_trial`); later, a button wherever Robert wants one.
+- **At sign-up** (`TRIAL_AT_SIGNUP` on, with `signup_trial_from` set on the server): the app asks the server
+  (`ensure_signup_trial`) when a singer signs in; an account made after that date gets the trial once. No Stripe at all.
+- **Needs a card** (`TRIAL_NEEDS_CARD` on): Stripe Checkout in setup mode saves a card and buys nothing. The webhook
+  reads the card's fingerprint from Stripe and starts the trial once per account and once per card
+  (`start_trial_with_card`). Stripe never holds a subscription for it, so it can't charge by itself.
+- The settings live twice, in `core/billing.ts` and the server's `billing_settings` row; a unit test holds them together.
+  The server's copy decides.
 
 ## Who has which plan
 

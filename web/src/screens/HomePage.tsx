@@ -1,4 +1,5 @@
 /* Goal: see the next thing to do, and how many days you have practised. */
+import { TrialEnded } from '../ui/TrialEnded';
 import { useEffect, useState } from 'react';
 import { copy } from '../core/copy';
 import { askTheRest, welcomeStep, type SetUp } from '../core/setup';
@@ -35,6 +36,7 @@ export function HomePage() {
     <>
       <h1>{copy.tabs.home}</h1>
       <div className="home-cards">
+        <TrialEnded />
         {unfinished && (
           <div className="card" id="home-finish-setup">
             <button type="button" className="btn" id="go-welcome" onClick={() => navigate('/profile/welcome', 'screen')}>

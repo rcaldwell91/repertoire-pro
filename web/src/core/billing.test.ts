@@ -8,7 +8,7 @@ import {
   type Subscription,
 } from './billing';
 import { capFor } from '../../supabase/functions/ai/logic';
-import { checkoutBody, form, packBodies, portalConfigBody, priceBodies, saleCouponBody, WEBHOOK_EVENTS, webhookBody } from '../../supabase/functions/billing/logic';
+import { checkoutBody, form, packBodies, portalConfigBody, priceBodies, saleCouponBody, trialCardBody, WEBHOOK_EVENTS, webhookBody } from '../../supabase/functions/billing/logic';
 import { change, signatureOk, testKey, type StripeEvent } from '../../supabase/functions/stripe-webhook/logic';
 
 const DAY = 86400e3;
@@ -390,5 +390,27 @@ describe('a song pack bought (Big build 12)', () => {
   });
   it('a plan bought through Checkout still links the customer', () => {
     expect(change(ev({ mode: 'subscription', customer: 'cus_1' }), null)).toEqual({ kind: 'link', user: 'u1', customer: 'cus_1' });
+  });
+});
+
+describe('the trial in Stripe (Big build 12): nothing is ever charged by itself', () => {
+  it('a plan bought through Checkout never carries a Stripe trial (ours is the server\'s own, so no automatic charge when it ends)', () => {
+    const b = decodeURIComponent(checkoutBody({ price: 'price_1', user: 'u1', email: 'a@b.c', customer: null }));
+    expect(b).not.toContain('trial_period_days');
+    expect(b).not.toContain('trial_end');
+  });
+  it('the card trial only saves a card: setup mode, nothing bought', () => {
+    const b = decodeURIComponent(trialCardBody({ user: 'u1', email: 'a@b.c', customer: null }));
+    expect(b).toContain('mode=setup');
+    expect(b).not.toContain('line_items');
+    expect(b).not.toContain('mode=subscription');
+    expect(b).toContain('metadata[trial]=1');
+    expect(b).toContain('client_reference_id=u1');
+  });
+  it('a saved card for the trial becomes one trial start (the server checks once per account and per card)', () => {
+    const ev: StripeEvent = { id: 'evt_t', type: 'checkout.session.completed', created: 1765000000, data: { object: { id: 'cs_t', mode: 'setup', client_reference_id: 'u1', setup_intent: 'seti_1', customer: 'cus_1', metadata: { trial: '1' } } } };
+    expect(change(ev, null)).toEqual({ kind: 'trial_card', user: 'u1', setupIntent: 'seti_1', customer: 'cus_1' });
+    const other: StripeEvent = { ...ev, data: { object: { ...ev.data.object, metadata: {} } } };
+    expect(change(other, null).kind).toBe('none');
   });
 });
