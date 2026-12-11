@@ -20,6 +20,11 @@ export interface KeptResult extends ResultRow {
   readonly online: boolean;
   /** the account signed in when it was saved (4 Dec), if any */
   readonly by?: string;
+  /** sung on the free plan (Build 13): the score shows and stays on this phone only, and is never sent to the
+      account, not even later; only the day goes up, for the streak (Robert, 9 and 11 Dec) */
+  readonly free?: true;
+  /** that day has reached the account (mark_practised) */
+  readonly dayMarked?: true;
 }
 
 export function keptResults(): KeptResult[] {
@@ -52,7 +57,7 @@ function write(all: KeptResult[]): void {
     (Big build 8, Part 2: an unsent result is never dropped) */
 function keep(r: KeptResult): void {
   const all = [r, ...keptResults()];
-  write([...all.slice(0, KEEP), ...all.slice(KEEP).filter((x) => !x.online && x.by)]);
+  write([...all.slice(0, KEEP), ...all.slice(KEEP).filter((x) => !x.online && x.by && !x.free)]);
 }
 const newId = (): string => crypto.randomUUID();
 
@@ -60,14 +65,16 @@ const newId = (): string => crypto.randomUUID();
     Says where it went. */
 export async function saveResult(row: ResultRow): Promise<'online' | 'phone'> {
   let online = false;
+  let free = false;
   let by: string | undefined;
   const rid = newId();
   try {
     const { data } = await supabase.auth.getSession();
     const id = data.session?.user?.id;
     by = id;
-    /* the free plan: scores show but are not kept online; the day stays on this phone, so the streak is kept (Robert, 9 Dec) */
-    if (id && givesNow()?.remembers !== false) {
+    /* the free plan: scores show but are not kept online; only the day goes to the account, so the streak is kept (Robert, 9 Dec) */
+    free = givesNow()?.remembers === false;
+    if (id && !free) {
       /* the level in its own column (Robert, 22 Nov) */
       const { error } = await supabase.from('results').insert({ id: rid, student_id: id, ...row });
       online = !error;
@@ -75,8 +82,9 @@ export async function saveResult(row: ResultRow): Promise<'online' | 'phone'> {
   } catch {
     /* offline: kept on the phone */
   }
-  keep({ ...row, id: rid, created_at: new Date().toISOString(), online, ...(by ? { by } : {}) });
+  keep({ ...row, id: rid, created_at: new Date().toISOString(), online, ...(by ? { by } : {}), ...(free ? { free: true as const } : {}) });
   told();
+  if (free && by) void sendResults();
   /* one that missed the account goes when it can (sendResults) */
   return online ? 'online' : 'phone';
 }
@@ -101,7 +109,12 @@ export function sendResults(): Promise<number> {
     /* give an old one (from before ids) its id first, kept, so a second try uses the same */
     const all = keptResults().map((k) => (k.by === me && !k.online && !k.id ? { ...k, id: newId() } : k));
     write(all);
-    const todo = all.filter((k) => k.by === me && !k.online && k.id);
+    /* a free-plan result: only its day goes up, never the score (Build 13); and while this person's scores are not kept
+       (the free plan, or a plan that ended), nothing older is sent either: it goes when they pay again */
+    const days = [...new Set(all.filter((k) => k.by === me && k.free && !k.dayMarked).map((k) => k.created_at))];
+    if (days.length) await markDays(me, days);
+    if (givesNow()?.remembers === false) return 0;
+    const todo = all.filter((k) => k.by === me && !k.online && k.id && !k.free);
     if (!todo.length) return 0;
     try {
       const { error } = await supabase.from('results').upsert(todo.map((k) => ({ id: k.id, student_id: me, created_at: k.created_at, ...rowOf(k) })),
@@ -118,6 +131,23 @@ export function sendResults(): Promise<number> {
   });
   return sending;
 }
+/** the days of free-plan results reach the account (dates only); a day the server no longer takes (older than
+    yesterday) stays on this phone for the streak and is not tried again */
+async function markDays(me: string, stamps: readonly string[]): Promise<void> {
+  const done = new Set<string>();
+  for (const at of stamps) {
+    const d = new Date(at);
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    try {
+      const { error } = await supabase.rpc('mark_practised', { p_day: day });
+      if (!error || /Today only/.test(error.message)) done.add(at);
+    } catch {
+      return; /* offline: tried again later */
+    }
+  }
+  if (done.size) write(keptResults().map((k) => (k.by === me && k.free && done.has(k.created_at) ? { ...k, dayMarked: true as const } : k)));
+}
+
 let syncing = false;
 /** at sign-in, when the phone comes back online, and at start */
 export function startResultSync(): void {

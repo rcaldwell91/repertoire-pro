@@ -1,6 +1,6 @@
 # Repertoire — Rebuild brief for Code (updated 4 Oct)
 
-This is the single source for the rebuild. Copy it into the repo as web/RULEBOOK.md and keep it there. When the rulebook and a prompt disagree, ask; don't guess.
+This is the single source for the rebuild. Copy it into the repo as web/RULEBOOK.md and keep it there. When the rulebook and a prompt disagree, follow the later instruction and say so in the report; never stop to ask (Robert, 11 Dec, below).
 
 ## 1. Decisions (settled)
 
@@ -26,6 +26,8 @@ This is the single source for the rebuild. Copy it into the repo as web/RULEBOOK
 - **Supabase project** **ovafsbloyrlwrolqtcat** is kept, with all its data and security rules. Only the publishable key goes in the repo.
 - **Design:** follow section 1b exactly. Robert approved it in screen mockups (drafts 3–4, 3 Oct).
 - **No raw database deletes, in any work** (Robert, 6 Dec). Test clean-up goes through the app's own delete or the test clean-up feature (clear_my_test_results, clear_my_test_programs, clear_my_test_messages). Anything those can't reach is marked removed and hidden, not wiped, or listed in the report for later. Robert does not approve deletes one by one.
+
+- **Never stop to wait for Robert** (Robert, 11 Dec, Build 13). If a tool or step needs his approval, his account or an answer, skip that step, finish everything else, and list it in the report with the fewest steps to unblock it. Never end on a question to him. (Build 12 stopped at a database test that needed a tap. That must not happen again.)
 
 ## 1b. Design decisions (Robert, approved 3 Oct)
 

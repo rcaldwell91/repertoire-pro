@@ -7,6 +7,7 @@ import { Look } from '../screens/Look';
 import { ProfilePage } from '../screens/ProfilePage';
 import { SingPage } from '../screens/SingPage';
 import { SongList } from '../screens/SongList';
+import { CancelPlan } from '../screens/CancelPlan';
 import { SongScreen } from '../screens/SongScreen';
 import { PractiseLine } from '../screens/PractiseLine';
 import { SpeakSing } from '../screens/SpeakSing';
@@ -65,6 +66,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/sing/part': () => <PartSongs />,
   '/profile/team': () => <Team />,
   '/profile/billing': () => <Billing />,
+  '/profile/billing/cancel': () => <CancelPlan />,
   '/train/programs': () => <ProgramPick />,
   '/train/program': () => <ProgramProgress />,
   '/train/week': () => <WeekWrapUp />,

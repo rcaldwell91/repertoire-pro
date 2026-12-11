@@ -70,6 +70,26 @@ ends: the singer is asked once on Home, pick a plan or stay on free, and no answ
 - The settings live twice, in `core/billing.ts` and the server's `billing_settings` row; a unit test holds them together.
   The server's copy decides.
 
+## Cancelling and stopping (Robert, 9 Dec; built in Build 13)
+
+- **Cancel screen** (Profile, Plan (test), Pause or cancel): one screen. A pause of 1, 2 or 3 months first (Stripe voids
+  the bills until then; the plan and everything are kept), then a discount that depends on how long they have paid
+  (placeholder amounts in the settings file), and the **Cancel my plan** button on the same screen, in view, at least 44
+  tall. Tapping it cancels at once: no second screen. The plan runs to the end of what was paid for; nothing is refunded.
+- **When someone stops paying** (cancelled, a failed card after the 7-day grace, or a trial that ended without paying):
+  free plan; their paid data (scores, saved takes and Befores, weekly wrap-ups, check-ins, levels above the free
+  placement) is hidden, not deleted. Home tells them, says until when, warns in the last week, and offers
+  **Download my records** (one file) and **Download my takes** (each take). Paying again within 30 days brings it all
+  back. After 30 days the daily sweep removes their recordings through Storage, then the rest through
+  `purge_paid_data()`, the one logged function (admin_log). Never a raw delete.
+- **Kept when paid data goes:** the account, songs (on their phone), range, set-up answers, program runs, AI lesson
+  plans, coach links, messages, the level checks up to Intermediate 1 (the free placement) and the days they practised
+  (`practice_days`, dates only, so the streak is kept).
+- **A free singer's scores** stay on their phone only and are never sent to the account, not even later; only the day
+  goes up (`mark_practised`).
+- The sweep (`supabase/functions/billing-sweep`) does nothing while the server's billing flag is off, and no schedule is
+  set. The warning is in the app only: an email warning needs email sending (Resend), which Repertoire doesn't have yet.
+
 ## Who has which plan
 
 Only Stripe's signed webhook (`supabase/functions/stripe-webhook`) writes a plan or a pack. It checks the
@@ -85,18 +105,18 @@ is `access_of()`: a paid plan, else a running trial (Plan C), else free. A pause
 ## What each role can read and change
 
 No billing table (`subscriptions`, `billing_customers`, `stripe_events`, `billing_settings`, `plan_limits`, `trials`,
-`song_credits`) has a grant to a signed-out or signed-in person; every door is a function. Read back live on 10 Dec
+`song_credits`, `paid_data`, `practice_days`) has a grant to a signed-out or signed-in person; every door is a function. Read back live on 10 Dec
 (`scripts/billing-readback.mjs`): every direct read and write is refused for all three test accounts.
 
 | Role | Can read | Can change |
 |---|---|---|
 | Signed out | nothing | nothing |
-| Singer | their own plan and trial (`my_plan`), their own split allowance | starts their own trial once, only where the server allows it (`start_trial`); chooses pay or free at a card trial's end (`trial_choose`) |
+| Singer | their own plan, trial and data state (`my_plan`), their own split allowance, their own practice days | starts their own trial once, only where the server allows it (`start_trial`); chooses pay or free at a card trial's end (`trial_choose`); marks today as practised (`mark_practised`); pauses, takes the discount, cancels or resumes their own plan (the billing function, test mode) |
 | Content designer | the same as a singer | the same as a singer |
 | Admin (any powers) | the same as a singer | the same (no billing power exists) |
 | Owner | their own plan, and counts by plan, in grace and on trial (`billing_overview`) | the same as a singer; nothing by hand to anyone's plan |
 | Test account | the same as a singer; may open the billing screens and start a trial while billing is off | the same as a singer |
-| The server's own key (webhook, billing function) | everything | plans, card trials (`start_trial_with_card`), song packs (`add_song_credits`) |
+| The server's own key (webhook, billing function, sweep) | everything | plans, card trials (`start_trial_with_card`), song packs (`add_song_credits`), who stopped (`billing_sweep`), removing a stopped singer's paid data after 30 days (`purge_paid_data`, logged) |
 
 ## Where the code is
 

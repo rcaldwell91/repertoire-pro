@@ -1,4 +1,4 @@
--- NOT APPLIED YET (10 Dec 2026, Big build 12, Part 3). Stopping paying: paid data hidden, kept 30 days, then deleted
+-- APPLIED 11 Dec 2026 (Build 13, Part 1) as migration stopping_paid_data, after the dry run (2026-12-10-stopping.dryrun.sql) matched: predicted = actual, all rolled back. Big build 12, Part 3. Stopping paying: paid data hidden, kept 30 days, then deleted
 -- for good through one logged function, never a raw delete. TEST MODE ONLY, switched off: nothing here runs by itself
 -- (no schedule is set while billing is off), and with billing off nobody is ever marked as stopped.
 --
@@ -36,8 +36,7 @@ begin
   end if;
   return new;
 end $$;
-drop trigger if exists subscriptions_paying_since_trg on public.subscriptions;
-create trigger subscriptions_paying_since_trg before insert or update on public.subscriptions
+create or replace trigger subscriptions_paying_since_trg before insert or update on public.subscriptions
   for each row execute function public.subscriptions_paying_since();
 
 -- one row per person whose paid access ended
@@ -139,9 +138,9 @@ language plpgsql security definer set search_path = public as $$
 declare d public.paid_data%rowtype; out json; files int;
 begin
   select * into d from public.paid_data where user_id = p;
-  if d.user_id is null or d.stopped_at is null or d.purged_at is not null then raise exception 'Not stopped: nothing to delete.'; end if;
+  if d.user_id is null or d.stopped_at is null or d.purged_at is not null then raise exception 'Not stopped: nothing to remove.'; end if;
   if now() < d.stopped_at + interval '30 days' then raise exception 'Kept until %.', d.stopped_at + interval '30 days'; end if;
-  if public.access_of(p) <> 'free' then raise exception 'They are paying again: nothing to delete.'; end if;
+  if public.access_of(p) <> 'free' then raise exception 'They are paying again: nothing to remove.'; end if;
   select json_build_object(
     'results', (select count(*) from public.results r where r.student_id = p
                  and not (r.app_ex_id = 'levelcheck' and coalesce((r.details->>'to')::int, 99) <= 5)),
@@ -158,11 +157,12 @@ begin
     select p, (created_at at time zone 'utc')::date from public.results where student_id = p
     union select p, (created_at at time zone 'utc')::date from public.takes where student_id = p
   on conflict do nothing;
-  delete from public.song_befores where student_id = p;
-  delete from public.takes where student_id = p;
-  delete from public.results r where r.student_id = p and not (r.app_ex_id = 'levelcheck' and coalesce((r.details->>'to')::int, 99) <= 5);
-  delete from public.weekly_ratings where student_id = p;
-  delete from public.checkins where student_id = p;
+  with a as (delete from public.song_befores where student_id = p returning 1),
+       b as (delete from public.takes where student_id = p returning 1),
+       c as (delete from public.results r where r.student_id = p and not (r.app_ex_id = 'levelcheck' and coalesce((r.details->>'to')::int, 99) <= 5) returning 1),
+       e as (delete from public.weekly_ratings where student_id = p returning 1),
+       f as (delete from public.checkins where student_id = p returning 1)
+  select 1 into files;
   update public.paid_data set purged_at = now(), purged = out::jsonb where user_id = p;
   insert into public.admin_log (who, action, target, detail) values (null, 'purge_paid_data', p, out::jsonb);
   return out;

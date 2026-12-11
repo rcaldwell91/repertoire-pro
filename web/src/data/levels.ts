@@ -45,8 +45,18 @@ const listeners = new Set<() => void>();
 const told = () => listeners.forEach((f) => f());
 
 /** the singer's level now (1 until a check is passed) */
+/* While someone's paid data is held (the free plan, or a plan that ended), levels above the free placement are
+   hidden, not lost: the free plan places at Beginner 1 or Intermediate 1 (Robert, 9 Dec; Build 13). The billing layer
+   says whether it applies (data/billing registers it; no import cycle). */
+let capFrom: () => boolean = () => false;
+export function readLevelCapFrom(f: () => boolean): void {
+  capFrom = f;
+}
+/** the free plan's placement for a level: Intermediate 1 from Intermediate up, else Beginner 1 */
+export const freePlacement = (n: SingerLevel): SingerLevel => (n >= 5 ? 5 : 1) as SingerLevel;
 export function singerLevel(): SingerLevel {
-  return read(user()?.id ?? null).level;
+  const n = read(user()?.id ?? null).level;
+  return capFrom() ? freePlacement(n) : n;
 }
 /** what is already theirs */
 export function keptOpen(): Kept {

@@ -16,8 +16,8 @@ const out = (k, v) => console.log(k.padEnd(46), v);
 for (const [who, email] of [['rp-test', EMAIL], ['rp-test2', OUTSIDER_EMAIL], ['rp-coach', COACH_EMAIL]]) {
   const t = await login(email);
   const p = (await rpc('my_plan', t)).j;
-  out(`${who} my_plan`, JSON.stringify({ billing_on: p?.billing_on, can_open: p?.can_open, access: p?.access }));
-  for (const tb of ['subscriptions', 'billing_customers', 'stripe_events', 'billing_settings', 'plan_limits', 'trials', 'song_credits']) {
+  out(`${who} my_plan`, JSON.stringify({ billing_on: p?.billing_on, can_open: p?.can_open, access: p?.access, data: p?.data, paying_since: p?.paying_since }));
+  for (const tb of ['subscriptions', 'billing_customers', 'stripe_events', 'billing_settings', 'plan_limits', 'trials', 'song_credits', 'paid_data', 'practice_days']) {
     const r = await call('GET', `/rest/v1/${tb}?select=*`, t);
     out(`${who} read ${tb}`, `${r.status} ${r.status === 200 ? 'rows ' + (r.j?.length ?? '?') : r.j?.message ?? ''}`);
   }
@@ -33,12 +33,16 @@ for (const [who, email] of [['rp-test', EMAIL], ['rp-test2', OUTSIDER_EMAIL], ['
   out(`${who} access_of`, `${(await rpc('access_of', t, { p: '00000000-0000-0000-0000-000000000001' })).status}`);
   out(`${who} start_trial_with_card`, `${(await rpc('start_trial_with_card', t, { p: '00000000-0000-0000-0000-000000000001', p_fingerprint: 'x' })).status}`);
   out(`${who} add_song_credits`, `${(await rpc('add_song_credits', t, { p: '00000000-0000-0000-0000-000000000001', p_songs: 99, p_ref: 'x' })).status}`);
+  /* Build 13: the stopping doors stay shut to a person */
+  for (const [fn, b] of [['purge_paid_data', { p: '00000000-0000-0000-0000-000000000001', p_check: true }], ['billing_sweep', { p_force: true }], ['data_state_of', { p: '00000000-0000-0000-0000-000000000001' }], ['paid_ended_at', { p: '00000000-0000-0000-0000-000000000001' }]])
+    out(`${who} ${fn}`, `${(await rpc(fn, t, b)).status}`);
+  out(`${who} my_practice_days`, `${(await rpc('my_practice_days', t)).status} ${JSON.stringify((await rpc('my_practice_days', t)).j)}`);
   const w2 = await call('POST', '/rest/v1/song_credits', t, { user_id: '00000000-0000-0000-0000-000000000001', songs: 99 });
   out(`${who} write song_credits`, `${w2.status} ${w2.j?.message ?? ''}`);
   const w3 = await call('PATCH', '/rest/v1/plan_limits?access=eq.free', t, { new_songs_a_month: 99 });
   out(`${who} change plan_limits`, `${w3.status} ${w3.j?.message ?? ''}`);
 }
-for (const fn of ['start_trial', 'ensure_signup_trial', 'access_of', 'add_song_credits']) out(`signed out ${fn}`, `${(await rpc(fn, null)).status}`);
+for (const fn of ['start_trial', 'ensure_signup_trial', 'access_of', 'add_song_credits', 'mark_practised', 'my_practice_days', 'purge_paid_data']) out(`signed out ${fn}`, `${(await rpc(fn, null)).status}`);
 const a = await rpc('my_plan', null);
 out('signed out my_plan', `${a.status} ${a.j?.message ?? a.text}`);
 out('signed out read subscriptions', `${(await call('GET', '/rest/v1/subscriptions?select=*', null)).status}`);

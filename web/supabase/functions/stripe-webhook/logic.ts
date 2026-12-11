@@ -59,6 +59,8 @@ export interface Row {
   current_period_end: string | null;
   cancel_at_period_end: boolean;
   grace_until: string | null;
+  /** a pause the singer chose (Build 13): Stripe keeps the subscription with its bills voided until then */
+  paused_until: string | null;
 }
 
 export type Change =
@@ -116,7 +118,9 @@ export function change(ev: StripeEvent, earlierGrace: string | null): Change {
       if (!customer) return { kind: 'none', why: 'subscription without a customer' };
       const f = fromSubscription(o);
       const deleted = ev.type === 'customer.subscription.deleted';
-      const status = deleted ? 'canceled' : str(o.status);
+      const pause = (o.pause_collection ?? null) as { resumes_at?: number | null } | null;
+      /* a pause (the cancel screen's first offer) keeps the plan: our own status 'paused', until the day it ends */
+      const status = deleted ? 'canceled' : pause && str(o.status) === 'active' ? 'paused' : str(o.status);
       const failing = status === 'past_due' || status === 'unpaid';
       const patch: Partial<Omit<Row, 'user_id'>> = {
         stripe_customer_id: customer,
@@ -125,6 +129,7 @@ export function change(ev: StripeEvent, earlierGrace: string | null): Change {
         cancel_at_period_end: deleted ? false : o.cancel_at_period_end === true,
         /* a failing card starts the grace once (the first failure counts); anything else ends it */
         grace_until: failing ? new Date(graceEnd(at, earlier)).toISOString() : null,
+        paused_until: pause && !deleted ? iso(pause.resumes_at) : null,
       };
       if (f.plan) patch.plan = f.plan;
       if (f.interval) patch.interval = f.interval;

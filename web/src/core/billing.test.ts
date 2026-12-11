@@ -8,7 +8,7 @@ import {
   type Subscription,
 } from './billing';
 import { capFor } from '../../supabase/functions/ai/logic';
-import { checkoutBody, form, packBodies, portalConfigBody, priceBodies, saleCouponBody, trialCardBody, WEBHOOK_EVENTS, webhookBody } from '../../supabase/functions/billing/logic';
+import { applyCouponBody, cancelBody, checkoutBody, form, keepCouponBody, keepCouponId, packBodies, pauseBody, pauseEnd, portalConfigBody, priceBodies, resumeBody, saleCouponBody, trialCardBody, WEBHOOK_EVENTS, webhookBody } from '../../supabase/functions/billing/logic';
 import { change, signatureOk, testKey, type StripeEvent } from '../../supabase/functions/stripe-webhook/logic';
 
 const DAY = 86400e3;
@@ -412,5 +412,34 @@ describe('the trial in Stripe (Big build 12): nothing is ever charged by itself'
     expect(change(ev, null)).toEqual({ kind: 'trial_card', user: 'u1', setupIntent: 'seti_1', customer: 'cus_1' });
     const other: StripeEvent = { ...ev, data: { object: { ...ev.data.object, metadata: {} } } };
     expect(change(other, null).kind).toBe('none');
+  });
+});
+
+describe('the cancel screen in Stripe (Build 13)', () => {
+  it('a pause of 1, 2 or 3 months voids the bills until the same day that many months on; resuming clears it', () => {
+    const now = Date.UTC(2026, 11, 11, 12);
+    expect(new Date(pauseEnd(2, now) * 1000).toISOString().slice(0, 10)).toBe('2027-02-11');
+    const b = decodeURIComponent(pauseBody(1, now));
+    expect(b).toContain('pause_collection[behavior]=void');
+    expect(b).toContain('pause_collection[resumes_at]=' + pauseEnd(1, now));
+    expect(resumeBody()).toBe('pause_collection=');
+  });
+  it('the discount is one coupon per amount and length; cancel ends at the period end, nothing refunded', () => {
+    expect(keepCouponId(20, 3)).toBe('repertoire_keep_20_3');
+    const c = decodeURIComponent(keepCouponBody(20, 3));
+    expect(c).toContain('percent_off=20');
+    expect(c).toContain('duration_in_months=3');
+    expect(decodeURIComponent(applyCouponBody('repertoire_keep_20_3'))).toContain('discounts[0][coupon]=repertoire_keep_20_3');
+    expect(cancelBody()).toBe('cancel_at_period_end=true');
+  });
+  it('a paused subscription is recorded as paused, with the day it ends; a plain one is not', () => {
+    const base = { id: 'evt_p', type: 'customer.subscription.updated', created: 1765000000 };
+    const sub = (o: Record<string, unknown>) => ({ ...base, data: { object: { id: 'sub_1', customer: 'cus_1', status: 'active', items: { data: [{ price: { lookup_key: 'planA_monthly' }, current_period_end: 1767000000 }] }, ...o } } });
+    const p = change(sub({ pause_collection: { behavior: 'void', resumes_at: 1770000000 } }) as StripeEvent, null);
+    expect(p.kind === 'row' && p.patch.status).toBe('paused');
+    expect(p.kind === 'row' && p.patch.paused_until).toBe(new Date(1770000000 * 1000).toISOString());
+    const a = change(sub({ pause_collection: null }) as StripeEvent, null);
+    expect(a.kind === 'row' && a.patch.status).toBe('active');
+    expect(a.kind === 'row' && a.patch.paused_until).toBeNull();
   });
 });

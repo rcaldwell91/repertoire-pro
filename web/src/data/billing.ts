@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { readEveryLevelOpenFrom, readFreeSetFrom } from '../core/levels';
 import { bandOfSingerLevel, inWeeklySet } from '../core/weekly';
-import { singerLevel } from './levels';
+import { readLevelCapFrom, singerLevel } from './levels';
 import { BILLING_ON, gives, weekKey, type Access, type Gives, type Interval, type PlanId } from '../core/billing';
 import { SUPABASE_KEY, SUPABASE_URL } from './config';
 import { accessToken, onUser, supabase, user } from './auth';
@@ -25,6 +25,10 @@ export interface MyPlan {
   readonly has_customer: boolean;
   /** a paused subscription keeps everything until then (Big build 12) */
   readonly paused_until?: string | null;
+  /** when they first paid (the cancel screen's discount depends on how long; Build 13) */
+  readonly paying_since?: string | null;
+  /** their paid data after a plan ends: shown, hidden (kept until delete_on; warn in the last week), or deleted (Build 13) */
+  readonly data?: { readonly state: 'shown' | 'hidden' | 'deleted'; readonly delete_on?: string; readonly warn?: boolean } | null;
   /** this account's one trial, if it had one (Big build 12) */
   readonly trial?: { readonly started_at: string; readonly ends_at: string; readonly running: boolean; readonly choice: 'pay' | 'free' | null } | null;
 }
@@ -92,6 +96,8 @@ export function givesNow(): Gives | null {
   return a ? gives(a) : null;
 }
 
+/* levels above the free placement are hidden while scores aren't kept (Build 13) */
+readLevelCapFrom(() => accessNow() === 'free');
 /* Plan C opens every level, when limits apply to this person and the server says Plan C */
 readEveryLevelOpenFrom(() => accessNow() === 'planC');
 /* The free plan: only this week's set (2 exercises, 2 warm-ups, 2 lessons from the singer's band) is open, with what is always open (Robert, 9 Dec) */
@@ -108,6 +114,14 @@ export function trialToAnswer(p: MyPlan | null = mine): boolean {
   if (p.access !== 'free') return false;
   return (BILLING_ON && p.billing_on) || p.can_open;
 }
+/** a plan that ended with data held (Build 13): told, with the day it goes and a download. Only where billing reaches
+    this person (billing on, or an owner or test account testing it). */
+export function planEnded(p: MyPlan | null = mine): { deleteOn: string; warn: boolean } | null {
+  if (!p?.data || p.data.state !== 'hidden' || !p.data.delete_on) return null;
+  if (!((BILLING_ON && p.billing_on) || p.can_open)) return null;
+  return { deleteOn: p.data.delete_on, warn: !!p.data.warn };
+}
+
 /** start this account's one trial without a card (the server refuses a second, or when a card is needed) */
 export async function startTrial(): Promise<boolean> {
   const { data, error } = await supabase.rpc('start_trial');
@@ -147,7 +161,7 @@ export function startBilling(): void {
 
 /* ---------------- the functions that talk to Stripe (the server holds the key) ---------------- */
 
-export type BillingError = 'signed_out' | 'not_allowed' | 'not_ready' | 'no_customer' | 'live_key_refused' | 'owner_only' | 'had_trial' | 'failed' | 'offline';
+export type BillingError = 'signed_out' | 'not_allowed' | 'not_ready' | 'no_customer' | 'live_key_refused' | 'owner_only' | 'had_trial' | 'bad_request' | 'failed' | 'offline';
 export async function askBilling(body: Record<string, unknown>): Promise<{ ok: true; data: Record<string, unknown> } | { ok: false; why: BillingError }> {
   const token = user() ? await accessToken() : null;
   if (!token) return { ok: false, why: 'signed_out' };
@@ -160,7 +174,7 @@ export async function askBilling(body: Record<string, unknown>): Promise<{ ok: t
     const j = (await r.json().catch(() => null)) as Record<string, unknown> | null;
     if (r.ok && j && !j.error) return { ok: true, data: j };
     const why = String(j?.error ?? '') as BillingError;
-    return { ok: false, why: ['not_allowed', 'not_ready', 'no_customer', 'live_key_refused', 'owner_only', 'had_trial', 'signed_out'].includes(why) ? why : 'failed' };
+    return { ok: false, why: ['not_allowed', 'not_ready', 'no_customer', 'live_key_refused', 'owner_only', 'had_trial', 'bad_request', 'signed_out'].includes(why) ? why : 'failed' };
   } catch {
     return { ok: false, why: 'offline' };
   }

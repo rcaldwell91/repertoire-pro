@@ -1,4 +1,5 @@
 /* Goal: see how things changed, month to month. */
+import { NotKept, useScoresHidden } from '../ui/NotKept';
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { copy, fill } from '../core/copy';
@@ -13,7 +14,6 @@ import { byOf, keptRatings, myRows, pullRatings, rangesFound, type Mine } from '
 import { useUser } from '../shell/hooks';
 import { back } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
-import { NotKept } from '../ui/NotKept';
 import { exName } from './Weeks';
 
 /* Month by month (Robert, Big build 4, Part 3): one page, reached from the
@@ -59,6 +59,7 @@ const Rows = (props: { values: ReadonlyArray<{ month: string; v: string }> }) =>
 const pct = (m: readonly MonthValue[]) => m.map((x) => ({ month: x.month, v: fill(copy.month.pct, { v: x.value }) }));
 
 export function MonthByMonth() {
+  const scoresHidden = useScoresHidden();
   const me = useUser();
   const [today] = useState(() => dayOf(Date.now()));
   /* the three main numbers show; the rest sit behind "More" (Big build 9) */
@@ -90,6 +91,13 @@ export function MonthByMonth() {
   const most = (xs: ReadonlyArray<{ months: readonly unknown[] }>) => Math.max(0, ...xs.map((x) => x.months.length));
   const need = fill(copy.month.needSessions, { n: WEEK_TUNING.minPerMonth });
 
+  if (scoresHidden) return (
+    <section className="months" id="months">
+      <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+      <h1>{copy.month.title}</h1>
+      <NotKept />
+    </section>
+  );
   return (
     <section className="months" id="months">
       <BackButton label={copy.tabs.train} onBack={() => back('/train')} />

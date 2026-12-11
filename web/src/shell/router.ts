@@ -41,6 +41,7 @@ export const ROUTES = [
   '/profile/content',
   /* billing, test mode only (Big build 10, Part 4) */
   '/profile/billing',
+  '/profile/billing/cancel',
 ] as const;
 export type Route = string;
 export const SONG_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)$/;

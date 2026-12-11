@@ -1,4 +1,5 @@
 /* Goal: see the week just finished, wins first, and say how it felt. */
+import { NotKept, useScoresHidden } from '../ui/NotKept';
 import { Challenge } from '../ui/Challenge';
 import { useEffect, useMemo, useState } from 'react';
 import { copy, fill } from '../core/copy';
@@ -15,7 +16,6 @@ import {
 import { useUser } from '../shell/hooks';
 import { back, exRoute, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
-import { NotKept } from '../ui/NotKept';
 import { useRun } from './Programs';
 import { isAiProgram } from '../core/aiplan';
 import { AiWeek } from '../ui/AiWeek';
@@ -138,6 +138,7 @@ function Rate(props: { week: Span; had: Rating | null; onSaved: (r: Rating, wher
 }
 
 export function WeekWrapUp() {
+  const scoresHidden = useScoresHidden();
   const run = useRun();
   const me = useUser();
   const [today] = useState(() => dayOf(Date.now()));
@@ -211,6 +212,13 @@ export function WeekWrapUp() {
       }
     }
   };
+  if (scoresHidden) return (
+    <section className="week-wrapup" id="week-wrapup">
+      <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+      <h1>{copy.week.heading}</h1>
+      <NotKept />
+    </section>
+  );
   return (
     <section className="week-wrapup" id="week-wrapup" data-week={w.n} data-from={w.from}>
       <BackButton label={copy.tabs.train} onBack={() => back('/train')} />

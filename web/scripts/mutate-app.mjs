@@ -1253,6 +1253,13 @@ const MUTATIONS = [
     from: "!songListHasRoom(access, onList(songs).length);", to: "!songListHasRoom(access, songs.length);", checks: ['song-list-cap'] },
   { test: 'billing', online: true, what: 'a trial already answered is asked about again', file: 'src/data/billing.ts',
     from: "if (!p?.trial || p.trial.running || p.trial.choice) return false;", to: "if (!p?.trial || p.trial.running) return false;", checks: ['trial-ended'] },
+  /* Build 13, Part 1: cancelling and stopping */
+  { test: 'billing', online: true, what: 'the cancel button does something else', file: 'src/screens/CancelPlan.tsx',
+    from: "act({ action: 'cancel' },", to: "act({ action: 'portal' },", checks: ['cancel-screen'] },
+  { test: 'billing', online: true, what: 'a plan-ended notice for a singer billing does not reach', file: 'src/data/billing.ts',
+    from: "  if (!((BILLING_ON && p.billing_on) || p.can_open)) return null;\n  return { deleteOn", to: "  return { deleteOn", checks: ['plan-ended'] },
+  { test: 'billing', online: true, what: 'held data still shows', file: 'src/ui/NotKept.tsx',
+    from: "return givesNow()?.remembers === false;", to: "return givesNow()?.remembers === 'never';", checks: ['data-hidden'] },
   { test: 'billing', online: true, what: 'a singer the server did not let in sees the Plan entry', file: 'src/screens/ProfilePage.tsx',
     from: "{plan?.can_open && (", to: "{plan && (", checks: ['billing-hidden'] },
   { test: 'billing', online: true, what: 'the Coach me weekly limit is never kept', file: 'src/data/coachme.ts',

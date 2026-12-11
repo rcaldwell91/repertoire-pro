@@ -7,7 +7,7 @@ import { bandOfSingerLevel, weeklySet } from '../core/weekly';
 import { singerLevel } from '../data/levels';
 import { askBilling, loadPlan, previewAs, setPreviewAs, startTrial, usePlan, type BillingError } from '../data/billing';
 import { myRole } from '../data/roles';
-import { back } from '../shell/router';
+import { back, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 
 /* Test mode only (Big build 10, Part 4). The server decides who may be here
@@ -32,9 +32,9 @@ function weekNames(): string {
   const s = weeklySet(bandOfSingerLevel(singerLevel()), weekKey(Date.now()));
   return [...s.exercises, ...s.warmups].map((id) => (copy.ex as Record<string, { name: string }>)[id]?.name ?? id).concat(s.lessons.map((id) => LESSONS.find((l) => l.id === id)?.title ?? id)).join(', ');
 }
-const SAID: Record<BillingError, string> = {
+export const SAID: Record<BillingError, string> = {
   signed_out: copy.billing.needSignIn, not_allowed: copy.billing.notReady, not_ready: copy.billing.notReady, no_customer: copy.billing.notReady,
-  live_key_refused: copy.billing.notReady, owner_only: copy.billing.notReady, had_trial: copy.billing.trialNo, failed: copy.billing.failed, offline: copy.billing.offline,
+  live_key_refused: copy.billing.notReady, owner_only: copy.billing.notReady, had_trial: copy.billing.trialNo, bad_request: copy.billing.failed, failed: copy.billing.failed, offline: copy.billing.offline,
 };
 
 export function Billing() {
@@ -100,6 +100,12 @@ export function Billing() {
             <span>{fill(i === 'year' ? copy.billing.year : copy.billing.month, { plan: PLANS[p].name, price: '$' + PLANS[p][i] })}</span>
           </button>
         )),
+      )}
+      {me.paused_until && <p className="hint" id="billing-paused">{fill(copy.billing.paused, { day: day(me.paused_until) })}</p>}
+      {(me.plan || (preview && preview !== 'free')) && (
+        <button type="button" className="btn btn-quiet btn-row" id="go-cancel" onClick={() => navigate('/profile/billing/cancel', 'screen')}>
+          <span>{copy.billing.cancelGo}</span>
+        </button>
       )}
       {me.has_customer && (
         <button type="button" className="btn btn-quiet btn-row" id="billing-manage" disabled={busy} onClick={() => void go({ action: 'portal' }, (d) => { if (typeof d.url === 'string') location.assign(d.url); })}>

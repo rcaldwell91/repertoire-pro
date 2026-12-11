@@ -13,6 +13,9 @@
    - song-list-cap: showing free, two songs fill the list (Add is off); one moved off makes room; put back, full again; both songs kept.
    - trial-start: a tester with no trial starts one (the server's start_trial; no card while TRIAL_NEEDS_CARD is off); the screen says until when.
    - trial-ended: a trial ended with no answer: Home asks pay or free; free tells the server; answered, never asked again; never an ordinary singer.
+   - cancel-screen: one screen: pauses 1-3 months, then the discount by days paying, the cancel button in view, cancelling at once.
+   - plan-ended: a plan ended with data held: Home says until when, warns in the last week, offers downloads; never a singer billing doesn't reach.
+   - data-hidden: while scores aren't kept, Month by month and the takes folders show one line instead of the data.
    - checkout: a plan button asks the billing function for that plan and interval, and the answer's address is opened;
      the screen says the thanks line when it comes back.
    - portal-grace: with a customer there is "Manage or cancel"; a failed card shows the grace line.
@@ -248,6 +251,65 @@ try {
       const other = await has(page, '#trial-ended');
       check('trial-ended', asked === copy.billing.trialEnded && JSON.stringify(told?.body ?? '').includes('free') && !again && !other,
         `Home says "${asked}"; Stay on free told the server ${JSON.stringify(told)}; asked again ${again}; asked an ordinary singer ${other}`);
+    }
+    if (want('cancel-screen')) {
+      /* Build 13: one screen; a pause first (1, 2, 3 months), then the discount (100 days paying: the 60-day row), and the
+         cancel button always on it, in view without scrolling, cancelling at once with no second screen */
+      mine = plan({ can_open: true, access: 'planA', plan: 'planA', interval: 'month', status: 'active', renews_at: '2027-01-11T00:00:00Z', has_customer: true,
+        paying_since: new Date(Date.now() - 100 * 86400e3).toISOString() });
+      checkoutUrl = null;
+      sent.length = 0;
+      await go('/profile/billing', `!!document.querySelector('#go-cancel')`);
+      await page.tap('#go-cancel');
+      const opened = await page.waitFor(`!!document.querySelector('#cancel-now')`, 6000);
+      const pauses = await page.eval(`[...document.querySelectorAll('[id^="pause-"]')].map((b) => b.id).join(',')`);
+      const keep = await text(page, '#cancel-keep');
+      const inView = await page.eval(`(() => { const r = document.querySelector('#cancel-now').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height >= 44; })()`);
+      await page.tap('#pause-2');
+      await sleep(800);
+      const paused = sent.at(-1);
+      await page.tap('#cancel-now');
+      await sleep(800);
+      const cancelled = sent.at(-1);
+      const confirm = await has(page, '[role="dialog"]');
+      check('cancel-screen', opened && pauses === 'pause-1,pause-2,pause-3' && keep === fill(copy.billing.keepOffer, { pct: 20, n: 3 }) && inView
+        && paused?.action === 'pause' && paused?.months === 2 && cancelled?.action === 'cancel' && !confirm,
+        `pauses ${pauses}; offer "${keep}"; cancel in view and 44 tall ${inView}; asked ${JSON.stringify(paused)} then ${JSON.stringify(cancelled)}; a second "are you sure" ${confirm}`);
+    }
+    if (want('plan-ended')) {
+      /* Build 13: a plan that ended, data held: Home says until when, warns in the last week, offers the downloads and a plan */
+      mine = plan({ can_open: true, access: 'free', data: { state: 'hidden', delete_on: new Date(Date.now() + 5 * 86400e3).toISOString(), warn: true } });
+      await go('/home', `!!document.querySelector('#plan-ended')`, 8000);
+      const kept = await text(page, '#plan-ended-kept');
+      const warn = await has(page, '#plan-ended-warn');
+      const buttons = (await has(page, '#plan-ended-records')) && (await has(page, '#plan-ended-takes')) && (await has(page, '#plan-ended-pick'));
+      mine = plan({ can_open: false, access: 'free', data: { state: 'hidden', delete_on: new Date(Date.now() + 5 * 86400e3).toISOString(), warn: true } });
+      await go('/home', `!!document.querySelector('main h1')`);
+      await sleep(800);
+      const other = await has(page, '#plan-ended');
+      check('plan-ended', !!kept && kept.startsWith(copy.billing.endedKept.split('{')[0]) && warn && buttons && !other,
+        `says "${kept}"; warning ${warn}; download and pick buttons ${buttons}; shown to a singer billing doesn't reach ${other}`);
+    }
+    if (want('data-hidden')) {
+      /* Build 13: while scores aren't kept, the month and week pages and the takes folders show one line, not the data */
+      mine = plan({ can_open: true, access: 'free' });
+      await go('/profile/billing', `!!document.querySelector('#preview-free')`);
+      await page.tap('#preview-free');
+      await sleep(400);
+      await go('/train/months', `!!document.querySelector('#months')`);
+      await page.waitFor(`!!document.querySelector('#not-kept')`, 8000);
+      const months = (await has(page, '#not-kept')) && !(await has(page, '#months .month-row, #months [data-month]'));
+      await go('/library/takes', `!!document.querySelector('main h1')`);
+      await sleep(600);
+      const takes = (await has(page, '#not-kept')) && !(await has(page, '#folder-learn'));
+      await page.tap('#preview-off').catch(() => undefined);
+      await go('/profile/billing', `!!document.querySelector('#preview-off')`);
+      await page.tap('#preview-off');
+      await sleep(400);
+      await go('/library/takes', `!!document.querySelector('#folder-learn')`);
+      const back = await has(page, '#folder-learn');
+      check('data-hidden', months && takes && back, `months hidden ${months}; takes hidden ${takes}; back when not limited ${back}`);
+      await page.eval(`localStorage.removeItem('rp.billing.preview')`);
     }
     if (want('checkout')) {
       mine = plan({ can_open: true });

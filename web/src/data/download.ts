@@ -39,3 +39,56 @@ export async function downloadTake(t: StoredTake): Promise<boolean> {
     return false;
   }
 }
+
+/* Build 13 (Robert, 9 Dec): when a plan ends, the singer is offered a download of their data. One file of their
+   records (scores, weekly ratings, check-ins, programs), then each saved take, one by one. A song itself and its
+   split parts are never in it (they are never downloadable). */
+
+function saveFile(blob: Blob, name: string): void {
+  const a = document.createElement('a');
+  const href = URL.createObjectURL(blob);
+  a.href = href;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(href), 60000);
+}
+
+/** the singer's own records as one file; false when they aren't signed in or nothing could be read */
+export async function downloadMyRecords(): Promise<boolean> {
+  try {
+    const { supabase } = await import('./auth');
+    const { data: s } = await supabase.auth.getSession();
+    const me = s.session?.user?.id;
+    if (!me) return false;
+    const { keptResults } = await import('./results');
+    const read = async (table: string) => {
+      const { data, error } = await supabase.from(table).select('*').eq('student_id', me).limit(10000);
+      return error ? [] : data ?? [];
+    };
+    const [results, ratings, checkins, programs] = await Promise.all([read('results'), read('weekly_ratings'), read('checkins'), read('program_runs')]);
+    const phoneOnly = keptResults().filter((k) => k.by === me && !k.online);
+    const day = new Date().toISOString().slice(0, 10);
+    const file = { made: new Date().toISOString(), scores: results, scoresOnThisPhone: phoneOnly, weeklyRatings: ratings, checkins, programs };
+    saveFile(new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' }), `Repertoire records ${day}.json`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** every saved take, one file each; says how many were saved and how many couldn't be */
+export async function downloadAllTakes(onEach?: (done: number, of: number) => void): Promise<{ saved: number; failed: number }> {
+  const { takesOfKind } = await import('./takes');
+  const all = [...(await takesOfKind('learn')), ...(await takesOfKind('free')), ...(await takesOfKind('train'))];
+  let saved = 0;
+  let failed = 0;
+  for (const t of all) {
+    if (await downloadTake(t)) saved++;
+    else failed++;
+    onEach?.(saved + failed, all.length);
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  return { saved, failed };
+}

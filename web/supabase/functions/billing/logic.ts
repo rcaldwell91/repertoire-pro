@@ -129,3 +129,26 @@ export function packCheckoutBody(o: { price: string; user: string; email: string
     metadata: { pack: o.pack, user_id: o.user },
   }).join('&');
 }
+
+/* ---------------- the cancel screen (Robert, 9 Dec; Build 13): a pause first, then a discount, cancel always there ---------------- */
+
+/** the day a pause of `months` ends, as Stripe's seconds: the same day that many months on */
+export function pauseEnd(months: number, now: number): number {
+  const d = new Date(now);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  return Math.floor(d.getTime() / 1000);
+}
+/** pause: nothing is charged until it ends (Stripe voids the bills meanwhile); the plan and everything are kept */
+export function pauseBody(months: number, now: number): string {
+  return form({ pause_collection: { behavior: 'void', resumes_at: pauseEnd(months, now) } }).join('&');
+}
+/** come back early from a pause */
+export const resumeBody = (): string => 'pause_collection=';
+/** the discount offered to stay: one coupon per amount and length, made once (placeholder amounts, Robert decides) */
+export const keepCouponId = (percentOff: number, months: number): string => `repertoire_keep_${percentOff}_${months}`;
+export function keepCouponBody(percentOff: number, months: number): string {
+  return form({ id: keepCouponId(percentOff, months), percent_off: percentOff, duration: 'repeating', duration_in_months: months, name: `Stay: ${percentOff}% off for ${months} months (test)` }).join('&');
+}
+export const applyCouponBody = (coupon: string): string => form({ discounts: { 0: { coupon } } }).join('&');
+/** cancel: at the end of what was paid for, at once, no more steps; nothing refunded (no refunds on our own product) */
+export const cancelBody = (): string => 'cancel_at_period_end=true';

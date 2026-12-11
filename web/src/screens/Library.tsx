@@ -1,4 +1,5 @@
 /* Goal: find any take you kept, by kind, and hear it. */
+import { NotKept, useScoresHidden } from '../ui/NotKept';
 import { downloadTake } from '../data/download';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
@@ -83,7 +84,15 @@ export function LibraryPage() {
 
 /** "Your takes": a folder for each kind */
 export function TakeFolders() {
+  const scoresHidden = useScoresHidden();
   const n = useCounts();
+  if (scoresHidden) return (
+    <>
+      <BackButton label={copy.tabs.library} onBack={() => back('/library')} />
+      <h1>{copy.library.takes}</h1>
+      <NotKept />
+    </>
+  );
   return (
     <>
       <BackButton label={copy.tabs.library} onBack={() => back('/library')} />

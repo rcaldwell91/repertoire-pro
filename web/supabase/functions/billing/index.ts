@@ -2,6 +2,7 @@
    POST { action: 'checkout', plan, interval } -> { url }  Stripe Checkout on Stripe's own page
         { action: 'pack', pack }               -> { url }  a song pack, one payment (Big build 12)
         { action: 'trial' }                    -> { url }  the trial that needs a card: save a card, nothing bought (Big build 12)
+        { action: 'pause', months } | { action: 'keep' } | { action: 'cancel' } | { action: 'resume' }  the cancel screen (Build 13)
         { action: 'portal' }                   -> { url }  the customer portal (cancel, card, invoices)
         { action: 'setup' }                    -> the owner only: makes the products and prices (once) and the portal's settings
    - The key is the Supabase secret STRIPE_SECRET_KEY: never in the app, the repo, a report or a log. A key
@@ -10,9 +11,9 @@
      the test accounts while BILLING_ON is off). What plan anyone has is never set here: only the signed webhook does that.
    Deployed with verify_jwt on. Source: web/supabase/functions/billing. */
 import { createClient } from 'npm:@supabase/supabase-js@2.117.2';
-import { fromPriceKey, packKey, priceKey, SONG_PACKS, type Interval, type PlanId } from '../../../src/core/billing.ts';
+import { cancelOffers, fromPriceKey, packKey, PAUSE_MONTHS, priceKey, SONG_PACKS, type Interval, type PlanId } from '../../../src/core/billing.ts';
 import { testKey } from '../stripe-webhook/logic.ts';
-import { APP, checkoutBody, packBodies, packCheckoutBody, portalConfigBody, priceBodies, trialCardBody, webhookBody } from './logic.ts';
+import { APP, applyCouponBody, cancelBody, checkoutBody, keepCouponBody, keepCouponId, packBodies, packCheckoutBody, pauseBody, portalConfigBody, priceBodies, resumeBody, trialCardBody, webhookBody } from './logic.ts';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -126,6 +127,38 @@ Deno.serve(async (req) => {
     const r = await stripe('/v1/checkout/sessions', key, packCheckoutBody({ price, user: user.id, email: user.email ?? null, customer: (c?.stripe_customer_id as string | undefined) ?? null, pack: pack.id }));
     if (!r.ok || !r.json?.url) return reply(502, { error: 'stripe_failed', status: r.status });
     return reply(200, { url: r.json.url });
+  }
+
+  /* the cancel screen (Build 13): pause, the discount to stay, cancel, and coming back from a pause. Each acts on this
+     account's own subscription only; what the plan becomes is still written only by the signed webhook. */
+  if (body.action === 'pause' || body.action === 'keep' || body.action === 'cancel' || body.action === 'resume') {
+    const { data: sub } = await db.from('subscriptions').select('stripe_subscription_id, paying_since, status').eq('user_id', user.id).maybeSingle();
+    const sid = sub?.stripe_subscription_id as string | undefined;
+    if (!sid) return reply(404, { error: 'no_customer' });
+    let r;
+    if (body.action === 'pause') {
+      const months = Number((body as { months?: unknown }).months);
+      if (!PAUSE_MONTHS.includes(months)) return reply(400, { error: 'bad_request' });
+      r = await stripe(`/v1/subscriptions/${encodeURIComponent(sid)}`, key, pauseBody(months, Date.now()));
+    } else if (body.action === 'resume') {
+      r = await stripe(`/v1/subscriptions/${encodeURIComponent(sid)}`, key, resumeBody());
+    } else if (body.action === 'cancel') {
+      r = await stripe(`/v1/subscriptions/${encodeURIComponent(sid)}`, key, cancelBody());
+    } else {
+      /* the discount is the server's own reading of how long they have paid, never a number the phone sends */
+      const days = sub?.paying_since ? Math.floor((Date.now() - Date.parse(sub.paying_since as string)) / 86400e3) : 0;
+      const offer = cancelOffers(days).discount;
+      if (!offer) return reply(400, { error: 'bad_request' });
+      const id = keepCouponId(offer.percentOff, offer.months);
+      const have = await stripe(`/v1/coupons/${id}`, key);
+      if (!have.ok) {
+        const made = await stripe('/v1/coupons', key, keepCouponBody(offer.percentOff, offer.months));
+        if (!made.ok) return reply(502, { error: 'stripe_failed', status: made.status });
+      }
+      r = await stripe(`/v1/subscriptions/${encodeURIComponent(sid)}`, key, applyCouponBody(id));
+    }
+    if (!r.ok) return reply(502, { error: 'stripe_failed', status: r.status });
+    return reply(200, { ok: true });
   }
 
   if (body.action === 'portal') {
