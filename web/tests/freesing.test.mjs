@@ -484,12 +484,12 @@ try {
     const dashed = await page.eval(`+document.querySelector('#note-map').dataset.before`);
     await page.tap(`.take-row[data-take="${kept.id}"] .take-hear`);
     const q = await quietWithin();
-    /* its menu: delete only; a Free sing take is not sent to a coach */
+    /* its menu: rename and delete (Build 14); a Free sing take is not sent to a coach */
     await page.tap(`.take-row[data-take="${kept.id}"] .take-more`);
     const menu = await page.eval(`[...document.querySelectorAll('.take-row[data-take="${kept.id}"] .take-menu button')].map((b) => b.textContent)`);
     await page.tap(`.take-row[data-take="${kept.id}"] .take-more`).catch(() => {});
     await openFree();
-    check('free-hear', played && row.includes(NAME) && st.some((s) => Math.abs(s - kept.seconds) < 0.3) && dashed > 0 && quietOk(q) && menu.join() === copy.takes.delete && warm,
+    check('free-hear', played && row.includes(NAME) && st.some((s) => Math.abs(s - kept.seconds) < 0.3) && dashed > 0 && quietOk(q) && menu.join() === [copy.takes.rename, copy.takes.delete].join() && warm,
       `"${copy.free.takes}" lists "${row}"; tapped, it plays (${st.join(', ')} s) with its line on the map (${dashed} points), through the effects as set now ` +
       `("${copy.free.fx.warm}": ${tone.map((x) => `${x.f} Hz ${x.gain >= 0 ? '+' : ''}${x.gain}`).join(', ')}), and tapped again it stops: ${q.quiet ? `silent in ${q.ms} ms` : 'still sounding'}; its menu: ${menu.join(', ')}`);
   }
