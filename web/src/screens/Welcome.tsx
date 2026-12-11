@@ -1,11 +1,12 @@
 /* Goal: right after sign-up, find your range first, then pick your experience. */
 import { useEffect, useState } from 'react';
-import { copy } from '../core/copy';
+import { copy, fill } from '../core/copy';
 import { EXPERIENCE, welcomeStep, type Experience } from '../core/setup';
 import { keptRange, onRange } from '../data/range';
 import { loadExperience, saveExperience } from '../data/setup';
 import { exRoute, levelRoute, navigate } from '../shell/router';
-import { placementFor } from '../core/levels';
+import { placementsFor } from '../core/levels';
+import { levelName, setCheckNow } from '../data/levels';
 
 /* Sign-up's first two steps, in order (Robert, 3 Dec): the range test, then
    the experience level. The next step is the biggest thing on the screen. */
@@ -63,12 +64,15 @@ export function Welcome() {
             {copy.welcome.firstExercise}
           </button>
           {/* not a beginner: a check to find their singer level, offered once here (Big build 8, Part 3) */}
-          {exp != null && placementFor(exp) && (
+          {placementsFor(exp).length > 0 && (
             <>
               <p className="hint" id="welcome-place-line">{copy.singer.placeLine}</p>
-              <button type="button" className="btn btn-quiet" id="welcome-place" onClick={() => navigate(levelRoute(placementFor(exp) as number), 'screen')}>
-                {copy.singer.place}
-              </button>
+              {placementsFor(exp).map((to, i) => (
+                <button key={to} type="button" className="btn btn-quiet" id={i === 0 ? 'welcome-place' : 'welcome-place-' + to} data-place={to}
+                  onClick={() => { setCheckNow({ to: to as never, takes: {}, place: true }, true); navigate(levelRoute(to), 'screen'); }}>
+                  {fill(copy.singer.placeInto, { name: levelName(to as never) })}
+                </button>
+              ))}
             </>
           )}
         </section>

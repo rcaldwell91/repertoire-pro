@@ -134,6 +134,21 @@ try {
     check('check-pass', !!L && passed && level === fill(copy.singer.yours, { name: 'Beginner 2' }),
       `the check's lesson ${lessonStep}, takes ${takes}; passed ${passed}; Profile says "${level}"`);
   }
+  if (want('placement')) {
+    /* Build 13: the placement check into Intermediate 1 is one judged exercise from each Beginner level (no tongue
+       twisters); "lots of experience" can test into Advanced 1 and Expert 1 the same way */
+    await page.eval(`sessionStorage.setItem('rp.check.now', JSON.stringify({ to: 5, takes: {}, place: true }))`);
+    await go('/profile/level/5', `document.querySelectorAll('.level-step[data-ex]').length > 0`);
+    const five = await page.eval(`[...document.querySelectorAll('.level-step[data-ex]')].map((b) => b.dataset.ex).join(',')`);
+    await page.eval(`sessionStorage.setItem('rp.check.now', JSON.stringify({ to: 13, takes: {}, place: true }))`);
+    await go('/profile/level/13', `document.querySelectorAll('.level-step[data-ex]').length > 0`);
+    const thirteen = await page.eval(`[...document.querySelectorAll('.level-step[data-ex]')].map((b) => b.dataset.ex).join(',')`);
+    await page.eval(`sessionStorage.removeItem('rp.check.now')`);
+    await go('/profile/level/5', `document.querySelectorAll('.level-step[data-ex]').length > 0`);
+    const normal = await page.eval(`[...document.querySelectorAll('.level-step[data-ex]')].map((b) => b.dataset.ex).join(',')`);
+    check('placement', five === 'sustain,match,loo,lipstongue' && thirteen === 'run5,nay,messa,octleap' && normal !== five,
+      `into Intermediate 1: ${five}; into Expert 1: ${thirteen}; the ordinary check into Intermediate 1: ${normal}`);
+  }
   if (want('coach-two-taps')) {
     await page.eval(`sessionStorage.removeItem('rp.coach.now'); localStorage.removeItem('rp.singer.out'); localStorage.removeItem('rp.results')`);
     await go('/home', `!!document.querySelector('#go-coach')`);

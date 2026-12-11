@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { readEveryLevelOpenFrom, readFreeSetFrom } from '../core/levels';
 import { bandOfSingerLevel, inWeeklySet } from '../core/weekly';
 import { readLevelCapFrom, singerLevel } from './levels';
-import { BILLING_ON, gives, weekKey, type Access, type Gives, type Interval, type PlanId } from '../core/billing';
+import { BILLING_ON, gives, lockedBy, offerShown, weekKey, type Access, type Feature, type Gives, type Interval, type OfferMoment, type PlanId } from '../core/billing';
+import { LOCKS_ON } from '../core/settings';
 import { SUPABASE_KEY, SUPABASE_URL } from './config';
 import { accessToken, onUser, supabase, user } from './auth';
 
@@ -28,6 +29,10 @@ export interface MyPlan {
   /** when they first paid (the cancel screen's discount depends on how long; Build 13) */
   readonly paying_since?: string | null;
   /** their paid data after a plan ends: shown, hidden (kept until delete_on; warn in the last week), or deleted (Build 13) */
+  /** their sale place, if they have one (Build 13): ends a year after, and they are told a month before */
+  readonly sale?: { readonly n: number; readonly ends_at: string; readonly tell: boolean } | null;
+  /** whether they are in a duo or family (Build 13) */
+  readonly group?: boolean;
   readonly data?: { readonly state: 'shown' | 'hidden' | 'deleted'; readonly delete_on?: string; readonly warn?: boolean } | null;
   /** this account's one trial, if it had one (Big build 12) */
   readonly trial?: { readonly started_at: string; readonly ends_at: string; readonly running: boolean; readonly choice: 'pay' | 'free' | null } | null;
@@ -114,8 +119,19 @@ export function trialToAnswer(p: MyPlan | null = mine): boolean {
   if (p.access !== 'free') return false;
   return (BILLING_ON && p.billing_on) || p.can_open;
 }
+/** a feature above this person's plan, with the locks on: the plan that has it (Build 13) */
+export const lockedNow = (f: Feature): PlanId | null => lockedBy(accessNow(), f, LOCKS_ON);
+/** whether a plan is offered to this person at this moment (Build 13) */
+export const offerNow = (m: OfferMoment): boolean => offerShown(m, { billingOn: BILLING_ON, serverOn: !!mine?.billing_on, access: mine?.access ?? null, locksOn: LOCKS_ON });
+
 /** a plan that ended with data held (Build 13): told, with the day it goes and a download. Only where billing reaches
     this person (billing on, or an owner or test account testing it). */
+/** their sale's half price ends soon (Build 13): told a month before, where billing reaches them */
+export function saleEnding(p: MyPlan | null = mine): string | null {
+  if (!p?.sale?.tell) return null;
+  if (!((BILLING_ON && p.billing_on) || p.can_open)) return null;
+  return p.sale.ends_at;
+}
 export function planEnded(p: MyPlan | null = mine): { deleteOn: string; warn: boolean } | null {
   if (!p?.data || p.data.state !== 'hidden' || !p.data.delete_on) return null;
   if (!((BILLING_ON && p.billing_on) || p.can_open)) return null;
@@ -181,7 +197,7 @@ export async function askBilling(body: Record<string, unknown>): Promise<{ ok: t
 }
 
 /** the owner's counts for the Team overview; null when the server won't say (not the owner, or not set up yet) */
-export async function billingOverview(): Promise<{ planA: number; planB: number; planC: number; in_grace: number; billing_on: boolean } | null> {
+export async function billingOverview(): Promise<{ planA: number; planB: number; planC: number; in_grace: number; billing_on: boolean; sale?: number; sale_limit?: number } | null> {
   try {
     const { data, error } = await supabase.rpc('billing_overview');
     const d = data as { planA?: unknown; planB?: unknown; planC?: unknown; in_grace?: unknown } | null;

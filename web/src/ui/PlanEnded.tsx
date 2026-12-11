@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { copy, fill } from '../core/copy';
 import { downloadAllTakes, downloadMyRecords } from '../data/download';
-import { planEnded, usePlan } from '../data/billing';
+import { planEnded, saleEnding, usePlan } from '../data/billing';
 import { navigate } from '../shell/router';
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
@@ -12,6 +12,8 @@ export function PlanEnded() {
   const [said, setSaid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const e = planEnded(p);
+  const sale = saleEnding(p);
+  if (!e && sale) return <div className="card" id="sale-ending"><p className="line">{fill(copy.billing.saleEnds, { day: day(sale) })}</p></div>;
   if (!e) return null;
   return (
     <div className="card" id="plan-ended" data-warn={e.warn ? '1' : '0'}>

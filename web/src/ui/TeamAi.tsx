@@ -35,7 +35,7 @@ interface Overview {
 /** the owner's overview (Build 6, Part 5; decided 1 Dec): totals only, never names or anyone's data */
 export function OwnerOverview() {
   const [o, setO] = useState<Overview | null>(null);
-  const [paying, setPaying] = useState<{ planA: number; planB: number; planC: number; in_grace: number } | null>(null);
+  const [paying, setPaying] = useState<{ planA: number; planB: number; planC: number; in_grace: number; sale?: number; sale_limit?: number } | null>(null);
   useEffect(() => {
     let live = true;
     void adminCall<Overview>('owner_overview', {}).then((r) => live && r.ok && setO(r.data));
@@ -64,7 +64,8 @@ export function OwnerOverview() {
           const f = freeCounts();
           return fill(copy.ai.freeMark, { ex: `${f.exercises.free} of ${f.exercises.all}`, ls: `${f.lessons.free} of ${f.lessons.all}`, rs: `${f.sessions.free} of ${f.sessions.all}` });
         })()}</p>
-        <p className="line overview-not-yet" id="overview-paying"><strong>{copy.ai.paying}</strong><br />{paying ? fill(copy.ai.payingCounts, { p1: PLANS.planA.name, p2: PLANS.planB.name, p3: PLANS.planC.name, a: paying.planA, b: paying.planB, c: paying.planC, g: paying.in_grace }) : copy.ai.notYet}</p>
+        <p className="line overview-not-yet" id="overview-paying"><strong>{copy.ai.paying}</strong><br />{paying ? fill(copy.ai.payingCounts, { p1: PLANS.planA.name, p2: PLANS.planB.name, p3: PLANS.planC.name, a: paying.planA, b: paying.planB, c: paying.planC, g: paying.in_grace }) : copy.ai.notYet}
+          {paying && typeof paying.sale === 'number' && <><br /><span id="overview-sale">{fill(copy.billing.salePlaces, { n: paying.sale, limit: paying.sale_limit ?? 1000 })}</span></>}</p>
         {[copy.ai.moneyIn, copy.ai.billsOut].map((t) => (
           <p className="line overview-not-yet" key={t}><strong>{t}</strong><br />{copy.ai.notYet}</p>
         ))}

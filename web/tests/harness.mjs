@@ -408,6 +408,13 @@ export function buildBillingOn(src = process.env.RP_SRC_DIR || fileURLToPath(new
   if (r.status !== 0) throw new Error('the billing-on build failed: ' + r.stderr);
   return out;
 }
+/** billing and the locks both on (Build 13: locked things stay visible, the offer moments) */
+export function buildAllOn(src = process.env.RP_SRC_DIR || fileURLToPath(new URL('..', import.meta.url))) {
+  const out = mkdtempSync(join(tmpdir(), 'rp-all-on-'));
+  const r = spawnSync('npx', ['vite', 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], { cwd: src, encoding: 'utf8', env: { ...process.env, VITE_BILLING_ON: '1', VITE_LOCKS_ON: '1' } });
+  if (r.status !== 0) throw new Error('the all-on build failed: ' + r.stderr);
+  return out;
+}
 export function buildLocksOn(src = process.env.RP_SRC_DIR || fileURLToPath(new URL('..', import.meta.url))) {
   const out = mkdtempSync(join(tmpdir(), 'rp-locks-on-'));
   const r = spawnSync('npx', ['vite', 'build', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], { cwd: src, encoding: 'utf8', env: { ...process.env, VITE_LOCKS_ON: '1' } });

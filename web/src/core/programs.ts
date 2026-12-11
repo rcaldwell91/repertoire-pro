@@ -3,8 +3,8 @@ import { BELT, BIG, lessonDays, PROGRAM_TUNING } from './program-tuning.ts';
 import type { Block, ExPart, Part, Program, SongPart } from './program-rules';
 import { dayOf } from './streak.ts';
 
-/* Programs in the app (Robert, Big build 3, Part 3; rule-based, no AI). Two
-   presets, both DRAFT for Robert and his singers, by the rules in
+/* Programs in the app (Robert, Big build 3, Part 3; rule-based, no AI). Three
+   presets (the 15-day one added Build 13), both DRAFT for Robert and his singers, by the rules in
    core/program-rules (spec: web/docs/programs.md). Every exercise and lesson
    is the app's own, by its real id. The choices made in building them are
    listed in REPORTS/latest.md (Build 3, Part 3). */
@@ -78,7 +78,30 @@ export const FOUNDATIONS: Program = {
     'stick', 'tosong', 'habit'],
 };
 
-export const PROGRAMS: readonly Program[] = [PITCH_TOP, FOUNDATIONS];
+/* ---- "First steps", 15 days (Robert, 9 Dec, Build 12 Part 8: "a 15-day general program as a draft"):
+   something anyone can follow; breath, clean starts, then pitch, kept light; ends by offering Foundations ---- */
+const FS_BODY = [ex('body', 'posture', 1, 1), ex('body', 'hiss', 1, 1)];
+const FS_WARM = [ex('warmup', 'liptrill', 1, 1.5), ex('warmup', 'mum', 1, 1.5)];
+const FS_COOL = [ex('cooldown', 'hum', 1, 2)];
+const fs = (focus: string, parts: Part[], light = false): Block =>
+  ({ days: 5, focus, light, parts: [...FS_BODY, ...FS_WARM, ...parts, song('line'), ...FS_COOL] });
+
+export const FIRST_STEPS: Program = {
+  id: 'firststeps', name: 'First steps', line: 'Two easy weeks: breath, clean starts, pitch.', draft: true, days: 15, next: 'foundations',
+  goals: [
+    { id: 'breath', line: 'By the end, you can hold a steady hiss for longer.', test: { ex: 'hiss', level: 1, by: 'seconds' } },
+    { id: 'starts', line: 'By the end, you can land more of the notes in Mum, at the same level.', test: { ex: 'mum', level: 1, by: 'pct' } },
+    { id: 'notes', line: 'By the end, you can hit more notes in Match the note, at the same level.', test: { ex: 'match', level: 1, by: 'pct' } },
+  ],
+  blocks: [
+    fs('Breath', [ex('focus', 'sustain', 1, 4)]),
+    fs('Clean starts', [ex('focus', 'gee', 1, 2), ex('focus', 'mum', 1, 2)]),
+    fs('Pitch, lighter', [ex('focus', 'match', 1, 2), ex('focus', 'threestep', 1, 2)], true),
+  ],
+  lessons: ['howsound', 'support', 'onset', 'echo'],
+};
+
+export const PROGRAMS: readonly Program[] = [FIRST_STEPS, PITCH_TOP, FOUNDATIONS];
 /* plans the app's AI made for this singer (Big build 5, Part E), each only
    once it passed the same rules check as the presets (core/aiplan) */
 const made = new Map<string, Program>();
@@ -87,7 +110,7 @@ export function addMadeProgram(p: Program): void {
 }
 export const programById = (id: string | null | undefined) => PROGRAMS.find((p) => p.id === id) ?? (id ? made.get(id) : undefined);
 /** "week 3 offers moving up where consistent" (Pitch and top range); Foundations from the start */
-export const OFFERS_FROM: Record<string, number> = { pitchtop: 14, foundations: 0 };
+export const OFFERS_FROM: Record<string, number> = { firststeps: 0, pitchtop: 14, foundations: 0 };
 
 /* ---------------- a day of a program ---------------- */
 

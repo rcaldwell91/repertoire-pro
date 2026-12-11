@@ -16,10 +16,14 @@
    - cancel-screen: one screen: pauses 1-3 months, then the discount by days paying, the cancel button in view, cancelling at once.
    - plan-ended: a plan ended with data held: Home says until when, warns in the last week, offers downloads; never a singer billing doesn't reach.
    - data-hidden: while scores aren't kept, Month by month and the takes folders show one line instead of the data.
+   - group-page: a tester makes a duo and a code; shares an exercise with the other member, once; sees what was shared with them; no song is offered.
+   - sale-ending: a singer with a sale place is told on Home a month before the half price ends, not before.
    - checkout: a plan button asks the billing function for that plan and interval, and the answer's address is opened;
      the screen says the thanks line when it comes back.
    - portal-grace: with a customer there is "Manage or cancel"; a failed card shows the grace line.
    - owner-paying: the owner's Team overview shows paying singers by plan when the server counts them.
+   On the app built with billing and the locks both on:
+   - locked-visible: a free singer still sees Practice a part; a tap says "On Plan B." with See plans, and stays; on Plan B it opens.
    On the app built with BILLING_ON on:
    - on-free-limits: a free singer has the limits with no switch; Plan A, B and C singers do not.
    - on-no-pay-screen-for-others: billing_on with an ordinary singer: no Plan entry in Profile ... only the testers' (can_open) one.
@@ -28,7 +32,7 @@
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
-import { buildBillingOn, serve } from './harness.mjs';
+import { buildAllOn, buildBillingOn, serve } from './harness.mjs';
 import { copy, fill } from '../src/core/copy.ts';
 import { PLANS } from '../src/core/billing.ts';
 import { EMAIL, password } from './test-account.mjs';
@@ -51,6 +55,8 @@ if (process.env.RP_ONLINE !== '1') {
 const plan = (o = {}) => ({ billing_on: false, can_open: false, access: 'free', plan: null, interval: null, status: null, renews_at: null, ends_at: null, grace_until: null, has_customer: false, ...o });
 let mine = plan();
 let overview = null;
+let group = null;
+let groupShares = [];
 const sent = [];
 let checkoutUrl = null;
 const fakeAll = (page) => page.fake('*supabase.co/*', (r) => {
@@ -65,6 +71,11 @@ const fakeAll = (page) => page.fake('*supabase.co/*', (r) => {
     if (fn === 'my_role') return { body: { role: overview ? 'owner' : null, powers: [] } };
     if (fn === 'owner_overview') return overview ? { body: { signups: { today: 0, week: 0, month: 0 }, practised_week: 0, ai_usd: { week: 0, month: 0 }, splits: { today: 0, week: 0, month: 0 }, splits_counted_from: '2026-12-06' } } : { status: 400, body: {} };
     if (fn === 'split_limit') return { body: 5 };
+    if (fn === 'my_group') return { body: group };
+    if (fn === 'make_group') { sent.push({ rpc: 'make_group', body: r.body }); group = { id: 'g1', kind: 'duo', payer: true, size: 2, members: [{ id: 'me', name: 'Me', me: true, payer: true }] }; return { body: group }; }
+    if (fn === 'group_code') { sent.push({ rpc: 'group_code' }); return { body: 'AB12CD34' }; }
+    if (fn === 'my_shares') return { body: groupShares };
+    if (fn === 'share_item') { sent.push({ rpc: 'share_item', body: r.body }); return { body: 's9' }; }
     if (fn === 'start_trial') { sent.push({ rpc: 'start_trial' }); mine = { ...mine, trial: { started_at: new Date().toISOString(), ends_at: new Date(Date.now() + 14 * 86400e3).toISOString(), running: true, choice: null } }; return { body: mine }; }
     if (fn === 'trial_choose') { sent.push({ rpc: 'trial_choose', body: r.body }); return { status: 204, body: '' }; }
     if (fn === 'ai_limits') return { body: { enabled: true, daily_calls: 50, daily_plans: 3, burst_per_minute: 6 } };
@@ -311,6 +322,47 @@ try {
       check('data-hidden', months && takes && back, `months hidden ${months}; takes hidden ${takes}; back when not limited ${back}`);
       await page.eval(`localStorage.removeItem('rp.billing.preview')`);
     }
+    if (want('group-page')) {
+      /* Build 13: a tester makes a duo, makes a code for the other singer; with a member there, shares an exercise
+         (one item, one person, this once); what was shared with them is listed; a song is never offered to share */
+      mine = plan({ can_open: true });
+      group = null;
+      groupShares = [];
+      sent.length = 0;
+      await go('/profile', `!!document.querySelector('#go-group')`);
+      await page.tap('#go-group');
+      await page.waitFor(`!!document.querySelector('#make-duo')`, 6000);
+      await page.tap('#make-duo');
+      await page.waitFor(`!!document.querySelector('#group-card')`, 6000);
+      await page.tap('#group-make-code');
+      await page.waitFor(`!!document.querySelector('#group-made-code')`, 4000);
+      const code = await text(page, '#group-made-code');
+      group = { id: 'g1', kind: 'duo', payer: true, size: 2, members: [{ id: 'me', name: 'Me', me: true, payer: true }, { id: 'p2', name: 'Partner', me: false, payer: false }] };
+      groupShares = [{ id: 's1', kind: 'exercise', ref: 'hiss', title: 'Hiss', made_at: new Date().toISOString(), seen: false, from: 'Partner', mine: false }];
+      await go('/profile/group', `!!document.querySelector('#share-ex-go')`);
+      await page.eval(`(() => { const s = document.querySelector('#share-ex'); s.value = 'mum'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+      await sleep(200);
+      await page.tap('#share-ex-go');
+      await sleep(800);
+      const asked = sent.find((x) => x.rpc === 'share_item')?.body;
+      const received = await page.eval(`document.querySelectorAll('[data-share][data-kind="exercise"]').length`);
+      const kinds = await page.eval(`[...document.querySelectorAll('#group-share select')].map((s) => s.id).join(',')`);
+      check('group-page', sent.some((x) => x.rpc === 'make_group') && !!code && code.includes('AB12CD34') && asked?.p_kind === 'exercise' && asked?.p_to === 'p2' && asked?.p_ref === 'mum'
+        && received === 1 && !/song/.test(kinds),
+        `made a duo; code line "${code}"; shared ${JSON.stringify(asked)}; received listed ${received}; pickers ${kinds}`);
+      group = null;
+    }
+    if (want('sale-ending')) {
+      /* Build 13: a singer with a sale place is told on Home a month before their half price ends */
+      mine = plan({ can_open: true, access: 'planA', plan: 'planA', status: 'active', sale: { n: 12, ends_at: new Date(Date.now() + 20 * 86400e3).toISOString(), tell: true } });
+      await go('/home', `!!document.querySelector('#sale-ending')`, 8000);
+      const line = await text(page, '#sale-ending');
+      mine = plan({ can_open: true, access: 'planA', plan: 'planA', status: 'active', sale: { n: 12, ends_at: new Date(Date.now() + 200 * 86400e3).toISOString(), tell: false } });
+      await go('/home', `!!document.querySelector('main h1')`);
+      await sleep(800);
+      const early = await has(page, '#sale-ending');
+      check('sale-ending', !!line && line.startsWith(copy.billing.saleEnds.split('{')[0]) && !early, `says "${line}"; told too early ${early}`);
+    }
     if (want('checkout')) {
       mine = plan({ can_open: true });
       checkoutUrl = null;
@@ -376,6 +428,29 @@ try {
         check('on-no-pay-screen-for-others', !entry, `a singer the server doesn't let in sees a Plan entry: ${entry} (the pay screen is still only for those it lets in while the server's flag is off)`);
       }
       if (want('no-page-errors')) check('no-page-errors', errors.length === 0, errors.slice(0, 3).join(' | '));
+    });
+  }
+  /* ---------- billing and the locks both on (Build 13): locked things stay visible and say which plan has them ---------- */
+  if (want('locked-visible')) {
+    const ALL = buildAllOn();
+    await session(ALL, async ({ page, go }) => {
+      mine = plan({ billing_on: true, can_open: false, access: 'free' });
+      await go('/sing', `!!document.querySelector('#door-part')`);
+      await sleep(800);
+      const shown = await has(page, '#door-part');
+      await page.tap('#door-part');
+      await page.waitFor(`!!document.querySelector('#part-locked')`, 4000);
+      const line = await text(page, '#part-locked');
+      const plans = await has(page, '#part-locked-plans');
+      const stayed = await page.eval(`location.hash`);
+      mine = plan({ billing_on: true, can_open: false, access: 'planB', plan: 'planB', status: 'active' });
+      await go('/sing', `!!document.querySelector('#door-part')`);
+      await sleep(800);
+      await page.tap('#door-part');
+      await sleep(800);
+      const opened = await page.eval(`location.hash`);
+      check('locked-visible', shown && !!line && line.startsWith(fill(copy.billing.lockedOn, { plan: PLANS.planB.name })) && plans && /#\/sing$/.test(stayed) && /\/sing\/part/.test(opened),
+        `the door shows ${shown}; tapping says "${line}", plans offered ${plans}, stays on ${stayed}; on Plan B it opens ${opened}`);
     });
   }
 } catch (e) {

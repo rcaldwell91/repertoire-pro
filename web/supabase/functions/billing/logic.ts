@@ -60,8 +60,9 @@ export function groupPriceBody(plan: PlanId, interval: Interval, kind: GroupKind
 }
 
 /** the sale: half off for SALE_MONTHS months (a coupon), made once; whether a singer gets it is the server's count, not Stripe's */
+export const SALE_COUPON = 'repertoire_sale_half_off';
 export function saleCouponBody(): string {
-  return form({ id: 'repertoire_sale_half_off', percent_off: SALE_OFF * 100, duration: 'repeating', duration_in_months: SALE_MONTHS, name: 'Launch sale (test)' }).join('&');
+  return form({ id: SALE_COUPON, percent_off: SALE_OFF * 100, duration: 'repeating', duration_in_months: SALE_MONTHS, name: 'Launch sale (test)' }).join('&');
 }
 
 export function checkoutBody(o: { price: string; user: string; email: string | null; customer: string | null; coupon?: string | null }): string {

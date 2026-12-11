@@ -58,12 +58,12 @@ export interface Program {
   readonly line: string;
   /** every preset is a draft for Robert and his singers */
   readonly draft: true;
-  readonly days: 30 | 60 | 90;
+  readonly days: 15 | 30 | 60;
   readonly goals: readonly Goal[];
   readonly blocks: readonly Block[];
   /** Learn lessons, in the order they come, about twice a week */
   readonly lessons: readonly string[];
-  /** a 30-day program ends by offering the next one */
+  /** a 15- or 30-day program ends by offering the next one */
   readonly next?: string;
 }
 
@@ -83,9 +83,9 @@ export function programProblems(p: Program): string[] {
     else if (measures(e) !== measureFor[g.test.by]) out.push(`${p.id}: goal ${g.id} is measured by ${g.test.by}, but ${g.test.ex} measures ${measures(e)}`);
     if (!/^By the end, you can /.test(g.line)) out.push(`${p.id}: goal ${g.id} does not say "By the end, you can ..."`);
   }
-  /* "Length: 30, 60 or 90 days"; "A 30-day program ends by offering the next one" */
-  if (![30, 60, 90].includes(p.days)) out.push(`${p.id}: ${p.days} days`);
-  if (p.days === 30 && !p.next) out.push(`${p.id}: a 30-day program offers no next one`);
+  /* "Lengths are 15, 30 and 60 days" (Robert, 9 Dec; replaces 30, 60 or 90); "A 30-day program ends by offering the next one", and so does a 15-day one */
+  if (![15, 30, 60].includes(p.days)) out.push(`${p.id}: ${p.days} days`);
+  if (p.days <= 30 && !p.next) out.push(`${p.id}: a ${p.days}-day program offers no next one`);
   if (!p.draft) out.push(`${p.id}: not marked draft`);
   /* "blocks of 4 to 6 days" */
   const total = p.blocks.reduce((a, b) => a + b.days, 0);

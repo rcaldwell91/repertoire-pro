@@ -1,6 +1,6 @@
 import { MessageCircle, X } from 'lucide-react';
 import { useState, useSyncExternalStore } from 'react';
-import { stepFor, type Change, type Proposed, type Step } from '../core/assistant';
+import { stepForReply, type Change, type Proposed, type Step } from '../core/assistant';
 import { copy } from '../core/copy';
 import { lessonById } from '../core/lessons';
 import { askAi, type AiError } from '../data/ai';
@@ -93,15 +93,16 @@ export function Assistant(props: { route: string }) {
     setBusy(false);
     setText('');
     if (r.ok && r.data.silent) return;
-    const step = r.ok ? stepFor(r.data.action, mine, checkinSavedToday()) : ({ kind: 'none' } as Step);
+    const step = r.ok ? stepForReply(r.data.action, r.data.reply, mine, checkinSavedToday()) : ({ kind: 'none' } as Step);
     setTurns((all) => [...all, r.ok ? { q: message, r: r.data, step } : { q: message, r: null, why: r.why, step }]);
     /* opening or playing: at once */
     if (step.kind === 'go') navigate(step.to, 'screen');
   };
   const settle = (i: number, how: 'done' | 'cancelled') => {
     const t = turns[i];
-    if (t.settled || t.step.kind !== 'confirm') return;
-    if (how === 'done') apply(t.step.change);
+    if (t.settled || (t.step.kind !== 'confirm' && t.step.kind !== 'offer')) return;
+    if (how === 'done' && t.step.kind === 'confirm') apply(t.step.change);
+    if (how === 'done' && t.step.kind === 'offer') navigate(t.step.to, 'screen');
     setTurns((all) => all.map((x, k) => (k === i ? { ...x, settled: how } : x)));
   };
 
@@ -148,7 +149,15 @@ export function Assistant(props: { route: string }) {
                 <button type="button" className="btn btn-quiet assistant-cancel" onClick={() => settle(i, 'cancelled')}>{copy.ai.cancel}</button>
               </div>
             )}
-            {t.settled && <p className="line assistant-settled" role="status">{t.settled === 'done' ? copy.ai.done : copy.ai.cancelled}</p>}
+            {t.step.kind === 'offer' && !t.settled && (
+              <div className="card assistant-offer">
+                {t.step.say && <p className="line">{t.step.say}</p>}
+                <button type="button" className="btn assistant-open-it" onClick={() => settle(i, 'done')}>{copy.ai.openIt}</button>
+                <div className="gap" />
+                <button type="button" className="btn btn-quiet assistant-no" onClick={() => settle(i, 'cancelled')}>{copy.ai.noThanks}</button>
+              </div>
+            )}
+            {t.settled && t.step.kind === 'confirm' && <p className="line assistant-settled" role="status">{t.settled === 'done' ? copy.ai.done : copy.ai.cancelled}</p>}
           </div>
         ))}
       </div>

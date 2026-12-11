@@ -360,11 +360,33 @@ export function checkPassed(c: LevelCheck, takes: ReadonlyArray<{ ex: string; pc
   return all && (!c.lesson || lessonAllRight === true);
 }
 
-/** The placement check offered at set-up (Robert: to anyone who didn't
-    answer Beginner): the check into the band their answer points to. Some
-    experience: Intermediate 1's check; lots: Advanced 1's (draft). */
+/** The placement checks (Robert, 9 Dec; Build 13): one judged exercise from each level of the band before, at its
+    easiest judged difficulty; 80% each, and a take the app wasn't sure of never counts against the singer.
+    Into Intermediate 1 (from "some experience"), not the three tongue twisters any more:
+      Beginner 1, steady air: Sustain (a held note, steady from start to end)
+      Beginner 2, start cleanly and land: Match the note (land on a note you are given)
+      Beginner 3, move between notes in tune: Loo (a scale, every step in tune)
+      Beginner 4, clear words on the notes: Lips and tongue (clear consonants on the notes, without a tongue twister)
+    Into Advanced 1 and into Expert 1 (from "lots of experience"), the same way:
+      Intermediate 1-4: Noo (chest to head), Intervals (hear it, then sing it), Vowels (even vowels), Staccato (short notes)
+      Advanced 1-4: Five-note run (short runs), Nay (up to the top), Messa di voce (loud and soft), Octave leaps (wide leaps) */
+export const PLACEMENT: Readonly<Record<5 | 9 | 13, readonly CheckStep[]>> = {
+  5: [{ ex: 'sustain', difficulty: 1 }, { ex: 'match', difficulty: 1 }, { ex: 'loo', difficulty: 1 }, { ex: 'lipstongue', difficulty: 1 }],
+  9: [{ ex: 'noo', difficulty: 1 }, { ex: 'interval', difficulty: 2 }, { ex: 'vowels', difficulty: 1 }, { ex: 'staccato', difficulty: 1 }],
+  13: [{ ex: 'run5', difficulty: 1 }, { ex: 'nay', difficulty: 1 }, { ex: 'messa', difficulty: 1 }, { ex: 'octleap', difficulty: 1 }],
+};
+/** the placement check into a band's first level */
+export function placementCheck(to: 5 | 9 | 13): LevelCheck {
+  return { to, takes: PLACEMENT[to] };
+}
+/** The placement checks offered at set-up, by the experience answered: some, Intermediate 1; lots, Advanced 1 and
+    Expert 1; a beginner, none. */
+export function placementsFor(experience: number | null | undefined): Array<5 | 9 | 13> {
+  return experience === 2 ? [5] : experience === 3 ? [9, 13] : [];
+}
+/** the first one (kept for older callers) */
 export function placementFor(experience: number): SingerLevel | null {
-  return experience === 2 ? 5 : experience === 3 ? 9 : null;
+  return placementsFor(experience)[0] ?? null;
 }
 
 /** The ladder in words, for web/docs/levels.md (checked to match: levels.test.ts) */

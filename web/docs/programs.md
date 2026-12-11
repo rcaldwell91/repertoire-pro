@@ -20,6 +20,10 @@ Copied word for word from Robert's 4 Dec brief, Part 2 ("copy this part into web
    b. "Foundations", 60 days: breath, clean starts, registers, pitch and words, one focus per block, by the same rules.
    Use only exercises and lessons that exist in the app, by their real ids. List every choice you made.
 
+## Later entries from Robert
+
+- 9 Dec (Build 12, Part 8): "Preset programs are general: something anyone can follow. Add a 15-day general program as a draft, by the rules in web/docs/programs.md. Lengths are 15, 30 and 60 days. They come with every paid plan." This replaces "Length: 30, 60 or 90 days" above. A 15-day program, like a 30-day one, ends by offering the next one.
+
 ## Notes (4 Dec, not Robert's words)
 
 - "Robert's own accepted test program (3 Dec)" was looked for in the repo (REPORTS, web/docs) and in Drive and not found under that name. The preset is built from the description above.

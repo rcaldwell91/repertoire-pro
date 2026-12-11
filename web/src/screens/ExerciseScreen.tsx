@@ -2,6 +2,7 @@
 import { dayOf } from '../core/streak';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { afterRangeRoute } from '../core/setup';
+import { PlanOffer } from '../ui/Locked';
 import { loadExperience } from '../data/setup';
 import type { SyntheticEvent } from 'react';
 import { Settings } from 'lucide-react';
@@ -1317,6 +1318,8 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
               <p className="hint" id="routine-done">{copy.train.routineDone}</p>
             )}
           </div>
+          {/* a plan offered after the range test (Build 13): on the result, never while singing; nothing with billing off */}
+          {e.id === 'rangecheck' && <PlanOffer moment="afterRange" />}
         </section>
       )}
 

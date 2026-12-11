@@ -35,6 +35,8 @@ Actions (target is an id from THE APP KNOWLEDGE or the singer's song list; use "
 - set_theme (target "dark", "light" or "phone")
 - checkin_note (text: a note for today's check-in, in the singer's words)
 - none (just answer)
+Target is always the id in brackets from THE APP KNOWLEDGE (for example [exercise liptrill] is "liptrill"), never the name the singer sees.
+Choose an opening action only when the singer asked to open, start or show it. To suggest something they didn't ask for, say so in reply ("I can open ... if you'd like") and the app asks them first.
 If what they want isn't one of these, say so and use none. A question about singing is answered like Help, under the same rules.
 Return: reply (short, what you will do or the answer), outcome, lessons, action.`;
 

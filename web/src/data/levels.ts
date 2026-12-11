@@ -167,6 +167,8 @@ export interface CheckNow {
   readonly at?: number;
   /** its outcome, once saved (so a visit back doesn't save it again) */
   readonly saved?: 'passed' | 'not';
+  /** a placement check (Build 13): one judged exercise from each level of the band before */
+  readonly place?: true;
 }
 export function checkNow(): CheckNow | null {
   try {

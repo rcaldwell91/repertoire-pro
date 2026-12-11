@@ -109,8 +109,8 @@ try {
   for (const x of PROGRAMS) await page.tap('#goals-' + x.id);
   const cards = await page.eval(`[...document.querySelectorAll('.program-card')].map((c) => ({ name: c.querySelector('h2').textContent, draft: c.querySelector('.tag')?.textContent,
     goals: [...c.querySelectorAll('.program-goals li')].map((l) => l.textContent), days: c.textContent.includes('days') }))`);
-  check('pick-shows', hidden === 0 && cards.length === 2 && cards.every((c, i) => c.name === PROGRAMS[i].name && c.draft === copy.program.draft && c.goals.join('|') === PROGRAMS[i].goals.map((g) => g.line).join('|')) &&
-    (await page.eval(`!!document.querySelector('#choose-browse')`)), `goals shown before a tap: ${hidden}; ` + JSON.stringify(cards.map((c) => [c.name, c.draft, c.goals.length])));
+  check('pick-shows', hidden === 0 && cards.length === PROGRAMS.length && PROGRAMS.length === 3 && cards.every((c, i) => c.name === PROGRAMS[i].name && c.draft === copy.program.draft && c.goals.join('|') === PROGRAMS[i].goals.map((g) => g.line).join('|')) &&
+    (await page.eval(`!!document.querySelector('#browse-open.btn-link')`)) && (await page.eval(`document.querySelectorAll('[id^="choose-"]').length`)) <= 4, `goals shown before a tap: ${hidden}; ` + JSON.stringify(cards.map((c) => [c.name, c.draft, c.goals.length])));
   const choices = await page.eval(`document.querySelectorAll('#program-pick [id^="choose-"]').length`);
   check('pick-few-choices', choices <= 4, `${choices} choices on screen`);
   words.push(...(await stray()));

@@ -5,7 +5,7 @@ import {
   accessOf, accessWithTrial, afterTrial, BILLING_ON, cancelOffers, CANCEL_DISCOUNTS, checkOffered, dataState, deleteOn, fromPriceKey, gives, GRACE_DAYS, graceEnd, groupPrice,
   KEEP_DAYS, levelReachable, mayStartTrial, newSongsLeft, OFFER, PAUSE_MONTHS, PLAN_IDS, planWith, PLANS, priceCents, priceKey, saleEnds, saleOpen, SALE_FIRST, SALE_MONTHS, SALE_OFF,
   salePrice, saleTellFrom, savedTakeHasRoom, SONG_PACKS, songListHasRoom, TRIAL_AT_SIGNUP, TRIAL_DAYS, TRIAL_NEEDS_CARD, TRIAL_PLAN, TRIAL_SPLITS, trialEnd, warningDue, weekKey,
-  type Subscription,
+  lockedBy, offerShown, type Subscription,
 } from './billing';
 import { capFor } from '../../supabase/functions/ai/logic';
 import { applyCouponBody, cancelBody, checkoutBody, form, keepCouponBody, keepCouponId, packBodies, pauseBody, pauseEnd, portalConfigBody, priceBodies, resumeBody, saleCouponBody, trialCardBody, WEBHOOK_EVENTS, webhookBody } from '../../supabase/functions/billing/logic';
@@ -441,5 +441,48 @@ describe('the cancel screen in Stripe (Build 13)', () => {
     const a = change(sub({ pause_collection: null }) as StripeEvent, null);
     expect(a.kind === 'row' && a.patch.status).toBe('active');
     expect(a.kind === 'row' && a.patch.paused_until).toBeNull();
+  });
+});
+
+describe('the sale in Stripe (Build 13)', () => {
+  it('a paid bill at the sale price takes a place; a bill without it, or for nothing, does not', () => {
+    const inv = (o: Record<string, unknown>): StripeEvent => ({ id: 'evt_i', type: 'invoice.paid', created: 1765000000, data: { object: { customer: 'cus_1', amount_paid: 500, ...o } } });
+    const a = change(inv({ discount: { coupon: { id: 'repertoire_sale_half_off' } } }), null);
+    expect(a.kind === 'row' && a.sale).toBe(true);
+    const b = change(inv({ discounts: [{ discount: { coupon: { id: 'repertoire_sale_half_off' } } }] }), null);
+    expect(b.kind === 'row' && b.sale).toBe(true);
+    expect((c => c.kind === 'row' && c.sale)(change(inv({}), null))).toBe(false);
+    expect((c => c.kind === 'row' && c.sale)(change(inv({ amount_paid: 0, discount: { coupon: { id: 'repertoire_sale_half_off' } } }), null))).toBe(false);
+  });
+  it('Checkout carries the sale coupon only when the server says a place is open', () => {
+    expect(decodeURIComponent(checkoutBody({ price: 'p', user: 'u', email: null, customer: null, coupon: 'repertoire_sale_half_off' }))).toContain('discounts[0][coupon]=repertoire_sale_half_off');
+    expect(decodeURIComponent(checkoutBody({ price: 'p', user: 'u', email: null, customer: null, coupon: null }))).not.toContain('discounts');
+  });
+  it("the server's sale and group settings match the app's", () => {
+    const t = sql('2026-12-11-groups-sale.sql');
+    expect(t).toContain(`sale_first integer not null default ${SALE_FIRST}`);
+    expect(t).toContain(`sale_months integer not null default ${SALE_MONTHS}`);
+    expect(t).toMatch(/size := case g\.kind when 'duo' then 2 else 4 end/);
+    expect(t).toMatch(/kind text not null check \(kind in \('exercise', 'take'\)\)/);
+  });
+});
+
+describe('locked things stay visible; when a plan is offered (Build 13)', () => {
+  it('a feature above the plan names the plan that has it, only with the locks on', () => {
+    expect(lockedBy('free', 'practicePart', true)).toBe('planB');
+    expect(lockedBy('planA', 'performancePrep', true)).toBe('planC');
+    expect(lockedBy('planB', 'practicePart', true)).toBeNull();
+    expect(lockedBy('free', 'practicePart', false)).toBeNull();
+    expect(lockedBy(null, 'practicePart', true)).toBeNull();
+  });
+  it('a plan is offered only with billing on in the app and on the server, to a free singer, at each moment by its own setting', () => {
+    const on = { billingOn: true, serverOn: true, access: 'free' as const, locksOn: true };
+    expect(offerShown('afterRange', on)).toBe(true);
+    expect(offerShown('afterFirstCheck', on)).toBe(true);
+    expect(offerShown('onLocked', on)).toBe(true);
+    expect(offerShown('onLocked', { ...on, locksOn: false })).toBe(false);
+    expect(offerShown('afterRange', { ...on, billingOn: false })).toBe(false);
+    expect(offerShown('afterRange', { ...on, serverOn: false })).toBe(false);
+    expect(offerShown('afterRange', { ...on, access: 'planA' })).toBe(false);
   });
 });

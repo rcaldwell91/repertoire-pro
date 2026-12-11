@@ -14,6 +14,7 @@ import { BackButton } from '../ui/BackButton';
 import { DayOneAtMark } from '../ui/DayOne';
 import { isAiProgram } from '../core/aiplan';
 import { makePlan, myMade, pullMade, type Made } from '../data/aiplans';
+import { LockedNote, useLocked } from '../ui/Locked';
 import type { AiError } from '../data/ai';
 import { useUser } from '../shell/hooks';
 
@@ -61,7 +62,10 @@ function MakePlan(props: { onMade: (m: Made) => void; onPreset: (p: Program) => 
   const [fell, setFell] = useState<string | null>(null);
   /* a small link under the choices (Build 6: never more than 4 choices to tap); it opens here */
   const [open, setOpen] = useState(false);
+  const aiLocked = useLocked('aiPlan');
+  const [tried, setTried] = useState(false);
   const go = async () => {
+    if (aiLocked) return setTried(true);
     setWhy(null);
     setFell(null);
     const r = await makePlan(wish.trim(), setStep);
@@ -86,6 +90,7 @@ function MakePlan(props: { onMade: (m: Made) => void; onPreset: (p: Program) => 
             <span className="hint">{copy.ai.wish}</span>
             <textarea className="input" id="make-wish" rows={2} maxLength={300} value={wish} onChange={(e) => setWish(e.target.value)} />
           </label>
+          {tried && <LockedNote feature="aiPlan" id="make-locked" />}
           <button type="button" className="btn btn-quiet" id="make-go" disabled={!!step} onClick={() => void go()}>
             {step === 'making' ? copy.ai.making : step === 'checking' ? copy.ai.checking : copy.ai.make}
           </button>
@@ -113,8 +118,11 @@ export function ProgramPick() {
   const [said, setSaid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const p = programById(chosen);
+  const presetLocked = useLocked('presetPrograms');
+  const [tried, setTried] = useState(false);
   const go = async () => {
     if (!p || !adjust) return;
+    if (presetLocked && !isAiProgram(p.id)) return setTried(true);
     setBusy(true);
     const { where } = await startRun(p.id, adjust);
     setBusy(false);
@@ -147,8 +155,9 @@ export function ProgramPick() {
           </button>
         </div>
       ))}
-      <div className="card" id="program-browse">
-        <button type="button" className="btn btn-quiet" id="choose-browse" onClick={() => navigate('/train', 'screen')}>{copy.program.browse}</button>
+      {/* Build 13: with three presets, "just browse" is a link that leaves the page, not a choice (never more than 4) */}
+      <div id="program-browse">
+        <button type="button" className="btn btn-quiet btn-link" id="browse-open" onClick={() => navigate('/train', 'screen')}>{copy.program.browse}</button>
         <p className="hint">{copy.program.browseLine}</p>
       </div>
       {/* the AI's plan: a link under the choices, not a fifth choice (Build 6) */}
@@ -169,6 +178,7 @@ export function ProgramPick() {
           </div>
           {!adjust && <p className="hint" id="adjust-pick">{copy.program.adjustPick}</p>}
           <p className="hint">{copy.program.notCoach}</p>
+          {tried && <LockedNote feature="presetPrograms" id="program-locked" />}
           <button type="button" className="btn btn-start" id="program-start" disabled={!adjust || busy} onClick={() => void go()}>{copy.program.start}</button>
         </fieldset>
       )}

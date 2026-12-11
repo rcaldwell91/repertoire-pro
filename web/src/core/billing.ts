@@ -340,3 +340,18 @@ export function weekKey(ms: number): string {
   const monday = new Date(d.getFullYear(), d.getMonth(), d.getDate() - day, 12);
   return `${monday.getFullYear()}-${String(monday.getMonth() + 1).padStart(2, '0')}-${String(monday.getDate()).padStart(2, '0')}`;
 }
+
+/* ---------------- locked things stay visible; when a plan is offered (Robert, 9 Dec; Build 13) ---------------- */
+
+/** a feature above this access: the plan that has it, shown as "On {plan name}." (only with the locks on) */
+export function lockedBy(access: Access | null, f: Feature, locksOn: boolean): PlanId | null {
+  if (!locksOn || !access || gives(access)[f]) return null;
+  return planWith(f);
+}
+export type OfferMoment = keyof typeof OFFER;
+/** whether a plan is offered at this moment: billing on (the app and the server), a free singer, that moment's setting on.
+    Never while singing: the moments are a finished range test, a first passed level check and a tap on a locked thing. */
+export function offerShown(m: OfferMoment, o: { billingOn: boolean; serverOn: boolean; access: Access | null; locksOn: boolean }): boolean {
+  if (!o.billingOn || !o.serverOn || o.access !== 'free' || !OFFER[m]) return false;
+  return m === 'onLocked' ? o.locksOn : true;
+}

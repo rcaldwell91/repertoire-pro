@@ -1,5 +1,5 @@
 import { copy, fill } from './copy';
-import { exercise, levelsOf, type Level } from './exercises';
+import { EXERCISES, exercise, levelsOf, type Level } from './exercises';
 import { lessonById } from './lessons';
 import { KEY_LIMIT, SPEEDS } from './stretch';
 import { clock } from './time';
@@ -41,6 +41,8 @@ export type Step =
   | { readonly kind: 'none' }
   | { readonly kind: 'missing'; readonly say: string }
   | { readonly kind: 'go'; readonly to: string; readonly say?: string }
+  /* Build 13: the AI only offered ("if you'd like", "I can"): the app asks before opening */
+  | { readonly kind: 'offer'; readonly to: string; readonly say?: string }
   | { readonly kind: 'confirm'; readonly say: string; readonly change: Change };
 export type Change =
   | { readonly kind: 'level'; readonly ex: string; readonly level: Level }
@@ -54,6 +56,33 @@ const THEMES = { dark: copy.look.dark, light: copy.look.light, phone: copy.look.
 
 const exName = (id: string) => copy.ex[id as keyof typeof copy.ex]?.name ?? id;
 
+const plain = (t: string) => t.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** an exercise by its id; failing that, by its name as the app shows it ("lip trills" is Lip trills).
+    Build 13: the AI once gave the name, not the id (Build 11's live proof). The app still acts only
+    on a real exercise's checked id */
+export function findExercise(t: string): ReturnType<typeof exercise> {
+  const byId = exercise(t);
+  if (byId || !t) return byId;
+  const want = plain(t);
+  if (!want) return undefined;
+  const hits = EXERCISES.filter((e) => {
+    const w = copy.ex[e.id as keyof typeof copy.ex] as { name?: string; plain?: string } | undefined;
+    return [w?.name, w?.plain].some((n) => n && (plain(n) === want || plain(n) === want.replace(/s$/, '') || plain(n) + 's' === want));
+  });
+  return hits.length === 1 ? hits[0] : undefined;
+}
+
+/** words that offer rather than do (Robert, Build 13): then the app asks before opening anything */
+export const OFFER_WORDS = /\b(if you'?d like|if you want|i can|i could|would you like|do you want|want me to|shall i|should i)\b/i;
+export const onlyOffers = (reply: string | null | undefined): boolean => OFFER_WORDS.test((reply ?? '').replace(/[\u2018\u2019]/g, "'"));
+
+/** the step for the AI's answer: as stepFor, but an opening the AI only offered waits for the singer's yes */
+export function stepForReply(a: Proposed | null | undefined, reply: string | null | undefined, songs: readonly Song[], checkinSaved: boolean): Step {
+  const step = stepFor(a, songs, checkinSaved);
+  return step.kind === 'go' && onlyOffers(reply) ? { kind: 'offer', to: step.to, ...(step.say ? { say: step.say } : {}) } : step;
+}
+
 /** the nearest of Practice a part's speeds, or null if unchanged */
 export function nearestSpeed(v: number): number | null {
   if (!Number.isFinite(v) || v <= 0) return null;
@@ -64,7 +93,7 @@ export function nearestSpeed(v: number): number | null {
 export function stepFor(a: Proposed | null | undefined, songs: readonly Song[], checkinSaved: boolean): Step {
   if (!a || a.type === 'none') return { kind: 'none' };
   const missing: Step = { kind: 'missing', say: copy.ai.notFound };
-  const ex = exercise(a.target);
+  const ex = findExercise(a.target);
   const song = songs.find((s) => s.id === a.target);
   switch (a.type) {
     case 'open_exercise':

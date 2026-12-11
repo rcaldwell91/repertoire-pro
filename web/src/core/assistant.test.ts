@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ACTIONS } from '../../supabase/functions/ai/logic';
-import { ASK_FIRST, AT_ONCE, nearestSpeed, stepFor, type Proposed } from './assistant';
+import { ASK_FIRST, AT_ONCE, findExercise, nearestSpeed, onlyOffers, stepFor, stepForReply, type Proposed } from './assistant';
 
 /* The assistant's actions (Big build 5, Part D): the app decides, never the AI. */
 
@@ -69,5 +69,26 @@ describe('Practice a part: what can be set', () => {
   });
   it('nothing to set: it just opens', () => {
     expect(stepFor(a({ type: 'set_part', target: 'song-1', speed: 1 }), SONGS, false)).toEqual({ kind: 'go', to: '/sing/part/song-1' });
+  });
+});
+
+describe('Build 13: the checked id, and asking before opening', () => {
+  const p = (type: string, target: string, level = 0): Proposed => ({ type, target, level, on: false, speed: 0, key: 0, from: -1, to: -1, text: '' });
+  it('"set lip trills to advanced": a name becomes the real, checked id', () => {
+    expect(findExercise('lip trills')?.id).toBe('liptrill');
+    expect(findExercise('Lip trills')?.id).toBe('liptrill');
+    expect(findExercise('liptrill')?.id).toBe('liptrill');
+    expect(stepFor(p('set_level', 'lip trills', 3), [], false)).toMatchObject({ kind: 'confirm', change: { kind: 'level', ex: 'liptrill', level: 3 } });
+    expect(findExercise('not a thing')).toBeUndefined();
+    expect(findExercise('')).toBeUndefined();
+  });
+  it('words that only offer wait for the singer; asked-for opening goes at once', () => {
+    for (const r of ["I can open Lip trills if you'd like.", 'Would you like me to open it?', 'Want me to show your week?', 'I can open it for you.'])
+      expect(onlyOffers(r), r).toBe(true);
+    for (const r of ['Opening Lip trills.', 'Here is your week.', 'Done.']) expect(onlyOffers(r), r).toBe(false);
+    expect(stepForReply(p('open_exercise', 'liptrill'), "I can open Lip trills if you'd like.", [], false)).toEqual({ kind: 'offer', to: '/train/ex/liptrill' });
+    expect(stepForReply(p('open_exercise', 'liptrill'), 'Opening Lip trills.', [], false)).toEqual({ kind: 'go', to: '/train/ex/liptrill' });
+    /* a change is still asked first, whatever the words */
+    expect(stepForReply(p('set_level', 'liptrill', 2), 'I can do that.', [], false).kind).toBe('confirm');
   });
 });

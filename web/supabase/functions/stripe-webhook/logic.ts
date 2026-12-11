@@ -65,7 +65,7 @@ export interface Row {
 
 export type Change =
   | { readonly kind: 'link'; readonly user: string; readonly customer: string }
-  | { readonly kind: 'row'; readonly customer: string; readonly user: string | null; readonly patch: Partial<Omit<Row, 'user_id'>> }
+  | { readonly kind: 'row'; readonly customer: string; readonly user: string | null; readonly patch: Partial<Omit<Row, 'user_id'>>; readonly sale?: boolean }
   | { readonly kind: 'pack'; readonly user: string; readonly songs: number; readonly ref: string }
   | { readonly kind: 'trial_card'; readonly user: string; readonly setupIntent: string; readonly customer: string | null }
   | { readonly kind: 'none'; readonly why: string };
@@ -145,7 +145,10 @@ export function change(ev: StripeEvent, earlierGrace: string | null): Change {
     case 'invoice.payment_succeeded': {
       const customer = idOf(o.customer);
       if (!customer) return { kind: 'none', why: 'invoice without a customer' };
-      return { kind: 'row', customer, user: null, patch: { status: 'active', grace_until: null } };
+      /* a bill paid at the sale's half price takes one of the first 1,000 places (the server counts real places) */
+      const ds = [o.discount, ...(((o.discounts as unknown[]) ?? []))].map((d) => (d as { coupon?: { id?: string } } | null)?.coupon?.id ?? (d as { discount?: { coupon?: { id?: string } } } | null)?.discount?.coupon?.id);
+      const sale = ds.includes('repertoire_sale_half_off') && Number(o.amount_paid ?? 0) > 0;
+      return { kind: 'row', customer, user: null, patch: { status: 'active', grace_until: null }, sale };
     }
     default:
       return { kind: 'none', why: 'not an event this app reads' };

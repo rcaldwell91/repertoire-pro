@@ -2,15 +2,21 @@ import { describe, expect, it } from 'vitest';
 import { exercise } from './exercises';
 import { lessonById } from './lessons';
 import { BELT, BIG, lessonDays, programProblems } from './program-rules';
-import { checkpoints, dayIndex, FOUNDATIONS, goalMet, goalProgress, goodRun, moveUpDue, PITCH_TOP, planFor, PROGRAMS, weekOfDay, dayOneEx, type Checkin, type Scored } from './programs';
+import { checkpoints, dayIndex, FIRST_STEPS, FOUNDATIONS, goalMet, goalProgress, goodRun, moveUpDue, PITCH_TOP, planFor, PROGRAMS, weekOfDay, dayOneEx, type Checkin, type Scored } from './programs';
 
 /* Robert, Big build 3, Part 3: the two presets, and a day of a program. */
 const exIds = (plan: ReturnType<typeof planFor>) => plan.parts.filter((x) => x.kind === 'ex').map((x) => (x as { id: string; level: number }).id + '@' + (x as { level: number }).level);
 
 describe('the presets (Robert, 4 Dec)', () => {
+  it('lengths are 15, 30 and 60 days (Robert, 9 Dec); a 90-day one breaks the rules', () => {
+    expect(programProblems({ ...FOUNDATIONS, days: 90 as 60 })).toContain('foundations: 90 days');
+    expect(programProblems({ ...FIRST_STEPS, next: undefined })).toContain('firststeps: a 15-day program offers no next one');
+    expect(FIRST_STEPS.next).toBe('foundations');
+  });
+
   it('both keep every program rule, and are drafts', () => {
     for (const p of PROGRAMS) expect(programProblems(p), p.id).toEqual([]);
-    expect(PROGRAMS.map((p) => [p.name, p.days, p.draft])).toEqual([['Pitch and top range', 30, true], ['Foundations', 60, true]]);
+    expect(PROGRAMS.map((p) => [p.name, p.days, p.draft])).toEqual([['First steps', 15, true], ['Pitch and top range', 30, true], ['Foundations', 60, true]]);
   });
 
   it('use only exercises and lessons in the app, by their real ids', () => {
@@ -122,7 +128,7 @@ describe('moving up and progress', () => {
     expect(goalProgress(g, rows, '2026-12-01', '2026-12-01').now).toBe(null);
     expect(checkpoints(PITCH_TOP)).toEqual([7, 30]);
     expect(checkpoints(FOUNDATIONS)).toEqual([7, 30]);
-    expect(checkpoints({ ...FOUNDATIONS, days: 90 })).toEqual([7, 30, 66]);
+    expect(checkpoints({ ...FOUNDATIONS, days: 90 as 60 })).toEqual([7, 30, 66]);
   });
 
   it('a week made easier after a hard one (Build 4): every day of that week, and no other', () => {

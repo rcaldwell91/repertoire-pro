@@ -184,7 +184,7 @@ export function planSchema(exercises: readonly string[], lessons: readonly strin
   return obj({
     name: { type: 'string' },
     line: { type: 'string' },
-    days: { type: 'integer', enum: [30, 60, 90] },
+    days: { type: 'integer', enum: [15, 30, 60] },
     next: { type: 'string', enum: ['', ...presets] },
     goals: { type: 'array', items: obj({ id: { type: 'string' }, line: { type: 'string' }, ex, level: { type: 'integer', enum: [1, 2, 3] }, by: { type: 'string', enum: ['pct', 'seconds', 'top'] } }) },
     blocks: {

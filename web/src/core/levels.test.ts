@@ -7,7 +7,7 @@ import { EXERCISES, ROUTINES } from './exercises';
 import { LESSONS } from './lessons';
 import {
   ALL_LEVELS, checkFor, checkPassed, CHECK_PASS, difficultiesOf, exerciseOpen, FREE_LEVELS, freeCounts, freeExercise, freeLesson, freeRoutine, JUDGED, LADDER, ladderMarkdown,
-  LESSON_LEVEL, LESSON_NEEDS, lessonOpen, LEVEL_NAMES, levelFrom, NEVER_LOCKED_EX, opensAt, PAID_PLAN_OPENS_ALL, placementFor, routineOpen, SKILL, type SingerLevel,
+  LESSON_LEVEL, LESSON_NEEDS, lessonOpen, LEVEL_NAMES, levelFrom, NEVER_LOCKED_EX, opensAt, PAID_PLAN_OPENS_ALL, placementFor, placementsFor, placementCheck, PLACEMENT, routineOpen, SKILL, type SingerLevel,
 } from './levels';
 import { onlyOpen, planFor, PROGRAMS } from './programs';
 
@@ -206,5 +206,39 @@ describe('singer levels (Big build 8, Part 3)', () => {
     const from = doc.indexOf('<!-- ladder -->'), to = doc.indexOf('<!-- /ladder -->');
     expect(from).toBeGreaterThan(0);
     expect(doc.slice(from + '<!-- ladder -->'.length, to).trim()).toBe(want.trim());
+  });
+});
+
+describe('the placement checks (Robert, 9 Dec; Build 13)', () => {
+  it('some experience: into Intermediate 1; lots: into Advanced 1 and Expert 1; a beginner: none', () => {
+    expect(placementsFor(1)).toEqual([]);
+    expect(placementsFor(2)).toEqual([5]);
+    expect(placementsFor(3)).toEqual([9, 13]);
+    expect(placementsFor(null)).toEqual([]);
+  });
+  it('each is one judged exercise from each level of the band before, at a judged difficulty that level opens', () => {
+    for (const to of [5, 9, 13] as const) {
+      const steps = PLACEMENT[to];
+      expect(steps.length).toBe(4);
+      steps.forEach((s, i) => {
+        const lvl = to - 4 + i;
+        expect(JUDGED[s.ex], s.ex).toBeTruthy();
+        expect(JUDGED[s.ex].includes(s.difficulty), s.ex).toBe(true);
+        expect(LADDER[lvl as SingerLevel].exercises, s.ex).toContain(s.ex);
+        expect(opensAt(s.ex, s.difficulty)).toBeLessThan(to);
+      });
+    }
+  });
+  it('into Intermediate 1 is no longer the tongue twisters', () => {
+    const ids = PLACEMENT[5].map((s) => s.ex);
+    for (const t of ['redleather', 'uniqueny', 'peterpiper']) expect(ids).not.toContain(t);
+    expect(ids).toEqual(['sustain', 'match', 'loo', 'lipstongue']);
+  });
+  it('80% on every take passes; an unsure take never counts as a fail (it waits for another go)', () => {
+    const c = placementCheck(5);
+    const at = (pct: number | null) => c.takes.map((s) => ({ ex: s.ex, pct }));
+    expect(checkPassed(c, at(CHECK_PASS * 100), null)).toBe(true);
+    expect(checkPassed(c, at(79), null)).toBe(false);
+    expect(checkPassed(c, at(null), null)).toBe(false);
   });
 });

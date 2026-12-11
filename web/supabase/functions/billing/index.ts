@@ -13,7 +13,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.117.2';
 import { cancelOffers, fromPriceKey, packKey, PAUSE_MONTHS, priceKey, SONG_PACKS, type Interval, type PlanId } from '../../../src/core/billing.ts';
 import { testKey } from '../stripe-webhook/logic.ts';
-import { APP, applyCouponBody, cancelBody, checkoutBody, keepCouponBody, keepCouponId, packBodies, packCheckoutBody, pauseBody, portalConfigBody, priceBodies, resumeBody, trialCardBody, webhookBody } from './logic.ts';
+import { APP, SALE_COUPON, saleCouponBody, applyCouponBody, cancelBody, checkoutBody, keepCouponBody, keepCouponId, packBodies, packCheckoutBody, pauseBody, portalConfigBody, priceBodies, resumeBody, trialCardBody, webhookBody } from './logic.ts';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
 const reply = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
@@ -70,6 +70,13 @@ Deno.serve(async (req) => {
       if (!r.ok) return reply(502, { error: 'stripe_failed', status: r.status });
       made.push(packKey(p.id));
     }
+    /* the sale's coupon (Build 13), made once */
+    const sc = await stripe(`/v1/coupons/${SALE_COUPON}`, key);
+    if (!sc.ok) {
+      const r = await stripe('/v1/coupons', key, saleCouponBody());
+      if (!r.ok) return reply(502, { error: 'stripe_failed', status: r.status });
+      made.push('sale coupon');
+    }
     const confs = await stripe('/v1/billing_portal/configurations?active=true&limit=20', key);
     const mine = (confs.json?.data ?? []).find((c: any) => c.metadata?.app === 'repertoire-pro');
     if (!mine) {
@@ -99,7 +106,11 @@ Deno.serve(async (req) => {
     const price = found.json?.data?.[0]?.id as string | undefined;
     if (!found.ok || !price || !fromPriceKey(found.json?.data?.[0]?.lookup_key)) return reply(503, { error: 'not_ready' });
     const { data: c } = await db.from('billing_customers').select('stripe_customer_id').eq('user_id', user.id).maybeSingle();
-    const r = await stripe('/v1/checkout/sessions', key, checkoutBody({ price, user: user.id, email: user.email ?? null, customer: (c?.stripe_customer_id as string | undefined) ?? null }));
+    /* the sale: half off for the first 1,000 paying singers, while the server's real count is under it */
+    const { data: open } = await db.rpc('sale_open');
+    const { data: had } = await db.from('sale_slots').select('user_id').eq('user_id', user.id).maybeSingle();
+    const coupon = open === true || had ? SALE_COUPON : null;
+    const r = await stripe('/v1/checkout/sessions', key, checkoutBody({ price, user: user.id, email: user.email ?? null, customer: (c?.stripe_customer_id as string | undefined) ?? null, coupon }));
     if (!r.ok || !r.json?.url) return reply(502, { error: 'stripe_failed', status: r.status });
     return reply(200, { url: r.json.url });
   }

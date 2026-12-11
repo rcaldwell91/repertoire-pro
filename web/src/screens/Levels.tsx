@@ -4,7 +4,8 @@ import { ChevronRight } from 'lucide-react';
 import { copy, fill } from '../core/copy';
 import { exercise } from '../core/exercises';
 import { LESSONS } from '../core/lessons';
-import { ALL_LEVELS, CHECK_PASS, checkFor, checkPassed, JUDGED, LEVEL_COUNT, SKILL, skillLine, type SingerLevel } from '../core/levels';
+import { PlanOffer } from '../ui/Locked';
+import { ALL_LEVELS, CHECK_PASS, checkFor, placementCheck, checkPassed, JUDGED, LEVEL_COUNT, SKILL, skillLine, type SingerLevel } from '../core/levels';
 import { tierNow } from '../data/tier';
 import { checkNow, levelName, saveLevelCheck, setCheckNow, useSingerLevel, type CheckNow, type CheckTake } from '../data/levels';
 import { draftFor, dropDraft, takeOf } from '../data/take-draft';
@@ -52,7 +53,6 @@ const nameOf = (id: string) => (copy.ex as Record<string, { name: string }>)[id]
 
 export function LevelCheckPage(props: { n: number }) {
   const n = Math.max(1, Math.min(LEVEL_COUNT, Math.round(props.n))) as SingerLevel;
-  const c = useMemo(() => checkFor(n, JUDGED, tierNow()), [n]);
   const { level } = useSingerLevel();
   /* this level's check under way, or a fresh one */
   const [now, setNow] = useState<CheckNow>(() => {
@@ -62,6 +62,9 @@ export function LevelCheckPage(props: { n: number }) {
     setCheckNow(fresh, true);
     return fresh;
   });
+  /* a placement check (set-up): one judged exercise from each level of the band before (Build 13) */
+  const place = !!now.place && (n === 5 || n === 9 || n === 13);
+  const c = useMemo(() => (place ? placementCheck(n as 5 | 9 | 13) : checkFor(n, JUDGED, tierNow())), [n, place]);
   const [kept, setKept] = useState(false);
 
   const takes: Array<CheckTake | undefined> = c ? c.takes.map((_, i) => now.takes[i]) : [];
@@ -148,11 +151,14 @@ export function LevelCheckPage(props: { n: number }) {
             </div>
           )}
           {saved === 'passed' && (
+            <>
             <div className="card" id="level-passed" role="status">
               <p className="line"><strong>{fill(copy.singer.passed, { name: levelName(n) })}</strong></p>
               {!kept && c.takes.length > 0 && <button type="button" className="btn" id="level-keep" onClick={() => void keep()}>{copy.singer.keep}</button>}
               {kept && <p className="hint" id="level-kept">{copy.singer.kept}</p>}
             </div>
+            <FirstCheckOffer />
+            </>
           )}
           {saved === 'not' && (
             <div className="card" id="level-not" role="status">
@@ -164,4 +170,18 @@ export function LevelCheckPage(props: { n: number }) {
       )}
     </section>
   );
+}
+
+/* a plan offered after the first passed level check only (Build 13): this phone remembers it was offered */
+function FirstCheckOffer() {
+  const [first] = useState(() => {
+    try {
+      if (localStorage.getItem('rp.offer.firstCheck')) return false;
+      localStorage.setItem('rp.offer.firstCheck', '1');
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  return first ? <PlanOffer moment="afterFirstCheck" /> : null;
 }

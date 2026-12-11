@@ -118,6 +118,70 @@ No billing table (`subscriptions`, `billing_customers`, `stripe_events`, `billin
 | Test account | the same as a singer; may open the billing screens and start a trial while billing is off | the same as a singer |
 | The server's own key (webhook, billing function, sweep) | everything | plans, card trials (`start_trial_with_card`), song packs (`add_song_credits`), who stopped (`billing_sweep`), removing a stopped singer's paid data after 30 days (`purge_paid_data`, logged) |
 
+## Duo and family (Robert, 9 Dec; built in Build 13, switched off)
+
+- Prices, as multiples of the one-singer price, in the one settings file (`src/core/billing.ts`): a duo at sign-up
+  1.5 times, adding a singer to a paid account later 1.8 times, a family of four 2.5 times.
+- A group has one payer and up to 2 (duo) or 4 (family) singers. Every member keeps their own account, levels, scores
+  and songs. A member has the group's plan while the payer has it; leaving puts them back on their own plan.
+- Two existing accounts link by both choosing it: the payer makes a one-time code (it lasts 2 days), the other enters it.
+- Sharing: a singer can share an exercise, or one of their own takes, with one member, each time they choose. A take is
+  shared as a link to their own recording that lasts a week. Song splits are never shared: the server only accepts the
+  kinds "exercise" and "take". The sender can take a share back (it is marked removed, never wiped).
+- While billing is off, only the owner and test accounts can make a group (`billing_allowed`). The screen is Profile >
+  "Duo or family (test)", seen only by them.
+
+| Role | Can read | Can change |
+|---|---|---|
+| Signed out | nothing | nothing |
+| Singer, no group | nothing about groups | makes a group (only where billing allows it); joins one with a code |
+| Group payer | their group, its members' names, the codes they made | makes a code; removes a member; ends the group by leaving it |
+| Group member | their group and its members' names (never emails or data) | leaves; shares an exercise or their own take with a member |
+| A share's receiver | the shares sent to them | marks one seen |
+| A share's sender | the shares they sent | takes one back |
+| Owner, admin, content designer | the same as a singer; the owner also sees counts (`billing_overview`) | the same as a singer |
+| The server's key | everything | everything above |
+
+No group table is reachable directly; every door is a function (`scripts/db/2026-12-11-groups-sale.sql`).
+
+## The sale (Robert, 9 Dec; built in Build 13, switched off)
+
+- The first 1,000 paying singers get half off for a year (`SALE_FIRST`, `SALE_OFF`, `SALE_MONTHS` in the settings file; the server holds the same
+  numbers, checked by a unit test).
+- The count is the real number of rows in `sale_slots`, never padded. A slot is made by Stripe's signed webhook on a
+  singer's first paid bill that carried the sale's discount, while the count is under 1,000.
+- Each slot keeps when it ends. A month before (30 days, a setting), the singer sees one line on Home saying when their
+  half price ends, and the server lists who is due (`sale_tell_due`) and marks them told (`sale_mark_told`). Sending an
+  email for it needs an email sender (see "For later").
+- The owner sees "{n} of 1000 sale places taken" on Team, and the full list in order (`sale_roster`, owner only).
+
+## Locked things stay visible, and when a plan is offered
+
+- With `LOCKS_ON` on, a feature above the singer's plan still shows. Tapping it says which plan has it ("On {plan}.",
+  draft) and never hides it or opens it.
+- With `BILLING_ON` on, a plan is offered at three moments, each its own setting (`OFFER` in the settings file): after
+  the range test, after a first passed level check, and on tapping a locked thing. Never while singing.
+- With both switches off, nothing here shows to anyone.
+
+## For later: what to switch on in Stripe when it goes live (Build 12, Part 9; list only)
+
+Not checked against Stripe's documentation: this machine can't reach Stripe's website. The names below are from memory
+and must be checked on Stripe's own settings pages before going live.
+
+1. Automatic retries of failed payments ("Smart Retries", in Stripe's billing settings for failed payments).
+2. Emails to the customer when a card payment fails (the same settings page).
+3. Renewal reminders: "Send emails about upcoming renewals" (Stripe's customer email settings). Stripe sends no
+   customer emails from a sandbox, so this can only be seen working in live mode.
+4. Trial abuse: the app already keeps one trial per account, and one per card (the card's fingerprint) when a card is
+   used. In Stripe, Radar's rules can add a block on cards seen too often. Whether that is wanted is Robert's call.
+5. Apple Pay and Google Pay: turned on in Stripe's payment methods settings. Stripe Checkout (Stripe's own page) shows
+   them by itself on phones that have them.
+
+## For later: email confirmation at sign-up (email only)
+
+Built switched off in Build 13 (see the report's Part 3). It needs a sending domain Repertoire owns; never another
+company's. Robert's fewest steps are in `REPORTS/latest.md`.
+
 ## Where the code is
 
 - `scripts/db/2026-12-09-billing.sql` and `scripts/db/2026-12-10-money-plan.sql` (each with a `.dryrun.sql`): applied

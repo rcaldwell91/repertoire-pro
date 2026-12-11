@@ -70,6 +70,8 @@ Deno.serve(async (req) => {
     if (!user) return json(500, { error: 'try_again' }); // an account not known yet: Stripe asks again
     const { error } = await db.from('subscriptions').upsert({ user_id: user, stripe_customer_id: c.customer, ...c.patch, updated_at: new Date().toISOString() });
     if (error) return json(500, { error: 'try_again' });
+    /* the sale (Build 13): a paid bill at half price confirms their place, once; the count is the server's real one */
+    if (c.sale) await db.rpc('sale_confirm', { p: user });
   }
   await db.from('stripe_events').update({ handled: true }).eq('id', ev.id);
   return json(200, { ok: true, handled: c.kind });

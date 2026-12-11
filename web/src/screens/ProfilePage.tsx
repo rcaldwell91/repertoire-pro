@@ -61,6 +61,12 @@ export function ProfilePage() {
           <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
         </button>
       )}
+      {(plan?.can_open || plan?.group) && (
+        <button type="button" className="btn btn-quiet btn-row" id="go-group" onClick={() => navigate('/profile/group', 'screen')}>
+          <span>{copy.billing.groupGo}</span>
+          <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
       {editsContent(role) && (
         <button type="button" className="btn btn-quiet btn-row" id="go-content" onClick={() => navigate('/profile/content', 'screen')}>
           <span>{copy.media.go}</span>

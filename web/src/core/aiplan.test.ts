@@ -73,7 +73,7 @@ describe('the weekly change keeps what was already sung', () => {
   it('the block under way, the length and the goals may not', () => {
     const now = { ...was, blocks: was.blocks.map((b, i) => (i === 1 ? { ...b, focus: 'Other' } : b)) };
     expect(keepsThePast(was, now, 7).join()).toMatch(/block 2 was already under way/);
-    expect(keepsThePast(was, { ...was, days: 90 }, 7).join()).toMatch(/90 days/);
+    expect(keepsThePast(was, { ...was, days: 90 as 60 }, 7).join()).toMatch(/90 days/);
     expect(keepsThePast(was, { ...was, goals: was.goals.slice(1) }, 7).join()).toMatch(/goals/);
   });
 });

@@ -52,7 +52,7 @@ export function toProgram(a: AiPlan, id: string): Program {
         ? { kind: 'song', role: 'song', to: p.to === 'part' ? 'part' : 'line', mins: Number(p.mins) || 0 }
         : { kind: 'ex', role: p.role, id: clip(p.id, 40), level: lvl(p.level), mins: Number(p.mins) || 0 }),
   }));
-  const days = a.days === 60 || a.days === 90 ? a.days : 30;
+  const days = a.days === 15 || a.days === 60 ? a.days : 30;
   return {
     id, name: clip(a.name, 40) || 'Your plan', line: clip(a.line, 160), draft: true, days, goals, blocks,
     lessons: (a.lessons ?? []).map((l) => clip(l, 40)),
@@ -68,7 +68,7 @@ const usesOf = (p: Program) => new Set([...p.goals.map((g) => g.test.ex), ...p.b
 
 /** the preset closest to a plan: the most focus and goal exercises in common, then the nearest length */
 export function closestPreset(p: Program | null): Program {
-  if (!p) return PROGRAMS[0];
+  if (!p) return PROGRAMS.find((x) => x.id === 'pitchtop') ?? PROGRAMS[0];
   const mine = usesOf(p);
   return [...PROGRAMS].sort((a, b) => {
     const ca = [...usesOf(a)].filter((x) => mine.has(x)).length;
