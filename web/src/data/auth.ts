@@ -15,6 +15,9 @@ export interface User {
   readonly id: string;
   /** when the account was made: the weeks count from it with no program (Big build 4) */
   readonly since?: string;
+  /** the name and username given at sign-up, or changed since (Robert, 11 Dec) */
+  readonly name?: string;
+  readonly username?: string;
 }
 
 let current: User | null = null;
@@ -22,9 +25,11 @@ let known = false;
 const listeners = new Set<(u: User | null) => void>();
 
 function set(session: Session | null): void {
-  const next = session?.user?.email ? { email: session.user.email, id: session.user.id, since: session.user.created_at } : null;
+  const meta = (session?.user?.user_metadata ?? {}) as { display_name?: unknown; username?: unknown };
+  const next = session?.user?.email ? { email: session.user.email, id: session.user.id, since: session.user.created_at,
+    name: typeof meta.display_name === 'string' ? meta.display_name : '', username: typeof meta.username === 'string' ? meta.username : '' } : null;
   known = true;
-  if (next?.id === current?.id && next?.email === current?.email) return;
+  if (next?.id === current?.id && next?.email === current?.email && next?.name === current?.name && next?.username === current?.username) return;
   current = next;
   listeners.forEach((f) => f(current));
 }

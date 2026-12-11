@@ -570,6 +570,9 @@ export const copy = {
     changePassword: 'Change password',
     passChanged: 'Password changed.',
     passNotChanged: "Couldn't change it. Try again.",
+    saveNames: 'Save name',
+    namesSaved: 'Saved.',
+    namesNotSaved: "Couldn't save it. Try again.",
   },
   sing: {
     title: 'Sing',

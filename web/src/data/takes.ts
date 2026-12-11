@@ -3,7 +3,7 @@ import { accessNow } from './billing';
 import { inStore } from './db';
 import { FREE_KEY } from '../core/freesing';
 import type { Fx } from '../core/effects';
-import { supabase, user } from './auth';
+import { onUser, supabase, user } from './auth';
 import { SUPABASE_URL, SUPABASE_KEY } from './config';
 
 /* Takes: kept on the phone the moment they are saved (RULEBOOK 3: saved
@@ -60,8 +60,15 @@ export interface StoredTake {
   readonly owner?: string;
 }
 
-/** a take this person may see and send up: their own, or one with no owner (Build 13: a shared phone) */
-export const mineToSee = (t: Pick<StoredTake, 'owner'>, me: string | null | undefined): boolean => !t.owner || t.owner === me;
+/** whose a take is: its own mark, or, for one sent before the mark was kept (before 11 Dec), the account its
+    recording went up to (the recording is kept online under that account's id) */
+export const ownerOf = (t: Pick<StoredTake, 'owner' | 'path'>): string | undefined => t.owner ?? (t.path ? t.path.split('/')[0] || undefined : undefined);
+/** a take this person may see: their own; one with no owner (made signed out, or before 11 Dec and never sent)
+    only while no one is signed in on this phone (Robert, 11 Dec) */
+export const mineToSee = (t: Pick<StoredTake, 'owner' | 'path'>, me: string | null | undefined): boolean => {
+  const o = ownerOf(t);
+  return o ? o === me : !me;
+};
 
 /** an exercise's takes are kept under this, beside the songs' */
 export const exerciseKey = (id: string) => 'ex:' + id;
@@ -70,7 +77,13 @@ const listeners = new Set<() => void>();
 function changed(): void {
   listeners.forEach((f) => f());
 }
+/* who can see which take changes with who is signed in (Robert, 11 Dec): every list looks again */
+let userWatched = false;
 export function onTakes(fn: () => void): () => void {
+  if (!userWatched) {
+    userWatched = true;
+    onUser(() => changed());
+  }
   listeners.add(fn);
   return () => {
     listeners.delete(fn);
@@ -136,13 +149,14 @@ export async function saveTake(t: Omit<StoredTake, 'sendTo' | 'sent'>, sendTo: r
   /* the plan's room for saved takes (Robert, 9 Dec; only where limits apply): free keeps none, A 25, B 50, C no limit */
   const a = accessNow();
   if (a) {
-    const have = (await inStore<StoredTake[]>('takes', 'readonly', (s) => s.getAll() as IDBRequest<StoredTake[]>)).length;
+    const mine = user()?.id;
+    const have = (await inStore<StoredTake[]>('takes', 'readonly', (s) => s.getAll() as IDBRequest<StoredTake[]>)).filter((x) => ownerOf(x) === mine).length;
     if (!savedTakeHasRoom(a, have)) {
       window.dispatchEvent(new CustomEvent('rp-take-full', { detail: { cap: gives(a).savedTakes } }));
       return false;
     }
   }
-  const me = user()?.id;
+  const me = user()?.id ?? (await supabase.auth.getSession()).data.session?.user.id;
   await inStore('takes', 'readwrite', (s) => s.put({ ...t, sendTo, sent: [], ...(me ? { owner: me } : {}) }));
   changed();
   void syncTakes();
@@ -309,8 +323,9 @@ async function sync(): Promise<void> {
   const all = await inStore<StoredTake[]>('takes', 'readonly', (s) => s.getAll() as IDBRequest<StoredTake[]>);
   for (const t of all.sort((a, b) => a.created - b.created)) {
     if (going.has(t.id)) continue;
-    /* someone else's take on this phone never goes up to this account (Build 13: a shared phone) */
-    if (t.owner && t.owner !== me) continue;
+    /* only this account's own takes go up to it: never someone else's on this phone (Build 13), nor one with no
+       owner, made signed out or before 11 Dec (Robert, 11 Dec) */
+    if (ownerOf(t) !== me) continue;
     try {
       let path = t.path;
       if (!path && t.audio) {

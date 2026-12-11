@@ -157,6 +157,13 @@ export interface SignUpForm {
 /* no phone number (Robert, 10 Dec, Build 13): sign-up and set-up never ask for one; a number already saved is left alone */
 export type SignUpProblem = 'name' | 'username' | 'email' | 'password';
 
+/** A new name and username, signed in (Robert, 11 Dec): the same checks as at sign-up. */
+export function namesProblem(f: Pick<SignUpForm, 'name' | 'username'>): 'name' | 'username' | null {
+  if (!f.name.trim()) return 'name';
+  if (!/^[a-z0-9_.]{3,24}$/i.test(f.username.trim())) return 'username';
+  return null;
+}
+
 export function signUpProblem(f: SignUpForm): SignUpProblem | null {
   if (!f.name.trim()) return 'name';
   if (!/^[a-z0-9_.]{3,24}$/i.test(f.username.trim())) return 'username';

@@ -19,6 +19,12 @@
    - signout-reminders (Part 5): signing out turns this phone's reminders off for the account first (the browser has
      no push service, so its sign-up for reminders is a stand-in here; the account's row is answered here too)
    - setup-own (Part 5): on a shared phone, the last person's set-up answers are never shown to, or saved for, this account
+   - change-names (Build 14, Robert 11 Dec): signed in, the name and username are changed in Profile and kept: on the
+     account, on the profile coaches see, and after a reload; a bad username is refused on the spot; the account not
+     answering says so and keeps what was typed; two quick taps save once. The test account's own name is put back.
+   - ownerless-hidden (Build 14, Robert 11 Dec): a take and a Speak it pair with no owner (made signed out, or before
+     11 Dec and never sent; a pair kept before the owner mark, carried over) are hidden while anyone is signed in and
+     never put up to the account; this account's own pair shows; signed out, the ownerless ones show again
    Prints one line per check; exits 1 if any fails. */
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -28,6 +34,7 @@ import { launch, sleep } from './chrome.mjs';
 import { serve } from './harness.mjs';
 import { copy } from '../src/core/copy.ts';
 import { EMAIL, password } from './test-account.mjs';
+import { SUPABASE_KEY, SUPABASE_URL } from '../src/data/config.ts';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
@@ -172,7 +179,9 @@ try {
       const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
       await new Promise((ok) => { const t = db.transaction('takes', 'readwrite'); for (const id of ${JSON.stringify(ids)}) t.objectStore('takes').delete(id); t.oncomplete = ok; });
       db.close(); })()`);
-    await putTakes([{ id: 'take-other', owner: '00000000-0000-4000-8000-000000000000' }, { id: 'take-old', path: 'nowhere/take-old.wav', kept: true }]);
+    const meNow = await page.eval(`(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('sb-') && x.endsWith('-auth-token')); return k ? JSON.parse(localStorage.getItem(k)).user.id : null; })()`);
+    /* take-old: this account's own, sent before the owner mark was kept (its recording is under this account's id) */
+    await putTakes([{ id: 'take-other', owner: '00000000-0000-4000-8000-000000000000' }, { id: 'take-old', path: meNow + '/take-old.wav', kept: true }]);
     await go('/library/takes/free', `!!document.querySelector('main h1')`);
     await page.waitFor(`!!document.querySelector('[data-take="take-old"]')`, 5000);
     const shown = await page.eval(`[...document.querySelectorAll('[data-take]')].map((x) => x.dataset.take)`);
@@ -290,6 +299,125 @@ try {
     check('change-password', short === copy.account.badPassword && sent.length === 1 && sent[0]?.password === 'a-new-pass-123' && said === copy.account.passChanged,
       `too short: "${short}"; sent ${sent.length} (${sent[0]?.password ? 'with the new password' : 'none'}); then "${said}"`);
   }
+  if (want('change-names')) {
+    const val = (sel) => page.eval(`document.querySelector(${JSON.stringify(sel)})?.value ?? null`);
+    const said = () => page.eval(`document.querySelector('#names-said')?.textContent ?? null`);
+    const profileName = () => page.eval(`(async () => {
+      const k = Object.keys(localStorage).find((x) => x.startsWith('sb-') && x.endsWith('-auth-token')); const s = JSON.parse(localStorage.getItem(k));
+      const r = await fetch(${JSON.stringify(SUPABASE_URL)} + '/rest/v1/profiles?select=display_name&id=eq.' + s.user.id,
+        { headers: { apikey: ${JSON.stringify(SUPABASE_KEY)}, authorization: 'Bearer ' + s.access_token } });
+      return (await r.json())[0]?.display_name ?? null; })()`);
+    await go('/profile/account', `!!document.querySelector('#edit-name')`);
+    await page.waitFor(`!!document.querySelector('#edit-username')?.value`, 5000);
+    const was = { name: await val('#edit-name'), username: await val('#edit-username') };
+    /* a bad username: refused here, nothing sent */
+    const sent = [];
+    await page.fake('*auth/v1/user*', (r) => { if (r.method === 'PUT') sent.push(r.body); return { pass: true }; });
+    await fill('#edit-username', 'ab');
+    await page.tap('#save-names');
+    const bad = await page.waitFor(`!!document.querySelector('#bad-edit-username')`, 3000);
+    const sentBad = sent.length;
+    /* the account doesn't answer: it says so, and what was typed stays */
+    await page.fake('*auth/v1/user*', (r) => (r.method === 'PUT' ? { status: 503, body: { message: 'unavailable' } } : { pass: true }));
+    await fill('#edit-name', 'RP Test Renamed');
+    await fill('#edit-username', 'rp_test_renamed');
+    await page.tap('#save-names');
+    await page.waitFor(`!!document.querySelector('#names-said')`, 8000);
+    const noSignal = { said: await said(), name: await val('#edit-name'), username: await val('#edit-username') };
+    /* for real, two quick taps: saved once */
+    const puts = [];
+    await page.fake('*auth/v1/user*', (r) => { if (r.method === 'PUT') puts.push(r.body); return { pass: true }; });
+    await page.eval(`(() => { const b = document.querySelector('#save-names'); b.click(); b.click(); })()`);
+    await page.waitFor(`document.querySelector('#names-said')?.textContent === ${JSON.stringify(copy.account.namesSaved)}`, 10000);
+    const saved = await said();
+    await page.fake(null);
+    const onProfile = await profileName();
+    /* after a reload: from the account */
+    await go('/profile/account', `!!document.querySelector('#edit-name')`);
+    await page.waitFor(`document.querySelector('#edit-username')?.value === 'rp_test_renamed'`, 8000);
+    const after = { name: await val('#edit-name'), username: await val('#edit-username') };
+    /* the test account's own name back */
+    await fill('#edit-name', was.name || 'RP Test');
+    /* (the test account had no username before 11 Dec, and an empty one can't be saved: it keeps rp_test) */
+    await fill('#edit-username', was.username || 'rp_test');
+    await page.tap('#save-names');
+    const back = await page.waitFor(`document.querySelector('#names-said')?.textContent === ${JSON.stringify(copy.account.namesSaved)}`, 10000);
+    check('change-names', bad && sentBad === 0 && noSignal.said === copy.account.namesNotSaved && noSignal.name === 'RP Test Renamed' && noSignal.username === 'rp_test_renamed'
+      && puts.length === 1 && saved === copy.account.namesSaved && onProfile === 'RP Test Renamed' && after.name === 'RP Test Renamed' && after.username === 'rp_test_renamed' && back,
+      `bad username refused ${bad}, sent ${sentBad}; no answer: "${noSignal.said}", kept ${noSignal.name}/${noSignal.username}; two taps sent ${puts.length}, "${saved}"; `
+      + `profile name "${onProfile}"; after a reload ${after.name}/${after.username}; put back to ${was.name}/${was.username}: ${back}`);
+  }
+  /* the ownerless recordings, signed in (the signed-out half follows the sign-out below) */
+  let ownerless = null;
+  const seeOwnerless = async () => {
+    await go('/library/takes/free', `!!document.querySelector('main h1')`);
+    await sleep(1500);
+    const takes = await page.eval(`[...document.querySelectorAll('[data-take]')].map((x) => x.dataset.take)`);
+    await go('/library/takes/speak', `!!document.querySelector('main h1')`);
+    await sleep(1500);
+    const pairs = await page.eval(`[...document.querySelectorAll('[data-take]')].map((x) => x.dataset.take)`);
+    return { takes, pairs };
+  };
+  if (want('ownerless-hidden')) {
+    const meNow = await page.eval(`(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('sb-') && x.endsWith('-auth-token')); return k ? JSON.parse(localStorage.getItem(k)).user.id : null; })()`);
+    /* a pair kept before the owner mark, in the first store: on a fresh phone (a second browser, never opened the app),
+       then the app opens there and carries it over, with no owner; signed out there, it shows */
+    const env2 = await launch({ online: false });
+    let carried = null, freshList = [];
+    try {
+      /* made as the page loads, before the app's own code runs (the app's first open waits for it) */
+      await env2.page.addInitScript(`(() => {
+        if (localStorage.getItem('rp.test.oldpair')) return;
+        localStorage.setItem('rp.test.oldpair', '1');
+        const q = indexedDB.open('repertoire-speak', 1);
+        q.onupgradeneeded = () => q.result.createObjectStore('pairs', { keyPath: 'songId' });
+        q.onsuccess = () => { const db = q.result; const said = { rate: 8000, samples: new Int16Array(800), seconds: 0.1, made: Date.now() - 86400000 };
+          const t = db.transaction('pairs', 'readwrite'); t.objectStore('pairs').put({ songId: 'song-old-pair', start: 0, end: 2, spoken: said, sung: said });
+          t.oncomplete = () => db.close(); };
+      })()`);
+      await env2.page.goto(URL_APP + '?load=fresh#/library/takes/speak');
+      await env2.page.waitFor(`!!document.querySelector('main h1')`, 15000);
+      await env2.page.waitFor(`!!document.querySelector('[data-take]')`, 5000);
+      freshList = await env2.page.eval(`[...document.querySelectorAll('[data-take]')].map((x) => x.dataset.take)`);
+      carried = await env2.page.eval(`(async () => {
+        const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-speak'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+        const p = await new Promise((ok) => { const q = db.transaction('pairs2').objectStore('pairs2').get('|song-old-pair'); q.onsuccess = () => ok(q.result ?? null); });
+        db.close(); return p ? { owner: p.owner ?? null, spoken: !!p.spoken, sung: !!p.sung, listed: true } : null; })()`);
+      if (carried) carried.listed = freshList.includes('pair:song-old-pair');
+    } finally {
+      await env2.close();
+    }
+    /* on this phone, signed in: a pair with no owner (as carried over), this account's own pair, and a take with no owner */
+    await go('/library/takes/speak', `!!document.querySelector('main h1')`);
+    await sleep(1000);
+    await page.eval(`(async () => {
+      const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-speak'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+      const said = { rate: 8000, samples: new Int16Array(800), seconds: 0.1, made: Date.now() };
+      await new Promise((ok) => { const t = db.transaction('pairs2', 'readwrite');
+        t.objectStore('pairs2').put({ key: '|song-old-pair', songId: 'song-old-pair', start: 0, end: 2, spoken: said, sung: said });
+        t.objectStore('pairs2').put({ key: ${JSON.stringify(meNow)} + '|song-my-pair', owner: ${JSON.stringify(meNow)}, songId: 'song-my-pair', start: 0, end: 2, spoken: said, sung: said });
+        t.oncomplete = ok; });
+      db.close();
+      const app = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+      await new Promise((ok) => { const t = app.transaction('takes', 'readwrite');
+        t.objectStore('takes').put({ id: 'take-none', songId: 'free', songTitle: 'take-none', created: Date.now(), audio: new Blob([new Uint8Array(64)], { type: 'audio/wav' }),
+          seconds: 1, songAt: 0, line: { t: new Float32Array(0), m: new Float32Array(0) }, anyOctave: false, rightPct: null, sendTo: [], sent: [], free: true });
+        t.oncomplete = ok; });
+      app.close();
+    })()`);
+    /* the take with no owner is never put up: the takes store and table are answered here */
+    const ups = [];
+    await page.fake('*supabase.co*', (r) => {
+      if (r.url.includes('/storage/v1/object/') && r.url.includes('takes')) { ups.push(r.method + ' ' + r.url); return { status: 200, body: { Key: 'x' } }; }
+      if (r.url.includes('/rest/v1/takes') && r.method !== 'GET') { ups.push(r.method + ' ' + r.url); return { status: 201, body: [] }; }
+      return { pass: true };
+    });
+    await page.eval(`window.dispatchEvent(new Event('online'))`);
+    await sleep(4000);
+    await page.fake(null);
+    const signedIn = await seeOwnerless();
+    ownerless = { carried, signedIn, ups: ups.filter((u) => u.includes('take-none')).length };
+  }
   /* last, as it signs out */
   if (want('signout-reminders')) {
     await page.addInitScript(`(() => { const sub = { endpoint: 'https://push.example/stand-in', unsubscribe: async () => { localStorage.setItem('rp.test.unsub', '1'); return true; } };
@@ -307,10 +435,25 @@ try {
     const unsub = await page.eval(`localStorage.getItem('rp.test.unsub')`);
     check('signout-reminders', out && unsub === '1' && asked.includes('PATCH'), `signed out ${out}; this phone's reminders off ${unsub === '1'}; the account told ${asked.join(', ')}`);
   }
+  if (want('ownerless-hidden') && ownerless) {
+    await go('/profile/account', `!!document.querySelector('#email') || !!document.querySelector('#sign-out')`);
+    if (await page.eval(`!!document.querySelector('#sign-out')`)) {
+      await page.tap('#sign-out');
+      await page.waitFor(`!!document.querySelector('#email')`, 8000);
+    }
+    const out = await page.eval(`!!document.querySelector('#email')`);
+    const signedOut = await seeOwnerless();
+    const { carried, signedIn, ups } = ownerless;
+    check('ownerless-hidden', !!carried && carried.owner === null && carried.spoken && carried.sung && carried.listed
+      && !signedIn.takes.includes('take-none') && signedIn.pairs.includes('pair:song-my-pair') && !signedIn.pairs.includes('pair:song-old-pair') && ups === 0
+      && out && signedOut.takes.includes('take-none') && signedOut.pairs.includes('pair:song-old-pair') && !signedOut.pairs.includes('pair:song-my-pair'),
+      `carried over: ${JSON.stringify(carried)}; signed in: takes ${signedIn.takes.join(', ') || 'none'}, pairs ${signedIn.pairs.join(', ') || 'none'}; put online ${ups}; `
+      + `signed out ${out}: takes ${signedOut.takes.join(', ') || 'none'}, pairs ${signedOut.pairs.join(', ') || 'none'}`);
+  }
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
 } catch (e) {
   /* a check that never ran is a failed check, never a silent pass */
-  const ALL = ['list-rename', 'list-reorder', 'list-remove-undo', 'list-remove-gone', 'add-clean-name', 'resume-first30', 'resume-gone', 'finish-shown', 'takes-own', 'take-delete-later', 'setup-own', 'change-password', 'signout-reminders', 'no-page-errors'];
+  const ALL = ['list-rename', 'list-reorder', 'list-remove-undo', 'list-remove-gone', 'add-clean-name', 'resume-first30', 'resume-gone', 'finish-shown', 'takes-own', 'take-delete-later', 'setup-own', 'change-password', 'change-names', 'ownerless-hidden', 'signout-reminders', 'no-page-errors'];
   for (const n of ALL) if (want(n) && !results.some((r) => r.name === n)) check(n, false, 'the test stopped: ' + e.message);
   check('setup', false, e.message);
 } finally {

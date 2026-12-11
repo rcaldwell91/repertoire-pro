@@ -1,11 +1,11 @@
 /* Goal: sign in, make an account, or sign out. */
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { copy, fill } from '../core/copy';
-import { signUpProblem, type SignUpProblem } from '../core/setup';
+import { namesProblem, signUpProblem, type SignUpProblem } from '../core/setup';
 import { sendLink, signIn, signOut, supabase } from '../data/auth';
 import { turnOff } from '../data/reminders';
-import { signUp } from '../data/setup';
+import { saveNames, signUp } from '../data/setup';
 import { useUser } from '../shell/hooks';
 import { back, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
@@ -33,6 +33,29 @@ export function Account({ start = 'sign-in' }: { start?: 'sign-in' | 'new' } = {
   /* a new password, signed in (Build 13: there was no way to change it; with "Email me a link" it is also the way back in) */
   const [newPass, setNewPass] = useState('');
   const [passSaid, setPassSaid] = useState<{ text: string; problem: boolean } | null>(null);
+  /* the name and username, signed in (Robert, 11 Dec): changed here, checked as at sign-up */
+  const [myName, setMyName] = useState<string | null>(null);
+  const [myUser, setMyUser] = useState<string | null>(null);
+  const [badName, setBadName] = useState<'name' | 'username' | null>(null);
+  const [namesSaid, setNamesSaid] = useState<{ text: string; problem: boolean } | null>(null);
+  /* a second tap while saving saves nothing more (state alone lets two quick taps through) */
+  const savingNames = useRef(false);
+  const metaName = me?.name ?? '';
+  const metaUser = me?.username ?? '';
+  async function changeNames(e: FormEvent) {
+    e.preventDefault();
+    const f = { name: myName ?? metaName, username: myUser ?? metaUser };
+    const problem = namesProblem(f);
+    setBadName(problem);
+    setNamesSaid(null);
+    if (problem || savingNames.current) return;
+    savingNames.current = true;
+    setBusy(true);
+    const ok = await saveNames(f.name, f.username);
+    savingNames.current = false;
+    setBusy(false);
+    setNamesSaid(ok ? { text: copy.account.namesSaved, problem: false } : { text: copy.account.namesNotSaved, problem: true });
+  }
   async function changePassword(e: FormEvent) {
     e.preventDefault();
     if (newPass.length < 8) return setPassSaid({ text: copy.account.badPassword, problem: true });
@@ -110,6 +133,22 @@ export function Account({ start = 'sign-in' }: { start?: 'sign-in' | 'new' } = {
           }}>
             {copy.account.signOut}
           </button>
+          <form id="change-names" onSubmit={(e) => void changeNames(e)}>
+            <label className="field">
+              <span>{copy.account.name}</span>
+              <input className="input" id="edit-name" type="text" autoComplete="name" value={myName ?? metaName} aria-invalid={badName === 'name'}
+                onChange={(e) => setMyName(e.target.value)} />
+              {badName === 'name' && <span className="line problem" id="bad-edit-name">{copy.account.badName}</span>}
+            </label>
+            <label className="field">
+              <span>{copy.account.username}</span>
+              <input className="input" id="edit-username" type="text" autoComplete="username" value={myUser ?? metaUser} aria-invalid={badName === 'username'}
+                onChange={(e) => setMyUser(e.target.value)} />
+              {badName === 'username' && <span className="line problem" id="bad-edit-username">{copy.account.badUsername}</span>}
+            </label>
+            <button type="submit" className="btn btn-quiet" id="save-names" disabled={busy}>{copy.account.saveNames}</button>
+            {namesSaid && <p className={'line' + (namesSaid.problem ? ' problem' : '')} role="status" id="names-said">{namesSaid.text}</p>}
+          </form>
           <form id="change-password" onSubmit={(e) => void changePassword(e)}>
             <label className="field">
               <span>{copy.account.newPasswordLabel}</span>

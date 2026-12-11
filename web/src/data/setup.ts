@@ -42,6 +42,21 @@ export async function signUp(f: SignUpForm, backTo: string): Promise<SignUpResul
   }
 }
 
+/** A new name and username (Robert, 11 Dec): on the account, and the name on the profile coaches see.
+    Saved only when both took; says which. */
+export async function saveNames(name: string, username: string): Promise<boolean> {
+  try {
+    const id = await myId();
+    if (!id) return false;
+    const a = await supabase.auth.updateUser({ data: { display_name: name.trim(), username: username.trim() } });
+    if (a.error) return false;
+    const b = await supabase.from('profiles').update({ display_name: name.trim() }).eq('id', id);
+    return !b.error;
+  } catch {
+    return false;
+  }
+}
+
 async function myId(): Promise<string | null> {
   try {
     const { data } = await supabase.auth.getSession();
