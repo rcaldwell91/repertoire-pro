@@ -56,6 +56,7 @@ try {
     let k = 0;
     while (k < 30 && (await hash()).startsWith('#/train/routine/')) {
       const was = await hash();
+      await page.waitFor(`!!document.querySelector('#skip-step')`, 8000);
       await page.tap('#skip-step');
       await page.waitFor(`location.hash !== ${JSON.stringify(was)}`, 4000);
       await page.waitFor(`!!document.querySelector('#skip-step') || location.hash === '#/train'`, 4000);

@@ -321,6 +321,9 @@ try {
     await page.tap('#assistant-send');
     const told = await page.waitFor(`document.querySelectorAll('.assistant-turn').length > ${n}`, 60000);
     const said = await lastTurn('.assistant-error');
+    /* typed again, it can be sent again (Send waits for words) */
+    await page.tap('#assistant-text');
+    await page.type('again?');
     const again = await page.eval(`!document.querySelector('#assistant-send')?.disabled`);
     check('assistant-no-answer', told && said === copy.ai.errors.failed && again, `told within a minute ${told}: "${said}"; can send again ${again}`);
     answer = () => ({ status: 503, body: { error: 'not_ready' } });

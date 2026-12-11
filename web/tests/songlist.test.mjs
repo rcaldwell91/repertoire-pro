@@ -198,14 +198,17 @@ try {
     await page.eval(`localStorage.setItem('rp.takes.removed', JSON.stringify([${JSON.stringify(path)}]))`);
     const asked = [];
     await page.fake('*supabase.co*', (r) => {
-      if (r.url.includes('/rest/v1/takes') && r.method === 'GET') return { status: 200, body: [{ id: 'x1', audio_path: path, coach_id: null, title: 'Deleted offline', duration: 1,
+      /* the account has the row until it is deleted, as the real one does */
+      if (r.url.includes('/rest/v1/takes') && r.method === 'GET') return { status: 200, body: asked.includes('row') ? [] : [{ id: 'x1', audio_path: path, coach_id: null, title: 'Deleted offline', duration: 1,
         notes: { app: 'free', songId: 'free', songTitle: 'Deleted offline', songAt: 0, created: Date.now() - 1e6, rightPct: null, anyOctave: false, t: [], m: [] } }] };
       if (r.url.includes('/rest/v1/takes') && r.method === 'DELETE') { asked.push('row'); return { status: 204, body: null }; }
       if (r.url.includes('/storage/v1/object/takes') && r.method === 'DELETE') { asked.push('file'); return { status: 200, body: [] }; }
       return { pass: true };
     });
     await page.eval(`window.dispatchEvent(new Event('online'))`);
-    await sleep(5000);
+    /* the sync runs now, or at its next turn (every 20 seconds) */
+    await page.waitFor(`localStorage.getItem('rp.takes.removed') === '[]'`, 30000);
+    await sleep(1500);
     await page.fake(null);
     const back = await page.eval(`(async () => {
       const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });

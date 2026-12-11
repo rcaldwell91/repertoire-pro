@@ -232,7 +232,7 @@ class Page {
         const cors = [
           { name: 'Access-Control-Allow-Origin', value: '*' },
           { name: 'Access-Control-Allow-Headers', value: 'authorization, x-client-info, apikey, content-type' },
-          { name: 'Access-Control-Allow-Methods', value: 'POST, OPTIONS' },
+          { name: 'Access-Control-Allow-Methods', value: 'GET, POST, PUT, PATCH, DELETE, OPTIONS' },
           { name: 'Content-Type', value: 'application/json' },
         ];
         if (p.request.method === 'OPTIONS') {

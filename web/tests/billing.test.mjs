@@ -76,6 +76,7 @@ const fakeAll = (page) => page.fake('*supabase.co/*', (r) => {
     if (fn === 'group_code') { sent.push({ rpc: 'group_code' }); return { body: 'AB12CD34' }; }
     if (fn === 'my_shares') return { body: groupShares };
     if (fn === 'share_item') { sent.push({ rpc: 'share_item', body: r.body }); return { body: 's9' }; }
+    if (fn === 'leave_group') { sent.push({ rpc: 'leave_group', body: r.body }); return { body: group }; }
     if (fn === 'start_trial') { sent.push({ rpc: 'start_trial' }); mine = { ...mine, trial: { started_at: new Date().toISOString(), ends_at: new Date(Date.now() + 14 * 86400e3).toISOString(), running: true, choice: null } }; return { body: mine }; }
     if (fn === 'trial_choose') { sent.push({ rpc: 'trial_choose', body: r.body }); return { status: 204, body: '' }; }
     if (fn === 'ai_limits') return { body: { enabled: true, daily_calls: 50, daily_plans: 3, burst_per_minute: 6 } };
@@ -385,13 +386,15 @@ try {
       await sleep(300);
       const asked = await has(page, '#group-leave-sure');
       const none = sent.filter((x) => x.rpc === 'leave_group').length === n0;
-      await page.tap('#group-leave-keep');
+      /* each tap only if its button is there, so a broken build fails this check rather than stopping the run */
+      const tapIf = async (sel) => { if (await has(page, sel)) await page.tap(sel); };
+      await tapIf('#group-leave-keep');
       await sleep(300);
       const kept = (await has(page, '#group-leave')) && sent.filter((x) => x.rpc === 'leave_group').length === n0;
-      await page.tap('#remove-p2');
+      await tapIf('#remove-p2');
       await sleep(300);
       const asked2 = (await has(page, '#remove-sure-p2')) && sent.filter((x) => x.rpc === 'leave_group').length === n0;
-      await page.tap('#remove-yes-p2');
+      await tapIf('#remove-yes-p2');
       await sleep(800);
       const removed = sent.filter((x) => x.rpc === 'leave_group').length === n0 + 1;
       check('group-asks', asked && none && kept && asked2 && removed, `asked first ${asked}, nothing sent ${none}; Keep kept it ${kept}; removing asks ${asked2}; Yes sends ${removed}`);
