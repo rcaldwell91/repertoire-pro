@@ -411,7 +411,8 @@ try {
     const sung = await page.waitFor(`/Sung · /.test(document.querySelector('#speak-sung-kept')?.textContent || '')`, 40000);
     pair = await page.eval(`(async () => {
       const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-speak'); q.onsuccess = () => ok(q.result); q.onerror = no; });
-      const p = await new Promise((ok) => { const q = db.transaction('pairs').objectStore('pairs').get(${JSON.stringify(ID)}); q.onsuccess = () => ok(q.result); });
+      /* kept for the account that made it (Build 14): found by its song */
+      const p = await new Promise((ok) => { const q = db.transaction('pairs2').objectStore('pairs2').getAll(); q.onsuccess = () => ok(q.result.find((x) => x.songId === ${JSON.stringify(ID)})); });
       db.close();
       return p ? { start: p.start, end: p.end, spoken: p.spoken && p.spoken.seconds, sung: p.sung && p.sung.seconds,
         loud: [p.spoken, p.sung].map((s) => s ? Math.max(...Array.from(s.samples.subarray(0, 200000)).map(Math.abs)) : 0) } : null;

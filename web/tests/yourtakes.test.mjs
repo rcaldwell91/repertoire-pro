@@ -96,6 +96,9 @@ const SEED = {
 };
 
 async function seed() {
+  /* the test singer's own takes and pair (Build 14: one with no owner is hidden while anyone is signed in) */
+  const ME = rest('POST', '/auth/v1/token?grant_type=password', null, { email: EMAIL, password: password(EMAIL) }).json?.user?.id;
+  if (!ME) throw new Error('could not sign in to seed');
   await page.eval(`window.__parts = {}`);
   for (const p of PARTS) {
     const b64 = readFileSync(`${PREFIX}-${p}.mp3`).toString('base64');
@@ -119,7 +122,7 @@ async function seed() {
     const line = (from, secs) => ({ t: Float32Array.from({ length: secs * 20 }, (_, i) => from + i * 0.05), m: Float32Array.from({ length: secs * 20 }, () => 60) });
     const D = ${JSON.stringify(SEED)};
     const take = (x, more) => ({ id: x.id, created: x.created, audio: wavOf(cut(8, x.seconds)), seconds: x.seconds, songAt: x.songAt,
-      line: line(x.songAt, x.seconds), anyOctave: false, rightPct: x.rightPct ?? null, sendTo: [], sent: [], ...more });
+      line: line(x.songAt, x.seconds), anyOctave: false, rightPct: x.rightPct ?? null, sendTo: [], sent: [], owner: ${JSON.stringify(ME)}, ...more });
     const song = { id: ${JSON.stringify(SONG)}, title: ${JSON.stringify(TITLE)}, created: Date.now(), fileName: 'test.mp3', file: P.voice, seconds: secs,
       state: 'ready', voice: P.voice, music: P.music, voice30: P.voice30, music30: P.music30 };
     await new Promise((ok) => { const t = db.transaction(['songs', 'takes'], 'readwrite');
@@ -134,11 +137,12 @@ async function seed() {
     /* Speak it, then sing it: the pair for the song, on this phone only */
     const said = (from, secs, made) => { const x = cut(from, secs); const s = new Int16Array(x.length); for (let i = 0; i < x.length; i++) s[i] = Math.max(-1, Math.min(1, x[i])) * 32767;
       return { rate: 48000, samples: s, seconds: secs, made }; };
-    const sp = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-speak', 1);
-      q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains('pairs')) q.result.createObjectStore('pairs', { keyPath: 'songId' }); };
+    const sp = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-speak', 2);
+      q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains('pairs2')) q.result.createObjectStore('pairs2', { keyPath: 'key' }); };
       q.onsuccess = () => ok(q.result); q.onerror = no; });
-    await new Promise((ok) => { const t = sp.transaction('pairs', 'readwrite');
-      t.objectStore('pairs').put({ songId: song.id, start: D.pair.start, end: D.pair.end, spoken: said(20, D.pair.spoken.secs, D.pair.spoken.made), sung: said(24, D.pair.sung.secs, D.pair.sung.made) });
+    await new Promise((ok) => { const t = sp.transaction('pairs2', 'readwrite');
+      t.objectStore('pairs2').put({ key: ${JSON.stringify(ME)} + '|' + song.id, owner: ${JSON.stringify(ME)}, songId: song.id, start: D.pair.start, end: D.pair.end,
+        spoken: said(20, D.pair.spoken.secs, D.pair.spoken.made), sung: said(24, D.pair.sung.secs, D.pair.sung.made) });
       t.oncomplete = ok; });
     sp.close();
     delete window.__parts;
@@ -244,7 +248,7 @@ try {
     await go(`/train/ex/${EX}/takes`, `!!document.querySelector('.take-row[data-take="${SEED.ex.id}"]')`, 8000);
     const ex = await page.eval(`!!document.querySelector('.take-row[data-take="${SEED.ex.id}"]')`);
     /* Speak it, then sing it's pair: still in its own store on the phone, as it was */
-    const pair = await idb('repertoire-speak', 'pairs', `(all) => all.map((p) => ({ song: p.songId, spoken: p.spoken?.seconds, sung: p.sung?.seconds }))`);
+    const pair = await idb('repertoire-speak', 'pairs2', `(all) => all.map((p) => ({ song: p.songId, spoken: p.spoken?.seconds, sung: p.sung?.seconds }))`);
     const speak = pair.length === 1 && pair[0].song === SONG && pair[0].spoken === 4 && pair[0].sung === 4;
     check('lib-still-there', free && song && ex && speak,
       `still where they are kept: Free sing's takes ${free}; the song's takes ${song}; the exercise's takes ${ex}; Speak it, then sing it's pair on the phone ${speak}`);
@@ -422,7 +426,7 @@ try {
     const asked = await text(`.take-row[data-take="pair:${SONG}"] .take-sure-q`);
     await page.tap(`.take-row[data-take="pair:${SONG}"] .take-delete-yes`);
     const gone = await page.waitFor(`!document.querySelector('.take-row[data-take="pair:${SONG}"]') && document.querySelector('#library-status')?.textContent === ${JSON.stringify(copy.library.gone)}`, 3000);
-    const left = await idb('repertoire-speak', 'pairs', `(all) => all.length`);
+    const left = await idb('repertoire-speak', 'pairs2', `(all) => all.length`);
     check('lib-delete-pair', asked === copy.library.surePair && gone && left === 0,
       `Speak it, then sing it: Delete asks "${asked}"; "${copy.library.yes}": gone, "${copy.library.gone}" ${gone}; none left on the phone (where Speak it, then sing it keeps them) ${left === 0}`);
   }

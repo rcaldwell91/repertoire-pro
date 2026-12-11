@@ -279,6 +279,13 @@ try {
     `carried on by itself: ${JSON.stringify(a)}`);
   if (want('resume-gone')) check('resume-gone', done && b?.state === 'ready' && b.full && uploads === 1 && seen.includes('GET /jobs/job-gone') && seen.includes('GET /jobs/job-new'),
     `the job was gone: ${JSON.stringify(b)}; uploads ${uploads}; asked ${[...new Set(seen)].join(', ')}`);
+  if (want('finish-shown')) {
+    await putSongs([{ id: 'half-busy', title: 'Half song, busy', created: at - 2, state: 'first30', half: true, job: { id: 'job-busy', at: Date.now() } }]);
+    await go('/sing/learn/song/half-busy', `!!document.querySelector('main h1')`);
+    await page.waitFor(`!!document.querySelector('#line-finish') || !!document.querySelector('#line-try-again')`, 15000);
+    const way = await page.eval(`document.querySelector('#line-finish')?.id ?? document.querySelector('#line-try-again')?.id ?? null`);
+    check('finish-shown', !!way, `the song's screen offers: ${way}`);
+  }
   if (want('split-stop')) {
     const asked = [];
     let deleteAnswers = false;                         /* no signal for the first stop */
@@ -322,18 +329,13 @@ try {
       `Stop shown ${shown}; said stopped ${said}; after the stop (no signal) ${JSON.stringify(afterStop)}; reopened: told ${deletes}, carried on ${pollsAfter}, `
       + `${JSON.stringify(afterReopen)}; split again: ${JSON.stringify(again)}`);
   }
-  if (want('finish-shown')) {
-    await putSongs([{ id: 'half-busy', title: 'Half song, busy', created: at - 2, state: 'first30', half: true, job: { id: 'job-busy', at: Date.now() } }]);
-    await go('/sing/learn/song/half-busy', `!!document.querySelector('main h1')`);
-    await page.waitFor(`!!document.querySelector('#line-finish') || !!document.querySelector('#line-try-again')`, 15000);
-    const way = await page.eval(`document.querySelector('#line-finish')?.id ?? document.querySelector('#line-try-again')?.id ?? null`);
-    check('finish-shown', !!way, `the song's screen offers: ${way}`);
-  }
   await page.fake(null);
   if (want('change-password')) {
     const sent = [];
+    /* answered with the signed-in account as it is, so the session stays this account for the checks after */
+    const realUser = await page.eval(`(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('sb-') && x.endsWith('-auth-token')); return JSON.parse(localStorage.getItem(k)).user; })()`);
     await page.fake('*auth/v1/user*', (r) => {
-      if (r.method === 'PUT') { sent.push(r.body); return { status: 200, body: { id: 'x', aud: 'authenticated', email: 'rp-test@example.com' } }; }
+      if (r.method === 'PUT') { sent.push(r.body); return { status: 200, body: realUser }; }
       return { pass: true };
     });
     await go('/profile/account', `!!document.querySelector('#new-pass')`);
@@ -386,16 +388,15 @@ try {
     await go('/profile/account', `!!document.querySelector('#edit-name')`);
     await page.waitFor(`document.querySelector('#edit-username')?.value === 'rp_test_renamed'`, 8000);
     const after = { name: await val('#edit-name'), username: await val('#edit-username') };
-    /* the test account's own name back */
-    await fill('#edit-name', was.name || 'RP Test');
-    /* (the test account had no username before 11 Dec, and an empty one can't be saved: it keeps rp_test) */
-    await fill('#edit-username', was.username || 'rp_test');
+    /* the test account's own name back (it had no username before 11 Dec, and an empty one can't be saved: rp_test) */
+    await fill('#edit-name', 'Repertoire Test');
+    await fill('#edit-username', 'rp_test');
     await page.tap('#save-names');
     const back = await page.waitFor(`document.querySelector('#names-said')?.textContent === ${JSON.stringify(copy.account.namesSaved)}`, 10000);
     check('change-names', bad && sentBad === 0 && noSignal.said === copy.account.namesNotSaved && noSignal.name === 'RP Test Renamed' && noSignal.username === 'rp_test_renamed'
       && puts.length === 1 && saved === copy.account.namesSaved && onProfile === 'RP Test Renamed' && after.name === 'RP Test Renamed' && after.username === 'rp_test_renamed' && back,
       `bad username refused ${bad}, sent ${sentBad}; no answer: "${noSignal.said}", kept ${noSignal.name}/${noSignal.username}; two taps sent ${puts.length}, "${saved}"; `
-      + `profile name "${onProfile}"; after a reload ${after.name}/${after.username}; put back to ${was.name}/${was.username}: ${back}`);
+      + `profile name "${onProfile}"; after a reload ${after.name}/${after.username}; was ${was.name}/${was.username}, put back to Repertoire Test/rp_test: ${back}`);
   }
   if (want('take-rename')) {
     /* nothing is put online: the takes store and table are answered here */
