@@ -1,5 +1,5 @@
 /* Goal: tell the app your goals and practice habits, skipping any you like. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { copy, fill } from '../core/copy';
 import { GOALS, goalIds, nextQuestion, OFTEN, suggestVoice, VOICES, type Question, type SetUp } from '../core/setup';
 import { keptRange } from '../data/range';
@@ -19,9 +19,11 @@ export function SetUpScreen() {
   const suggested = range ? suggestVoice(range) : null;
   const next = tips ? nextQuestion(s) : null;
 
+  /* an answer given before the account's copy arrives is never overwritten by it (Build 13) */
+  const touched = useRef(false);
   useEffect(() => {
     let live = true;
-    void loadSetUp().then((v) => live && setS(v));
+    void loadSetUp().then((v) => live && !touched.current && setS(v));
     return () => {
       live = false;
     };
@@ -31,6 +33,7 @@ export function SetUpScreen() {
   }, [next]);
 
   function change(v: SetUp) {
+    touched.current = true;
     setS(v);
     void saveSetUp(v).then(setWhere);
   }

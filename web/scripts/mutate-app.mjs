@@ -19,6 +19,8 @@ const MUTATIONS = [
     from: '    void reminderState().then((s) => live && setState(s));', to: '    void reminderState().then((s) => live && setState(s));\n    void Notification.requestPermission();', checks: ['reminders-tap-only'] },
   { test: 'reminders', online: true, what: 'no home-screen steps on iPhone', file: 'src/data/reminders.ts',
     from: "  if (ios && !standalone) return 'ios-home';", to: '', checks: ['reminders-iphone'] },
+  { test: 'reminders', online: true, what: "the account's set-up arriving late undoes a time just picked", file: 'src/screens/SetUpScreen.tsx',
+    from: '    void loadSetUp().then((v) => live && !touched.current && setS(v));', to: '    void loadSetUp().then((v) => live && setS(v));', checks: ['reminders-tap-only'] },
   /* Build 6, Part 2 */
   { test: 'weeks', online: true, what: 'the wrap-up card after a week with no practice', file: 'src/screens/Weeks.tsx',
     from: '  if (!due || !rows || !wrapUpOffered(due, rows)) return null;', to: '  if (!due) return null;', checks: ['wrapup-empty-week'] },

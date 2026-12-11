@@ -91,10 +91,12 @@ try {
     await sleep(1500);
     const before = await page.eval('window.__asks');
     for (const w of await strayWords(page)) if (!SETUP_WORDS.has(w)) words.push(w);
-    await page.tap('#reminders-turn-on');
+    /* still there after a moment: the account's copy arriving late must not undo a time just picked (Build 13) */
+    const still = await page.eval(`!!document.querySelector('#reminders-turn-on')`);
+    if (still) await page.tap('#reminders-turn-on');
     await page.waitFor('window.__asks > 0', 5000);
     const after = await page.eval('window.__asks');
-    check('reminders-tap-only', shown && before === 0 && after === 1, `button ${shown}; asked before the tap ${before}, after it ${after}`);
+    check('reminders-tap-only', shown && still && before === 0 && after === 1, `button ${shown}, still there ${still}; asked before the tap ${before}, after it ${after}`);
   }
   if (want('reminders-iphone')) {
     await page.c.send('Emulation.setUserAgentOverride', { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1', platform: 'iPhone' });
@@ -111,6 +113,10 @@ try {
   if (want('no-page-errors')) check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
 } catch (e) {
   check('setup', false, e.message);
+  /* every check that never ran says so */
+  for (const n of ['reminders-signed-out', 'reminders-pick-first', 'reminders-tap-only', 'reminders-iphone', 'reminders-words', 'no-page-errors']) {
+    if (want(n) && !results.some((r) => r.name === n)) check(n, false, 'never ran: ' + e.message);
+  }
 } finally {
   /* the test singer's set-up as it was */
   rest('PUT', '/auth/v1/user', S.access_token, { data: { setup: WAS } });
