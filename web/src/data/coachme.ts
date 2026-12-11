@@ -3,11 +3,14 @@ import type { Level } from '../core/exercises';
 import { weekKey } from '../core/billing';
 import { givesNow } from './billing';
 import { openCtx } from './levels';
+import { user } from './auth';
+import { dayOf } from '../core/streak';
 
-/* A Coach me session under way (Big build 8, Part 4), kept for this visit
-   only (sessionStorage): its steps, where it is, and each take's share
-   right. Every take is also saved as an ordinary result as it is sung, so
-   stopping at any point loses nothing. */
+/* A Coach me session under way (Big build 8, Part 4): its steps, where it
+   is, and each take's share right. Every take is also saved as an ordinary
+   result as it is sung, so stopping at any point loses nothing. Kept on the
+   phone for each account, for the day it began (Robert, 11 Dec: closing the
+   app partway, it picks up at the same step; it was kept for this visit only). */
 
 export interface CoachTake {
   readonly ex: string;
@@ -22,21 +25,31 @@ export interface CoachNow {
   readonly takes: readonly CoachTake[];
   readonly said?: AdaptSaid;
   readonly over?: boolean;
+  /** the day it began, on the phone's calendar: a session is planned for its day */
+  readonly day?: string;
 }
 const KEY = 'rp.coach.now';
+const keyFor = () => KEY + '.' + (user()?.id ?? 'out');
+const dayNow = () => dayOf(Date.now());
 
 export function coachNow(): CoachNow | null {
   try {
-    const v = JSON.parse(sessionStorage.getItem(KEY) || 'null') as CoachNow | null;
-    return v && Array.isArray(v.queue) ? v : null;
+    const old = sessionStorage.getItem(KEY);
+    if (old) {
+      localStorage.setItem(keyFor(), JSON.stringify({ ...JSON.parse(old), day: dayNow() }));
+      sessionStorage.removeItem(KEY);
+    }
+    const v = JSON.parse(localStorage.getItem(keyFor()) || 'null') as CoachNow | null;
+    /* another day's session is over: a new one is planned for today */
+    return v && Array.isArray(v.queue) && v.day === dayNow() ? v : null;
   } catch {
     return null;
   }
 }
 export function setCoachNow(v: CoachNow | null): void {
   try {
-    if (v) sessionStorage.setItem(KEY, JSON.stringify(v));
-    else sessionStorage.removeItem(KEY);
+    if (v) localStorage.setItem(keyFor(), JSON.stringify({ ...v, day: v.day ?? dayNow() }));
+    else localStorage.removeItem(keyFor());
   } catch {
     /* nothing to keep it in */
   }

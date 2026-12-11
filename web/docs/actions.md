@@ -4,7 +4,9 @@ Robert, 11 Dec: "List every thing the app creates, stores or shows that a singer
 marked there, built tonight, missing (with the reason), or not wanted (with whose decision)." Claude reads this to walk
 the app. Made from a read of the code, the database rules and the docs on 11 Dec, and the fixes built that night.
 
-Marks: **there** (it works today) · **built tonight** (Build 13, with its check) · **missing** (not built; the reason,
+Build 14 (11 Dec, Robert's yes to five of them): rows marked **built (Build 14)**, each with its check.
+
+Marks: **there** (it works today) · **built tonight** (Build 13, with its check) · **built (Build 14)** · **missing** (not built; the reason,
 and it is listed for Robert in REPORTS/latest.md) · **not wanted** (left out on purpose; whose decision).
 
 Roles: singer, test account (a singer, plus clean-up and the plan previews), owner, admin (by power), content designer.
@@ -26,7 +28,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Share, download | not wanted | Robert, 8–9 Dec: a song's split voice and music are never downloadable or shared |
 | On another phone, after sign-out | not wanted | Robert, 10 Dec: songs stay on the phone that added them; said plainly on a phone with none (Build 13) |
 | A split that stopped partway | built tonight | carries on by itself when the app opens; if the separator lost the job, starts again with no new song used; the song's screen always shows a way to finish (`songlist:resume-first30`, `resume-gone`, `finish-shown`) |
-| Cancel a split under way | missing | no Stop for a split; a design call (it can be left to finish, or the song removed) |
+| Cancel a split under way | built (Build 14) | Stop on the song while it splits: the job is ended on the splitter (told later with no signal), the song is kept, and Split now starts it again with no new song (this month or last); never carried on by itself (`songlist:split-stop`; splitter: `test_a_stopped_split_splits_again_with_no_new_song`) |
 | Who else | — | nobody: no song audio is kept online |
 
 ## Takes (Learn a song, Free sing, exercises)
@@ -36,14 +38,14 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Make | there | kept on the phone at once, then sent to the account |
 | Find | there | folder per kind in Library, newest first; no search (design call) |
 | Open, hear | there | |
-| Rename | missing | design call: a take's name is its song or what was typed in Free sing |
+| Rename | built (Build 14) | from the take's menu, on its song and in Library; kept on this phone, as a song's name is. A take pulled down to another phone shows its first name: the takes table lets a singer add and delete, not change (a database rule would be needed) (`songlist:take-rename`) |
 | Delete, with Undo | there | 6 seconds of Undo |
 | Deleted with no signal | built tonight | the account's copy goes once the phone is back, and the next sync never brings it back (`songlist:take-delete-later`) |
 | Hide, archive | missing | design call |
 | Download | there | one at a time in Library; all at once on the plan-ended card, now with progress and Stop (built tonight: `billing:plan-ended-stop`) |
 | Send to a coach | there | song takes only; Free sing and exercise takes have none (design call) |
 | Share in a duo or family | there | each time, as a link that lasts a week |
-| Another account on the same phone | built tonight | a take belongs to whoever sang it: another account's take is neither listed nor sent up to this account (`songlist:takes-own`); takes from before 11 Dec, or sung signed out, have no owner and show as before |
+| Another account on the same phone | built tonight | a take belongs to whoever sang it: another account's take is neither listed nor sent up to this account (`songlist:takes-own`); takes sent before 11 Dec belong to the account their recording went up to. Build 14 (Robert, 11 Dec): a take with no owner (made signed out, or before 11 Dec and never sent) is hidden while anyone is signed in, shows again signed out, and is never sent to an account (`songlist:ownerless-hidden`) |
 | On another phone | there | the account's takes come back down |
 | Who else | — | a coach, only for takes sent to them; a group member, only for a take shared with them |
 
@@ -76,7 +78,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Placement checks | there | Build 13 Part 2 |
 | Delete | not wanted | made from results, which are never deleted |
 | On another phone | there | worked out again from the account's results |
-| A check under way, app closed | missing | kept only in that browser tab; reopening starts the check again (design call: short checks) |
+| A check under way, app closed | built (Build 14) | kept on the phone for each account until it is finished or tried again; Home offers to carry on, and it opens at the same step with the takes already sung (`wayout:check-resume`) |
 
 ## Programs and AI plans
 
@@ -133,7 +135,8 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 |---|---|---|
 | Make | there | no phone number (Robert, 10 Dec) |
 | Change password | built tonight | signed in (`songlist:change-password`); with "Email me a link" it is also the way back in after a forgotten password |
-| Change name, username, email | missing | changing an email needs the email sender (Resend), not set up yet; name and username are a small build, listed |
+| Change name, username | built (Build 14) | in Profile, checked as at sign-up; on the account and the profile coaches see; two quick taps save once; no signal says so and keeps what was typed (`songlist:change-names`) |
+| Change email | missing | needs the email sender (Resend), not set up yet |
 | Sign out | there | |
 | Delete | there | asks first; can't be undone (said) |
 | Who else | — | the owner can stop or close an account; the Team screen can't let a stopped account back in (missing, listed) |
@@ -169,7 +172,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 |---|---|---|
 | Start, stop | there | |
 | Skip any step | built tonight | an exercise step too (`wayout:coach-skip`) |
-| A session after the app is closed | missing | kept only in that browser tab; design call |
+| A session after the app is closed | built (Build 14) | kept on the phone for each account, for the day it began; reopening Coach me opens the same step with the takes already sung; another day's session is not carried on (`wayout:coach-resume`) |
 
 ## Daily warm-up and sessions
 
@@ -192,7 +195,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 |---|---|---|
 | Make, hear, delete | there | asks first |
 | Download, on another phone | not wanted | Robert, 16 Nov: kept on the phone, not online |
-| Another account on the same phone | missing | pairs have no owner; listed |
+| Another account on the same phone | built (Build 14) | each pair is kept for the account that made it, so a new one never replaces someone else's; pairs from before 11 Dec or made signed out show only while no one is signed in (`songlist:ownerless-hidden`) |
 
 ## Help requests to a person
 

@@ -4,7 +4,8 @@ import type { SyntheticEvent } from 'react';
 import { MoreHorizontal, Play } from 'lucide-react';
 import { copy, fill } from '../core/copy';
 import { clock } from '../core/time';
-import { deleteTake, lastSent, takeUrl, undoDelete, UNDO_MS, type StoredTake } from '../data/takes';
+import { deleteTake, lastSent, takeName, takeUrl, undoDelete, UNDO_MS, type StoredTake } from '../data/takes';
+import { TakeRename } from '../ui/TakeRename';
 import { chooseBefore } from '../data/before';
 import { beforeOf } from '../core/practise';
 import { useChosenBefore, useTakes, useUser } from '../shell/hooks';
@@ -65,6 +66,8 @@ export function TakesList(props: { songId: string | null; title?: string; playin
   }, [takes, urls]);
   const me = useUser();
   const [menu, setMenu] = useState<string | null>(null);
+  /* a take's name being changed in its row (Robert, 11 Dec) */
+  const [renaming, setRenaming] = useState<string | null>(null);
   const [undo, setUndo] = useState<string | null>(null);
   /* "Sent to …", once the coaches really have it, during this visit */
   const [since] = useState(() => Date.now());
@@ -99,14 +102,15 @@ export function TakesList(props: { songId: string | null; title?: string; playin
               <Play size={20} aria-hidden="true" />
               <span>
                 {props.onSingOver
-                  ? fill(copy.free.row, { name: t.songTitle, date: when(t.created), length: clock(t.seconds) })
+                  ? fill(copy.free.row, { name: takeName(t), date: when(t.created), length: clock(t.seconds) })
                   : props.showSong
                   ? t.rightPct == null
-                    ? fill(copy.takes.rowSongUnscored, { song: t.songTitle, date: when(t.created), length: clock(t.seconds) })
-                    : fill(copy.takes.rowSong, { song: t.songTitle, date: when(t.created), length: clock(t.seconds), pct: t.rightPct })
+                    ? fill(copy.takes.rowSongUnscored, { song: takeName(t), date: when(t.created), length: clock(t.seconds) })
+                    : fill(copy.takes.rowSong, { song: takeName(t), date: when(t.created), length: clock(t.seconds), pct: t.rightPct })
                   : t.rightPct == null
                     ? fill(copy.takes.rowUnscored, { date: when(t.created), length: clock(t.seconds) })
                     : fill(copy.takes.row, { date: when(t.created), length: clock(t.seconds), pct: t.rightPct })}
+                {t.name && !props.onSingOver && !props.showSong && <span className="sub take-name">{t.name}</span>}
                 <span className="sub take-where">{where(t, !!me)}</span>
                 {before?.id === t.id && <span className="take-before" id="take-before">{copy.takes.before}</span>}
               </span>
@@ -117,7 +121,7 @@ export function TakesList(props: { songId: string | null; title?: string; playin
                 {copy.free.singOver}
               </button>
             )}
-            {props.menu === false ? null : menu === t.id ? (
+            {renaming === t.id ? <TakeRename take={t} onDone={() => setRenaming(null)} /> : props.menu === false ? null : menu === t.id ? (
               <span className="take-menu">
                 {before && before.id !== t.id && props.onCompare && (
                   <button type="button" className="btn btn-quiet take-compare" disabled={!urls.has(t.id) || !urls.has(before.id)}
@@ -135,6 +139,9 @@ export function TakesList(props: { songId: string | null; title?: string; playin
                     {copy.takes.send}
                   </button>
                 )}
+                <button type="button" className="btn btn-quiet take-rename-go" onClick={() => { setMenu(null); setRenaming(t.id); }}>
+                  {copy.takes.rename}
+                </button>
                 <button type="button" className="btn btn-quiet take-delete" onClick={() => { setMenu(null); deleteTake(t.id); setUndo(t.id); }}>
                   {copy.takes.delete}
                 </button>

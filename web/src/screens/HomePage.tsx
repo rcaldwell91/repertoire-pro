@@ -2,13 +2,14 @@
 import { PlanEnded } from '../ui/PlanEnded';
 import { TrialEnded } from '../ui/TrialEnded';
 import { useEffect, useState } from 'react';
-import { copy } from '../core/copy';
+import { copy, fill } from '../core/copy';
 import { askTheRest, welcomeStep, type SetUp } from '../core/setup';
 import { keptRange } from '../data/range';
 import { keptResults } from '../data/results';
 import { keptSetUp, loadExperience, loadSetUp, saveSetUp } from '../data/setup';
 import { useUser } from '../shell/hooks';
-import { navigate } from '../shell/router';
+import { levelRoute, navigate } from '../shell/router';
+import { checkUnderWay, levelName } from '../data/levels';
 import { Streak } from '../ui/Streak';
 import { Challenge } from '../ui/Challenge';
 
@@ -32,6 +33,8 @@ export function HomePage() {
 
   const unfinished = me && exp !== undefined && welcomeStep(keptRange() !== null, exp) !== 'done';
   const ask = !unfinished && askTheRest(!!me, keptResults().length, s);
+  /* a level check left partway (Robert, 11 Dec): carried on at the same step */
+  const check = checkUnderWay();
 
   return (
     <>
@@ -57,6 +60,13 @@ export function HomePage() {
               setS(v);
               void saveSetUp(v);
             }}>{copy.setup.askLater}</button>
+          </div>
+        )}
+        {check && (
+          <div className="card" id="home-check">
+            <button type="button" className="btn" id="go-check" onClick={() => navigate(levelRoute(check.to), 'screen')}>
+              {fill(copy.singer.carryOn, { name: levelName(check.to) })}
+            </button>
           </div>
         )}
         {/* Coach me: one guided session (Big build 8, Part 4) */}

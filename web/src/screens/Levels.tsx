@@ -15,6 +15,7 @@ import { back, exRoute, lessonRoute, levelRoute, navigate } from '../shell/route
 import { setJumpLevel, setLevelFor } from '../shell/settings';
 import { review, toStored } from '../shell/take-review';
 import { BackButton } from '../ui/BackButton';
+import { useUser } from '../shell/hooks';
 
 /* Singer levels (Big build 8, Part 3). The ladder: each level's name and
    the one skill it proves; yours marked; any check can be taken at any
@@ -55,13 +56,21 @@ export function LevelCheckPage(props: { n: number }) {
   const n = Math.max(1, Math.min(LEVEL_COUNT, Math.round(props.n))) as SingerLevel;
   const { level } = useSingerLevel();
   /* this level's check under way, or a fresh one */
-  const [now, setNow] = useState<CheckNow>(() => {
+  const begin = (): CheckNow => {
     const v = checkNow();
     if (v && v.to === n) return v;
     const fresh: CheckNow = { to: n, takes: {} };
     setCheckNow(fresh, true);
     return fresh;
-  });
+  };
+  const [now, setNow] = useState<CheckNow>(begin);
+  /* the check kept for whoever is signed in (known a moment after the app opens): picked up at the same step */
+  const meId = useUser()?.id ?? null;
+  const [whose, setWhose] = useState(meId);
+  if (whose !== meId) {
+    setWhose(meId);
+    setNow(begin());
+  }
   /* a placement check (set-up): one judged exercise from each level of the band before (Build 13) */
   const place = !!now.place && (n === 5 || n === 9 || n === 13);
   const c = useMemo(() => (place ? placementCheck(n as 5 | 9 | 13) : checkFor(n, JUDGED, tierNow())), [n, place]);

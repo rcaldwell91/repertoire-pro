@@ -13,7 +13,8 @@ import { clock } from '../core/time';
 import { chosenBefore, chooseBefore, onBefore } from '../data/before';
 import { keepLevel, listSongs, onSongs, type Song } from '../data/songs';
 import { allPairs, dropPair, onPairs, type Pair, type Said } from '../data/speak';
-import { deleteTake, onTakes, takesOfKind, takeUrl, undoDelete, UNDO_MS, type StoredTake, type TakeKind } from '../data/takes';
+import { deleteTake, onTakes, takeName, takesOfKind, takeUrl, undoDelete, UNDO_MS, type StoredTake, type TakeKind } from '../data/takes';
+import { TakeRename } from '../ui/TakeRename';
 import { useConductor, useSnapshot } from '../shell/conductor-context';
 import { localStore } from '../shell/env';
 import { handOff } from '../shell/handoff';
@@ -271,6 +272,8 @@ export function KindTakes(props: { kind: Kind }) {
 
   /* the menu, and Delete asked first */
   const [menu, setMenu] = useState<string | null>(null);
+  /* a take's name being changed in its row (Robert, 11 Dec) */
+  const [renaming, setRenaming] = useState<string | null>(null);
   /* a take that couldn't be downloaded (3 Dec): said on its own row */
   const [dlFail, setDlFail] = useState<string | null>(null);
   const [sure, setSure] = useState<string | null>(null);
@@ -349,10 +352,10 @@ export function KindTakes(props: { kind: Kind }) {
           : (takes ?? []).map((t) => {
             const before = beforeFor(t);
             const label = kind === 'free'
-              ? fill(copy.free.row, { name: t.songTitle, date: when(t.created), length: clock(t.seconds) })
+              ? fill(copy.free.row, { name: takeName(t), date: when(t.created), length: clock(t.seconds) })
               : t.rightPct == null
-                ? fill(copy.takes.rowSongUnscored, { song: t.songTitle, date: when(t.created), length: clock(t.seconds) })
-                : fill(copy.takes.rowSong, { song: t.songTitle, date: when(t.created), length: clock(t.seconds), pct: t.rightPct });
+                ? fill(copy.takes.rowSongUnscored, { song: takeName(t), date: when(t.created), length: clock(t.seconds) })
+                : fill(copy.takes.rowSong, { song: takeName(t), date: when(t.created), length: clock(t.seconds), pct: t.rightPct });
             return (
               <li key={t.id} className="take-row" data-take={t.id} data-playing={playing && heard === t.id} data-before={before?.id === t.id}>
                 <button type="button" className="take-hear" aria-label={copy.takes.hear} disabled={!urls.has(t.id)} onClick={(e) => hearTake(e, t)}>
@@ -369,7 +372,7 @@ export function KindTakes(props: { kind: Kind }) {
                     {copy.free.singOver}
                   </button>
                 )}
-                {rowMenu(t.id, t)}
+                {renaming === t.id ? <TakeRename take={t} onDone={() => setRenaming(null)} /> : rowMenu(t.id, t)}
                 {dlFail === t.id && <span className="line problem take-dl-failed" role="status">{copy.download.failed}</span>}
               </li>
             );
@@ -418,6 +421,11 @@ export function KindTakes(props: { kind: Kind }) {
         {t && kind !== 'free' && (
           <button type="button" className="btn btn-quiet take-fx" disabled={!urls.has(t.id)} onClick={(ev) => { setMenu(null); hearWithFx(ev, t); }}>
             {copy.library.hearFx}
+          </button>
+        )}
+        {t && (
+          <button type="button" className="btn btn-quiet take-rename-go" onClick={() => { setMenu(null); setRenaming(t.id); }}>
+            {copy.takes.rename}
           </button>
         )}
         {t && (

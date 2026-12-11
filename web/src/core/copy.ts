@@ -853,6 +853,9 @@ export const copy = {
     hear: 'Hear this take',
     more: 'More for this take',
     delete: 'Delete',
+    // draft words (Build 14, Robert 11 Dec): takes renamed as songs are
+    rename: 'Rename',
+    name: 'Take name',
     deleted: 'Take deleted.',
     undo: 'Undo',
     onPhone: 'On this phone. Saves online when connected.',
@@ -1142,6 +1145,8 @@ export const copy = {
   },
   /* singer levels (Big build 8, Part 3): all drafts */
   singer: {
+    // draft words (Build 14, Robert 11 Dec): a level check left partway, carried on from Home
+    carryOn: 'Carry on your {name} check',
     title: 'Singer levels',
     yours: 'Singer level: {name}',
     opens: 'Opens at {name}.',

@@ -40,6 +40,12 @@ export function CoachMe() {
   const songs = useSongs();
   const [now, setNow] = useState<CoachNow | null>(coachNow);
   const [mins, setMins] = useState<Minutes | null>(null);
+  /* the session kept for whoever is signed in (it is known a moment after the app opens) */
+  const [whose, setWhose] = useState(me);
+  if (whose !== me) {
+    setWhose(me);
+    setNow(coachNow());
+  }
 
   const begin = (feel: Feel) => {
     if (!mins) return;

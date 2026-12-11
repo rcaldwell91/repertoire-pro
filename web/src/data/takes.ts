@@ -58,6 +58,8 @@ export interface StoredTake {
   /** the account that sang it (Build 13): only they see it on this phone, and it only ever goes up to their account.
       None: kept before 11 Dec, or sung signed out; shown to whoever uses the phone, as before */
   readonly owner?: string;
+  /** a name the singer gave it (Robert, 11 Dec: renamed as songs are; kept on this phone) */
+  readonly name?: string;
 }
 
 /** whose a take is: its own mark, or, for one sent before the mark was kept (before 11 Dec), the account its
@@ -135,6 +137,14 @@ export async function takeUrl(t: StoredTake): Promise<string | null> {
 function get(id: string): Promise<StoredTake | undefined> {
   return inStore<StoredTake | undefined>('takes', 'readonly', (s) => s.get(id) as IDBRequest<StoredTake | undefined>);
 }
+/** Rename a take (Robert, 11 Dec): kept on this phone, as a song's name is. An empty name puts the first one back. */
+export async function renameTake(id: string, name: string): Promise<void> {
+  const v = name.trim().slice(0, 120);
+  await patch(id, { name: v || undefined });
+}
+/** what a take is called: the name the singer gave it, or the song's (or Free sing's) */
+export const takeName = (t: Pick<StoredTake, 'name' | 'songTitle'>): string => t.name || t.songTitle;
+
 async function patch(id: string, p: Partial<StoredTake>): Promise<StoredTake | undefined> {
   const t = await get(id);
   if (!t) return undefined;

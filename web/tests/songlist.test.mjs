@@ -26,6 +26,8 @@
    - change-names (Build 14, Robert 11 Dec): signed in, the name and username are changed in Profile and kept: on the
      account, on the profile coaches see, and after a reload; a bad username is refused on the spot; the account not
      answering says so and keeps what was typed; two quick taps save once. The test account's own name is put back.
+   - take-rename (Build 14, Robert 11 Dec): a take is renamed from its menu, as a song is; kept after a reload; Escape
+     leaves it as it was; an empty name puts the first one back
    - ownerless-hidden (Build 14, Robert 11 Dec): a take and a Speak it pair with no owner (made signed out, or before
      11 Dec and never sent; a pair kept before the owner mark, carried over) are hidden while anyone is signed in and
      never put up to the account; this account's own pair shows; signed out, the ownerless ones show again
@@ -395,6 +397,58 @@ try {
       `bad username refused ${bad}, sent ${sentBad}; no answer: "${noSignal.said}", kept ${noSignal.name}/${noSignal.username}; two taps sent ${puts.length}, "${saved}"; `
       + `profile name "${onProfile}"; after a reload ${after.name}/${after.username}; put back to ${was.name}/${was.username}: ${back}`);
   }
+  if (want('take-rename')) {
+    /* nothing is put online: the takes store and table are answered here */
+    await page.fake('*supabase.co*', (r) => {
+      if (r.url.includes('/storage/v1/object/') && r.url.includes('takes')) return { status: 200, body: { Key: 'x' } };
+      if (r.url.includes('/rest/v1/takes') && r.method !== 'GET') return { status: 201, body: [] };
+      return { pass: true };
+    });
+    const meNow = await page.eval(`(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('sb-') && x.endsWith('-auth-token')); return k ? JSON.parse(localStorage.getItem(k)).user.id : null; })()`);
+    await go('/library/takes/free', `!!document.querySelector('main h1')`);
+    await page.eval(`(async () => {
+      const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+      await new Promise((ok) => { const t = db.transaction('takes', 'readwrite');
+        t.objectStore('takes').put({ id: 'take-rename', songId: 'free', songTitle: 'Free sing 1', created: Date.now(), audio: new Blob([new Uint8Array(64)], { type: 'audio/wav' }),
+          seconds: 1, songAt: 0, line: { t: new Float32Array(0), m: new Float32Array(0) }, anyOctave: false, rightPct: null, sendTo: [], sent: [], free: true,
+          owner: ${JSON.stringify(meNow)} });
+        t.oncomplete = ok; });
+      db.close(); })()`);
+    const row = () => page.eval(`document.querySelector('[data-take="take-rename"] .take-hear')?.textContent ?? ''`);
+    const open = async () => {
+      await page.waitFor(`!!document.querySelector('[data-take="take-rename"] .take-more')`, 8000);
+      await page.tap('[data-take="take-rename"] .take-more');
+      await page.waitFor(`!!document.querySelector('[data-take="take-rename"] .take-rename-go')`, 3000);
+      await page.tap('[data-take="take-rename"] .take-rename-go');
+      return page.waitFor(`!!document.querySelector('#take-name-take-rename')`, 3000);
+    };
+    await go('/library/takes/free', `!!document.querySelector('[data-take="take-rename"]')`);
+    const boxed = await open();
+    await fill('#take-name-take-rename', 'My best take');
+    await page.waitFor(`!document.querySelector('#take-name-take-rename')`, 3000);
+    await sleep(500);
+    const renamed = await row();
+    await go('/library/takes/free', `!!document.querySelector('[data-take="take-rename"]')`);
+    const afterReload = await row();
+    /* Escape: as it was */
+    await open();
+    await page.eval(`(() => { const r = document.querySelector('#take-name-take-rename'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      set.call(r, 'Not this'); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); })()`);
+    await sleep(500);
+    const escaped = await row();
+    /* empty: the first name back */
+    await open();
+    await fill('#take-name-take-rename', '');
+    await sleep(800);
+    const emptied = await row();
+    await page.eval(`(async () => {
+      const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+      await new Promise((ok) => { const t = db.transaction('takes', 'readwrite'); t.objectStore('takes').delete('take-rename'); t.oncomplete = ok; }); db.close(); })()`);
+    await page.fake(null);
+    check('take-rename', boxed && renamed.includes('My best take') && afterReload.includes('My best take') && escaped.includes('My best take') && !escaped.includes('Not this')
+      && emptied.includes('Free sing 1') && !emptied.includes('My best take'),
+      `renamed: "${renamed}"; after a reload: "${afterReload}"; Escape: "${escaped}"; emptied: "${emptied}"`);
+  }
   /* the ownerless recordings, signed in (the signed-out half follows the sign-out below) */
   let ownerless = null;
   const seeOwnerless = async () => {
@@ -501,7 +555,7 @@ try {
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
 } catch (e) {
   /* a check that never ran is a failed check, never a silent pass */
-  const ALL = ['list-rename', 'list-reorder', 'list-remove-undo', 'list-remove-gone', 'add-clean-name', 'resume-first30', 'resume-gone', 'split-stop', 'finish-shown', 'takes-own', 'take-delete-later', 'setup-own', 'change-password', 'change-names', 'ownerless-hidden', 'signout-reminders', 'no-page-errors'];
+  const ALL = ['list-rename', 'list-reorder', 'list-remove-undo', 'list-remove-gone', 'add-clean-name', 'resume-first30', 'resume-gone', 'split-stop', 'finish-shown', 'takes-own', 'take-delete-later', 'setup-own', 'change-password', 'change-names', 'take-rename', 'ownerless-hidden', 'signout-reminders', 'no-page-errors'];
   for (const n of ALL) if (want(n) && !results.some((r) => r.name === n)) check(n, false, 'the test stopped: ' + e.message);
   check('setup', false, e.message);
 } finally {

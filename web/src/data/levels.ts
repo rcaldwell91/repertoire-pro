@@ -170,9 +170,18 @@ export interface CheckNow {
   /** a placement check (Build 13): one judged exercise from each level of the band before */
   readonly place?: true;
 }
+/* kept on the phone, for each account (Robert, 11 Dec): closing the app partway, the check picks up at the same step,
+   with the takes already sung; it was kept for this visit only (sessionStorage) */
+const checkKey = () => CHECK_KEY + '.' + (user()?.id ?? 'out');
 export function checkNow(): CheckNow | null {
   try {
-    const v = JSON.parse(sessionStorage.getItem(CHECK_KEY) || 'null') as CheckNow | null;
+    const old = sessionStorage.getItem(CHECK_KEY);
+    if (old) {
+      /* one under way when this was built: moved to the phone's keeping */
+      localStorage.setItem(checkKey(), old);
+      sessionStorage.removeItem(CHECK_KEY);
+    }
+    const v = JSON.parse(localStorage.getItem(checkKey()) || 'null') as CheckNow | null;
     return v && typeof v.to === 'number' ? v : null;
   } catch {
     return null;
@@ -180,12 +189,17 @@ export function checkNow(): CheckNow | null {
 }
 export function setCheckNow(v: CheckNow | null, quiet = false): void {
   try {
-    if (v) sessionStorage.setItem(CHECK_KEY, JSON.stringify(v));
-    else sessionStorage.removeItem(CHECK_KEY);
+    if (v) localStorage.setItem(checkKey(), JSON.stringify(v));
+    else localStorage.removeItem(checkKey());
   } catch {
     /* nothing to keep it in */
   }
   if (!quiet) told();
+}
+/** a level check begun and not finished, to carry on from Home */
+export function checkUnderWay(): CheckNow | null {
+  const v = checkNow();
+  return v && !v.saved && (Object.keys(v.takes).length > 0 || !!v.lesson || v.at != null) ? v : null;
 }
 /** an exercise's result, if a level check is waiting on it at this difficulty */
 export function checkHeard(ex: string, difficulty: Level, pct: number | null): boolean {
