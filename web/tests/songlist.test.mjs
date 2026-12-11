@@ -11,6 +11,14 @@
    - resume-gone: the same, but the separator no longer has the job: it starts again from the beginning by itself
      (the separator counts no new song for the same file: services/separator/tests/test_api.py) and finishes
    - finish-shown: a half-split song that can't carry on right now shows a way to finish it on its screen
+   - takes-own (Part 5): on a shared phone, another account's take is neither listed nor put up to this account
+   - take-delete-later (Part 5): a take deleted with no signal is removed online once the phone is back, and the
+     account's copy never brings it back (the server's answers are given here: nothing real is deleted)
+   - change-password (Part 5): signed in, a new password can be set (too short is refused on the spot); the
+     account's answer is given here, so the test account's password never changes
+   - signout-reminders (Part 5): signing out turns this phone's reminders off for the account first (the browser has
+     no push service, so its sign-up for reminders is a stand-in here; the account's row is answered here too)
+   - setup-own (Part 5): on a shared phone, the last person's set-up answers are never shown to, or saved for, this account
    Prints one line per check; exits 1 if any fails. */
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -145,6 +153,79 @@ try {
     check('add-clean-name', offered === 'Jolene', `the name offered: "${offered}"`);
   }
 
+  /* ---- Part 5: a take that belongs to someone else on this phone ---- */
+  if (want('takes-own')) {
+    const putTakes = (takes) => page.eval(`(async () => {
+      const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+      const line = { t: new Float32Array(0), m: new Float32Array(0) };
+      await new Promise((ok) => { const t = db.transaction('takes', 'readwrite');
+        for (const x of ${JSON.stringify(takes)}) t.objectStore('takes').put({ songId: 'free', songTitle: x.id, created: Date.now(), audio: new Blob([new Uint8Array(64)], { type: 'audio/wav' }),
+          seconds: 1, songAt: 0, line, anyOctave: false, rightPct: null, sendTo: [], sent: [], free: true, ...x });
+        t.oncomplete = ok; });
+      db.close();
+    })()`);
+    const getTake = (id) => page.eval(`(async () => {
+      const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+      const s = await new Promise((ok) => { const r = db.transaction('takes').objectStore('takes').get(${JSON.stringify(id)}); r.onsuccess = () => ok(r.result ?? null); });
+      db.close(); return s ? { path: s.path ?? null, progress: s.progress ?? null } : null; })()`);
+    const delTakes = (ids) => page.eval(`(async () => {
+      const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+      await new Promise((ok) => { const t = db.transaction('takes', 'readwrite'); for (const id of ${JSON.stringify(ids)}) t.objectStore('takes').delete(id); t.oncomplete = ok; });
+      db.close(); })()`);
+    await putTakes([{ id: 'take-other', owner: '00000000-0000-4000-8000-000000000000' }, { id: 'take-old', path: 'nowhere/take-old.wav', kept: true }]);
+    await go('/library/takes/free', `!!document.querySelector('main h1')`);
+    await page.waitFor(`!!document.querySelector('[data-take="take-old"]')`, 5000);
+    const shown = await page.eval(`[...document.querySelectorAll('[data-take]')].map((x) => x.dataset.take)`);
+    /* nothing is really put online: the takes store and table are answered here, everything else goes through */
+    const ups = [];
+    await page.fake('*supabase.co*', (r) => {
+      if (r.url.includes('/storage/v1/object/') && r.url.includes('takes')) { ups.push(r.method + ' ' + r.url); return { status: 200, body: { Key: 'x' } }; }
+      if (r.url.includes('/rest/v1/takes') && r.method !== 'GET') { ups.push(r.method + ' ' + r.url); return { status: 201, body: [] }; }
+      return { pass: true };
+    });
+    await page.eval(`window.dispatchEvent(new Event('online'))`);
+    await sleep(4000);
+    await page.fake(null);
+    const other = await getTake('take-other');
+    await delTakes(['take-other', 'take-old']);
+    check('takes-own', shown.includes('take-old') && !shown.includes('take-other') && other && !other.path && other.progress == null && !ups.some((u) => u.includes('take-other')),
+      `listed ${shown.join(', ')}; the other account's take after a sync: ${JSON.stringify(other)}; put online: ${ups.length}`);
+  }
+
+  if (want('take-delete-later')) {
+    const me = await page.eval(`(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('sb-') && x.endsWith('-auth-token')); return k ? JSON.parse(localStorage.getItem(k)).user.id : null; })()`);
+    const path = me + '/deleted-offline.wav';
+    await page.eval(`localStorage.setItem('rp.takes.removed', JSON.stringify([${JSON.stringify(path)}]))`);
+    const asked = [];
+    await page.fake('*supabase.co*', (r) => {
+      if (r.url.includes('/rest/v1/takes') && r.method === 'GET') return { status: 200, body: [{ id: 'x1', audio_path: path, coach_id: null, title: 'Deleted offline', duration: 1,
+        notes: { app: 'free', songId: 'free', songTitle: 'Deleted offline', songAt: 0, created: Date.now() - 1e6, rightPct: null, anyOctave: false, t: [], m: [] } }] };
+      if (r.url.includes('/rest/v1/takes') && r.method === 'DELETE') { asked.push('row'); return { status: 204, body: null }; }
+      if (r.url.includes('/storage/v1/object/takes') && r.method === 'DELETE') { asked.push('file'); return { status: 200, body: [] }; }
+      return { pass: true };
+    });
+    await page.eval(`window.dispatchEvent(new Event('online'))`);
+    await sleep(5000);
+    await page.fake(null);
+    const back = await page.eval(`(async () => {
+      const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+      const all = await new Promise((ok) => { const r = db.transaction('takes').objectStore('takes').getAll(); r.onsuccess = () => ok(r.result); });
+      db.close(); return all.some((t) => t.path === ${JSON.stringify(path)}); })()`);
+    const left = await page.eval(`localStorage.getItem('rp.takes.removed')`);
+    check('take-delete-later', !back && asked.includes('row') && asked.includes('file') && left === '[]', `came back ${back}; removed online: ${asked.join(', ')}; still to remove ${left}`);
+  }
+
+  if (want('setup-own')) {
+    /* the last person's answers, kept on the phone the way the app kept them before (one key for everyone) */
+    await page.eval(`localStorage.setItem('rp.setup', JSON.stringify({ where: 'PLANTED by the last person', goals: ['air'] }))`);
+    await go('/profile/setup', `!!document.querySelector('main h1')`);
+    await sleep(2000);
+    const shown = await page.eval(`document.body.innerText.includes('PLANTED by the last person') || [...document.querySelectorAll('input, textarea')].some((x) => x.value.includes('PLANTED'))`);
+    const mine = await page.eval(`Object.keys(localStorage).filter((k) => k.startsWith('rp.setup.')).map((k) => localStorage.getItem(k)).join(' ')`);
+    await page.eval(`localStorage.removeItem('rp.setup')`);
+    check('setup-own', !shown && !mine.includes('PLANTED'), `the last person's answers shown ${shown}; in this account's copy ${mine.includes('PLANTED')}`);
+  }
+
   /* ---- a split that stopped partway (the separator's answers given here) ---- */
   await clearSongs();
   const seen = [];
@@ -187,10 +268,46 @@ try {
     check('finish-shown', !!way, `the song's screen offers: ${way}`);
   }
   await page.fake(null);
+  if (want('change-password')) {
+    const sent = [];
+    await page.fake('*auth/v1/user*', (r) => {
+      if (r.method === 'PUT') { sent.push(r.body); return { status: 200, body: { id: 'x', aud: 'authenticated', email: 'rp-test@example.com' } }; }
+      return { pass: true };
+    });
+    await go('/profile/account', `!!document.querySelector('#new-pass')`);
+    await fill('#new-pass', 'short');
+    await page.tap('#save-pass');
+    await page.waitFor(`!!document.querySelector('#pass-said')`, 3000);
+    const short = await page.eval(`document.querySelector('#pass-said')?.textContent`);
+    await fill('#new-pass', 'a-new-pass-123');
+    await page.tap('#save-pass');
+    await page.waitFor(`document.querySelector('#pass-said')?.textContent === ${JSON.stringify(copy.account.passChanged)}`, 5000);
+    const said = await page.eval(`document.querySelector('#pass-said')?.textContent`);
+    await page.fake(null);
+    check('change-password', short === copy.account.badPassword && sent.length === 1 && sent[0]?.password === 'a-new-pass-123' && said === copy.account.passChanged,
+      `too short: "${short}"; sent ${sent.length} (${sent[0]?.password ? 'with the new password' : 'none'}); then "${said}"`);
+  }
+  /* last, as it signs out */
+  if (want('signout-reminders')) {
+    await page.addInitScript(`(() => { const sub = { endpoint: 'https://push.example/stand-in', unsubscribe: async () => { localStorage.setItem('rp.test.unsub', '1'); return true; } };
+      try { Object.defineProperty(navigator.serviceWorker, 'getRegistration', { value: async () => ({ pushManager: { getSubscription: async () => sub } }) }); } catch {} })()`);
+    const asked = [];
+    await page.fake('*supabase.co*', (r) => {
+      if (r.url.includes('/rest/v1/push_subs')) { asked.push(r.method); return { status: 204, body: null }; }
+      return { pass: true };
+    });
+    await go('/profile/account', `!!document.querySelector('#sign-out')`);
+    await page.eval(`localStorage.removeItem('rp.test.unsub')`);
+    await page.tap('#sign-out');
+    const out = await page.waitFor(`!!document.querySelector('#email')`, 8000);
+    await page.fake(null);
+    const unsub = await page.eval(`localStorage.getItem('rp.test.unsub')`);
+    check('signout-reminders', out && unsub === '1' && asked.includes('PATCH'), `signed out ${out}; this phone's reminders off ${unsub === '1'}; the account told ${asked.join(', ')}`);
+  }
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
 } catch (e) {
   /* a check that never ran is a failed check, never a silent pass */
-  const ALL = ['list-rename', 'list-reorder', 'list-remove-undo', 'list-remove-gone', 'add-clean-name', 'resume-first30', 'resume-gone', 'finish-shown', 'no-page-errors'];
+  const ALL = ['list-rename', 'list-reorder', 'list-remove-undo', 'list-remove-gone', 'add-clean-name', 'resume-first30', 'resume-gone', 'finish-shown', 'takes-own', 'take-delete-later', 'setup-own', 'change-password', 'signout-reminders', 'no-page-errors'];
   for (const n of ALL) if (want(n) && !results.some((r) => r.name === n)) check(n, false, 'the test stopped: ' + e.message);
   check('setup', false, e.message);
 } finally {

@@ -7,6 +7,10 @@
    - lost-answer: a result the account already has but the phone thinks
      wasn't sent (its answer was lost on the way) is sent again and the
      account still has it once.
+   - checkin-later (Build 13, Part 5): a check-in saved with no signal reaches the account once the phone is back,
+     once only (it used to stay on the phone for good)
+   - run-later (Build 13, Part 5): a program started while the account couldn't be reached reaches it once the
+     phone is back (it used to stay on the phone for good)
    (While such a copy waits, the week's rows count it once: src/data/results.test.ts.)
    The results this run saves are removed afterwards through
    clear_my_test_results. Prints one line per check; exits 1 if any fails. */
@@ -113,12 +117,39 @@ try {
       check('lost-answer', r.status === 201 && sent && same.length === 1, `put on the account ${r.status}; the phone's copy marked sent ${sent}; that take on the account ${same.length} time(s)`);
     }
   }
+  if (want('checkin-later')) {
+    /* a check-in this phone kept, still to send, for a day the account doesn't have (20 days ago) */
+    const day = new Date(Date.now() - 20 * 86400e3 - new Date().getTimezoneOffset() * 60e3).toISOString().slice(0, 10);
+    const has = () => rest('GET', `/rest/v1/checkins?select=id&student_id=eq.${ME}&day=eq.${day}`, TOKEN).json ?? [];
+    const before = has().length;
+    await page.eval(`(() => { const k = 'rp.checkins.${ME}'; const all = JSON.parse(localStorage.getItem(k) || '[]').filter((c) => c.day !== '${day}');
+      localStorage.setItem(k, JSON.stringify([{ day: '${day}', felt: 'okay', throat: 'fine', note: 'kept with no signal', unsent: true }, ...all])); })()`);
+    await page.eval(`window.dispatchEvent(new Event('online'))`);
+    const marked = await page.waitFor(`!JSON.parse(localStorage.getItem('rp.checkins.${ME}') || '[]').some((c) => c.day === '${day}' && c.unsent)`, 10000);
+    await page.eval(`window.dispatchEvent(new Event('online'))`);
+    await sleep(2500);
+    const after = has().length;
+    check('checkin-later', before === 0 && marked && after === 1, `on the account before ${before}; sent and marked ${marked}; on the account after two tries ${after}`);
+  }
+  if (want('run-later')) {
+    const day = new Date(Date.now() - new Date().getTimezoneOffset() * 60e3).toISOString().slice(0, 10);
+    const runs = () => rest('GET', `/rest/v1/program_runs?select=id,program&student_id=eq.${ME}&created_at=gte.${encodeURIComponent(SINCE)}`, TOKEN).json ?? [];
+    const before = runs().length;
+    const was = await page.eval(`localStorage.getItem('rp.program.${ME}')`);
+    await page.eval(`localStorage.setItem('rp.program.${ME}', JSON.stringify({ program: 'firststeps', started_on: '${day}', adjust: 'auto', moves: {}, baseline: { top: null }, unsent: true }))`);
+    await page.eval(`window.dispatchEvent(new Event('online'))`);
+    const got = await page.waitFor(`!!JSON.parse(localStorage.getItem('rp.program.${ME}') || 'null')?.id`, 10000);
+    const after = runs();
+    await page.eval(`localStorage.setItem('rp.program.${ME}', ${JSON.stringify(was ?? 'null')})`);
+    check('run-later', before === 0 && got && after.length === 1 && after[0].program === 'firststeps', `on the account before ${before}; the phone has its id ${got}; on the account after ${JSON.stringify(after)}`);
+  }
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
 } catch (e) {
   check('setup', false, e.message);
 } finally {
   await page.cutOff(null).catch(() => null);
   rest('POST', '/rest/v1/rpc/clear_my_test_results', TOKEN, { since: SINCE });
+  rest('POST', '/rest/v1/rpc/clear_my_test_programs', TOKEN, { since: SINCE });
   await env.close();
   server.close();
 }

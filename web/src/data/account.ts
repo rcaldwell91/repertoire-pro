@@ -82,11 +82,11 @@ async function forgetOnPhone(id: string): Promise<void> {
     const songs = await inStore<Song[]>('songs', 'readonly', (s) => s.getAll() as IDBRequest<Song[]>);
     for (const s of songs) if (s.owner === id) await inStore('songs', 'readwrite', (st) => st.delete(s.id));
     const takes = await inStore<StoredTake[]>('takes', 'readonly', (s) => s.getAll() as IDBRequest<StoredTake[]>);
-    for (const t of takes) if (t.path?.startsWith(id + '/')) await inStore('takes', 'readwrite', (st) => st.delete(t.id));
+    for (const t of takes) if (t.path?.startsWith(id + '/') || t.owner === id) await inStore('takes', 'readwrite', (st) => st.delete(t.id));
   } catch {
     /* nothing kept here */
   }
-  for (const k of ['rp.setup', 'rp.results', 'rp.range', 'rp_range']) {
+  for (const k of ['rp.setup', 'rp.setup.' + id, 'rp.results', 'rp.range', 'rp_range']) {
     try {
       localStorage.removeItem(k);
     } catch {

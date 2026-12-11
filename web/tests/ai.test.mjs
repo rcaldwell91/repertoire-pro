@@ -296,6 +296,35 @@ try {
     const said = await lastTurn('.assistant-settled');
     check('assistant-cancel', now === was && said === copy.ai.cancelled, `theme ${was} -> ${now}; "${said}"`);
   }
+  /* Build 13: words that only offer wait for the singer's yes; asked to, it opens at once */
+  if (want('assistant-offers')) {
+    answer = () => ({ body: say("I can open Lip trills if you'd like.", { type: 'open_exercise', target: 'liptrill' }) });
+    await go('/home', `!!document.querySelector('#assistant-open')`);
+    await tell('my lips feel tense');
+    await sleep(800);
+    const stayed = (await route()) === '/home';
+    const offer = await page.eval(`!!document.querySelector('.assistant-offer .assistant-open-it')`);
+    if (offer) await page.tap('.assistant-offer .assistant-open-it');
+    await sleep(800);
+    const opened = await route();
+    check('assistant-offers', stayed && offer && opened === '/train/ex/liptrill', `stayed on Home until asked ${stayed}; "Open it" shown ${offer}; then ${opened}`);
+  }
+  /* Build 13 (Part 5): an AI that never answers: the singer is told, and can try again (it used to wait for ever) */
+  if (want('assistant-no-answer')) {
+    answer = () => new Promise(() => {});
+    await go('/home', `!!document.querySelector('#assistant-open')`);
+    await page.tap('#assistant-open');
+    await page.waitFor(`!!document.querySelector('#assistant-text')`, 3000);
+    await page.tap('#assistant-text');
+    await page.type('hello?');
+    const n = await page.eval(`document.querySelectorAll('.assistant-turn').length`);
+    await page.tap('#assistant-send');
+    const told = await page.waitFor(`document.querySelectorAll('.assistant-turn').length > ${n}`, 60000);
+    const said = await lastTurn('.assistant-error');
+    const again = await page.eval(`!document.querySelector('#assistant-send')?.disabled`);
+    check('assistant-no-answer', told && said === copy.ai.errors.failed && again, `told within a minute ${told}: "${said}"; can send again ${again}`);
+    answer = () => ({ status: 503, body: { error: 'not_ready' } });
+  }
   if (want('assistant-made-up')) {
     answer = () => ({ body: say('Opening Super belt.', { type: 'open_exercise', target: 'superbelt' }) });
     await go('/home', `!!document.querySelector('#assistant-open')`);

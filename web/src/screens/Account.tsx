@@ -3,7 +3,8 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { copy, fill } from '../core/copy';
 import { signUpProblem, type SignUpProblem } from '../core/setup';
-import { sendLink, signIn, signOut } from '../data/auth';
+import { sendLink, signIn, signOut, supabase } from '../data/auth';
+import { turnOff } from '../data/reminders';
 import { signUp } from '../data/setup';
 import { useUser } from '../shell/hooks';
 import { back, navigate } from '../shell/router';
@@ -29,6 +30,18 @@ export function Account({ start = 'sign-in' }: { start?: 'sign-in' | 'new' } = {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; problem: boolean } | null>(null);
+  /* a new password, signed in (Build 13: there was no way to change it; with "Email me a link" it is also the way back in) */
+  const [newPass, setNewPass] = useState('');
+  const [passSaid, setPassSaid] = useState<{ text: string; problem: boolean } | null>(null);
+  async function changePassword(e: FormEvent) {
+    e.preventDefault();
+    if (newPass.length < 8) return setPassSaid({ text: copy.account.badPassword, problem: true });
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ password: newPass }).catch(() => ({ error: new Error('offline') }));
+    setBusy(false);
+    setNewPass('');
+    setPassSaid(error ? { text: copy.account.passNotChanged, problem: true } : { text: copy.account.passChanged, problem: false });
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -91,9 +104,20 @@ export function Account({ start = 'sign-in' }: { start?: 'sign-in' | 'new' } = {
       {me ? (
         <>
           <p className="line" id="signed-in-as">{fill(copy.account.signedInAs, { email: me.email })}</p>
-          <button type="button" className="btn btn-quiet" id="sign-out" onClick={() => void signOut()}>
+          <button type="button" className="btn btn-quiet" id="sign-out" onClick={() => {
+            /* this phone stops getting this account's reminders first (Build 13: after a sign-out they kept coming) */
+            void turnOff().catch(() => false).finally(() => void signOut());
+          }}>
             {copy.account.signOut}
           </button>
+          <form id="change-password" onSubmit={(e) => void changePassword(e)}>
+            <label className="field">
+              <span>{copy.account.newPasswordLabel}</span>
+              <input className="input" id="new-pass" type="password" autoComplete="new-password" value={newPass} onChange={(e) => setNewPass(e.target.value)} />
+            </label>
+            <button type="submit" className="btn btn-quiet" id="save-pass" disabled={busy || !newPass}>{copy.account.changePassword}</button>
+            {passSaid && <p className={'line' + (passSaid.problem ? ' problem' : '')} role="status" id="pass-said">{passSaid.text}</p>}
+          </form>
           {/* away from the main action (standard 28), and it asks first */}
           <div className="gap" />
           <div className="gap" />

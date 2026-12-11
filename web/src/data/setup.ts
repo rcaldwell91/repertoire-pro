@@ -1,5 +1,5 @@
 import { experienceGiven, type Experience, type SetUp, type SignUpForm } from '../core/setup';
-import { supabase } from './auth';
+import { supabase, user } from './auth';
 
 /* Making an account, and what the set-up asks (Robert, 3 Dec).
    The experience level goes in the profile's own column (profiles.experience,
@@ -10,6 +10,9 @@ import { supabase } from './auth';
    may do: that is decided on the server. */
 
 const KEY = 'rp.setup';
+/* this phone's copy is each account's own (Build 13: on a shared phone, a new account was shown, and then saved, the
+   last person's answers); signed out, the phone's own */
+const keyFor = (id: string | null | undefined) => (id ? KEY + '.' + id : KEY);
 
 export type SignUpResult = 'signed-in' | 'check-email' | 'taken' | 'offline' | 'refused';
 
@@ -68,7 +71,7 @@ export async function saveExperience(v: Experience): Promise<boolean> {
 
 export function keptSetUp(): SetUp {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) || '{}');
+    const v = JSON.parse(localStorage.getItem(keyFor(user()?.id)) || '{}');
     return v && typeof v === 'object' ? v : {};
   } catch {
     return {};
@@ -78,12 +81,14 @@ export function keptSetUp(): SetUp {
 /** The set-up from the account, falling back to this phone's copy. */
 export async function loadSetUp(): Promise<SetUp> {
   try {
-    const { data } = await supabase.auth.getUser();
+    const { data, error } = await supabase.auth.getUser();
     const s = data.user?.user_metadata?.setup;
     if (s && typeof s === 'object') {
-      localStorage.setItem(KEY, JSON.stringify(s));
+      localStorage.setItem(keyFor(data.user?.id), JSON.stringify(s));
       return s as SetUp;
     }
+    /* the account was reached and has none: none, never someone else's on this phone */
+    if (!error && data.user) return {};
   } catch {
     /* offline: this phone's copy */
   }
@@ -93,13 +98,14 @@ export async function loadSetUp(): Promise<SetUp> {
 /** Save at once (standard 11): on the phone, and with the account when it
     can be reached. Says where it went. */
 export async function saveSetUp(s: SetUp): Promise<'online' | 'phone'> {
+  const id = await myId();
   try {
-    localStorage.setItem(KEY, JSON.stringify(s));
+    localStorage.setItem(keyFor(id), JSON.stringify(s));
   } catch {
     /* nothing to keep it in */
   }
   try {
-    if (!(await myId())) return 'phone';
+    if (!id) return 'phone';
     const { error } = await supabase.auth.updateUser({ data: { setup: s } });
     return error ? 'phone' : 'online';
   } catch {

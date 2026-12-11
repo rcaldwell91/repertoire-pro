@@ -21,6 +21,7 @@ export function GroupPage() {
   const [g, setG] = useState<Group | null | undefined>(undefined);
   const [shares, setShares] = useState<Share[]>([]);
   const [code, setCode] = useState('');
+  const [sure, setSure] = useState<string | null>(null);
   const [made, setMade] = useState<string | null>(null);
   const [said, setSaid] = useState<string | null>(null);
   const [to, setTo] = useState('');
@@ -73,7 +74,13 @@ export function GroupPage() {
             {g.members.map((m) => (
               <li key={m.id} data-member={m.id}>
                 {m.name}{m.payer ? ` (${copy.billing.youPay.replace('you ', m.me ? 'you ' : '')})` : ''}
-                {g.payer && !m.me && <button type="button" className="btn btn-quiet" id={'remove-' + m.id} onClick={() => void leaveGroup(m.id).then(() => void load())}>{copy.billing.removeMember}</button>}
+                {g.payer && !m.me && (sure === m.id ? (
+                  /* asks first (Build 13) */
+                  <span id={'remove-sure-' + m.id}>
+                    <button type="button" className="btn btn-quiet btn-danger" id={'remove-yes-' + m.id} onClick={() => { setSure(null); void leaveGroup(m.id).then(() => void load()); }}>{copy.billing.yesRemove}</button>{' '}
+                    <button type="button" className="btn btn-quiet" id={'remove-keep-' + m.id} onClick={() => setSure(null)}>{copy.billing.keepIt}</button>
+                  </span>
+                ) : <button type="button" className="btn btn-quiet" id={'remove-' + m.id} onClick={() => setSure(m.id)}>{copy.billing.removeMember}</button>)}
               </li>
             ))}
           </ul>
@@ -81,7 +88,15 @@ export function GroupPage() {
             <button type="button" className="btn btn-quiet btn-row" id="group-make-code" onClick={() => void groupCode().then((r) => r.ok && setMade(r.data))}><span>{copy.billing.makeCode}</span></button>
           )}
           {made && <p className="hint" id="group-made-code">{fill(copy.billing.codeIs, { code: made })}</p>}
-          <button type="button" className="btn btn-quiet" id="group-leave" onClick={() => void leaveGroup().then(() => { void load(); void loadPlan(); })}>{g.payer ? copy.billing.endGroup : copy.billing.leave}</button>
+          {sure === 'me' ? (
+            /* leaving, or ending the group, asks first (Build 13) */
+            <p className="line" id="group-leave-sure">{g.payer ? copy.billing.endGroupSure : copy.billing.leaveSure}{' '}
+              <button type="button" className="btn btn-quiet btn-danger" id="group-leave-yes" onClick={() => { setSure(null); void leaveGroup().then(() => { void load(); void loadPlan(); }); }}>{g.payer ? copy.billing.endGroup : copy.billing.leave}</button>{' '}
+              <button type="button" className="btn btn-quiet" id="group-leave-keep" onClick={() => setSure(null)}>{copy.billing.keepIt}</button>
+            </p>
+          ) : (
+            <button type="button" className="btn btn-quiet" id="group-leave" onClick={() => setSure('me')}>{g.payer ? copy.billing.endGroup : copy.billing.leave}</button>
+          )}
         </div>
       )}
       {g && others.length > 0 && (

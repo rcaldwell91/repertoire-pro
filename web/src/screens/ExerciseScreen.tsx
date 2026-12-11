@@ -402,8 +402,15 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     lastState.current = snap.state;
     if (snap.owner !== owner || view !== 'run') return;
     if (snap.state === 'finished' && was !== 'finished' && sung) endSung();
-    /* stopped by leaving, hiding, a call or a stall: back to the preview */
-    if (snap.state === 'stopped' && was !== 'stopped' && snap.why !== 'stop') setView('preview');
+    /* hidden or a call part way (Build 13: the rounds already sung were lost): the result for the rounds sung, as Close
+       gives it; otherwise (leaving, a stall, nothing sung yet) back to the preview */
+    if (snap.state === 'stopped' && was !== 'stopped' && snap.why !== 'stop') {
+      if ((snap.why === 'hidden' || snap.why === 'interrupted') && sung && anyRoundSung()) {
+        setPaused(false);
+        setSheet(false);
+        endSung();
+      } else setView('preview');
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [snap.state, snap.owner]);
 

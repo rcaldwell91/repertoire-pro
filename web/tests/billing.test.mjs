@@ -301,6 +301,30 @@ try {
       check('plan-ended', !!kept && kept.startsWith(copy.billing.endedKept.split('{')[0]) && warn && buttons && !other,
         `says "${kept}"; warning ${warn}; download and pick buttons ${buttons}; shown to a singer billing doesn't reach ${other}`);
     }
+    if (want('plan-ended-stop')) {
+      /* Build 13 (Part 5): saving every take shows real progress and can be stopped at any moment */
+      mine = plan({ can_open: true, access: 'free', data: { state: 'hidden', delete_on: new Date(Date.now() + 5 * 86400e3).toISOString(), warn: false } });
+      await page.eval(`(async () => {
+        const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+        await new Promise((ok) => { const t = db.transaction('takes', 'readwrite');
+          for (let i = 0; i < 6; i++) t.objectStore('takes').put({ id: 'dl-' + i, songId: 'free', songTitle: 'Take ' + i, created: Date.now() - i, audio: new Blob([new Uint8Array(64)], { type: 'audio/wav' }),
+            seconds: 1, songAt: 0, line: { t: new Float32Array(0), m: new Float32Array(0) }, anyOctave: false, rightPct: null, sendTo: [], sent: [], free: true });
+          t.oncomplete = ok; });
+        db.close(); })()`);
+      await go('/home', `!!document.querySelector('#plan-ended-takes')`, 8000);
+      await page.tap('#plan-ended-takes');
+      const shown = await page.waitFor(`!!document.querySelector('#plan-ended-progress') && !!document.querySelector('#plan-ended-stop')`, 4000);
+      await sleep(500);
+      if (shown) await page.tap('#plan-ended-stop');
+      const done = await page.waitFor(`!!document.querySelector('#plan-ended-said')`, 6000);
+      const said = await text(page, '#plan-ended-said');
+      const n = Number(/\d+/.exec(said ?? '')?.[0] ?? -1);
+      await page.eval(`(async () => {
+        const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+        await new Promise((ok) => { const t = db.transaction('takes', 'readwrite'); for (let i = 0; i < 6; i++) t.objectStore('takes').delete('dl-' + i); t.oncomplete = ok; });
+        db.close(); })()`);
+      check('plan-ended-stop', shown && done && n >= 0 && n < 6, `progress and Stop shown ${shown}; after Stop: "${said}"`);
+    }
     if (want('data-hidden')) {
       /* Build 13: while scores aren't kept, the month and week pages and the takes folders show one line, not the data */
       mine = plan({ can_open: true, access: 'free' });
@@ -350,6 +374,27 @@ try {
       check('group-page', sent.some((x) => x.rpc === 'make_group') && !!code && code.includes('AB12CD34') && asked?.p_kind === 'exercise' && asked?.p_to === 'p2' && asked?.p_ref === 'mum'
         && received === 1 && !/song/.test(kinds),
         `made a duo; code line "${code}"; shared ${JSON.stringify(asked)}; received listed ${received}; pickers ${kinds}`);
+      group = null;
+    }
+    if (want('group-asks')) {
+      /* Build 13 (Part 5): leaving, ending a group or removing someone asks first */
+      group = { id: 'g1', kind: 'duo', payer: true, size: 2, members: [{ id: 'me', name: 'Me', me: true, payer: true }, { id: 'p2', name: 'Partner', me: false, payer: false }] };
+      await go('/profile/group', `!!document.querySelector('#group-leave')`);
+      const n0 = sent.filter((x) => x.rpc === 'leave_group').length;
+      await page.tap('#group-leave');
+      await sleep(300);
+      const asked = await has(page, '#group-leave-sure');
+      const none = sent.filter((x) => x.rpc === 'leave_group').length === n0;
+      await page.tap('#group-leave-keep');
+      await sleep(300);
+      const kept = (await has(page, '#group-leave')) && sent.filter((x) => x.rpc === 'leave_group').length === n0;
+      await page.tap('#remove-p2');
+      await sleep(300);
+      const asked2 = (await has(page, '#remove-sure-p2')) && sent.filter((x) => x.rpc === 'leave_group').length === n0;
+      await page.tap('#remove-yes-p2');
+      await sleep(800);
+      const removed = sent.filter((x) => x.rpc === 'leave_group').length === n0 + 1;
+      check('group-asks', asked && none && kept && asked2 && removed, `asked first ${asked}, nothing sent ${none}; Keep kept it ${kept}; removing asks ${asked2}; Yes sends ${removed}`);
       group = null;
     }
     if (want('sale-ending')) {

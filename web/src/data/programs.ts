@@ -97,7 +97,7 @@ export async function startRun(program: string, adjust: Run['adjust']): Promise<
     if (!error && data) {
       saved = data as Run;
       where = 'online';
-    }
+    } else saved = { ...run, unsent: true };          /* the account didn't answer: sent later, never left on the phone for good (Build 13) */
   }
   writeLocal(RUN_KEY(), saved);
   told();
@@ -112,7 +112,8 @@ export async function startRun(program: string, adjust: Run['adjust']): Promise<
 export async function changeRun(patch: Partial<Pick<Run, 'moves' | 'baseline' | 'adjust' | 'ended_at'>>): Promise<Run | null> {
   const r = keptRun();
   if (!r) return null;
-  const next: Run = { ...r, ...patch, unsent: !!(r.id && user()) };
+  /* a run not on the account yet stays marked to send (Build 13) */
+  const next: Run = { ...r, ...patch, unsent: !!user() && (!!r.id || !!r.unsent) };
   if (next.ended_at) {
     writeLocal(RUN_KEY(), null);
     if (next.unsent) writeLocal(ENDED_KEY(), { id: r.id, ended_at: next.ended_at });
@@ -137,6 +138,16 @@ export async function sendRun(): Promise<boolean> {
       if (!error) writeLocal(ENDED_KEY(), null);
     }
     const r = readLocal<Run | null>(RUN_KEY(), null);
+    /* a program started while the account couldn't be reached: put it there now (Build 13) */
+    if (r?.unsent && !r.id && !r.ended_at) {
+      const { unsent: _u, ...row } = r;
+      void _u;
+      const { data, error } = await supabase.from('program_runs').insert({ student_id: user()!.id, ...row }).select('id,program,started_on,adjust,moves,baseline,ended_at').single();
+      if (!error && data) {
+        const now = readLocal<Run | null>(RUN_KEY(), null);
+        if (now && !now.id && now.program === r.program && now.started_on === r.started_on) writeLocal(RUN_KEY(), { ...(data as Run), moves: now.moves, baseline: now.baseline, adjust: now.adjust, unsent: JSON.stringify(now.moves) !== JSON.stringify(r.moves) });
+      }
+    }
     if (r?.unsent && r.id) {
       const { data, error } = await supabase.from('program_runs').update({ moves: r.moves, baseline: r.baseline, adjust: r.adjust })
         .eq('id', r.id).select('id');
@@ -158,9 +169,9 @@ let runSyncing = false;
 export function startRunSync(): void {
   if (runSyncing) return;
   runSyncing = true;
-  onUser(() => void sendRun());
-  window.addEventListener('online', () => void sendRun());
-  void sendRun();
+  onUser(() => void sendRun().then(() => sendCheckins()));
+  window.addEventListener('online', () => void sendRun().then(() => sendCheckins()));
+  void sendRun().then(() => sendCheckins());
 }
 
 export const endRun = () => changeRun({ ended_at: new Date().toISOString() });
@@ -180,17 +191,44 @@ export async function pullCheckins(): Promise<Checkin[]> {
   const { data, error } = await supabase.from('checkins').select('day,felt,throat,note').eq('student_id', me).gte('day', since).order('day', { ascending: false });
   if (error) return phone;
   const all = [...(data as Checkin[]), ...phone.filter((c) => !(data as Checkin[]).some((d) => d.day === c.day))];
+  /* still to send: those only on this phone (kept with their mark) */
   writeLocal(CHECK_KEY(), all);
   return all;
 }
 
 /** save today's check-in: kept on the phone at once, and on the account when signed in */
 export async function saveCheckin(c: Checkin): Promise<'online' | 'phone'> {
-  writeLocal(CHECK_KEY(), [c, ...keptCheckins().filter((x) => x.day !== c.day)]);
   const me = user()?.id;
+  /* kept on the phone at once, marked to send until the account has it (Build 13: one saved with no signal never got there) */
+  writeLocal(CHECK_KEY(), [{ ...c, ...(me ? { unsent: true } : {}) }, ...keptCheckins().filter((x) => x.day !== c.day)]);
   if (!me) return 'phone';
-  const { error } = await supabase.from('checkins').insert({ student_id: me, day: c.day, felt: c.felt, throat: c.throat, note: c.note?.trim() || null });
-  return error ? 'phone' : 'online';
+  return (await sendCheckins()) ? 'online' : 'phone';
+}
+
+/** send every check-in this phone kept for this account that never reached it; true once none is left */
+export async function sendCheckins(): Promise<boolean> {
+  const me = user()?.id;
+  if (!me) return false;
+  const kept = keptCheckins();
+  let left = false;
+  const out: Checkin[] = [];
+  for (const c of kept) {
+    if (!(c as Checkin & { unsent?: true }).unsent) {
+      out.push(c);
+      continue;
+    }
+    /* already there (its answer was lost on the way): done, never a second one for the day; a check-in is never changed */
+    const there = await supabase.from('checkins').select('id').eq('student_id', me).eq('day', c.day).limit(1);
+    let done = !there.error && (there.data ?? []).length > 0;
+    if (!there.error && !done) {
+      const { error } = await supabase.from('checkins').insert({ student_id: me, day: c.day, felt: c.felt, throat: c.throat, note: c.note?.trim() || null });
+      done = !error;
+    }
+    if (!done) left = true;
+    out.push(done ? { day: c.day, felt: c.felt, throat: c.throat, ...(c.note ? { note: c.note } : {}) } : c);
+  }
+  writeLocal(CHECK_KEY(), out);
+  return !left;
 }
 
 /* The assistant (Big build 5, Part D) can put a note in today's check-in

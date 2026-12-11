@@ -350,6 +350,9 @@ export const copy = {
     downloadRecords: 'Download my records',
     downloadTakes: 'Download my takes',
     downloadedTakes: '{n} takes saved.',
+    // draft words (Build 13): taking takes off, with a stop
+    downloading: 'Saving {done} of {of}',
+    stopDownload: 'Stop',
     downloadFailed: 'That did not download. Try again.',
     pickAgain: 'Pick a plan',
     /* duo and family, and the sale (Build 13): drafts */
@@ -362,6 +365,11 @@ export const copy = {
     groupKind: '{kind}: {n} of {size}.',
     makeCode: 'Make a code',
     codeIs: 'Their code: {code}. Lasts 2 days.',
+    // draft words (Build 13): asks first
+    yesRemove: 'Yes, remove',
+    keepIt: 'Keep',
+    leaveSure: 'Leave this group?',
+    endGroupSure: 'End this group for everyone?',
     removeMember: 'Remove',
     leave: 'Leave the group',
     endGroup: 'End the group',
@@ -557,6 +565,11 @@ export const copy = {
     badUsername: '3 to 24 letters, numbers, dots or underscores.',
     badEmail: 'Type a whole email address.',
     badPassword: 'Use 8 or more characters.',
+    // draft words (Build 13): change the password
+    newPasswordLabel: 'New password (8 or more characters)',
+    changePassword: 'Change password',
+    passChanged: 'Password changed.',
+    passNotChanged: "Couldn't change it. Try again.",
   },
   sing: {
     title: 'Sing',

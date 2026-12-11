@@ -3,7 +3,7 @@ import { accessNow } from './billing';
 import { inStore } from './db';
 import { FREE_KEY } from '../core/freesing';
 import type { Fx } from '../core/effects';
-import { supabase } from './auth';
+import { supabase, user } from './auth';
 import { SUPABASE_URL, SUPABASE_KEY } from './config';
 
 /* Takes: kept on the phone the moment they are saved (RULEBOOK 3: saved
@@ -55,7 +55,13 @@ export interface StoredTake {
   /** Free sing's effects as they were set when it was kept (2 Dec): the take
       is kept dry, and played back through the effects as they are set now */
   readonly fx?: Fx;
+  /** the account that sang it (Build 13): only they see it on this phone, and it only ever goes up to their account.
+      None: kept before 11 Dec, or sung signed out; shown to whoever uses the phone, as before */
+  readonly owner?: string;
 }
+
+/** a take this person may see and send up: their own, or one with no owner (Build 13: a shared phone) */
+export const mineToSee = (t: Pick<StoredTake, 'owner'>, me: string | null | undefined): boolean => !t.owner || t.owner === me;
 
 /** an exercise's takes are kept under this, beside the songs' */
 export const exerciseKey = (id: string) => 'ex:' + id;
@@ -81,7 +87,8 @@ export const UNDO_MS = 6000;
 export async function takesFor(songId: string | null, title?: string): Promise<StoredTake[]> {
   const all = await inStore<StoredTake[]>('takes', 'readonly', (s) => s.getAll() as IDBRequest<StoredTake[]>);
   /* a Free sing take is listed in Free sing only, whatever it is named */
-  return all.filter((t) => !going.has(t.id) && (songId === FREE_KEY ? !!t.free
+  const me = user()?.id;
+  return all.filter((t) => !going.has(t.id) && mineToSee(t, me) && (songId === FREE_KEY ? !!t.free
     : !t.free && (songId == null ? !t.exercise : t.songId === songId || (!!title && t.songTitle === title && !t.exercise))))
     .sort((a, b) => b.created - a.created);
 }
@@ -99,7 +106,8 @@ export function kindOf(t: Pick<StoredTake, 'free' | 'exercise'>): TakeKind {
     the same takes, which stay where they are) */
 export async function takesOfKind(kind: TakeKind): Promise<StoredTake[]> {
   const all = await inStore<StoredTake[]>('takes', 'readonly', (s) => s.getAll() as IDBRequest<StoredTake[]>);
-  return all.filter((t) => !going.has(t.id) && kindOf(t) === kind).sort((a, b) => b.created - a.created);
+  const me = user()?.id;
+  return all.filter((t) => !going.has(t.id) && mineToSee(t, me) && kindOf(t) === kind).sort((a, b) => b.created - a.created);
 }
 
 /** somewhere a take can be heard from: its recording on this phone, or a
@@ -134,7 +142,8 @@ export async function saveTake(t: Omit<StoredTake, 'sendTo' | 'sent'>, sendTo: r
       return false;
     }
   }
-  await inStore('takes', 'readwrite', (s) => s.put({ ...t, sendTo, sent: [] }));
+  const me = user()?.id;
+  await inStore('takes', 'readwrite', (s) => s.put({ ...t, sendTo, sent: [], ...(me ? { owner: me } : {}) }));
   changed();
   void syncTakes();
   return true;
@@ -167,20 +176,53 @@ export function undoDelete(id: string): void {
   changed();
 }
 
+/* takes deleted on this phone whose online copy is still to go (Build 13: deleted with no signal, the online copy
+   stayed and the next sync brought the take back): kept by path until the account's copy is gone */
+const REMOVED = 'rp.takes.removed';
+export function removedPaths(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(REMOVED) || '[]');
+    return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+function setRemoved(paths: readonly string[]): void {
+  try {
+    localStorage.setItem(REMOVED, JSON.stringify([...new Set(paths)]));
+  } catch {
+    /* nothing to keep it in */
+  }
+}
+/** remove online whatever was deleted here; a path stays listed until both its rows and its recording are gone */
+async function removeOnline(): Promise<void> {
+  const left: string[] = [];
+  const me = (await supabase.auth.getSession()).data.session?.user.id;
+  for (const path of removedPaths()) {
+    if (!me || !path.startsWith(me + '/')) {
+      left.push(path);
+      continue;
+    }
+    try {
+      const a = await supabase.from('takes').delete().eq('student_id', me).eq('audio_path', path);
+      const b = await supabase.storage.from('takes').remove([path]);
+      if (a.error || b.error) left.push(path);
+    } catch {
+      left.push(path);
+    }
+  }
+  setRemoved(left);
+}
+
 async function removeForGood(id: string): Promise<void> {
   const t = await get(id);
   if (!t) return;
   await inStore('takes', 'readwrite', (s) => s.delete(id));
   changed();
   if (!t.path) return;
-  /* online too: the rows sent to coaches, and the recording */
-  try {
-    const me = (await supabase.auth.getSession()).data.session?.user.id;
-    if (me) await supabase.from('takes').delete().eq('student_id', me).eq('audio_path', t.path);
-    await supabase.storage.from('takes').remove([t.path]);
-  } catch {
-    /* offline: the phone's copy is gone; the online copy stays private to its owner */
-  }
+  /* online too: the rows sent to coaches, and the recording; with no signal, as soon as there is */
+  setRemoved([...removedPaths(), t.path]);
+  await removeOnline();
 }
 
 /** The coaches this singer is linked to (any number of them). */
@@ -263,9 +305,12 @@ async function sync(): Promise<void> {
   const session = (await supabase.auth.getSession()).data.session;
   if (!session) return;                            /* kept on the phone until someone signs in */
   const me = session.user.id;
+  if (removedPaths().length) await removeOnline();
   const all = await inStore<StoredTake[]>('takes', 'readonly', (s) => s.getAll() as IDBRequest<StoredTake[]>);
   for (const t of all.sort((a, b) => a.created - b.created)) {
     if (going.has(t.id)) continue;
+    /* someone else's take on this phone never goes up to this account (Build 13: a shared phone) */
+    if (t.owner && t.owner !== me) continue;
     try {
       let path = t.path;
       if (!path && t.audio) {
@@ -280,7 +325,7 @@ async function sync(): Promise<void> {
         } catch (e) {
           if (!(await stored(p, t.audio.size, session.access_token))) throw e;
         }
-        await patch(t.id, { path: p, progress: 1 });
+        await patch(t.id, { path: p, progress: 1, owner: me });
         path = p;
       }
       if (!path) continue;
@@ -350,7 +395,7 @@ async function pull(me: string): Promise<void> {
   const added = new Set<string>();
   for (const x of rows) {
     const path = x.audio_path as string;
-    if (have.has(path) || added.has(path) || x.coach_id) continue;
+    if (have.has(path) || added.has(path) || x.coach_id || removedPaths().includes(path)) continue;
     added.add(path);
     const d = x.notes as { app?: string; songId: string; songTitle: string; songAt: number; created: number; rightPct: number | null;
       anyOctave: boolean; t: (number | null)[]; m: (number | null)[]; exercise?: string; piano?: Array<[number, number, number]>;
@@ -360,7 +405,7 @@ async function pull(me: string): Promise<void> {
       .map((y) => ({ id: y.coach_id as string, name: names.get(y.coach_id as string) ?? '' }));
     const take: StoredTake = { id, songId: d.songId, songTitle: d.songTitle, created: d.created, audio: null,
       seconds: Number(x.duration) || 0, songAt: d.songAt, line: { t: Float32Array.from(d.t, num), m: Float32Array.from(d.m, num) },
-      anyOctave: d.anyOctave, rightPct: d.rightPct, path, kept: true, sendTo: [], sent,
+      anyOctave: d.anyOctave, rightPct: d.rightPct, path, kept: true, sendTo: [], sent, owner: me,
       ...(d.exercise ? { exercise: { id: d.exercise, notes: d.piano ?? [] } } : {}), ...(d.delays ? { delays: d.delays } : {}),
       ...(d.app === 'free' ? { free: true as const } : {}), ...(d.fx ? { fx: d.fx } : {}) };
     await inStore('takes', 'readwrite', (s) => s.put(take));

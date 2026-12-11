@@ -79,12 +79,14 @@ export async function downloadMyRecords(): Promise<boolean> {
 }
 
 /** every saved take, one file each; says how many were saved and how many couldn't be */
-export async function downloadAllTakes(onEach?: (done: number, of: number) => void): Promise<{ saved: number; failed: number }> {
+export async function downloadAllTakes(onEach?: (done: number, of: number) => void, stop?: AbortSignal): Promise<{ saved: number; failed: number }> {
   const { takesOfKind } = await import('./takes');
   const all = [...(await takesOfKind('learn')), ...(await takesOfKind('free')), ...(await takesOfKind('train'))];
   let saved = 0;
   let failed = 0;
   for (const t of all) {
+    /* Stop at any moment (Build 13): those already saved stay saved */
+    if (stop?.aborted) break;
     if (await downloadTake(t)) saved++;
     else failed++;
     onEach?.(saved + failed, all.length);

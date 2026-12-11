@@ -10,21 +10,31 @@ const KNOWN: readonly AiError[] = ['signed_out', 'not_confirmed', 'bad_request',
 
 export type AiResult<T> = { ok: true; data: T } | { ok: false; why: AiError };
 
+/** how long an answer may take before the app says so and lets the singer try again (Build 13: it could wait for
+    ever); a plan is built and checked twice on the server, so it gets longer */
+export const AI_WAIT_MS = { answer: 45_000, plan: 150_000 } as const;
+
 export async function askAi<T>(body: Record<string, unknown>): Promise<AiResult<T>> {
   const token = user() ? await accessToken() : null;
   if (!token) return { ok: false, why: 'signed_out' };
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), body.kind === 'plan' || body.kind === 'adjust' ? AI_WAIT_MS.plan : AI_WAIT_MS.answer);
   try {
     const r = await fetch(SUPABASE_URL + '/functions/v1/ai', {
       method: 'POST',
       headers: { authorization: 'Bearer ' + token, apikey: SUPABASE_KEY, 'content-type': 'application/json' },
       body: JSON.stringify(body),
+      signal: stop.signal,
     });
     const json = (await r.json().catch(() => null)) as (T & { error?: string }) | null;
     if (r.ok && json && !json.error) return { ok: true, data: json };
     const why = json?.error as AiError | undefined;
     return { ok: false, why: why && KNOWN.includes(why) ? why : r.status === 401 ? 'signed_out' : 'failed' };
   } catch {
-    return { ok: false, why: 'offline' };
+    /* no answer in time: it didn't answer, try again; no signal: offline */
+    return { ok: false, why: stop.signal.aborted ? 'failed' : 'offline' };
+  } finally {
+    clearTimeout(timer);
   }
 }
 

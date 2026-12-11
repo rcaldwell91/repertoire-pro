@@ -9,6 +9,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month
 
 export function PlanEnded() {
   const p = usePlan();
+  const [going, setGoing] = useState<{ stop: AbortController; done: number; of: number | string } | null>(null);
   const [said, setSaid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const e = planEnded(p);
@@ -26,10 +27,23 @@ export function PlanEnded() {
         setBusy(true);
         void downloadMyRecords().then((ok) => { setBusy(false); setSaid(ok ? null : copy.billing.downloadFailed); });
       }}>{copy.billing.downloadRecords}</button>
-      <button type="button" className="btn btn-quiet" id="plan-ended-takes" disabled={busy} onClick={() => {
-        setBusy(true);
-        void downloadAllTakes().then((r) => { setBusy(false); setSaid(r.failed ? copy.billing.downloadFailed : fill(copy.billing.downloadedTakes, { n: r.saved })); });
-      }}>{copy.billing.downloadTakes}</button>
+      {!going ? (
+        <button type="button" className="btn btn-quiet" id="plan-ended-takes" disabled={busy} onClick={() => {
+          const stop = new AbortController();
+          setGoing({ stop, done: 0, of: 0 });
+          setBusy(true);
+          void downloadAllTakes((done, of) => setGoing((g) => (g ? { ...g, done, of } : g)), stop.signal).then((r) => {
+            setBusy(false);
+            setGoing(null);
+            setSaid(r.failed ? copy.billing.downloadFailed : fill(copy.billing.downloadedTakes, { n: r.saved }));
+          });
+        }}>{copy.billing.downloadTakes}</button>
+      ) : (
+        /* real progress, and Stop (Build 13) */
+        <p className="line" id="plan-ended-progress" role="status">{fill(copy.billing.downloading, { done: going.done, of: going.of || '…' })}{' '}
+          <button type="button" className="btn btn-quiet" id="plan-ended-stop" onClick={() => going.stop.abort()}>{copy.billing.stopDownload}</button>
+        </p>
+      )}
       {said && <p className="hint" id="plan-ended-said" role="status">{said}</p>}
     </div>
   );

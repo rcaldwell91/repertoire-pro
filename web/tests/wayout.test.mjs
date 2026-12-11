@@ -5,6 +5,8 @@
    - skip-running: a step running (Start tapped): Skip stops the sound and opens the next step
    - skip-last: Skip on the last step goes back to Train
    - coach-skip: Coach me's first step (an exercise): Skip moves on to the next step
+   - hidden-keeps (Part 5): the app hidden part way through a sung exercise: the rounds already sung give their result,
+     as Close does (they used to be lost, back to the start)
    Prints one line per check; exits 1 if any fails. */
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -78,10 +80,23 @@ try {
     const at = await page.eval(`JSON.parse(sessionStorage.getItem('rp.coach.now') || 'null')?.at`);
     check('coach-skip', kind === 'ex' && had && at === 1, `first step a ${kind}; Skip shown ${had}; now at step ${at}`);
   }
+  if (want('hidden-keeps')) {
+    await go('/train/ex/mum', `!!document.querySelector('#ex-start')`);
+    await page.tap('#ex-start');
+    await page.waitFor(`!!document.querySelector('#ex-run')`, 8000);
+    await sleep(16000);
+    const back = await env.hide();
+    await sleep(2000);
+    await back();
+    await sleep(2000);
+    const shown = await page.eval(`({ result: !!document.querySelector('#ex-score') || !!document.querySelector('#ex-result') || !!document.querySelector('.ex-result'),
+      preview: !!document.querySelector('#ex-start') && !document.querySelector('#ex-score'), run: !!document.querySelector('#ex-run') })`);
+    check('hidden-keeps', shown.result && !shown.run, JSON.stringify(shown));
+  }
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
 } catch (e) {
   /* a check that never ran is a failed check, never a silent pass */
-  const ALL = ['skip-before', 'skip-running', 'skip-last', 'coach-skip', 'no-page-errors'];
+  const ALL = ['skip-before', 'skip-running', 'skip-last', 'coach-skip', 'hidden-keeps', 'no-page-errors'];
   for (const n of ALL) if (want(n) && !results.some((r) => r.name === n)) check(n, false, 'the test stopped: ' + e.message);
   check('setup', false, e.message);
 } finally {
