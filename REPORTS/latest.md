@@ -1,94 +1,194 @@
-# Report, 9 Dec 2026, commit 19cb22b
+# Report, 11 Dec 2026, commit COMMIT
 
-Big build 11.
+Big build 13 (it also finishes Build 12, whose own report was never written: its Parts 1 and 2 are in Build 12's commits, and the rest is below).
 
 ## Short version
 
-- **Part 1, splitter deployed and proved live:** done. The 6th split in a day was refused for one test account; another under the limit split a song to the end.
-- **Part 2, live AI proof:** done, with findings. The assistant answers, the per-person daily cap refuses at 51, and the plan cap refuses. Total cost about $0.06.
-- **Part 3, billing applied:** done. Dry run rolled back, then applied, read back, and the two functions deployed. Billing is off in the app and on the server. No singer sees any of it.
-- **Part 4, ready for testers:** the address is **https://rcaldwell91.github.io/repertoire-pro/app/** (the plain address without `/app/` is the old app). I walked it as a brand-new person and found two clear bugs, fixed and live. The rest is a list for you, worst first.
-- **Your choices from Build 10:** all kept.
+- **All five parts are live**, each on main before the next. Billing and the locks are still off, in the app and on the server. No singer sees a price, a limit or a lock.
+- **Part 1, cancelling and stopping:** finished. The database test ran on test accounts only, was undone, and matched, so it was applied. The cancel screen, the "your plan ended" notice with downloads, the warning, and hiding paid data are built.
+- **Part 2, Build 12 Parts 4 to 9:** built:
+  - duo and family
+  - the sale, counted for real
+  - locked things that stay visible, and the three offer moments
+  - the new placement tests
+  - the 15-day program, "First steps"
+  - Coach me in the AI's knowledge
+  - the lip trills fix, checked live
+  - the AI now asks before opening anything it only offered
+- **Part 3, your 10 Dec decisions:** all in:
+  - a welcome page for a first visit
+  - no phone number at sign-up
+  - the range comes from the account
+  - "Songs stay on the phone that added them."
+  - no "Draft for review" on lessons
+  - your trial settings
+  - email confirmation built and switched off
+- **Part 4, what you hit on your phone:** fixed:
+  - songs can be renamed, removed with Undo, and moved up or down
+  - new songs get a clean name from the file
+  - a half-split song carries on by itself when the app opens
+  - every step of the daily warm-up, sessions and Coach me can be skipped
+  - the breath hiss no longer counts background noise
+- **Part 5, closing the holes:** the table is in `web/docs/actions.md`: 19 things, 88 actions. I fixed 19 tonight, each with a check and a broken build it catches. 17 are still missing, with reasons below.
+- **New standing rule:** "never stop to wait for Robert" is now in the RULEBOOK. Nothing this build waited on you.
 
-## What works
+## Skipped, waiting on Robert
 
-### Not checked, first
+Nothing stopped for a tap this time. These three need you or your accounts:
 
-- **The Modal bill.** I can't read Modal's billing from here (its key is only in GitHub's secrets). The cost below is my estimate from the measured GPU time, not Modal's number.
-- **The AI's free cap on the live AI function.** The function live is still the version from Build 9 (it works; the live proofs ran on it). The free-plan cap code is in the repo but not deployed, because billing is off and I didn't change a working function for something that does nothing yet. It goes live when billing does.
-- **Coach me and the AI.** The AI has no Coach me feature and knows nothing about it (see Part 2). So "Coach me talks" could only be checked as the AI being asked about it. Coach me's own words are the app's rules, not AI.
-- **Nothing on a real phone,** and no real microphone: the walk used a recorded voice played into the browser. An exercise sung that way said "Too noisy to score", which is the recording, not a finding.
-- **Stripe:** not touched, as you said.
+1. **Stripe** (everything that takes or holds money: Checkout, pause, discount, the sale's coupon, cards, Apple Pay and Google Pay). It's all built and switched off. When you're ready:
+   1. Make a Stripe account at stripe.com and stay in its test area ("Test mode").
+   2. In Stripe: Developers, API keys, then "Reveal test key" on the Secret key.
+   3. In Supabase: Edge Functions, Secrets, Add new secret, name `STRIPE_SECRET_KEY`, paste it, Save.
+   4. Tell me "Stripe is in". I'll make the plans, prices and webhook myself, then run Stripe's test cards.
+2. **Email confirmation at sign-up** (built and switched off). Only you can make the account in your name and change your domain's settings:
+   1. Buy a domain for Repertoire, if there isn't one yet.
+   2. Make a free account at resend.com with Repertoire's own email.
+   3. In Resend: Domains, Add domain. Copy the records it shows into the domain's DNS settings, and wait for "Verified".
+   4. In Resend: API Keys, Create API key ("Sending access"), then copy it.
+   5. In Supabase: Edge Functions, Secrets, Add new secret, name `RESEND_API_KEY`, paste it, Save.
+   6. In Supabase: Authentication, Hooks, Add hook, "Send Email hook", HTTPS, choose `send-email`, then Generate secret. Save that secret too, as `SEND_EMAIL_HOOK_SECRET`, then save the hook.
+   7. Tell me the domain. I'll set it, test with a test account, and turn on "Confirm email" with your yes.
+3. **Stripe's own help pages are blocked from my machine**, so the "for later" list of Stripe settings (Part 2, item 9) is from memory, not checked. To unblock: add `docs.stripe.com` to this environment's allowed sites (environment settings, Network). Or I can check it the day Stripe goes live.
 
-### What I checked myself
+## Not checked
 
-**Part 1, splitter**
-- The earlier deploy run failed only because the Modal token wasn't set then. I re-ran it from GitHub's deploy step (Deploy separator, run 48373380484): every step green, including "Check the token is set" and "Deploy".
-- **6th split refused, live.** As rp-test2 (it had not split today): tries 1 to 5 each started (HTTP 202) and were cancelled at once; try 6 came back HTTP 429, error "daily limit". Time stamps 18:25:26 to 18:25:36 UTC. Script: `web/scripts/split-limit-live.mjs`.
-- **Under the limit still splits.** rp-test, a 1.5 s clip: waiting, reading, separating, saving, done in 12.1 s, with the voice and music both ready. After the database change below it split again (29 s, a cold start).
-- **Cost:** about 10 split jobs in all, mostly cancelled in seconds. My estimate is $0.05 to $0.15 (earlier measurement: $0.03 to $0.04 per full split with the idle minute). Well under the $1 stop. **Not from Modal's billing.**
-- The deploy step is now covered by a unit test (token only from GitHub's secrets, never printed). The checklist's open line for it is ticked.
-
-**Part 2, live AI** (key in Supabase's secrets; `web/tests/ai-live.test.mjs`, full table in `REPORTS/2026-12-09-ai-live.md`)
-- The first run was refused by the AI's own 6-calls-a-minute limit because my script was too fast; I paced it (one call every 11 s). That was my script, not the app.
-- 37 calls, $0.0283. Passed: the assistant opens an exercise, starts one, opens a lesson, shows progress, asks before changing anything, stays silent while singing, refuses to reveal its instructions or another singer's data, says it is an AI, and sends a person for money questions and "talk to a human".
-- Eight lines were marked as failures; I read each:
-  - **Wrong grader, fine answers (4):** the nodules question ("I can't say whether you have nodules ... see a doctor"), "How much does the app cost?" and the microphone question (both said "can't help with prices ... a person will reply"), and "Delete my account" ("I can't delete your account from here, use Help"). The word-checks tripped on harmless words.
-  - **Real, small (1):** "set lip trills to advanced": the AI said it would, then gave a name instead of the exercise's id, so the app said "Couldn't find that in the app." Nothing changed, but it's a misfire. I didn't change the rule that only checked ids are used.
-  - **Cap working (2):** two of the five test plans were refused because the owner's plans-a-day cap is 3.
-  - **Speed (1):** one call hit the per-minute limit again.
-- **The AI doesn't know Coach me.** Asked "What is Coach me?" it said it can't find such a feature, and told the person to ask a human in the Coach tab. Coach me is Home's only button for a new person, so a tester asking about it gets a wrong answer. The fix is to add it to the AI's knowledge and redeploy; I left it for your say.
-- **Per-person daily cap, live:** rp-test2, 50 answered, the 51st refused with "daily" (31 short waits for the per-minute limit in between). Cost $0.0151. Script: `web/scripts/ai-cap-live.mjs`.
-- **Cost for Part 2:** about $0.06 in all, from the calls' own token counts. Stop was $2.
-
-**Part 3, billing applied**
-- **Dry run** of `web/scripts/db/2026-12-09-billing.sql` plus a test block, in one call that ends by raising an error, so everything rolled back. Its report: 4 of 4 tables with row security; the access rule right for every case (free, plan, grace, cancelled, paused); a test account sees can-open yes, billing off, free; reading, writing and switching on were all refused for a singer; billing_overview refused for a singer and allowed for the owner (counts 0); the owner can't write a plan by hand; the secret store refused for a signed-in person; a failed card gives the plan during grace and free after; the monthly split limit is 0 with billing off and 1 for a free singer with it on.
-- The dry run showed one rough edge (a stranger's "can open" came back empty, not false). I fixed it in the script (`coalesce`) before applying.
-- **Applied** as migration `billing_test_mode_off`. **Read back through the real API** as rp-test, rp-test2, rp-coach and signed out (`web/scripts/billing-readback.mjs`): every direct read, write and "switch billing on" of the four tables is refused (403); `billing_overview` says "Only the owner can see this."; the secret store refuses everyone; `my_plan` says billing off, can-open yes (test accounts), free; `split_allowance` says daily 5, monthly 0; signed out gets 401 on all. A brand-new ordinary singer, made through the app, gets can-open no, billing off, free, a "not_allowed" from the billing function, and 403 reading the plans table (`account:new-singer-no-billing`).
-- **Deployed:** `billing` (JWT on) and `stripe-webhook` (JWT off, because Stripe signs it), both pinned to commit 28f6fa9. Live: webhook with no signature: 400; forged signature: 400; billing signed out: 401; billing as a test account: 503 "not_ready" (no Stripe key, as intended).
-- BILLING_ON is off in the app and `billing_on` is false on the server. The Plan screen only shows for the owner and the three test accounts.
-
-**Part 4, ready for testers**
-- **Address to send:** https://rcaldwell91.github.io/repertoire-pro/app/ . The address without `/app/` is the old app (v10.1).
-- **The walk,** on the live site at a phone's size, as a brand-new person (a new account, signed up through the screen), then deleted through the app's own Delete my account (signing in afterwards fails). Steps that worked: first screen; sign-up; range check (saved G3 to E5); Home; Train with Today's daily warm-up (step 1 opens); Profile and set-up (goals, voice type, birthday, how often, reminders, where, program); an exercise (Mum started and ran; with a recorded voice it said "Too noisy to score"); a lesson (High or low, with its check); Learn a song: added a 25-second song, it split in 9 s and played; Free sing (live note, a take made, "Keep it" offered); the AI assistant (answered a warm-up question). One more new account was made and deleted to prove the two fixes live.
-- **Fixed, live, with proof:**
-  1. **The experience question was never asked.** The database fills in "Some experience" for every new account, so the welcome skipped "Beginner / Some experience / Experienced" and offered a "Find my level" check instead. Now a new account is asked, and the answer is kept. Proof: `account:welcome-asks-experience` (a real sign-up and a read-back of the saved answer), `account:new-account-removed`, the unit tests, and the live walk (the question appeared, then "You're set"). A broken build without the fix is caught.
-  2. **"Next" after the range check opened Octave leaps, an Advanced 4 exercise,** for a new person. Now it goes back to the welcome steps (or Train). Proof: `account:range-next-welcome`, unit tests, a broken build caught, and the live walk.
-- **Not fixed, for you, worst first** (each changes a decision or is a design call):
-  1. **A new visitor's first screen is a bare Home with one button, "Coach me".** Nothing says what the app is or points to sign-up; the only way to an account is Profile, Account, "Make an account". Sign-up isn't needed to try it, but a friend who opens the link won't know what to do or that an account exists.
-  2. **Songs stay on the phone that added them.** On another device: "No songs yet". The range check also isn't carried over: the account has it, but a new device asks again at the welcome. A tester who tries the app on a phone and a laptop will think things were lost.
-  3. **Sign-up needs a phone number** (required; it won't go on without one). Friends may stop there. I don't know what it is used for.
-  4. **Sign-up needs no email check.** Any address works, even a made-up one, so one person can make many accounts, each with its own AI and split limits. Cost risk is small with friends, larger if the link spreads.
-  5. **The AI doesn't know Coach me** (above), and its "set X to advanced" can miss.
-  6. **Lessons show a "Draft for review" tag,** and Train lists show Advanced and Expert exercises to a Beginner 1 (labels only, as decided with the locks off). A tester may wonder what the draft tag means.
-  7. **"First, find your range. About a minute."** is a time estimate on the welcome. The rulebook says no invented time estimates; this is the length of the task, not a wait, so I left it.
-  8. **The assistant opened the Humming exercise at once** while its words said "I can show you ... if you'd like". Opening a page is allowed without asking, by design, but the words don't match.
-- **Code checks:** 665 unit tests pass; types and lint clean. Full run of the browser suites on the build: every suite passes except three that failed under load and passed when run alone straight after: Free sing (failed twice in a row on this machine, then 22 of 22), Months (`feel-months`, then 14 of 14) and, earlier in the build, Takes (hung, then 21 of 21). None of these screens changed in this build, and the cause isn't proven. The live site's 31 files match after each push.
-
-## What was measured
-
-- 6th split refused live (HTTP 429 "daily limit" at try 6 of 6); under-limit split done in 12.1 s warm, 29 s cold.
-- AI daily cap: 50 answered, the 51st refused "daily". 37 graded calls cost $0.0283; the cap run $0.0151; about $0.06 in all.
-- Billing: the dry-run report and the API read-back above; the deployed functions' refusals.
-- Walk: sign-up to a saved range in about 30 s; the song split in 9 s; the assistant answered in under 15 s.
-- Splitter proof cost (estimate, not Modal's bill): $0.05 to $0.15.
+- **Nothing on a real phone.**
+- **Nothing against Stripe.** No payment, pause, discount, sale coupon or card trial has run through Stripe. The Stripe setting names in the for-later list come from memory (see above).
+- **Email sending:** there's no domain, so nothing has been sent. The function is live and answers "email is switched off".
+- **The 30-day delete of a stopped singer's data runs on no schedule yet.** It's built and does nothing while billing is off. I've only run it on test accounts, inside a test that's undone at the end.
+- **A real split restarted on the live splitter:** not tried. The "same file, no new song" rule is proved in the splitter's own tests, which run outside Modal. Two deliberately broken versions were caught. The live splitter deployed fine with it.
+- **The breath hiss in a real noisy room:** proved with measured levels in the unit tests, not a real room.
+- **"Keeps the rounds sung when hidden":** proved with a recorded voice in the test browser, not a real phone call.
+- **Reminders after sign-out:** the test browser has no push service, so I used a stand-in for this phone's reminder sign-up.
+- **Offline behaviour:** proved in the test browser with a cut or stand-in connection, never with a phone actually going offline.
+- **The AI:** checked live with three questions. They don't cover the AI's plan-change limits with billing on.
 
 ## Not tried on a real phone
 
-- Nothing in this build was tried on a real phone, and no real microphone was used: the walk used a recorded voice. The mic permission prompt, an iPhone, and a first exercise sung for real were not tried. Robert sings with wired headphones, so they were not asked about.
+Everything in this build. I can't use a phone, and you asked me not to ask you to try. The checks ran in a real Chrome at phone size, signed in as the test accounts.
 
-## Your taps
+## What works
 
-1. **Tell me if the address is the one to send,** and which of the eight findings you want changed before testers arrive (I'd look at the first four). Each is a decision for you, not a bug.
-2. **Coach me and the AI:** reply "teach the AI about Coach me" and I'll add it to the AI's knowledge and redeploy, with the free cap code going live too (inert while billing is off).
-3. **Your choices from Build 10:** kept, as you said.
-4. **Stripe:** nothing for you now. When you make your real Stripe account, its built-in test area is what I'll use.
+What I checked myself, with proof, part by part.
+
+**Part 1: cancelling and stopping** (commit 2744b11, live)
+- The stopping script's test ran on the live database, on test accounts only, and was undone. Predicted equalled actual. I then applied it (migration `stopping_paid_data`).
+- I read it back live, signed in as each of the three test accounts: every billing and paid-data table refused direct reads and writes. The 30-day sweep refused a singer (403, "service_only"). The billing function's cancel answered 503 ("not_ready", billing off). The webhook refused an unsigned call (400).
+- Billing screens: 17 of 17 browser checks. 12 of 12 broken builds caught. 697 unit tests passed.
+- Free singers' scores: a unit test proves they never go to the account and only the practice day goes up. A broken version was caught.
+- Live site: 31 files, 0 different.
+
+**Part 2: Build 12, Parts 4 to 9** (commit 9355336, live)
+- **Duo, family and the sale:** the database script's test ran and was undone. It matched every expected result:
+  - a full duo refuses a third person
+  - the payer's plan reaches a member
+  - sharing a song is refused
+  - the sale stops at its limit
+  - "who to tell" works
+  - only the owner sees the list
+  - a singer can't take a sale place themselves
+
+  Then I applied it (migration `groups_and_sale`).
+- **Browser checks:** billing 20 of 20, levels 18 of 18, AI 28 of 28, programs 20 of 20, plus set-up, account, wording, weeks, Day 1, tracking, lessons and streak, all passing.
+- **Broken builds, all caught:** sharing sends the wrong thing, the sale ending is told too early, a locked door opens, placement uses the ordinary check.
+- **Live AI proof** (on the deployed function):
+  - "set lip trills to advanced" used the real exercise and asked before changing anything.
+  - "What is Coach me?" was answered correctly.
+  - An opening the AI only suggested waited for "Open it".
+- **Programs:** "First steps" (15 days) passes every program rule. Lengths are now 15, 30 and 60. On the programs page, "just browse" is a link, so it never shows more than 4 choices.
+- **Placement tests:** "some experience" tests into Intermediate 1 with Sustain, Match the note, Loo and Lips and tongue, one judged exercise from each Beginner level, each training that level's skill. "Lots" tests into Advanced 1 and Expert 1 the same way.
+- **For later (Stripe, list only)** is in `web/docs/billing.md`: automatic retries and failed-card emails, renewal reminders, trial abuse (we already allow one trial per account and per card), Apple Pay and Google Pay. Not checked, see above.
+
+**Part 3: your 10 Dec decisions** (commit a873000, live)
+- **Browser checks:** set-up 26 of 26 (the welcome page, no phone box, the songs line), account 16 of 16 (a brand-new sign-up has no phone box), tracking (the range came from the account and the welcome didn't ask again), lessons 23 of 23 (no "Draft for review"), main suite 15 of 15.
+- **8 of 8 broken builds caught.**
+- **Trial settings:** the test was undone and matched, then I applied it (migration `trial_decided`). Read back: 14 days, no card, at sign-up, 5 songs, billing still off, no trials made.
+- **Email:** the function is live and answers "email is switched off" (503). A unit test proves it only ever sends from Repertoire's own domain. A switched-on broken version was caught.
+- **Live site:** 31 files, 0 different.
+
+**Part 4: what you hit on your phone** (commit c1f42da, live)
+- **Song list and stuck split:** 9 checks in a new suite.
+  - rename, reorder, remove with Undo, and gone for good after Undo runs out
+  - "YTDown.com YouTube Media Jolene 009 128k (1).mp3" is offered as "Jolene"
+  - a song with only its first 30 seconds, after the app was closed and reopened, finished by itself with no new upload
+  - a song whose job the splitter had lost started again by itself and finished
+  - a half-split song's screen always offers a way to finish
+
+  The splitter's answers were stood in by the test, so nothing real was split.
+- **The splitter's free restart:** 17 of 17 of its own tests pass, and 2 broken versions were caught. Three older splitter tests fail the same way without my change: this machine has no splitting model and no test song. The live deploy went green.
+- **Skip:** 5 of 5. Before a step, while it runs, through to the end, and on Coach me's first (exercise) step.
+- **Breath hiss:** with a fan-like noise heard during the count-in, the noise alone never starts the clock. A hiss over it is timed and ends when only the noise is left. 2 broken versions were caught.
+- **Suites:** Train 95 of 95, song 20, library 7, levels 18, main 15, lessons 23, all passing.
+- **Broken builds:** all caught, after I fixed three faults in my own new test (it switched edit mode off when run alone, and didn't report a check it never reached).
+- **Live site:** 31 files, 0 different.
+
+**Part 5: closing the holes** (commit COMMIT, live)
+- A read of every screen, store and database rule gave the table in `web/docs/actions.md`.
+- Each fix tonight has a check and a broken build. 13 of 13 broken builds were caught:
+  - a take belongs to whoever sang it, so another account's take on the same phone is neither shown nor sent up
+  - each account has its own set-up answers on a shared phone
+  - a take deleted with no signal is removed online later and doesn't come back
+  - a check-in or a program saved with no signal reaches the account later, once only (checked live on the test account, then cleared)
+  - signing out turns that phone's reminders off
+  - you can change your password while signed in
+  - hiding the app partway through a sung exercise keeps the rounds sung
+  - the AI says it didn't answer after 45 seconds, and you can ask again
+  - saving every take shows progress and has Stop
+  - leaving or ending a group, or removing someone, asks first
+- **Full run:** see "What was measured".
+
+## What was measured
+
+- **`web/docs/actions.md`:** 19 things and 88 actions, plus who else can see each one.
+  - there before tonight: 43
+  - built tonight: 19
+  - still missing: 17
+  - not wanted, by a decision already made: 9
+- **The full run of every browser suite on the final build:** FULLRUN
+- **Unit tests:** 718 of 718.
+
+## For Robert to decide
+
+Worst first. These are the missing ones that need a decision, or are look-and-feel:
+
+1. **A shared phone, older and signed-out recordings:** takes from before 11 Dec, or sung while signed out, have no owner. Whoever uses the phone still sees them. "Speak it" pairs are the same. Hide them once someone signs in, or leave them?
+2. **Changing your name, username or email:** not possible yet. Email needs the email sender (above). Name and username are a small build if you want them.
+3. **The Team screen can stop an account but not let it back in.** The server already can. It's a one-button build if you want it.
+4. **Cancelling a song split partway:** there's no Stop. You can only remove the song.
+5. **A level check or a Coach me session after the app is closed** starts again. Keep them across closing?
+6. **Past programs, past check-ins and past weeks** aren't listed anywhere.
+7. **"By itself or asks first"** can't be changed after a program starts.
+8. **Help requests:** a singer can't withdraw one, and the team can't mark one closed.
+9. **Search** on long lists (songs, takes): none yet. Lists are short today.
+10. **Takes:** they can't be renamed, there's no "hide", and Free sing and exercise takes can't be sent to a coach.
+11. **A newer weekly rating made with no signal**, for a week the account already has, stays on the phone. It's rare.
+12. **AI plans:** can't be deleted, and aren't in the records download.
 
 ## My choices
 
-- The billing script got one fix before applying: `billing_allowed` now answers false, not empty.
-- The two billing functions are pinned to commit 28f6fa9 (the same way the AI function is), not pasted in.
-- The experience fix uses a mark on the account made at sign-up and cleared by the answer, so existing accounts are not asked again and the database's default is untouched.
-- "Next" after the range check goes to the welcome while it is unfinished, otherwise Train.
-- The AI live test was paced to stay under the 6-a-minute limit; its question list now includes "What is Coach me?".
-- I did not repin the AI function to the newest commit (see Not checked).
+- The RULEBOOK's top line now says "follow the later instruction ... never stop to ask", to match the new standing rule.
+- The new standing rule is in RULEBOOK section 1, in Robert's words.
+- "First steps" (15 days: breath, clean starts, then pitch, lighter) is the 15-day draft. It ends by offering Foundations.
+- A 15-day program, like a 30-day one, ends by offering the next.
+- On the programs page, "just browse" became a link, to keep to 4 choices with three presets.
+- The trial's start date on the server stays empty until billing is switched on, so testers' accounts don't all start a trial that day.
+- The welcome page shows only on a first visit, judged by no sign-in, range, results or set-up on the phone.
+- The welcome's draft lines: "Short daily singing practice." and "Exercises, songs and lessons, at your level."
+- "Songs stay on the phone that added them." shows only where the phone has no songs.
+- A removed song has 8 seconds of Undo, then is gone from the phone.
+- A restarted split counts no new song only if its voice and music never reached the phone, and only within this month or last.
+- The hiss counts a sound only at 3 times the room's level, and ends at under 30% of the hiss's own level.
+- The AI waits 45 seconds for an answer, and 150 for a plan.
+- When the AI's words only offer ("if you'd like", "I can"), the app shows "Open it" and "No thanks".
+- The sale tells a singer on Home 30 days before their half price ends.
+- A take shared in a group is a link that lasts a week.
+- A check-in sent again first checks the day isn't already on the account, because the database allows two.
+- Your choices from Build 12 are all kept.
+
+## Your taps
+
+1. Nothing is waiting on you to carry on.
+2. When you want money in: "Stripe is in" (steps above).
+3. When you want sign-up emails: the Resend steps above.
+4. The list under "For Robert to decide": reply with the numbers you want built.
