@@ -187,7 +187,8 @@ try {
       await page.waitFor(`!!document.querySelector('#coach-feel')`, 4000);
       await page.eval(`document.querySelector('#coach-feel [data-feel]').click()`);
       await sleep(600);
-      await page.eval(`sessionStorage.clear()`);
+      /* that session over (Build 14: a session is kept on the phone for its day, so it is cleared there too) */
+      await page.eval(`(() => { sessionStorage.clear(); Object.keys(localStorage).filter((k) => k.startsWith('rp.coach.now')).forEach((k) => localStorage.removeItem(k)); })()`);
       await go('/train/coach', `!!document.querySelector('#coach-limit')`, 8000);
       const limit = await text(page, '#coach-limit');
       const none = !(await has(page, '#coach-mins'));
@@ -309,7 +310,9 @@ try {
         const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
         await new Promise((ok) => { const t = db.transaction('takes', 'readwrite');
           for (let i = 0; i < 6; i++) t.objectStore('takes').put({ id: 'dl-' + i, songId: 'free', songTitle: 'Take ' + i, created: Date.now() - i, audio: new Blob([new Uint8Array(64)], { type: 'audio/wav' }),
-            seconds: 1, songAt: 0, line: { t: new Float32Array(0), m: new Float32Array(0) }, anyOctave: false, rightPct: null, sendTo: [], sent: [], free: true });
+            seconds: 1, songAt: 0, line: { t: new Float32Array(0), m: new Float32Array(0) }, anyOctave: false, rightPct: null, sendTo: [], sent: [], free: true,
+            /* the signed-in singer's own (Build 14: a take with no owner is hidden while anyone is signed in) */
+            owner: (() => { const k = Object.keys(localStorage).find((x) => x.startsWith('sb-') && x.endsWith('-auth-token')); return k ? JSON.parse(localStorage.getItem(k)).user.id : undefined; })() });
           t.oncomplete = ok; });
         db.close(); })()`);
       await go('/home', `!!document.querySelector('#plan-ended-takes')`, 8000);

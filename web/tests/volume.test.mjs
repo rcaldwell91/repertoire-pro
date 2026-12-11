@@ -132,7 +132,7 @@ async function seedTakes() {
     const wav = new Blob([dv.buffer], { type: 'audio/wav' });
     const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
     const line = { t: Float32Array.from({ length: 160 }, (_, i) => 20 + i * 0.05), m: Float32Array.from({ length: 160 }, () => 60) };
-    const base = { created: Date.now(), audio: wav, seconds: 8, line, anyOctave: false, rightPct: null, sendTo: [], sent: [] };
+    const base = { created: Date.now(), audio: wav, seconds: 8, line, anyOctave: false, rightPct: null, sendTo: [], sent: [], owner: (() => { const k = Object.keys(localStorage).find((x) => x.startsWith('sb-') && x.endsWith('-auth-token')); return k ? JSON.parse(localStorage.getItem(k)).user.id : undefined; })() };
     await new Promise((ok) => { const t = db.transaction('takes', 'readwrite');
       t.objectStore('takes').put({ ...base, id: 'vol-song-take', songId: ${JSON.stringify(ID)}, songTitle: ${JSON.stringify(TITLE)}, songAt: 20 });
       t.objectStore('takes').put({ ...base, id: 'vol-free-take', songId: 'free', songTitle: 'Volume test take', songAt: 0,

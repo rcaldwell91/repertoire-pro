@@ -83,7 +83,7 @@ const putTakes = (takes) => page.eval(`(async () => {
   const T = ${JSON.stringify(takes)};
   await new Promise((ok) => { const t = db.transaction('takes', 'readwrite');
     for (const x of T) t.objectStore('takes').put({ id: x.id, songId: 'ex:' + x.ex, songTitle: x.ex, created: x.created, audio: wavOf(x.secs), seconds: x.secs, songAt: 0,
-      line: { t: new Float32Array([0, 0.5]), m: new Float32Array([60, 60]) }, anyOctave: false, rightPct: x.pct, sendTo: [], sent: [],
+      line: { t: new Float32Array([0, 0.5]), m: new Float32Array([60, 60]) }, anyOctave: false, rightPct: x.pct, sendTo: [], sent: [], owner: ${JSON.stringify(ME)},
       exercise: { id: x.ex, notes: [[60, 0.2, 0.6], [64, 0.9, 0.6]] } });
     t.oncomplete = ok; });
   db.close();

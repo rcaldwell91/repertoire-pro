@@ -111,9 +111,9 @@ try {
     /* its takes, as the exercise screen hands them back after each one is sung: 90% right each */
     const steps = await page.eval(`[...document.querySelectorAll('.level-step[data-ex]')].map((el, i) => ({ i, ex: el.dataset.ex, d: Number(el.dataset.d) }))`);
     if (steps.length) {
-      await page.eval(`(() => { const c = JSON.parse(sessionStorage.getItem('rp.check.now'));
+      await page.eval(`(() => { const c = JSON.parse(localStorage.getItem('rp.check.now.out'));
         for (const s of ${JSON.stringify(steps)}) c.takes[s.i] = { ex: s.ex, difficulty: s.d, pct: 90 };
-        sessionStorage.setItem('rp.check.now', JSON.stringify(c)); })()`);
+        localStorage.setItem('rp.check.now.out', JSON.stringify(c)); })()`);
       await go('/profile/level/2', `!!document.querySelector('#level-check')`);
     }
     if (L) {
@@ -137,20 +137,20 @@ try {
   if (want('placement')) {
     /* Build 13: the placement check into Intermediate 1 is one judged exercise from each Beginner level (no tongue
        twisters); "lots of experience" can test into Advanced 1 and Expert 1 the same way */
-    await page.eval(`sessionStorage.setItem('rp.check.now', JSON.stringify({ to: 5, takes: {}, place: true }))`);
+    await page.eval(`localStorage.setItem('rp.check.now.out', JSON.stringify({ to: 5, takes: {}, place: true }))`);
     await go('/profile/level/5', `document.querySelectorAll('.level-step[data-ex]').length > 0`);
     const five = await page.eval(`[...document.querySelectorAll('.level-step[data-ex]')].map((b) => b.dataset.ex).join(',')`);
-    await page.eval(`sessionStorage.setItem('rp.check.now', JSON.stringify({ to: 13, takes: {}, place: true }))`);
+    await page.eval(`localStorage.setItem('rp.check.now.out', JSON.stringify({ to: 13, takes: {}, place: true }))`);
     await go('/profile/level/13', `document.querySelectorAll('.level-step[data-ex]').length > 0`);
     const thirteen = await page.eval(`[...document.querySelectorAll('.level-step[data-ex]')].map((b) => b.dataset.ex).join(',')`);
-    await page.eval(`sessionStorage.removeItem('rp.check.now')`);
+    await page.eval(`localStorage.removeItem('rp.check.now.out')`);
     await go('/profile/level/5', `document.querySelectorAll('.level-step[data-ex]').length > 0`);
     const normal = await page.eval(`[...document.querySelectorAll('.level-step[data-ex]')].map((b) => b.dataset.ex).join(',')`);
     check('placement', five === 'sustain,match,loo,lipstongue' && thirteen === 'run5,nay,messa,octleap' && normal !== five,
       `into Intermediate 1: ${five}; into Expert 1: ${thirteen}; the ordinary check into Intermediate 1: ${normal}`);
   }
   if (want('coach-two-taps')) {
-    await page.eval(`sessionStorage.removeItem('rp.coach.now'); localStorage.removeItem('rp.singer.out'); localStorage.removeItem('rp.results')`);
+    await page.eval(`localStorage.removeItem('rp.coach.now.out'); localStorage.removeItem('rp.singer.out'); localStorage.removeItem('rp.results')`);
     await go('/home', `!!document.querySelector('#go-coach')`);
     await page.tap('#go-coach');
     await page.waitFor(`!!document.querySelector('#coach-mins')`, 5000);
@@ -158,7 +158,7 @@ try {
     await page.waitFor(`!!document.querySelector('#coach-feel')`, 3000);
     await page.tap('#coach-feel [data-feel="good"]');
     await page.waitFor(`!!document.querySelector('#coach-step')`, 3000);
-    const now = await page.eval(`JSON.parse(sessionStorage.getItem('rp.coach.now') || 'null')`);
+    const now = await page.eval(`JSON.parse(localStorage.getItem('rp.coach.now.out') || 'null')`);
     const first = now?.queue?.[0];
     const steps = (now?.queue ?? []).filter((x) => x.kind === 'ex' && x.ex !== 'interval');
     await page.tap('#coach-stop');
@@ -239,7 +239,7 @@ try {
       check('ladder-labels', ok, `Mum ${tone.mum}, Noo ${tone.noo}, Bratty Nay ${tone.nay}; Quiet ${rs.quiet}, Cool-down ${rs.cooldown}, Intermediate ${rs.intermediate}, Advanced ${rs.advanced}; The major scale ${lesson}`);
     }
     if (want('nothing-locked-coach')) {
-      await pg.eval(`sessionStorage.removeItem('rp.coach.now')`);
+      await pg.eval(`localStorage.removeItem('rp.coach.now.out')`);
       await to('/home', `!!document.querySelector('#go-coach')`);
       await pg.tap('#go-coach');
       await pg.waitFor(`!!document.querySelector('#coach-mins')`, 5000);
@@ -247,7 +247,7 @@ try {
       await pg.waitFor(`!!document.querySelector('#coach-feel')`, 3000);
       await pg.tap('#coach-feel [data-feel="good"]');
       const started = await pg.waitFor(`!!document.querySelector('#coach-step')`, 3000);
-      const now = await pg.eval(`JSON.parse(sessionStorage.getItem('rp.coach.now') || 'null')`);
+      const now = await pg.eval(`JSON.parse(localStorage.getItem('rp.coach.now.out') || 'null')`);
       await pg.tap('#coach-stop');
       check('nothing-locked-coach', started && (now?.queue?.length ?? 0) > 1, `${now?.queue?.length} steps, first ${now?.queue?.[0]?.ex}`);
     }
