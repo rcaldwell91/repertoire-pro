@@ -147,6 +147,22 @@ def test_cancel_deletes_everything_and_frees_the_turn(world, songs, store, files
     assert up(c, songs['short'], auth()).status_code == 202
 
 
+def test_a_stopped_split_splits_again_with_no_new_song(store, files, songs):
+    """Build 14 (Robert, 11 Dec): Stop on a split ends the job through the app's cancel; the same file, split again
+    later, uses no new song, even with the day's and the month's songs used up."""
+    from split_limit import MonthlyLimit, SplitLimit
+    c = TestClient(make_api(store, files, Verifier(fetch=lambda: {'keys': [JWK]}), lambda job: None,
+                            lambda b: S.seconds_of(b, ffmpeg()), daily=SplitLimit(lambda tok: 1, fresh_s=0),
+                            monthly=MonthlyLimit(lambda tok: 1, fresh_s=0)))
+    job = up(c, songs['short'], auth('user-s')).json()['job']
+    assert c.delete(f'/jobs/{job}', headers=auth('user-s')).status_code == 200      # Stop
+    assert store['job:' + job]['stage'] == 'cancelled' and files.names(job) == []
+    again = up(c, songs['short'], auth('user-s'))
+    assert again.status_code == 202                                                  # split again: no new song
+    now = time.time()
+    assert J.used_today(store, 'user-s', now) == 1 and J.used_month(store, 'user-s', now) == 1
+
+
 def test_the_sweep_deletes_anything_over_the_limit(world, songs, store, files):
     c, _ = world
     old = up(c, songs['short'], auth('a')).json()['job']

@@ -5,7 +5,7 @@ import { clock } from './time';
    screen says about it, which parts can play, and the small sums behind the
    controls. No browser, no sound: tested in song.test.ts. */
 
-export type Problem = 'signed-out' | 'offline' | 'too-big' | 'too-long' | 'not-audio' | 'busy' | 'one-at-a-time' | 'today' | 'failed' | 'expired';
+export type Problem = 'signed-out' | 'offline' | 'too-big' | 'too-long' | 'not-audio' | 'busy' | 'one-at-a-time' | 'today' | 'failed' | 'expired' | 'stopped';
 
 export type SplitPhase =
   | { phase: 'sending'; fraction: number }
@@ -43,6 +43,7 @@ const PROBLEM_TEXT: Record<Problem, string> = {
   today: copy.song.today,
   failed: copy.song.failed,
   expired: copy.song.expired,
+  stopped: copy.song.stopped,
 };
 
 /** Problems the person can do something about by trying again. A file that
@@ -55,7 +56,8 @@ const RETRY: ReadonlySet<Problem> = new Set(['offline', 'busy', 'one-at-a-time',
 export function songLine(has: SongHas, split: SplitPhase | null): Line {
   const p = split?.phase === 'problem' ? split.problem : has.state === 'problem' ? has.problem : undefined;
   if (p && !(split && split.phase !== 'problem')) {
-    return { text: PROBLEM_TEXT[p], action: p === 'signed-out' ? 'sign-in' : RETRY.has(p) ? 'try-again' : null };
+    /* stopped by the singer (Robert, 11 Dec): kept, and split again when they choose */
+    return { text: PROBLEM_TEXT[p], action: p === 'signed-out' ? 'sign-in' : p === 'stopped' ? 'split' : RETRY.has(p) ? 'try-again' : null };
   }
   if (split) {
     switch (split.phase) {

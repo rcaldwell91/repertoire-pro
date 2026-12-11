@@ -41,9 +41,12 @@ function errorOf(text: string): string | undefined {
 }
 
 /** Send the song; onProgress gets the real fraction sent, 0 to 1. */
-export function upload(file: Blob, token: string, onProgress: (f: number) => void): Promise<string> {
+export function upload(file: Blob, token: string, onProgress: (f: number) => void, signal?: AbortSignal): Promise<string> {
   return new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
+    /* Stop while sending (Build 14): the send ends there */
+    signal?.addEventListener('abort', () => x.abort());
+    x.onabort = () => reject(new SplitError('stopped'));
     x.open('POST', SEPARATOR_URL + '/jobs');
     x.setRequestHeader('Authorization', 'Bearer ' + token);
     x.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
@@ -71,6 +74,16 @@ async function call(path: string, token: string, method = 'GET'): Promise<Respon
   }
   if (!r.ok) throw new SplitError(problemFor(r.status, errorOf(await r.text())));
   return r;
+}
+
+/** End a job on the separator (Stop, Build 14): true once it is ended, or was already gone. */
+export async function cancelJob(job: string, token: string): Promise<boolean> {
+  try {
+    await call('/jobs/' + job, token, 'DELETE');
+    return true;
+  } catch (e) {
+    return e instanceof SplitError && e.problem !== 'offline' && e.problem !== 'busy';
+  }
 }
 
 export async function status(job: string, token: string): Promise<JobStatus> {

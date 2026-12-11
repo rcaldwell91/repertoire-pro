@@ -9,7 +9,7 @@ import { clock } from '../core/time';
 import { FIRST_SECONDS } from '../core/limits';
 import type { Plan, Take } from '../audio/conductor/conductor';
 import { hasOf, keepLevel } from '../data/songs';
-import { startSplit } from '../data/split';
+import { startSplit, stopSplit } from '../data/split';
 import { useConductor, useSnapshot } from '../shell/conductor-context';
 import { useSingerLine, useSong, useSplit } from '../shell/hooks';
 import { readSingerLine } from '../shell/singer-line';
@@ -349,6 +349,8 @@ export function SongScreen(props: { id: string }) {
 
   const line = useMemo(() => (has ? songLine(has, split) : null), [has, split]);
   const problem = !!line?.action && line.action !== 'split' && line.action !== 'finish';
+  /* a split under way can be stopped at any moment (Robert, 11 Dec) */
+  const splitting = !!split && split.phase !== 'problem' && split.phase !== 'done';
   const reading = singer?.reading ? fill(copy.song.reading, { at: clock(singer.readTo), of: clock(singer.seconds) }) : '';
   const mic = playing && withMic ? micLine(snap.mic, micBlockedBrowser()) : null;
   /* while you sing: "Use headphones." unless the phone lists some (the old
@@ -407,7 +409,7 @@ export function SongScreen(props: { id: string }) {
           the singer's line being read; nothing once ready; hidden while the
           song plays, its room kept so nothing moves under a finger; a
           problem always shown */}
-      {(line?.text || reading || line?.action) && (
+      {(line?.text || reading || line?.action || splitting) && (
       <div className="line" id="song-line" style={playing && !problem ? { visibility: 'hidden' } : undefined}>
         <span className={problem ? 'problem' : ''} role="status">{line?.text}</span>
         {reading && <span className="reading" id="song-reading" role="status">{line?.text ? ' · ' : ''}{reading}</span>}
@@ -422,6 +424,10 @@ export function SongScreen(props: { id: string }) {
         {line?.action === 'finish' && (
           <div><button type="button" className="btn btn-quiet" id="line-finish" onClick={() => void startSplit(props.id)}>
             {copy.song.finish}</button></div>
+        )}
+        {splitting && (
+          <div><button type="button" className="btn btn-quiet" id="line-stop" onClick={() => void stopSplit(props.id)}>
+            {copy.song.stop}</button></div>
         )}
         {line?.action === 'try-again' && (
           <div><button type="button" className="btn btn-quiet" id="line-try-again" onClick={() => void startSplit(props.id)}>

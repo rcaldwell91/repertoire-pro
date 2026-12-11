@@ -10,6 +10,10 @@
      itself with the same job and finishes, with no new upload
    - resume-gone: the same, but the separator no longer has the job: it starts again from the beginning by itself
      (the separator counts no new song for the same file: services/separator/tests/test_api.py) and finishes
+   - split-stop (Build 14, Robert 11 Dec): a split under way has Stop; two quick taps are one stop; the song is kept and
+     says it stopped; with no signal the separator is told later, when the app opens again, and the stopped split is
+     never carried on by itself; Split now starts it again and it finishes (the separator counts no new song for the same
+     file: services/separator/tests/test_api.py)
    - finish-shown: a half-split song that can't carry on right now shows a way to finish it on its screen
    - takes-own (Part 5): on a shared phone, another account's take is neither listed nor put up to this account
    - take-delete-later (Part 5): a take deleted with no signal is removed online once the phone is back, and the
@@ -72,7 +76,8 @@ const getSong = (id) => page.eval(`(async () => {
   const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
   const s = await new Promise((ok) => { const r = db.transaction('songs').objectStore('songs').get(${JSON.stringify(id)}); r.onsuccess = () => ok(r.result ?? null); });
   db.close();
-  return s ? { id: s.id, title: s.title, state: s.state, order: s.order ?? null, removedAt: s.removedAt ?? null, full: !!(s.voice && s.music), job: s.job?.id ?? null } : null;
+  return s ? { id: s.id, title: s.title, state: s.state, order: s.order ?? null, removedAt: s.removedAt ?? null, full: !!(s.voice && s.music), job: s.job?.id ?? null,
+    problem: s.problem ?? null, stoppedJob: s.stoppedJob ?? null } : null;
 })()`);
 const clearSongs = () => page.eval(`(async () => {
   const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
@@ -272,6 +277,49 @@ try {
     `carried on by itself: ${JSON.stringify(a)}`);
   if (want('resume-gone')) check('resume-gone', done && b?.state === 'ready' && b.full && uploads === 1 && seen.includes('GET /jobs/job-gone') && seen.includes('GET /jobs/job-new'),
     `the job was gone: ${JSON.stringify(b)}; uploads ${uploads}; asked ${[...new Set(seen)].join(', ')}`);
+  if (want('split-stop')) {
+    const asked = [];
+    let deleteAnswers = false;                         /* no signal for the first stop */
+    await page.fake('*modal.run*', (r) => {
+      const path = new URL(r.url).pathname;
+      asked.push(r.method + ' ' + path);
+      if (r.method === 'POST' && path === '/jobs') return { status: 202, body: { job: 'job-again', expires_in: 2700 } };
+      if (r.method === 'DELETE') return deleteAnswers ? { status: 200, body: { cancelled: true } } : { status: 503, body: { error: 'busy' } };
+      if (path === '/jobs/job-stop') return { status: 200, body: { stage: 'separating', progress: 0.3, ready_s: 40, seconds: 200, first30_ready: false, ready: [], expires_in: 2000 } };
+      if (/^\/jobs\/job-again\/\w+$/.test(path)) return { status: 200, body: {} };
+      if (path === '/jobs/job-again') return { status: 200, body: { stage: 'done', progress: 1, ready_s: 200, seconds: 200, first30_ready: true, ready: ['voice', 'music'], expires_in: 1000 } };
+      return { status: 404, body: { error: 'no such job' } };
+    });
+    await putSongs([{ id: 'stop-me', title: 'Song to stop', created: Date.now() - 5, state: 'splitting', job: { id: 'job-stop', at: Date.now() } }]);
+    await go('/sing/learn/song/stop-me', `!!document.querySelector('main h1')`);
+    const shown = await page.waitFor(`!!document.querySelector('#line-stop')`, 15000);
+    await page.eval(`(() => { const b = document.querySelector('#line-stop'); b.click(); b.click(); })()`);
+    const said = await page.waitFor(`document.querySelector('#song-line')?.textContent.includes(${JSON.stringify(copy.song.stopped)}) && !!document.querySelector('#line-split')`, 8000);
+    await sleep(1500);
+    const afterStop = await getSong('stop-me');
+    /* the app opened again, now with signal: the separator is told, and the split is not carried on */
+    deleteAnswers = true;
+    asked.length = 0;
+    await go('/sing', `!!document.querySelector('main h1')`);
+    await sleep(4000);
+    const afterReopen = await getSong('stop-me');
+    const pollsAfter = asked.filter((x) => x === 'GET /jobs/job-stop').length;
+    const deletes = asked.filter((x) => x === 'DELETE /jobs/job-stop').length;
+    /* split again when the singer chooses */
+    await go('/sing/learn/song/stop-me', `!!document.querySelector('#line-split')`);
+    await page.tap('#line-split');
+    let again = null;
+    for (let i = 0; i < 30; i++) {
+      again = await getSong('stop-me');
+      if (again?.state === 'ready') break;
+      await sleep(500);
+    }
+    check('split-stop', shown && said && afterStop?.state === 'problem' && afterStop.problem === 'stopped' && afterStop.stoppedJob === 'job-stop'
+      && afterReopen?.state === 'problem' && afterReopen.stoppedJob === null && deletes === 1 && pollsAfter === 0
+      && again?.state === 'ready' && again.full && asked.filter((x) => x === 'POST /jobs').length === 1,
+      `Stop shown ${shown}; said stopped ${said}; after the stop (no signal) ${JSON.stringify(afterStop)}; reopened: told ${deletes}, carried on ${pollsAfter}, `
+      + `${JSON.stringify(afterReopen)}; split again: ${JSON.stringify(again)}`);
+  }
   if (want('finish-shown')) {
     await putSongs([{ id: 'half-busy', title: 'Half song, busy', created: at - 2, state: 'first30', half: true, job: { id: 'job-busy', at: Date.now() } }]);
     await go('/sing/learn/song/half-busy', `!!document.querySelector('main h1')`);
@@ -453,7 +501,7 @@ try {
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
 } catch (e) {
   /* a check that never ran is a failed check, never a silent pass */
-  const ALL = ['list-rename', 'list-reorder', 'list-remove-undo', 'list-remove-gone', 'add-clean-name', 'resume-first30', 'resume-gone', 'finish-shown', 'takes-own', 'take-delete-later', 'setup-own', 'change-password', 'change-names', 'ownerless-hidden', 'signout-reminders', 'no-page-errors'];
+  const ALL = ['list-rename', 'list-reorder', 'list-remove-undo', 'list-remove-gone', 'add-clean-name', 'resume-first30', 'resume-gone', 'split-stop', 'finish-shown', 'takes-own', 'take-delete-later', 'setup-own', 'change-password', 'change-names', 'ownerless-hidden', 'signout-reminders', 'no-page-errors'];
   for (const n of ALL) if (want(n) && !results.some((r) => r.name === n)) check(n, false, 'the test stopped: ' + e.message);
   check('setup', false, e.message);
 } finally {

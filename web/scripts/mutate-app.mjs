@@ -1280,6 +1280,18 @@ const MUTATIONS = [
     from: "  return !!(await updateSong(id, { title: t }));", to: "  return !!t;", checks: ['list-rename'] },
   { test: 'songlist', online: true, what: 'moving a song does nothing', file: 'src/data/songs.ts',
     from: "  [list[i], list[j]] = [list[j], list[i]];", to: "  void j;", checks: ['list-reorder'] },
+  /* Build 14, Part 1: Stop on a split (Robert, 11 Dec) */
+  { test: 'songlist', online: true, what: 'a split under way has no Stop', file: 'src/screens/SongScreen.tsx',
+    from: '        {splitting && (', to: '        {false && (', checks: ['split-stop'] },
+  { test: 'songlist', online: true, what: 'Stop does not stop the split carrying on', file: 'src/data/split.ts',
+    from: '  halted.add(id);\n  sends.get(id)?.abort();', to: '  sends.get(id)?.abort();', checks: ['split-stop'] },
+  { test: 'songlist', online: true, what: 'a stopped split is carried on by itself when the app opens', file: 'src/data/split.ts',
+    from: "    if (s.state === 'splitting' || s.state === 'first30' || s.problem === 'signed-out') void startSplit(s.id);",
+    to: "    if (s.state === 'splitting' || s.state === 'first30' || s.problem === 'signed-out' || s.problem === 'stopped') void startSplit(s.id);", checks: ['split-stop'] },
+  { test: 'songlist', online: true, what: 'a stop made with no signal is never sent to the separator', file: 'src/data/split.ts',
+    from: '      if (token) void tellStopped(s.id, s.stoppedJob, token);', to: '      void token;', checks: ['split-stop'] },
+  { test: 'songlist', online: true, what: 'a stopped song offers no way to split it again', file: 'src/core/song.ts',
+    from: "p === 'stopped' ? 'split' : RETRY.has(p)", to: "p === 'stopped' ? null : RETRY.has(p)", checks: ['split-stop'] },
   /* Build 14, Part 1: the name and username changed in Profile (Robert, 11 Dec) */
   { test: 'songlist', online: true, what: 'a new name never reaches the profile coaches see', file: 'src/data/setup.ts',
     from: "    const b = await supabase.from('profiles').update({ display_name: name.trim() }).eq('id', id);\n    return !b.error;", to: '    return true;', checks: ['change-names'] },

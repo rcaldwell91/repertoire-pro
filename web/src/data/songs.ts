@@ -19,6 +19,8 @@ export interface Song {
   readonly state: SongState;
   readonly problem?: Problem;
   readonly job?: { id: string; at: number };
+  /** a split stopped by the singer whose job the separator has not yet been told to end (no signal then) */
+  readonly stoppedJob?: string;
   readonly voice?: Blob;
   readonly music?: Blob;
   readonly voice30?: Blob;

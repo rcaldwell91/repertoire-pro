@@ -648,6 +648,9 @@ export const copy = {
     // draft words (7 Dec, Big build 7): the daily song-split limit is on (5, Robert); the whole song still plays
     today: "Today's song splits are used. More tomorrow.",
     failed: "Splitting didn't work. Try again.",
+    // draft words (Build 14, Robert 11 Dec): Stop on a split partway
+    stop: 'Stop',
+    stopped: 'Split stopped.',
     expired: 'The split was lost. Split it again.',
     tryAgain: 'Try again',
     splitNow: 'Split this song',
