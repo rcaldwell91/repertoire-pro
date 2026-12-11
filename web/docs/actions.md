@@ -26,7 +26,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Delete, with Undo | built tonight | removed at once, Undo for 8 seconds, then gone from the phone (`songlist:list-remove-undo`, `list-remove-gone`) |
 | Move off the list | there | where limits apply (Robert, 9 Dec); putting it back is free |
 | Share, download | not wanted | Robert, 8–9 Dec: a song's split voice and music are never downloadable or shared |
-| On another phone, after sign-out | not wanted | Robert, 10 Dec: songs stay on the phone that added them; said plainly on a phone with none (Build 13) |
+| On another phone, after sign-out | not wanted | Robert, 10 Dec: songs stay on the phone that added them; said in Help, under Good to know (Build 14; Build 13 put it on the empty song list) |
 | A split that stopped partway | built tonight | carries on by itself when the app opens; if the separator lost the job, starts again with no new song used; the song's screen always shows a way to finish (`songlist:resume-first30`, `resume-gone`, `finish-shown`) |
 | Cancel a split under way | built (Build 14) | Stop on the song while it splits: the job is ended on the splitter (told later with no signal), the song is kept, and Split now starts it again with no new song (this month or last); never carried on by itself (`songlist:split-stop`; splitter: `test_a_stopped_split_splits_again_with_no_new_song`) |
 | Who else | — | nobody: no song audio is kept online |
