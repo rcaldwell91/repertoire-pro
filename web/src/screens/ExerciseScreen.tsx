@@ -404,13 +404,10 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     if (snap.state === 'finished' && was !== 'finished' && sung) endSung();
     /* hidden or a call part way (Build 13: the rounds already sung were lost): the result for the rounds sung, as Close
        gives it; otherwise (leaving, a stall, nothing sung yet) back to the preview */
-    if (snap.state === 'stopped' && was !== 'stopped' && snap.why !== 'stop') {
-      if ((snap.why === 'hidden' || snap.why === 'interrupted') && sung && anyRoundSung()) {
-        setPaused(false);
-        setSheet(false);
-        endSung();
-      } else setView('preview');
-    }
+    const stoppedNow = snap.state === 'stopped' && was !== 'stopped' && snap.why !== 'stop';
+    const keepSung = (snap.why === 'hidden' || snap.why === 'interrupted') && sung && anyRoundSung();
+    if (stoppedNow && keepSung) endSungEarly();
+    if (stoppedNow && !keepSung) setView('preview');
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [snap.state, snap.owner]);
 
@@ -453,6 +450,12 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   }
   /* a sung exercise over (at its end, or stopped early by Close): scored on
      the rounds sung, the take every stretch sung, joined */
+  /* stopped part way, by Close or by the app being hidden: the result for the rounds sung */
+  function endSungEarly() {
+    setPaused(false);
+    setSheet(false);
+    endSung();
+  }
   function endSung() {
     keepStretch();
     const joined = joinTakes(segments.current);
@@ -957,9 +960,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
       } else if (sung && anyRoundSung()) {
         /* stopped early (Robert, 4 and 13 Nov): the result for the rounds sung */
         if (playing) c.stop();
-        setPaused(false);
-        setSheet(false);
-        endSung();
+        endSungEarly();
         return;
       } else if (inParts && partsDone() > 0) {
         if (playing) c.stop();
