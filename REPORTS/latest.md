@@ -1,4 +1,4 @@
-# Report, 11 Dec 2026, commit COMMIT
+# Report, 11 Dec 2026, commit f95a492
 
 Big build 13 (it also finishes Build 12, whose own report was never written: its Parts 1 and 2 are in Build 12's commits, and the rest is below).
 
@@ -54,6 +54,8 @@ Nothing stopped for a tap this time. These three need you or your accounts:
 ## Not checked
 
 - **Nothing on a real phone.**
+- **Roles (a limited admin's powers):** not run. It needs a test account made a limited admin in the database, and this build changed nothing about roles.
+- **Why Free sing fails under load:** not found. It passes alone, and this build didn't change Free sing.
 - **Nothing against Stripe.** No payment, pause, discount, sale coupon or card trial has run through Stripe. The Stripe setting names in the for-later list come from memory (see above).
 - **Email sending:** there's no domain, so nothing has been sent. The function is live and answers "email is switched off".
 - **The 30-day delete of a stopped singer's data runs on no schedule yet.** It's built and does nothing while billing is off. I've only run it on test accounts, inside a test that's undone at the end.
@@ -123,7 +125,7 @@ What I checked myself, with proof, part by part.
 - **Broken builds:** all caught, after I fixed three faults in my own new test (it switched edit mode off when run alone, and didn't report a check it never reached).
 - **Live site:** 31 files, 0 different.
 
-**Part 5: closing the holes** (commit COMMIT, live)
+**Part 5: closing the holes** (commit f95a492, live: 31 files, 0 different)
 - A read of every screen, store and database rule gave the table in `web/docs/actions.md`.
 - Each fix tonight has a check and a broken build. 13 of 13 broken builds were caught:
   - a take belongs to whoever sang it, so another account's take on the same phone is neither shown nor sent up
@@ -136,7 +138,10 @@ What I checked myself, with proof, part by part.
   - the AI says it didn't answer after 45 seconds, and you can ask again
   - saving every take shows progress and has Stop
   - leaving or ending a group, or removing someone, asks first
-- **Full run:** see "What was measured".
+- **Found by the full run, and fixed:**
+  - The reminder time you pick on the set-up page could vanish a moment later, taking the "Turn on reminders" button with it. Cause: the page loads your answers from the account in the background, and a late load overwrote a change made first. Tonight's shared-phone fix exposed it. Now a late load never undoes what you just changed. The reminders check failed on tonight's build and passed all 6 on Part 4's, which is how I pinned it to tonight. It passes 6 of 6 now, and its broken build is caught.
+  - Nine broken builds (of 620) pointed at code that had since changed, so they could never run. I repointed eight, and all eight were caught. The ninth tested a row tag Build 9 removed, so I dropped it. A new unit test now fails if any broken build stops applying, and I proved it catches one.
+- **Live, as a stranger:** a fresh browser at phone size on the live address shows the welcome page ("Short daily singing practice.", "Make an account", "Try it first"). "Try it first" opens Home. No page errors, and nothing runs off the screen.
 
 ## What was measured
 
@@ -145,8 +150,15 @@ What I checked myself, with proof, part by part.
   - built tonight: 19
   - still missing: 17
   - not wanted, by a decision already made: 9
-- **The full run of every browser suite on the final build:** FULLRUN
-- **Unit tests:** 718 of 718.
+- **The full run of every browser suite** (35 suites, one at a time, on the Part 5 build):
+  - 29 passed first time.
+  - Scoring accuracy and loudness didn't start, because the run didn't pass them their recordings. Run with them, accuracy passed 22 of 22 and loudness 16 of 16. On accuracy, no right note was marked wrong and no wrong note was marked right: the Build 8 standard.
+  - Free sing failed 19 of 22 under load (its timing check read 0.16 seconds where it allows 0.12), then passed 22 of 22 alone. It has done this in earlier builds, and I still haven't found why.
+  - Practise a line failed 1 of 29 (Next line didn't move on) while I was rebuilding the app mid-run. It passed 29 of 29 alone.
+  - Reminders failed for real (see Part 5). It is fixed and passes 6 of 6.
+  - Roles wasn't run (see "Not checked").
+  - After the last fixes, Train (95), way out (6) and Practise a line (29) passed again, and all 4 way-out broken builds were caught.
+- **Unit tests:** 719 of 719 (one new: every broken build still applies).
 
 ## For Robert to decide
 
@@ -184,6 +196,7 @@ Worst first. These are the missing ones that need a decision, or are look-and-fe
 - The sale tells a singer on Home 30 days before their half price ends.
 - A take shared in a group is a link that lasts a week.
 - A check-in sent again first checks the day isn't already on the account, because the database allows two.
+- I dropped the broken build for Vibrato's "wobble measured" row tag, because Build 9 removed those tags on your yes.
 - Your choices from Build 12 are all kept.
 
 ## Your taps
