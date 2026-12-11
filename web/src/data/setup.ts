@@ -13,7 +13,7 @@ const KEY = 'rp.setup';
 
 export type SignUpResult = 'signed-in' | 'check-email' | 'taken' | 'offline' | 'refused';
 
-/** Make an account. The name, username and phone go with the account. */
+/** Make an account. The name and username go with the account (no phone number: Robert, 10 Dec). */
 export async function signUp(f: SignUpForm, backTo: string): Promise<SignUpResult> {
   try {
     const { data, error } = await supabase.auth.signUp({
@@ -21,7 +21,7 @@ export async function signUp(f: SignUpForm, backTo: string): Promise<SignUpResul
       password: f.password,
       options: {
         emailRedirectTo: backTo,
-        data: { display_name: f.name.trim(), username: f.username.trim(), phone: f.phone.trim(), exp_open: true },
+        data: { display_name: f.name.trim(), username: f.username.trim(), exp_open: true },
       },
     });
     if (error) {

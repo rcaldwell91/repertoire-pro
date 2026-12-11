@@ -1190,7 +1190,7 @@ const MUTATIONS = [
     from: '  if (!first || !now) return null;\n  return (\n    <div className="card day1-mark"', to: '  if (first || now) return null;\n  return (\n    <div className="card day1-mark"', checks: ['progress-mark'] },
   /* 4 Dec, Big build 4, Part 1: a lesson's sources kept with it, never shown (Robert, 4 Dec) */
   { test: 'learn', what: 'a lesson shows its sources', file: 'src/screens/Learn.tsx',
-    from: '      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>', to: '      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>\n      <p className="hint">{l.from.join(\'; \')}</p>', checks: ['sources-hidden'] },
+    from: '      {/* no "Draft for review" tag on lessons (Robert, 10 Dec, Build 13) */}', to: '      <p className="hint">{l.from.join(\'; \')}</p>', checks: ['sources-hidden'] },
   /* 4 Dec, Big build 3, Part 1: a Learn lesson's check counts as a practice day */
   { test: 'streak', online: true, what: 'a lesson check does not count as practice', file: 'src/data/streak.ts',
     from: "supabase.from('results').select('created_at').eq('student_id', me)", to: "supabase.from('results').select('created_at').eq('student_id', me).not('app_ex_id', 'like', 'lesson-%')", checks: ['streak-lesson-day'] },
@@ -1258,6 +1258,19 @@ const MUTATIONS = [
     from: "act({ action: 'cancel' },", to: "act({ action: 'portal' },", checks: ['cancel-screen'] },
   { test: 'billing', online: true, what: 'a plan-ended notice for a singer billing does not reach', file: 'src/data/billing.ts',
     from: "  if (!((BILLING_ON && p.billing_on) || p.can_open)) return null;\n  return { deleteOn", to: "  return { deleteOn", checks: ['plan-ended'] },
+  /* Build 13, Part 3 */
+  { test: 'learn', what: 'a lesson shows the Draft for review tag again', file: 'src/screens/Learn.tsx',
+    from: '      {/* no "Draft for review" tag on lessons (Robert, 10 Dec, Build 13) */}', to: '      <p className="tag">Draft for review</p>', checks: ['lesson-reads'] },
+  { test: 'setup', what: 'a brand-new visitor goes straight to Home', file: 'src/shell/router.ts',
+    from: "  return read() ?? (firstVisit() ? '/home/hello' : '/home');", to: "  return read() ?? '/home';", checks: ['hello-first'] },
+  { test: 'setup', what: 'Try it first is asked again on every visit', file: 'src/shell/router.ts',
+    from: "    localStorage.setItem(HELLO_SEEN, '1');", to: "    localStorage.removeItem(HELLO_SEEN);", checks: ['hello-try'] },
+  { test: 'setup', what: 'sign-up asks for a phone number again', file: 'src/screens/Account.tsx',
+    from: "          {field('password', copy.account.newPassword, password, setPassword, 'password', 'new-password')}", to: "          <input className=\"input\" id=\"new-phone\" type=\"tel\" />\n          {field('password', copy.account.newPassword, password, setPassword, 'password', 'new-password')}", checks: ['signup-boxes'] },
+  { test: 'setup', what: 'no line that songs stay on the phone', file: 'src/screens/SongList.tsx',
+    from: "{songs && songs.length === 0 && <p className=\"hint\" id=\"songs-on-phone\">", to: "{false && <p className=\"hint\" id=\"songs-on-phone\">", checks: ['songs-on-phone'] },
+  { test: 'tracking', online: true, what: "the account's range never reaches a new phone", file: 'src/data/range.ts',
+    from: "    if (u) void pullRange();", to: "    if (u) void 0;", checks: ['range-from-account'] },
   /* Build 13, Part 2 */
   { test: 'billing', online: true, what: 'sharing an exercise sends a take instead', file: 'src/data/groups.ts',
     from: "call<string>('share_item', { p_to: to, p_kind: 'exercise', p_ref: id, p_title: title });", to: "call<string>('share_item', { p_to: to, p_kind: 'take', p_ref: id, p_title: title });", checks: ['group-page'] },
@@ -1297,7 +1310,7 @@ const MUTATIONS = [
   { test: 'months', online: true, what: 'Month by month shows every number at once', file: 'src/screens/Months.tsx',
     from: 'const [more, setMore] = useState(false);', to: 'const [more, setMore] = useState(true);', checks: ['months-more'] },
   { test: 'learn', what: 'a lesson shows the coach line again', file: 'src/screens/Learn.tsx',
-    from: '      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>', to: '      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>\n      {l.coach && <p className="lesson-coach" id="lesson-coach">{l.coach}</p>}', checks: ['lesson-reads'] },
+    from: '      {/* no "Draft for review" tag on lessons (Robert, 10 Dec, Build 13) */}', to: '      {l.coach && <p className="lesson-coach" id="lesson-coach">{l.coach}</p>}', checks: ['lesson-reads'] },
   { test: 'learn', what: 'a Learn area row shows its second line again', file: 'src/screens/Learn.tsx',
     from: '            <strong>{l.title}</strong>\n            {done(l.id, me)', to: '            <strong>{l.title}</strong>\n            <span className="ex-plain">{l.line}</span>\n            {done(l.id, me)', checks: ['area-titles-only'] },
   { test: 'wording', what: 'Singer levels lists all sixteen at once', file: 'src/screens/Levels.tsx',

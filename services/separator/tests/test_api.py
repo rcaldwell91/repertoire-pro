@@ -1,6 +1,7 @@
 """The web endpoint, in-process, with the store and files in memory and a
 real voice recording for the audio. test_live.py repeats the important ones
 against the real service."""
+import hashlib
 import os
 import subprocess
 import time
@@ -28,6 +29,7 @@ def songs(voice_path, tmp_path_factory):
     t = tmp_path_factory.mktemp('songs')
     return {
         'short': clip(voice_path, t, 20, 'short.mp3'),
+        'other': clip(voice_path, t, 15, 'other.mp3'),
         # eleven minutes of real voice, small enough to pass the size limit
         'long': clip(voice_path, t, 660, 'long.mp3', ('-ac', '1', '-b:a', '32k')),
         # over 30 MB of real voice (uncompressed)
@@ -45,6 +47,13 @@ def world(store, files):
 
 def auth(user='user-1', **over):
     return {'Authorization': 'Bearer ' + token(sub=user, **over)}
+
+
+def kept(store, files, job):
+    """The phone collects both whole results (Build 13: then the same file again is a new song)."""
+    for n in J.RESULTS:
+        J.claim_result(store, job, n)
+        J.collected(store, files, job, n)
 
 
 def up(client, data, headers):
@@ -192,6 +201,7 @@ def test_a_daily_limit_per_person_when_set_and_none_by_default(world, songs, sto
         r = up(c, songs['short'], auth(user))
         if r.status_code == 202:
             J.finish(store, files, r.json()['job'], 'done')      # ended: the person's turn is free again
+            kept(store, files, r.json()['job'])
         return r
 
     for _ in range(5):                                           # no limit: five in a day all start
@@ -239,6 +249,7 @@ def test_the_owners_daily_limit_the_sixth_split_is_refused_on_the_server(songs, 
         r = up(c, songs['short'], auth(user))
         if r.status_code == 202:
             J.finish(store, files, r.json()['job'], 'done')
+            kept(store, files, r.json()['job'])
         return r
 
     for _ in range(5):
@@ -282,6 +293,7 @@ def test_the_free_plans_monthly_limit_the_second_split_of_a_month_is_refused_on_
         r = up(c, songs['short'], auth(user))
         if r.status_code == 202:
             J.finish(store, files, r.json()['job'], 'done')
+            kept(store, files, r.json()['job'])
         return r
 
     assert one('free-1').status_code == 202
@@ -300,3 +312,36 @@ def test_the_monthly_number_is_each_persons_own_not_kept_for_everyone():
     from split_limit import MonthlyLimit
     m = MonthlyLimit(lambda tok: 1 if tok == 'free' else 0)
     assert (m('free'), m('paid'), m('free'), m('paid')) == (1, 0, 1, 0)
+
+
+def test_the_same_song_started_over_uses_no_new_song(songs, store, files):
+    """Build 13 (Robert, 10 Dec): a split that stopped is started over from the beginning
+    without using a new song. The server knows it is the same song by the file's bytes
+    (a fingerprint, never the audio), for the same person only."""
+    from split_limit import MonthlyLimit, SplitLimit
+    c = TestClient(make_api(store, files, Verifier(fetch=lambda: {'keys': [JWK]}), lambda job: None,
+                            lambda b: S.seconds_of(b, ffmpeg()), daily=SplitLimit(lambda tok: 1, fresh_s=0),
+                            monthly=MonthlyLimit(lambda tok: 1, fresh_s=0)))
+
+    def one(user, song):
+        r = up(c, songs[song], auth(user))
+        if r.status_code == 202:
+            J.finish(store, files, r.json()['job'], 'failed', error='stopped')   # it stopped partway
+        return r
+
+    assert one('user-1', 'short').status_code == 202                      # the day's one song, and the month's
+    assert one('user-1', 'short').status_code == 202                      # started over: the same file, no new song
+    assert one('user-1', 'short').status_code == 202
+    r = one('user-1', 'other')
+    assert (r.status_code, r.json()['error']) == (429, 'daily limit')     # a new song is still refused
+    now = time.time()
+    assert J.used_today(store, 'user-1', now) == 1 and J.used_month(store, 'user-1', now) == 1
+    assert J.total_today(store, now) == 3                                 # everyone's count (the spike alert) has each run
+    assert one('user-2', 'short').status_code == 202                      # someone else's same file is their own new song
+    assert J.used_today(store, 'user-2', now) == 1
+    assert all(set(v) == {'m', 'kept'} for k, v in store.items() if k.startswith('song:'))  # no audio kept, only a fingerprint
+    # once a split's voice and music reach the phone, the same file again is a new song
+    r = up(c, songs['short'], auth('user-3'))
+    J.finish(store, files, r.json()['job'], 'done')
+    kept(store, files, r.json()['job'])
+    assert J.split_before(store, 'user-3', hashlib.sha256(songs['short']).hexdigest()[:32], now) is False

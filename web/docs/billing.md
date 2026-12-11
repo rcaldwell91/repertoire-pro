@@ -54,9 +54,11 @@ so nothing here has been run against Stripe.
 | Our database (Supabase) | no song audio at all (the separator keeps each person's split counts on Modal, not the songs) | |
 | Takes the singer saves | the phone, and their account (the `takes` table and the private `takes` storage) | until they delete them |
 
-## The trial (settings; Robert has not chosen the style)
+## The trial (settings; Robert chose them on 10 Dec)
 
-`TRIAL_DAYS` (7 or 14; 14), `TRIAL_NEEDS_CARD` (off), `TRIAL_AT_SIGNUP` (off), `TRIAL_SPLITS` (5). A trial gives
+`TRIAL_DAYS` 14, `TRIAL_NEEDS_CARD` off, `TRIAL_AT_SIGNUP` on, `TRIAL_SPLITS` 5 (Robert, 10 Dec; on the server since
+11 Dec, `scripts/db/2026-12-11-trial-decided.sql`). Still off with billing: the server starts no trial while
+`billing_on` is false, and `signup_trial_from` is empty until the day billing is switched on. A trial gives
 Plan C. One trial per account, and per card when a card is used (the `trials` table: one row per account, a card's
 fingerprint unique). Our trial is the server's own record, never a Stripe trial, so nothing is ever charged when it
 ends: the singer is asked once on Home, pick a plan or stay on free, and no answer means free.
@@ -177,10 +179,25 @@ and must be checked on Stripe's own settings pages before going live.
 5. Apple Pay and Google Pay: turned on in Stripe's payment methods settings. Stripe Checkout (Stripe's own page) shows
    them by itself on phones that have them.
 
-## For later: email confirmation at sign-up (email only)
+## Email confirmation at sign-up (email only; built switched off in Build 13)
 
-Built switched off in Build 13 (see the report's Part 3). It needs a sending domain Repertoire owns; never another
-company's. Robert's fewest steps are in `REPORTS/latest.md`.
+- The server function `send-email` (`supabase/functions/send-email`) is Supabase's "send email" hook: it writes the
+  confirmation email and sends it through Resend, from Repertoire's own domain only. Another company's domain is refused
+  by the code (`fromLine`), and nothing is sent while `FROM_DOMAIN` is empty, the Resend key isn't set, or the hook
+  isn't pointed at it. Words are drafts.
+- Today, sign-up asks for no email check; turning this on is a setting in Supabase plus the steps below.
+- Robert's steps (only he can: it's his name on the Resend account, and only the domain's owner can change its DNS):
+  1. Buy a domain for Repertoire, if there isn't one yet.
+  2. Make a free Resend account for Repertoire at resend.com, signed up with Repertoire's own email.
+  3. In Resend: Domains, Add domain, type the domain, then copy the records it shows into the domain's DNS settings,
+     and wait until Resend says "Verified".
+  4. In Resend: API Keys, Create API key, "Sending access". Copy it.
+  5. In Supabase: Edge Functions, Secrets, Add new secret: name `RESEND_API_KEY`, paste the key, Save. (The key goes
+     only there: never in the repo, a report or a chat.)
+  6. In Supabase: Authentication, Hooks, Add hook, "Send Email hook", type HTTPS, choose the `send-email` function,
+     then Generate secret. Copy that secret into Edge Functions, Secrets as `SEND_EMAIL_HOOK_SECRET`, then Save the hook.
+  7. Tell Claude the domain's name. Claude sets `FROM_DOMAIN`, redeploys, and tests with a test account; then turns on
+     Authentication, Sign In / Providers, Email, "Confirm email" with Robert's yes.
 
 ## Where the code is
 

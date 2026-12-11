@@ -21,6 +21,8 @@ export const ROUTES = [
   '/library/takes',
   /* sign-up and set-up (Robert, 3 Dec) */
   '/profile/welcome', '/profile/setup', '/profile/account/delete',
+  /* the first screen for a brand-new visitor, and making an account straight from it (Robert, 10 Dec, Build 13) */
+  '/home/hello', '/profile/account/new',
   /* Practise a part of a song (Robert, 3 Dec) */
   '/sing/part',
   /* roles (Robert, 3 Dec) */
@@ -146,7 +148,36 @@ let pendingWhy: LeaveReason | null = null;
 let depth = 0;
 
 export function current(): Route {
-  return read() ?? '/home';
+  return read() ?? (firstVisit() ? '/home/hello' : '/home');
+}
+
+const HELLO_SEEN = 'rp.hello';
+let first: boolean | null = null;
+/** read once, at the very start, before anything else keeps a thing on this phone (main.tsx) */
+export function noteFirstVisit(): void {
+  first = freshPhone();
+}
+/** a brand-new visitor: nothing chosen on the first screen yet, and never signed in on this phone */
+export function firstVisit(): boolean {
+  return first ?? freshPhone();
+}
+function freshPhone(): boolean {
+  try {
+    if (localStorage.getItem(HELLO_SEEN)) return false;
+    /* signs a person used the app on this phone: a sign-in, a range, results or set-up answers (not the app's own housekeeping) */
+    return !Object.keys(localStorage).some((k) => k.startsWith('sb-') || ['rp.range', 'rp_range', 'rp.results', 'rp.setup'].includes(k));
+  } catch {
+    return false;
+  }
+}
+/** the first screen was answered (an account made or signed in, or "Try it first") */
+export function helloSeen(): void {
+  first = false;
+  try {
+    localStorage.setItem(HELLO_SEEN, '1');
+  } catch {
+    /* nothing to keep it in: the first screen may show again */
+  }
 }
 
 /** Go to a screen. `why` is how the screen being left is left. */
@@ -172,7 +203,7 @@ export function onRoute(fn: Listener): () => void {
 }
 
 export function startRouter(): void {
-  if (!read()) history.replaceState(null, '', '#/home');
+  if (!read()) history.replaceState(null, '', '#' + current());
   window.addEventListener('hashchange', () => {
     const why = pendingWhy ?? 'back';
     if (pendingWhy === null) depth = Math.max(0, depth - 1);

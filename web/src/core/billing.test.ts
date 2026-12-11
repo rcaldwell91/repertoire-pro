@@ -137,14 +137,18 @@ describe('the money plan (Robert, 9 Dec, Big build 12): test mode only, switched
 });
 
 describe('the trial is one thing the settings control (Robert, 9 Dec, Big build 12)', () => {
-  it('the settings: 14 days by default (7 or 14), no card needed, not at sign-up, 5 new songs; the plan it gives is Plan C', () => {
-    expect([TRIAL_DAYS, TRIAL_NEEDS_CARD, TRIAL_AT_SIGNUP, TRIAL_SPLITS, TRIAL_PLAN]).toEqual([14, false, false, 5, 'planC']);
+  it('the settings (Robert, 10 Dec): 14 days, no card needed, at sign-up, 5 new songs; the plan it gives is Plan C', () => {
+    expect([TRIAL_DAYS, TRIAL_NEEDS_CARD, TRIAL_AT_SIGNUP, TRIAL_SPLITS, TRIAL_PLAN]).toEqual([14, false, true, 5, 'planC']);
   });
   it('the database keeps the same trial settings and the same limits as the app', () => {
     const t = sql('2026-12-10-money-plan.sql');
     expect(t).toMatch(new RegExp(`trial_days integer not null default ${TRIAL_DAYS}`));
     expect(t).toMatch(/trial_needs_card boolean not null default false/);
-    expect(t).toMatch(/trial_at_signup boolean not null default false/);
+    /* Robert, 10 Dec: on at sign-up, set on the server by 2026-12-11-trial-decided.sql */
+    expect(TRIAL_AT_SIGNUP).toBe(true);
+    const d = sql('2026-12-11-trial-decided.sql');
+    expect(d).toMatch(/alter column trial_at_signup set default true/);
+    expect(d).toMatch(new RegExp(`trial_days = ${TRIAL_DAYS}, trial_needs_card = ${TRIAL_NEEDS_CARD}, trial_at_signup = ${TRIAL_AT_SIGNUP}, trial_splits = ${TRIAL_SPLITS} where id = 1`));
     expect(t).toMatch(new RegExp(`trial_splits integer not null default ${TRIAL_SPLITS}`));
     for (const a of ['free', ...PLAN_IDS] as const) {
       const g = gives(a);

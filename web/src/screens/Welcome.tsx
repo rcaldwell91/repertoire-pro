@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { copy, fill } from '../core/copy';
 import { EXPERIENCE, welcomeStep, type Experience } from '../core/setup';
-import { keptRange, onRange } from '../data/range';
+import { keptRange, onRange, pullRange } from '../data/range';
 import { loadExperience, saveExperience } from '../data/setup';
 import { exRoute, levelRoute, navigate } from '../shell/router';
 import { placementsFor } from '../core/levels';
@@ -16,8 +16,11 @@ export function Welcome() {
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => onRange(() => setHasRange(keptRange() !== null)), []);
+  /* the range comes from the account on any phone (Robert, 10 Dec): asked for only when the account has none */
+  const [pulled, setPulled] = useState(() => keptRange() !== null);
   useEffect(() => {
     let live = true;
+    void pullRange().finally(() => live && setPulled(true));
     void loadExperience().then((v) => live && setExp(v));
     return () => {
       live = false;
@@ -35,7 +38,7 @@ export function Welcome() {
   return (
     <>
       <h1>{copy.welcome.title}</h1>
-      {step === 'range' && (
+      {step === 'range' && pulled && (
         <section id="welcome-range">
           <p className="line">{copy.welcome.rangeLine}</p>
           <button type="button" className="btn" id="welcome-find-range" onClick={() => navigate(exRoute('rangecheck'), 'screen')}>

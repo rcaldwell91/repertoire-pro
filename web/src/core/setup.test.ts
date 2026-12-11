@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { askTheRest, EXPERIENCE, GOALS, goalIds, nextQuestion, OLD_GOALS, signUpProblem, suggestVoice, welcomeStep } from './setup';
 
-const form = { name: 'Sam', username: 'sam_sings', email: 'sam@example.com', phone: '+44 7700 900123', password: 'longenough' };
+const form = { name: 'Sam', username: 'sam_sings', email: 'sam@example.com', password: 'longenough' };
 
 describe('sign-up and set-up (3 Dec)', () => {
   it('three experience choices, each with a plain line, on the old app scale', () => {
@@ -56,7 +56,8 @@ describe('sign-up and set-up (3 Dec)', () => {
     expect(signUpProblem({ ...form, name: ' ' })).toBe('name');
     expect(signUpProblem({ ...form, username: 'a b' })).toBe('username');
     expect(signUpProblem({ ...form, email: 'sam@' })).toBe('email');
-    expect(signUpProblem({ ...form, phone: '12' })).toBe('phone');
+    /* no phone number is asked (Robert, 10 Dec, Build 13) */
+    expect(signUpProblem({ ...form, phone: '' } as typeof form)).toBe(null);
     expect(signUpProblem({ ...form, password: 'short' })).toBe('password');
   });
 });

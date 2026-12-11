@@ -5,11 +5,12 @@ import { WebEngine } from './audio/engine-web/web-engine';
 import { copy } from './core/copy';
 import { browserEnv, localStore } from './shell/env';
 import { App } from './shell/App';
-import { startRouter } from './shell/router';
+import { noteFirstVisit, startRouter } from './shell/router';
 import { startTheme } from './shell/theme';
 import { startAuth } from './data/auth';
 import { startBilling } from './data/billing';
 import { resumeSplits, watchSignIns } from './data/split';
+import { startRangeSync } from './data/range';
 import { startTakeSync } from './data/takes';
 import { startRatingSync } from './data/weeks';
 import { startRunSync } from './data/programs';
@@ -25,6 +26,8 @@ import './ui/tokens.css';
 
 /* The one place the engine is made. Later the phone app swaps in a native
    engine here and nothing else changes (RULEBOOK 1). */
+/* a brand-new visitor is known before anything is kept on the phone (Build 13: the first screen) */
+noteFirstVisit();
 const conductor = new Conductor(new WebEngine(), browserEnv(), localStore());
 document.title = copy.app.name;
 startTheme();
@@ -42,6 +45,7 @@ void startAuth().finally(() => {
   );
   startStore();
   watchSignIns();
+  startRangeSync();
   void resumeSplits();
   startTakeSync();
   startRatingSync();

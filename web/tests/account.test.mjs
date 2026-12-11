@@ -34,7 +34,7 @@ const MIC = process.env.RP_MIC;
 const ONLINE = process.env.RP_ONLINE === '1';
 
 const ALL = ['offline-proved', 'download-offered', 'download-same-bytes', 'download-named', 'delete-signed-out', 'team-hidden',
-  ...(ONLINE ? ['delete-says-what', 'delete-offers-download', 'delete-asks-first', 'team-no-role', 'delete-real', 'welcome-asks-experience', 'range-next-welcome', 'new-singer-no-billing', 'new-account-removed'] : [])];
+  ...(ONLINE ? ['delete-says-what', 'delete-offers-download', 'delete-asks-first', 'team-no-role', 'delete-real', 'welcome-asks-experience', 'range-next-welcome', 'no-phone', 'new-singer-no-billing', 'new-account-removed'] : [])];
 const results = [];
 /* the sign-in service and the database, as the app reaches them */
 function rest(method, path, token, body) {
@@ -181,7 +181,9 @@ try {
     await page.tap('#go-make-account');
     await page.waitFor(`!!document.querySelector('#sign-up')`, 5000);
     await fillIn('#new-name', 'New Singer'); await fillIn('#new-username', 'new_' + Date.now().toString(36)); await fillIn('#new-email', NEW);
-    await fillIn('#new-phone', '555 010 0100'); await fillIn('#new-password', password(NEW));
+    /* Build 13 (Robert, 10 Dec): sign-up asks for no phone number */
+    const noPhone = !(await page.eval(`!!document.querySelector('#new-phone')`)) && !(await page.eval(`document.querySelector('#sign-up').innerText.includes('Phone')`));
+    await fillIn('#new-password', password(NEW));
     await page.tap('#make-account');
     if (!(await page.waitFor(`location.hash === '#/profile/welcome'`, 20000))) throw new Error('the new singer was not taken to the welcome');
     await page.eval(`localStorage.removeItem('rp.range')`);
@@ -193,6 +195,7 @@ try {
     await sleep(1500);
     const nextTo = await page.eval(`location.hash`);
     check('range-next-welcome', ranged && nextTo === '#/profile/welcome', `Next after the range check went to ${nextTo}`);
+    check('no-phone', noPhone, `sign-up has no phone box: ${noPhone}`);
     /* the welcome: the experience question, which the database's default used to hide */
     await page.waitFor(`!!document.querySelector('#welcome-experience') || !!document.querySelector('#welcome-done')`, 8000);
     const asks = await page.eval(`!!document.querySelector('#welcome-experience')`);

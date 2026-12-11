@@ -38,6 +38,7 @@ import { Team } from '../screens/Team';
 import type { AreaId } from '../core/lessons';
 import { ConductorContext } from './conductor-context';
 import { Help } from '../screens/Help';
+import { Hello } from '../screens/Hello';
 import { Assistant } from '../ui/Assistant';
 import { CAT_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
 import { LevelCheckPage, LevelsPage } from '../screens/Levels';
@@ -62,6 +63,8 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/sing/free': () => <FreeSing />,
   '/train/routines': () => <TrainRoutines />,
   '/profile/welcome': () => <Welcome />,
+  '/home/hello': () => <Hello />,
+  '/profile/account/new': () => <Account start="new" />,
   '/profile/setup': () => <SetUpScreen />,
   '/profile/account/delete': () => <DeleteAccount />,
   '/sing/part': () => <PartSongs />,

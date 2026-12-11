@@ -11,6 +11,12 @@ it started, how far it has got, and which files it has made.
   got:<id>:<name>  set (once, atomically) when a result is handed over
   day:<date>:<uid> how many songs this person has started that day (UTC)
   day:<date>       how many songs everyone has started that day
+  month:<m>:<uid>  how many songs this person has started that month
+  song:<uid>:<fp>  a song this person has already been counted for (Build 13): <fp> is a
+                   fingerprint of the file's bytes (part of its SHA-256), never the audio;
+                   the value is {m: the month it was counted, kept: whether its whole voice and
+                   music reached the phone}. Until they have, splitting the same file again (a
+                   split that stopped and is started over) uses no new song
 
 The audio itself is in Files (a modal.Volume in service), under the job id:
   in            the upload, deleted as soon as the worker has read it
@@ -103,13 +109,32 @@ def total_today(store: Store, now: float) -> int:
     return int(store.get(f'day:{today(now)}', 0) or 0)
 
 
-def counted(store: Store, user: str, now: float) -> None:
+def counted(store: Store, user: str, now: float, fp: Optional[str] = None, again: bool = False) -> None:
     """A job has started: add it to the person's count and everyone's.
-    Safe without a lock for the person's own count: they hold their one turn."""
+    Safe without a lock for the person's own count: they hold their one turn.
+    again: the same file this person was already counted for (Build 13): it adds
+    to everyone's count for the day (the spike alert), not to theirs."""
     d = today(now)
-    store.put(f'day:{d}:{user}', used_today(store, user, now) + 1)
     store.put(f'day:{d}', total_today(store, now) + 1)
+    if again:
+        return
+    store.put(f'day:{d}:{user}', used_today(store, user, now) + 1)
     store.put(f'month:{month_of(now)}:{user}', used_month(store, user, now) + 1)
+    if fp:
+        store.put(f'song:{user}:{fp}', {'m': month_of(now), 'kept': False})
+
+
+def _recent(v, now: float) -> bool:
+    return isinstance(v, dict) and isinstance(v.get('m'), str) and v['m'] >= month_of(now - 31 * 86400)
+
+
+def split_before(store: Store, user: str, fp: str, now: float) -> bool:
+    """Whether this person was already counted, this month or last, for this very file and
+    its whole voice and music never reached their phone (Build 13): a split that stopped is
+    started over without using a new song. Once a split has reached the phone, the same file
+    again is a new song."""
+    v = store.get(f'song:{user}:{fp}')
+    return _recent(v, now) and not v.get('kept')
 
 
 def claim(store: Store, user: str, job: str, now: float, daily: Optional[int] = None, monthly: Optional[int] = None) -> Optional[str]:
@@ -182,6 +207,9 @@ def collected(store: Store, files: Files, job: str, name: str) -> None:
     rec = record(store, job) or {}
     if rec.get('stage') == 'done' and all(store.get(f'got:{job}:{r}') for r in RESULTS):
         files.remove_job(job)
+        key = f"song:{rec.get('user')}:{rec.get('fp')}"
+        if rec.get('fp') and isinstance(store.get(key), dict):
+            store.put(key, {**store.get(key), 'kept': True})   # reached the phone: the same file again is a new song
 
 
 def sweep(store: Store, files: Files, now: float, keep_s: Optional[float] = None) -> dict:
@@ -220,6 +248,8 @@ def sweep(store: Store, files: Files, now: float, keep_s: Optional[float] = None
             store.pop(key)
         elif key.startswith('day:') and key.split(':')[1] < today(now - 2 * 86400):
             store.pop(key)                               # counts older than two days
+        elif key.startswith('song:') and not _recent(store.get(key), now):
+            store.pop(key)                               # a song counted before last month
     gone['today'] = total_today(store, now)
     if SPIKE_JOBS > 0 and gone['today'] >= SPIKE_JOBS:
         gone['spike'] = True

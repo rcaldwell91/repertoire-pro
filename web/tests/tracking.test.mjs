@@ -59,6 +59,8 @@ const kept = () => page.eval(`JSON.parse(localStorage.getItem('rp.results') || '
 
 try {
   await go('/profile/account', `!!document.querySelector('#email') || !!document.querySelector('#sign-out')`);
+  /* Build 13 (Robert, 10 Dec): a phone with no range of its own gets the account's on sign-in */
+  await page.eval(`localStorage.removeItem('rp.range'); localStorage.removeItem('rp_range')`);
   await page.tap('#email');
   await page.type(EMAIL);
   await page.tap('#password');
@@ -66,6 +68,14 @@ try {
   await page.tap('#sign-in');
   if (!(await page.waitFor(`!!document.querySelector('#sign-out')`, 15000))) throw new Error('could not sign in');
   await page.eval(`localStorage.removeItem('rp.results')`);
+  if (want('range-from-account')) {
+    const came = await page.waitFor(`!!localStorage.getItem('rp.range')`, 10000);
+    const r = await page.eval(`JSON.parse(localStorage.getItem('rp.range') || 'null')`);
+    await go('/profile/welcome', `!!document.querySelector('main h1')`);
+    await sleep(1500);
+    const asked = await page.eval(`!!document.querySelector('#welcome-range')`);
+    check('range-from-account', came && !!r && r.hi > r.lo && !asked, `the account's range on this phone: ${JSON.stringify(r)}; the welcome asks for it again: ${asked}`);
+  }
 
   if (want('unsent-sent')) {
     const L = LESSONS.find((l) => l.id === 'form');

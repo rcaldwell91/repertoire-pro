@@ -21,7 +21,7 @@ import { SoundTrouble } from '../ui/SoundTrouble';
    lesson is a short read with a worked example, then a quick tap check
    (right or wrong), or a sung check in an exercise that scores by pitch,
    and a button to try a matching exercise. A check's score is saved like
-   an exercise's result. Every lesson is a draft, and says so. */
+   an exercise's result. Lessons carry no "Draft for review" tag (Robert, 10 Dec). */
 
 /** **bold** in a lesson's words */
 function words(t: string): ReactNode[] {
@@ -212,7 +212,7 @@ export function LessonScreen(props: { id: string }) {
       <BackButton label={area.name} onBack={() => back(learnAreaRoute(area.id))} />
       <h1>{l.title}</h1>
       <p className="hint">{l.line}</p>
-      <p className="tag lesson-draft" id="lesson-draft">{copy.learn.draft}</p>
+      {/* no "Draft for review" tag on lessons (Robert, 10 Dec, Build 13) */}
       {!LOCKS_ON && lessonLabelOf(l) != null && <p className="hint lesson-level" id="lesson-level" data-level={lessonLabelOf(l)!}>{levelName(lessonLabelOf(l)!)}</p>}
       {/* not open yet at this singer level (Big build 8, Part 3): what opens it, and its check */}
       {!open && (

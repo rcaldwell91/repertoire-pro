@@ -71,6 +71,8 @@ export function SongList() {
       <div className="gap" />
       {songs === false && <p className="line problem" id="no-storage" role="status">{copy.songs.noStorage}</p>}
       {songs && onList(songs).length === 0 && <p className="line">{copy.songs.none}</p>}
+      {/* songs stay on the phone that added them (Robert, 10 Dec: storage cost and legal exposure); said plainly where there are none */}
+      {songs && songs.length === 0 && <p className="hint" id="songs-on-phone">{copy.songs.onPhone}</p>}
       {songs && onList(songs).map((s) => (
         <button key={s.id} type="button" className="song-row" data-song={s.id} onClick={() => navigate(songRoute(s.id), 'screen')}>
           <Music size={24} strokeWidth={2} aria-hidden="true" />

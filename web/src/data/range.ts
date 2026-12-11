@@ -1,7 +1,7 @@
 import type { Range } from '../core/notemap';
 import { DEFAULT_RANGE, type KeptRange } from '../core/range';
 import { copy } from '../core/copy';
-import { supabase } from './auth';
+import { onUser, supabase } from './auth';
 import { saveResult } from './results';
 
 /* Your range, the one source of truth (RULEBOOK 4, Screens). Kept as the
@@ -99,4 +99,12 @@ export async function pullRange(): Promise<void> {
   } catch {
     /* offline: the default until next time */
   }
+}
+
+/** Robert, 10 Dec (Build 13): a singer's range comes from their account on any phone. Whenever someone signs in on a
+    phone that has none, the account's range is brought here, so the welcome never asks for it again. */
+export function startRangeSync(): void {
+  onUser((u) => {
+    if (u) void pullRange();
+  });
 }

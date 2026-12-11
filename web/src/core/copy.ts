@@ -232,7 +232,6 @@ export const copy = {
     },
     lessons: '{n} lessons',
     done: '✓ Done',
-    draft: 'Draft for review',
     check: 'Quick check',
     of: 'Question {n} of {all}',
     listen: 'Play it',
@@ -461,6 +460,14 @@ export const copy = {
     filesLeft: "Some recordings didn't delete. Try again.",
   },
   // draft words (3 Dec): sign-up's first steps
+  /* the first screen a brand-new visitor sees (Robert, 10 Dec, Build 13). DRAFT words: the real ones come at screen design */
+  hello: {
+    title: 'Repertoire',
+    line1: 'Short daily singing practice.',
+    line2: 'Exercises, songs and lessons, at your level.',
+    make: 'Make an account',
+    try: 'Try it first',
+  },
   welcome: {
     title: 'Welcome',
     rangeLine: 'First, find your range. About a minute.',
@@ -541,7 +548,6 @@ export const copy = {
     haveAccount: 'I have an account',
     name: 'Your name',
     username: 'Username',
-    phone: 'Phone',
     newPassword: 'Password (8 or more characters)',
     making: 'Making your account…',
     checkEmail: 'Open the link in your email to finish.',
@@ -550,7 +556,6 @@ export const copy = {
     badName: 'Type your name.',
     badUsername: '3 to 24 letters, numbers, dots or underscores.',
     badEmail: 'Type a whole email address.',
-    badPhone: 'Type your phone number.',
     badPassword: 'Use 8 or more characters.',
   },
   sing: {
@@ -574,6 +579,8 @@ export const copy = {
     splitting: 'Splitting…',
     first30: 'First 30 seconds ready',
     needsSplit: 'Not split yet',
+    // draft words (Robert, 10 Dec, Build 13)
+    onPhone: 'Songs stay on the phone that added them.',
     noStorage: "This phone won't keep songs here.",
   },
   addSong: {

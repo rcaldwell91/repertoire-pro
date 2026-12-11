@@ -11,6 +11,7 @@ A person only ever sees their own jobs. Nothing about the audio is logged.
 """
 from __future__ import annotations
 
+import hashlib
 import logging
 import time
 from typing import Callable, Optional
@@ -93,7 +94,10 @@ def make_api(store: J.Store, files: J.Files, verifier: Verifier, spawn: Callable
     def start(user: str, data: bytes, secs: float, limit: Optional[int] = None, month: Optional[int] = None):
         job = J.new_id()
         t = now()
-        why = J.claim(store, user, job, t, limit, month)
+        # the same file this person was already counted for: started over, it uses no new song (Build 13)
+        fp = hashlib.sha256(data).hexdigest()[:32]
+        again = J.split_before(store, user, fp, t)
+        why = J.claim(store, user, job, t, 0 if again else limit, None if again else month)
         if why == 'yours':
             return no(429, 'one at a time')
         if why == 'today':
@@ -103,10 +107,10 @@ def make_api(store: J.Store, files: J.Files, verifier: Verifier, spawn: Callable
         if why == 'full':
             return no(503, 'busy')
         try:
-            J.save(store, job, {'user': user, 'created': t, 'stage': 'waiting', 'seconds': round(secs, 2)})
+            J.save(store, job, {'user': user, 'created': t, 'stage': 'waiting', 'seconds': round(secs, 2), 'fp': fp})
             files.put(job, 'in', data)
             spawn(job)
-            J.counted(store, user, t)
+            J.counted(store, user, t, fp, again)
         except Exception:
             log.exception('could not start %s', job)
             J.finish(store, files, job, 'failed', error='could not start')

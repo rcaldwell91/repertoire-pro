@@ -40,13 +40,14 @@ export const WARN_DAYS = 7;
 
 /* ---------------- the trial: one trial, controlled by settings (Robert, 9 Dec, hasn't chosen the style) ---------------- */
 
+/* Robert's choice, 10 Dec (Build 13): 14 days, no card, at sign-up, 5 new songs. Still off with billing. */
 /** days of the trial: 7 or 14 */
 export const TRIAL_DAYS: 7 | 14 = 14;
 /** on: a card is added to start, and nothing is ever charged automatically; after the last day the singer chooses to
-    start paying or go to free; no answer means free. off: no card. Switched off until Robert chooses. */
+    start paying or go to free; no answer means free. off: no card (Robert, 10 Dec). */
 export const TRIAL_NEEDS_CARD = false;
-/** on: every new singer starts on Plan C for the trial days with no card, then picks a plan or drops to free. Switched off until Robert chooses. */
-export const TRIAL_AT_SIGNUP = false;
+/** on: every new singer starts on Plan C for the trial days with no card, then picks a plan or drops to free (Robert, 10 Dec: on) */
+export const TRIAL_AT_SIGNUP = true;
 /** new songs allowed during a trial */
 export const TRIAL_SPLITS = 5;
 /** the plan a trial gives */

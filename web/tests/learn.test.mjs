@@ -102,11 +102,11 @@ try {
   await page.tap('#lesson-notenames');
   await page.waitFor(`!!document.querySelector('#lesson-page-notenames')`, 8000);
   const L = LESSONS.find((l) => l.id === 'notenames');
-  const shown = await page.eval(`({ h1: document.querySelector('h1').textContent, draft: document.querySelector('#lesson-draft')?.textContent,
+  const shown = await page.eval(`({ h1: document.querySelector('h1').textContent, draft: document.querySelector('#lesson-draft')?.textContent ?? null, draftWords: document.querySelector('article.lesson')?.innerText.includes('Draft for review'),
     coach: document.querySelector('#lesson-coach')?.textContent, example: !!document.querySelector('.lesson-example'),
     exampleFirst: document.querySelector('.lesson-example').compareDocumentPosition(document.querySelector('#lesson-check')) === 4,
     q: document.querySelector('#check-q')?.textContent })`);
-  check('lesson-reads', shown.h1 === L.title && shown.draft === copy.learn.draft && shown.coach === undefined && shown.example && shown.exampleFirst && shown.q === L.check[0].q,
+  check('lesson-reads', shown.h1 === L.title && shown.draft === null && !shown.draftWords && shown.coach === undefined && shown.example && shown.exampleFirst && shown.q === L.check[0].q,
     JSON.stringify(shown));
   stray.push(...(await strays()));
   /* the first question answered wrongly */

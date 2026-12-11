@@ -152,16 +152,15 @@ export interface SignUpForm {
   readonly name: string;
   readonly username: string;
   readonly email: string;
-  readonly phone: string;
   readonly password: string;
 }
-export type SignUpProblem = 'name' | 'username' | 'email' | 'phone' | 'password';
+/* no phone number (Robert, 10 Dec, Build 13): sign-up and set-up never ask for one; a number already saved is left alone */
+export type SignUpProblem = 'name' | 'username' | 'email' | 'password';
 
 export function signUpProblem(f: SignUpForm): SignUpProblem | null {
   if (!f.name.trim()) return 'name';
   if (!/^[a-z0-9_.]{3,24}$/i.test(f.username.trim())) return 'username';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) return 'email';
-  if (f.phone.replace(/[^\d]/g, '').length < 7) return 'phone';
   if (f.password.length < 8) return 'password';
   return null;
 }

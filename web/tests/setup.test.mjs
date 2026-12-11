@@ -2,8 +2,9 @@
    In a real Chrome with the sign-in service cut off, and the cut proved
    first (nothing is signed up and nothing goes online: a real sign-up from
    a check would make a real account):
-   - Account: "Make an account" asks for name, username, email, phone and
-     password; each box is checked where it is typed, and an attempt that
+   - First visit (Build 13): a brand-new visitor opening the app's address sees two lines on what the app is, then
+     "Make an account" and "Try it first"; after either, the app opens as before.
+   - Account: "Make an account" asks for name, username, email and password (no phone: Robert, 10 Dec); each box is checked where it is typed, and an attempt that
      can't reach the sign-up says so plainly.
    - Welcome: the range test first; once a range is kept, the three
      experience choices, each with its plain line; after a pick, the next
@@ -25,7 +26,7 @@ const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
 const MIC = process.env.RP_MIC;
 
-const ALL = ['offline-proved', 'signup-boxes', 'signup-checks-name', 'signup-checks-username', 'signup-checks-password', 'signup-offline-said', 'welcome-range-first',
+const ALL = ['hello-first', 'hello-try', 'hello-make', 'songs-on-phone', 'offline-proved', 'signup-boxes', 'signup-checks-name', 'signup-checks-username', 'signup-checks-password', 'signup-offline-said', 'welcome-range-first',
   'welcome-range-opens-test', 'welcome-three-choices', 'welcome-then-train', 'welcome-not-saved-said', 'walk-starts-goals', 'voice-suggested', 'walk-moves-on',
   'walk-skip', 'setup-kept-on-reload', 'goals-four', 'goals-old-picks', 'profile-has-setup', 'tips-off-no-ring', 'tips-back-on', 'streak-none'];
 const results = [];
@@ -58,6 +59,30 @@ const fillIn = async (sel, v) => {
 const ringed = () => page.eval(`[...document.querySelectorAll('.next-box')].map((e) => e.id)`);
 
 try {
+  /* Build 13: the first screen for a brand-new visitor (nothing kept on this phone, never signed in) */
+  await page.goto(URL_APP + '?load=' + ++loads);
+  await page.eval(`localStorage.clear()`);
+  await page.goto(URL_APP + '?load=' + ++loads);
+  await page.waitFor(`!!document.querySelector('#hello') || !!document.querySelector('main h1')`, 10000);
+  const hello = await page.eval(`({ on: !!document.querySelector('#hello'), hash: location.hash, lines: [...document.querySelectorAll('#hello p')].map((p) => p.textContent),
+    buttons: [...document.querySelectorAll('#hello button')].map((b) => b.textContent) })`);
+  check('hello-first', hello.on && hello.lines.join('|') === [copy.hello.line1, copy.hello.line2].join('|') && hello.buttons.join('|') === [copy.hello.make, copy.hello.try].join('|'),
+    JSON.stringify(hello));
+  await page.tap('#hello-try');
+  const tried = await page.waitFor(`location.hash === '#/home' && !document.querySelector('#hello')`, 5000);
+  await page.goto(URL_APP + '?load=' + ++loads);
+  await sleep(1500);
+  const again = await page.eval(`!!document.querySelector('#hello')`);
+  check('hello-try', tried && !again, `Try it first opened Home: ${tried}; shown again on the next visit: ${again}`);
+  await page.eval(`localStorage.clear()`);
+  await page.goto(URL_APP + '?load=' + ++loads);
+  await page.waitFor(`!!document.querySelector('#hello-make')`, 8000);
+  await page.tap('#hello-make');
+  check('hello-make', await page.waitFor(`location.hash === '#/profile/account/new' && !!document.querySelector('#sign-up')`, 5000), 'Make an account opens the sign-up boxes');
+  /* Build 13 (Robert, 10 Dec): on a phone with no songs, songs stay on the phone that added them, said plainly */
+  await go('/sing/learn', `!!document.querySelector('main h1')`);
+  await page.waitFor(`!!document.querySelector('#songs-on-phone')`, 5000);
+  check('songs-on-phone', (await text('#songs-on-phone')) === copy.songs.onPhone, 'the line: ' + (await text('#songs-on-phone')));
   await go('/profile', `!!document.querySelector('#tips')`);
   const reached = await page.eval(`fetch(${JSON.stringify(SUPABASE_URL)} + '/auth/v1/health').then(() => true, () => false)`);
   check('offline-proved', reached === false, reached ? 'the sign-in service answered: stopping before anything is sent' : '');
@@ -66,8 +91,9 @@ try {
   await go('/profile/account', `!!document.querySelector('#go-make-account')`);
   await page.tap('#go-make-account');
   await waitOr(`!!document.querySelector('#sign-up')`, 'the sign-up form did not open');
-  const boxes = await page.eval(`['#new-name','#new-username','#new-email','#new-phone','#new-password'].map((s) => !!document.querySelector(s))`);
-  check('signup-boxes', boxes.every(Boolean), JSON.stringify(boxes));
+  const boxes = await page.eval(`['#new-name','#new-username','#new-email','#new-password'].map((s) => !!document.querySelector(s))`);
+  const phoneBox = await page.eval(`!!document.querySelector('#new-phone')`);
+  check('signup-boxes', boxes.every(Boolean) && !phoneBox, JSON.stringify(boxes) + '; a phone box: ' + phoneBox);
   await page.tap('#make-account');
   await waitOr(`!!document.querySelector('#bad-name')`, 'nothing shown: #bad-name');
   check('signup-checks-name', (await text('#bad-name')) === copy.account.badName);
@@ -78,7 +104,6 @@ try {
   check('signup-checks-username', (await text('#bad-username')) === copy.account.badUsername);
   await fillIn('#new-username', 'test_singer');
   await fillIn('#new-email', 'nobody@example.invalid');
-  await fillIn('#new-phone', '0123456789');
   await fillIn('#new-password', 'short');
   await page.tap('#make-account');
   await waitOr(`!!document.querySelector('#bad-password')`, 'nothing shown: #bad-password');

@@ -13,19 +13,17 @@ const BAD: Record<SignUpProblem, string> = {
   name: copy.account.badName,
   username: copy.account.badUsername,
   email: copy.account.badEmail,
-  phone: copy.account.badPhone,
   password: copy.account.badPassword,
 };
 
 /* Sign in: email and password, or a link by email. Or make an account
-   (Robert, 3 Dec): name, username, email, phone and password, each checked
-   where it is typed; then the welcome steps. */
-export function Account() {
+   (Robert, 3 Dec): name, username, email and password, each checked
+   where it is typed; then the welcome steps. No phone number (Robert, 10 Dec). */
+export function Account({ start = 'sign-in' }: { start?: 'sign-in' | 'new' } = {}) {
   const me = useUser();
-  const [making, setMaking] = useState(false);
+  const [making, setMaking] = useState(start === 'new');
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
-  const [phone, setPhone] = useState('');
   const [bad, setBad] = useState<SignUpProblem | null>(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -45,7 +43,7 @@ export function Account() {
 
   async function make(e: FormEvent) {
     e.preventDefault();
-    const form = { name, username, email, phone, password };
+    const form = { name, username, email, password };
     const problem = signUpProblem(form);
     setBad(problem);
     setNote(null);
@@ -108,7 +106,6 @@ export function Account() {
           {field('name', copy.account.name, name, setName, 'text', 'name')}
           {field('username', copy.account.username, username, setUsername, 'text', 'username')}
           {field('email', copy.account.email, email, setEmail, 'email', 'email')}
-          {field('phone', copy.account.phone, phone, setPhone, 'tel', 'tel')}
           {field('password', copy.account.newPassword, password, setPassword, 'password', 'new-password')}
           <button type="submit" className="btn" id="make-account" disabled={busy}>
             {busy ? copy.account.making : copy.account.makeAccount}
