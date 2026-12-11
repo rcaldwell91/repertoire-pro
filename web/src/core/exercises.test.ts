@@ -321,6 +321,30 @@ describe('the timed hiss (9110-9135; Robert, 1 Oct)', () => {
   });
 });
 
+describe('the timed hiss never counts background noise (Robert, 10 Dec, Build 13)', () => {
+  const run = (c: SoundClock, from: number, to: number, rms: number) => {
+    for (let t = from; t < to - 1e-9; t += 0.1) c.feed(Math.round(t * 10) / 10, rms);
+  };
+  it('a noisy room heard during the count-in: the noise alone never starts the clock; a hiss over it is timed, and ends when only the noise is left', () => {
+    const c = new SoundClock();
+    for (let i = 0; i < 30; i++) c.hearRoom(i === 10 ? 0.5 : 0.02);   /* a fan; one beep of the count-in, which doesn't count */
+    expect(c.room()).toBeCloseTo(0.02);
+    run(c, 0, 20, 0.02);
+    expect(c.state()).toMatchObject({ heard: false, held: 0 });
+    run(c, 20, 26, 0.2);
+    run(c, 26, 40, 0.02);
+    expect(c.state().done).toBe(true);
+    expect(c.state().held).toBeCloseTo(5.9, 1);
+  });
+  it('with no count-in heard, a hiss that falls back to a quieter noise has ended: the noise isn\'t counted', () => {
+    const c = new SoundClock();
+    run(c, 0, 6, 0.2);
+    run(c, 6, 30, 0.03);                                                 /* louder than -40 dB, but under a third of the hiss */
+    expect(c.state().done).toBe(true);
+    expect(c.state().held).toBeCloseTo(5.9, 1);
+  });
+});
+
 describe('a result, with only what was measured (rp-cloud.js 870-905, rp-score.js)', () => {
   it('a sung exercise: notes hit of notes, and the %', () => {
     /* with the level it was sung at (Robert, 21 Nov), in its own column online, the name plain (22 Nov) */

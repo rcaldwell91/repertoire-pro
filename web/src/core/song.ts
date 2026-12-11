@@ -25,7 +25,7 @@ export interface SongHas {
   readonly problem?: Problem;
 }
 
-export type Action = 'sign-in' | 'try-again' | 'split' | null;
+export type Action = 'sign-in' | 'try-again' | 'split' | 'finish' | null;
 
 export interface Line {
   readonly text: string;
@@ -75,7 +75,8 @@ export function songLine(has: SongHas, split: SplitPhase | null): Line {
      Start." once the song is ready; the line then shows the singer's line
      being read, if it still is) */
   if (has.full) return { text: '', action: null };
-  if (has.first30) return { text: copy.song.first30, action: null };
+  /* half split and nothing running: always a way to finish it (Robert, 10 Dec) */
+  if (has.first30) return { text: copy.song.first30, action: 'finish' };
   if (has.state === 'new') return { text: copy.songs.needsSplit, action: 'split' };
   if (has.state === 'splitting') return { text: copy.song.waiting, action: null };
   return { text: copy.song.failed, action: 'try-again' };

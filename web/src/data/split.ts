@@ -53,8 +53,16 @@ export async function startSplit(id: string): Promise<void> {
     }
     const token = await accessToken();
     if (!token) return await fail(id, 'signed-out');
-    if (song.job && Date.now() - song.job.at < JOB_KEEP_MS && song.state === 'splitting') {
-      return await follow(id, song.job.id);
+    /* a split under way, or one whose first 30 seconds arrived and then stopped (Robert, 10 Dec: "first 30 seconds
+       ready" was never resumed): carry on with it while the separator still has it */
+    if (song.job && Date.now() - song.job.at < JOB_KEEP_MS && (song.state === 'splitting' || song.state === 'first30')) {
+      try {
+        return await follow(id, song.job.id);
+      } catch (e) {
+        /* the job is gone (the separator keeps one under an hour): start again from the beginning; the separator knows
+           the same file from the same person and uses no new song for it (Build 13) */
+        if (!(e instanceof SplitError) || e.problem !== 'expired') throw e;
+      }
     }
     if (song.file.size > MAX_BYTES) return await fail(id, 'too-big');
     const secs = song.seconds ?? (await durationOf(song.file));
@@ -119,7 +127,8 @@ export async function resumeSplits(): Promise<void> {
   }
   for (const s of songs) {
     if (s.voice && s.music) continue;
-    if (s.state === 'splitting' || s.problem === 'signed-out') void startSplit(s.id);
+    /* any half-split song carries on by itself when the app opens (Robert, 10 Dec) */
+    if (s.state === 'splitting' || s.state === 'first30' || s.problem === 'signed-out') void startSplit(s.id);
   }
 }
 

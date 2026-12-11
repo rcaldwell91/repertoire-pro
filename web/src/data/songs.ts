@@ -33,6 +33,18 @@ export interface Song {
   readonly owner?: string;
   /** moved off the list (Robert, 9 Dec): kept, with its split voice and music, and putting it back is free and uses no new-song credit */
   readonly offList?: boolean;
+  /** the singer's own order on the list (Build 13); none: newest first, above the ordered ones */
+  readonly order?: number;
+  /** removed from the list, for a moment, with Undo (Build 13); gone from the phone once the moment passes */
+  readonly removedAt?: number;
+}
+
+/** how long a removed song can be brought back (Build 13) */
+export const UNDO_MS = 8000;
+
+/** the list's order: the singer's own, else newest first (pure, for the tests) */
+export function songOrder<T extends { created: number; order?: number }>(songs: readonly T[]): T[] {
+  return [...songs].sort((a, b) => (a.order ?? -Infinity) - (b.order ?? -Infinity) || b.created - a.created);
 }
 
 /** the songs this person sees: their own and the ones with no owner */
@@ -67,7 +79,47 @@ export function onSongs(fn: () => void): () => void {
 
 export async function listSongs(): Promise<Song[]> {
   const all = await tx<Song[]>('readonly', (s) => s.getAll() as IDBRequest<Song[]>);
-  return visibleTo(all, user()?.id).sort((a, b) => b.created - a.created);
+  return songOrder(visibleTo(all, user()?.id).filter((s) => !s.removedAt));
+}
+
+/* ---- the list's basics (Robert, 10 Dec, Build 13): rename, remove with Undo, reorder. The list only, never the player ---- */
+
+export async function renameSong(id: string, title: string): Promise<boolean> {
+  const t = title.trim().slice(0, 120);
+  if (!t) return false;
+  return !!(await updateSong(id, { title: t }));
+}
+
+/** move a song one place up (-1) or down (+1) among those on the list */
+export async function moveSong(id: string, by: -1 | 1): Promise<void> {
+  const list = (await listSongs()).filter((s) => !s.offList);
+  const i = list.findIndex((s) => s.id === id);
+  const j = i + by;
+  if (i < 0 || j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  for (const [k, s] of list.entries()) if (s.order !== k) await updateSong(s.id, { order: k });
+}
+
+/** remove a song: off the list at once, with Undo for a moment; then gone from this phone */
+export async function removeSong(id: string): Promise<void> {
+  await updateSong(id, { removedAt: Date.now() });
+  setTimeout(() => void purgeRemoved(), UNDO_MS + 100);
+}
+export async function undoRemove(id: string): Promise<void> {
+  await updateSong(id, { removedAt: undefined });
+}
+/** songs removed more than a moment ago (also at start, for any left when the app was closed) */
+export async function purgeRemoved(now = Date.now()): Promise<number> {
+  let all: Song[] = [];
+  try {
+    all = await tx<Song[]>('readonly', (s) => s.getAll() as IDBRequest<Song[]>);
+  } catch {
+    return 0;
+  }
+  const gone = all.filter((s) => s.removedAt && now - s.removedAt >= UNDO_MS);
+  for (const s of gone) await tx('readwrite', (st) => st.delete(s.id));
+  if (gone.length) changed();
+  return gone.length;
 }
 
 export async function getSong(id: string): Promise<Song | undefined> {

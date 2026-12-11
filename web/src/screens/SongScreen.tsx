@@ -348,7 +348,7 @@ export function SongScreen(props: { id: string }) {
   }
 
   const line = useMemo(() => (has ? songLine(has, split) : null), [has, split]);
-  const problem = !!line?.action && line.action !== 'split';
+  const problem = !!line?.action && line.action !== 'split' && line.action !== 'finish';
   const reading = singer?.reading ? fill(copy.song.reading, { at: clock(singer.readTo), of: clock(singer.seconds) }) : '';
   const mic = playing && withMic ? micLine(snap.mic, micBlockedBrowser()) : null;
   /* while you sing: "Use headphones." unless the phone lists some (the old
@@ -418,6 +418,10 @@ export function SongScreen(props: { id: string }) {
         {line?.action === 'split' && (
           <div><button type="button" className="btn" id="line-split" onClick={() => void startSplit(props.id)}>
             {copy.song.splitNow}</button></div>
+        )}
+        {line?.action === 'finish' && (
+          <div><button type="button" className="btn btn-quiet" id="line-finish" onClick={() => void startSplit(props.id)}>
+            {copy.song.finish}</button></div>
         )}
         {line?.action === 'try-again' && (
           <div><button type="button" className="btn btn-quiet" id="line-try-again" onClick={() => void startSplit(props.id)}>

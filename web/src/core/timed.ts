@@ -6,18 +6,42 @@
 export const LOUD_RMS = 0.01;
 /** this long quiet after a sound, and it is over */
 export const QUIET_END = 1;
+/* Build 13 (Robert, 10 Dec: the breath hiss kept counting while the mic heard background noise). The clock never
+   counts the room: */
+/** a sound counts only when it is this many times the room's own level, heard during the count-in (about +10 dB) */
+export const ROOM_MARGIN = 3;
+/** and once it is going, the sound has ended when it falls under this share of its own level (about -10 dB) */
+export const DROP = 0.3;
 
 export class SoundClock {
   private heardAt: number | null = null;
   private lastLoud = 0;
   private end: number | null = null;
+  private roomHeard: number[] = [];
+  private level = 0;
+
+  /** the room's own level, heard before the sound starts (the count-in): its middle value, so a beep doesn't count */
+  hearRoom(rms: number): void {
+    if (this.heardAt === null && Number.isFinite(rms)) this.roomHeard.push(rms);
+  }
+  room(): number {
+    if (!this.roomHeard.length) return 0;
+    const v = [...this.roomHeard].sort((a, b) => a - b);
+    return v[Math.floor(v.length / 2)];
+  }
 
   /** how loud the mic is (0 to 1) at time t, in seconds */
   feed(t: number, rms: number): void {
     if (this.end !== null) return;
-    if (rms > LOUD_RMS) {
-      if (this.heardAt === null) this.heardAt = t;
+    const over = Math.max(LOUD_RMS, this.room() * ROOM_MARGIN);
+    const loud = rms > over && (this.heardAt === null || rms > this.level * DROP);
+    if (loud) {
+      if (this.heardAt === null) {
+        this.heardAt = t;
+        this.level = rms;
+      }
       this.lastLoud = t;
+      this.level = this.level * 0.95 + rms * 0.05;
     } else if (this.heardAt !== null && t - this.lastLoud >= QUIET_END) {
       this.end = this.lastLoud;
     }

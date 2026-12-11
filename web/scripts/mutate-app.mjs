@@ -1271,6 +1271,27 @@ const MUTATIONS = [
     from: "{songs && songs.length === 0 && <p className=\"hint\" id=\"songs-on-phone\">", to: "{false && <p className=\"hint\" id=\"songs-on-phone\">", checks: ['songs-on-phone'] },
   { test: 'tracking', online: true, what: "the account's range never reaches a new phone", file: 'src/data/range.ts',
     from: "    if (u) void pullRange();", to: "    if (u) void 0;", checks: ['range-from-account'] },
+  /* Build 13, Part 4: the song list's basics, and a split that stopped partway */
+  { test: 'songlist', online: true, what: 'a half-split song is not carried on when the app opens', file: 'src/data/split.ts',
+    from: "    if (s.state === 'splitting' || s.state === 'first30' || s.problem === 'signed-out') void startSplit(s.id);", to: "    if (s.state === 'splitting' || s.problem === 'signed-out') void startSplit(s.id);", checks: ['resume-first30'] },
+  { test: 'songlist', online: true, what: 'a split whose job is gone never starts again', file: 'src/data/split.ts',
+    from: "        if (!(e instanceof SplitError) || e.problem !== 'expired') throw e;", to: "        throw e;", checks: ['resume-gone'] },
+  { test: 'songlist', online: true, what: 'a new name is not kept', file: 'src/data/songs.ts',
+    from: "  return !!(await updateSong(id, { title: t }));", to: "  return !!t;", checks: ['list-rename'] },
+  { test: 'songlist', online: true, what: 'moving a song does nothing', file: 'src/data/songs.ts',
+    from: "  [list[i], list[j]] = [list[j], list[i]];", to: "  void j;", checks: ['list-reorder'] },
+  { test: 'songlist', online: true, what: 'Undo does not bring a song back', file: 'src/data/songs.ts',
+    from: "  await updateSong(id, { removedAt: undefined });", to: "  void id;", checks: ['list-remove-undo'] },
+  { test: 'songlist', online: true, what: 'a removed song stays on the phone for ever', file: 'src/data/songs.ts',
+    from: "  for (const s of gone) await tx('readwrite', (st) => st.delete(s.id));", to: "  void gone;", checks: ['list-remove-gone'] },
+  { test: 'songlist', online: true, what: 'a new song is named by its raw file name', file: 'src/screens/AddSong.tsx',
+    from: "useState(() => (file ? cleanSongName(file.name) : ''))", to: "useState(() => (file ? cleanSongName('') || file.name.replace(/\\.[a-z0-9]{1,5}$/i, '') : ''))", checks: ['add-clean-name'] },
+  { test: 'wayout', what: 'a step of the daily warm-up cannot be skipped before it starts', file: 'src/screens/ExerciseScreen.tsx',
+    from: "          <button type=\"button\" className=\"btn btn-quiet\" id=\"skip-step\" onClick={skipStep}>{copy.train.skip}</button>", to: "", checks: ['skip-before', 'skip-last'] },
+  { test: 'wayout', what: 'a running step cannot be skipped', file: 'src/screens/ExerciseScreen.tsx',
+    from: "close, skip: routine ? skipStep : undefined,", to: "close, skip: undefined,", checks: ['skip-running'] },
+  { test: 'wayout', what: 'a Coach me exercise step cannot be skipped', file: 'src/screens/CoachMe.tsx',
+    from: "            <button type=\"button\" className=\"btn btn-quiet\" id=\"coach-skip\" onClick={props.onSkip}>{copy.coachMe.skip}</button>", to: "", checks: ['coach-skip'] },
   /* Build 13, Part 2 */
   { test: 'billing', online: true, what: 'sharing an exercise sends a take instead', file: 'src/data/groups.ts',
     from: "call<string>('share_item', { p_to: to, p_kind: 'exercise', p_ref: id, p_title: title });", to: "call<string>('share_item', { p_to: to, p_kind: 'take', p_ref: id, p_title: title });", checks: ['group-page'] },
@@ -1369,7 +1390,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

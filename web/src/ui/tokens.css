@@ -842,3 +842,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .assistant-q, .help-q { font-weight: 700; }
 .help-turn { margin-bottom: 12px; }
 .help-mine { margin-bottom: 8px; }
+
+/* the song list's basics (Build 13): two buttons side by side, each a full tap target */
+.row-buttons { display: flex; gap: 8px; }
+.row-buttons .btn { flex: 1; }

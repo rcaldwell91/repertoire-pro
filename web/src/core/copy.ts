@@ -579,6 +579,15 @@ export const copy = {
     splitting: 'Splitting…',
     first30: 'First 30 seconds ready',
     needsSplit: 'Not split yet',
+    // draft words (Robert, 10 Dec, Build 13): the list's basics
+    edit: 'Edit the list',
+    editDone: 'Done',
+    name: 'Name',
+    up: 'Move up',
+    down: 'Move down',
+    remove: 'Remove from this phone',
+    removed: 'Song removed.',
+    undo: 'Undo',
     // draft words (Robert, 10 Dec, Build 13)
     onPhone: 'Songs stay on the phone that added them.',
     noStorage: "This phone won't keep songs here.",
@@ -610,6 +619,8 @@ export const copy = {
     waiting: 'Waiting for a free server…',
     splitting: 'Splitting: ready to {at} of {of}',
     first30: 'The first 30 seconds are ready to play.',
+    // draft words (Build 13): a half-split song always has a way to finish
+    finish: 'Finish splitting the song',
     saving: 'Saving the voice and music…',
     signIn: 'Sign in to split this song.',
     signInButton: 'Sign in',
@@ -1002,6 +1013,8 @@ export const copy = {
     next: 'Next: {name}',
     nextOne: 'Next',
     endSession: 'End session',
+    // draft words (Build 13): skip a step of the daily warm-up or a session
+    skip: 'Skip',
     tryAgain: 'Try again',
     done: 'Done',
     routineDone: 'Warm-up finished.',
@@ -1174,6 +1187,7 @@ export const copy = {
     of: 'Step {n} of {all}',
     next: 'Next',
     stop: 'Stop',
+    skip: 'Skip this one',
     part: 'One line of your song.',
     partGo: 'Practice a part',
     ask: 'A question?',

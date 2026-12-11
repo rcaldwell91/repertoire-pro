@@ -11,6 +11,7 @@ import { startAuth } from './data/auth';
 import { startBilling } from './data/billing';
 import { resumeSplits, watchSignIns } from './data/split';
 import { startRangeSync } from './data/range';
+import { purgeRemoved } from './data/songs';
 import { startTakeSync } from './data/takes';
 import { startRatingSync } from './data/weeks';
 import { startRunSync } from './data/programs';
@@ -46,6 +47,8 @@ void startAuth().finally(() => {
   startStore();
   watchSignIns();
   startRangeSync();
+  /* songs removed in a session that closed before its Undo ran out (Build 13) */
+  void purgeRemoved();
   void resumeSplits();
   startTakeSync();
   startRatingSync();

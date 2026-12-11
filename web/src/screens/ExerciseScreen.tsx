@@ -474,6 +474,20 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
 
   /* the timed hiss and the range check: watched each frame while running */
   const clock = useRef<SoundClock | null>(null);
+  /* the timed hiss hears the room during the count-in, so background noise never counts (Robert, 10 Dec, Build 13) */
+  const countingIn = playing && snap.state === 'counting-in';
+  useEffect(() => {
+    if (!countingIn || kind !== 'timed') return;
+    const k = (clock.current = new SoundClock());
+    let raf = 0;
+    const frame = () => {
+      k.hearRoom(c.level());
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [countingIn, kind]);
   const [heldNow, setHeldNow] = useState(0);
   const phase = useRef<{ which: 'low' | 'high'; from: number; low: number[] }>({ which: 'low', from: 0, low: [] });
   const [rangeProgress, setRangeProgress] = useState({ which: 'low' as 'low' | 'high', got: 0 });
@@ -909,6 +923,15 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   /* the parts already finished, a part at a time */
   const partsDone = () => partAt + (partDone ? 1 : 0);
 
+  /* a step of the daily warm-up or a session skipped, before it starts or while it runs (Robert, 10 Dec): the sound
+     stops, nothing is scored, and the next step opens (after the last, Train) */
+  function skipStep() {
+    if (playing) c.stop();
+    c.dropTake();
+    if (!routine || !steps) return;
+    navigate(step + 1 < steps.length ? routineRoute(routine, step + 1) : '/train', 'screen');
+  }
+
   function close() {
     if (view === 'run') {
       /* the tension check stopped early: the tick list still, once a round was sung */
@@ -1044,7 +1067,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     const waiting = inParts && partDone;
     return (
       <SingLayout colour={cat.colour} title={name}
-        controls={{ paused, pause: waiting ? undefined : pause, resume, restart, close,
+        controls={{ paused, pause: waiting ? undefined : pause, resume, restart, close, skip: routine ? skipStep : undefined,
           gear: countsIn ? { open: sheet, toggle: () => setSheet((x) => !x) } : undefined }}
         status={mic && (
           <>
@@ -1402,7 +1425,10 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
         </>
       )}
       {routine && (
-        <button type="button" className="btn btn-quiet" id="end-session" onClick={() => navigate('/train', 'screen')}>{copy.train.endSession}</button>
+        <>
+          <button type="button" className="btn btn-quiet" id="skip-step" onClick={skipStep}>{copy.train.skip}</button>
+          <button type="button" className="btn btn-quiet" id="end-session" onClick={() => navigate('/train', 'screen')}>{copy.train.endSession}</button>
+        </>
       )}
     </>
   );

@@ -128,6 +128,9 @@ function Step(props: { now: CoachNow; onSkip: () => void; onStop: () => void }) 
           <>
             <p className="line"><strong>{fill(copy.singer.step, { name: nameOf(s.ex), d: copy.levels[s.difficulty] })}</strong></p>
             <button type="button" className="btn btn-start" id="coach-sing" onClick={sing}>{copy.singer.sing}</button>
+            <div className="gap" />
+            {/* every step can be skipped (Robert, 10 Dec, Build 13) */}
+            <button type="button" className="btn btn-quiet" id="coach-skip" onClick={props.onSkip}>{copy.coachMe.skip}</button>
           </>
         )}
         {s.kind === 'lesson' && (

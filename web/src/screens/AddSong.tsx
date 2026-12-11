@@ -1,7 +1,7 @@
 /* Goal: add one song from your own files. */
 import { useState } from 'react';
 import { copy } from '../core/copy';
-import { titleFrom } from '../core/song';
+import { cleanSongName } from '../core/songname';
 import { addSong, holdPicked, picked } from '../data/songs';
 import { startSplit } from '../data/split';
 import { back, navigate, songRoute } from '../shell/router';
@@ -11,7 +11,7 @@ import { BackButton } from '../ui/BackButton';
    puts the song on the phone straight away, then splitting starts. */
 export function AddSong() {
   const [file] = useState(picked);
-  const [title, setTitle] = useState(() => (file ? titleFrom(file.name) : ''));
+  const [title, setTitle] = useState(() => (file ? cleanSongName(file.name) : ''));
   const [own, setOwn] = useState(false);
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);

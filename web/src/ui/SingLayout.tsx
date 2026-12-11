@@ -1,6 +1,6 @@
 import { WirelessNote } from './WirelessNote';
 import type { ReactNode, SyntheticEvent } from 'react';
-import { Pause, Play, RotateCcw, Settings, X } from 'lucide-react';
+import { Pause, Play, RotateCcw, Settings, SkipForward, X } from 'lucide-react';
 import { copy } from '../core/copy';
 
 /* The singing screen's one layout (RULEBOOK 1b; Robert, 28 Oct). Every
@@ -19,6 +19,8 @@ export interface SingControls {
   /** the gear; absent when the sheet would have nothing in it */
   readonly gear?: { readonly open: boolean; readonly toggle: () => void };
   readonly close: () => void;
+  /** a step of the daily warm-up or a session: skip to the next one, at any moment (Robert, 10 Dec, Build 13) */
+  readonly skip?: () => void;
 }
 
 export function SingLayout(props: {
@@ -69,6 +71,12 @@ export function SingLayout(props: {
           <RotateCcw size={22} strokeWidth={2} aria-hidden="true" />
           <span>{copy.train.restart}</span>
         </button>
+        {k.skip && (
+          <button type="button" className="btn btn-quiet sing-btn" id="ex-skip-run" onClick={k.skip}>
+            <SkipForward size={22} strokeWidth={2} aria-hidden="true" />
+            <span>{copy.train.skip}</span>
+          </button>
+        )}
         {k.gear && (
           <button type="button" className="round gear" id="ex-gear-run" aria-label={copy.train.soundSheet} aria-expanded={k.gear.open}
             onClick={k.gear.toggle}>

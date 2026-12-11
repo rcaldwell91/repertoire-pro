@@ -4,7 +4,7 @@ import type { SyntheticEvent } from 'react';
 import { ChevronRight, Music, Plus } from 'lucide-react';
 import { copy, fill } from '../core/copy';
 import { listLine } from '../core/song';
-import { hasOf, holdPicked, onList, updateSong } from '../data/songs';
+import { hasOf, holdPicked, moveSong, onList, removeSong, renameSong, undoRemove, updateSong, UNDO_MS } from '../data/songs';
 import { songListHasRoom } from '../core/billing';
 import { accessNow, usePlan } from '../data/billing';
 import { gives } from '../core/billing';
@@ -30,6 +30,17 @@ export function SongList() {
   /* a take heard on its own (its song may not be on this phone) */
   const [heard, setHeard] = useState<string | null>(null);
   const hearing = c.active() && snap.owner === 'takes' ? heard : null;
+  /* the list's basics (Robert, 10 Dec, Build 13): rename, remove with Undo, reorder */
+  const [editing, setEditing] = useState(false);
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [removed, setRemoved] = useState<{ id: string; title: string } | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  function remove(id: string, title: string) {
+    void removeSong(id);
+    setRemoved({ id, title });
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setRemoved(null), UNDO_MS);
+  }
   function hear(ev: SyntheticEvent, t: StoredTake, url: string) {
     if (hearing === t.id) {
       c.stop();
@@ -73,7 +84,39 @@ export function SongList() {
       {songs && onList(songs).length === 0 && <p className="line">{copy.songs.none}</p>}
       {/* songs stay on the phone that added them (Robert, 10 Dec: storage cost and legal exposure); said plainly where there are none */}
       {songs && songs.length === 0 && <p className="hint" id="songs-on-phone">{copy.songs.onPhone}</p>}
-      {songs && onList(songs).map((s) => (
+      {removed && (
+        <p className="line" id="song-removed" role="status">{copy.songs.removed}{' '}
+          <button type="button" className="btn btn-quiet" id="song-undo" onClick={() => {
+            void undoRemove(removed.id);
+            setRemoved(null);
+          }}>{copy.songs.undo}</button>
+        </p>
+      )}
+      {songs && onList(songs).length > 0 && (
+        <button type="button" className="btn btn-quiet" id="songs-edit" aria-pressed={editing} onClick={() => setEditing((e) => !e)}>
+          {editing ? copy.songs.editDone : copy.songs.edit}
+        </button>
+      )}
+      {editing && songs && onList(songs).map((s, i, all) => (
+        <div key={s.id} className="card song-edit" data-song-edit={s.id}>
+          <label className="field">
+            <span>{copy.songs.name}</span>
+            <input className="input" id={'rename-' + s.id} value={names[s.id] ?? s.title} maxLength={120}
+              onChange={(e) => setNames((n) => ({ ...n, [s.id]: e.target.value }))}
+              onBlur={() => {
+                const v = names[s.id];
+                if (v != null && v.trim() && v.trim() !== s.title) void renameSong(s.id, v);
+              }} />
+          </label>
+          <div className="row-buttons">
+            <button type="button" className="btn btn-quiet" id={'up-' + s.id} disabled={i === 0} onClick={() => void moveSong(s.id, -1)}>{copy.songs.up}</button>
+            <button type="button" className="btn btn-quiet" id={'down-' + s.id} disabled={i === all.length - 1} onClick={() => void moveSong(s.id, 1)}>{copy.songs.down}</button>
+          </div>
+          <div className="gap" />
+          <button type="button" className="btn btn-quiet btn-danger" id={'remove-' + s.id} onClick={() => remove(s.id, s.title)}>{copy.songs.remove}</button>
+        </div>
+      ))}
+      {!editing && songs && onList(songs).map((s) => (
         <button key={s.id} type="button" className="song-row" data-song={s.id} onClick={() => navigate(songRoute(s.id), 'screen')}>
           <Music size={24} strokeWidth={2} aria-hidden="true" />
           <span style={{ flex: 1 }}>

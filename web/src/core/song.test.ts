@@ -25,6 +25,9 @@ describe('the song screen line', () => {
   it('says nothing once the parts are on the phone: Start says it (Robert, 23 Nov)', () => {
     expect(songLine(has({ state: 'ready', full: true }), null)).toEqual({ text: '', action: null });
     expect(songLine(has({ state: 'first30', first30: true }), null).text).toBe(copy.song.first30);
+    /* Build 13 (Robert, 10 Dec): half split and nothing running, there is always a way to finish */
+    expect(songLine(has({ state: 'first30', first30: true }), null).action).toBe('finish');
+    expect(songLine(has({ state: 'first30', first30: true }), { phase: 'splitting', readyS: 40, totalS: 200 }).action).toBe(null);
     expect(listLine(has({ full: true }), null)).toBe(copy.songs.ready);
     expect(listLine(has(), { phase: 'waiting' })).toBe(copy.songs.splitting);
   });
