@@ -31,11 +31,12 @@ export const monthName = (mo: string): string => {
   return new Date(y, m - 1, 15).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 };
 
-function Metric(props: { id: string; title: string; line: string; months: number; need: string; children: ReactNode }) {
+function Metric(props: { id: string; title: string; line?: string; months: number; need: string; children: ReactNode }) {
   return (
     <section className="card month-metric" id={props.id} data-months={props.months}>
       <h2>{props.title}</h2>
-      <p className="hint">{props.line}</p>
+      {/* only where it is needed to read the numbers (Build 14 line check: "out of 5") */}
+      {props.line && <p className="hint">{props.line}</p>}
       {props.months === 0 ? (
         <>
           <p className="month-not-yet">{copy.month.notYet}</p>
@@ -103,10 +104,9 @@ export function MonthByMonth() {
       <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
       <h1>{copy.month.title}</h1>
       <NotKept />
-      <p className="hint">{copy.month.line}</p>
       {mine.from === 'unreached' && <p className="hint" id="months-unreached">{copy.month.unreached}</p>}
 
-      <Metric id="m-pitch" title={copy.month.pitch} line={copy.month.pitchLine} months={most(pitch)} need={need}>
+      <Metric id="m-pitch" title={copy.month.pitch} months={most(pitch)} need={need}>
         {pitch.map((g) => (
           <div key={g.id + ':' + g.level} className="month-group" data-ex={g.id} data-level={g.level ?? ''}>
             <p><strong>{exName(g.id, g.level)}</strong></p>
@@ -114,10 +114,10 @@ export function MonthByMonth() {
           </div>
         ))}
       </Metric>
-      <Metric id="m-range" title={copy.month.range} line={copy.month.rangeLine} months={range.length} need={copy.month.needRange}>
+      <Metric id="m-range" title={copy.month.range} months={range.length} need={copy.month.needRange}>
         <Rows values={range.map((x) => ({ month: x.month, v: fill(copy.month.rangeV, { lo: keyName(x.lo), hi: keyName(x.hi) }) }))} />
       </Metric>
-      <Metric id="m-days" title={copy.month.days} line={copy.month.daysLine} months={perWeek.length} need={copy.month.needWeek}>
+      <Metric id="m-days" title={copy.month.days} months={perWeek.length} need={copy.month.needWeek}>
         <Rows values={perWeek.map((x) => ({ month: x.month, v: fill(copy.month.perWeek, { v: x.value }) }))} />
       </Metric>
       <button type="button" className="btn btn-quiet btn-link" id="months-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
@@ -125,7 +125,7 @@ export function MonthByMonth() {
       </button>
       {more && (
         <div id="months-rest">
-      <Metric id="m-breath" title={copy.month.breath} line={copy.month.breathLine} months={most(breath)} need={copy.month.needBreath}>
+      <Metric id="m-breath" title={copy.month.breath} months={most(breath)} need={copy.month.needBreath}>
         {breath.map((b) => (
           <div key={b.id} className="month-group" data-ex={b.id}>
             <p><strong>{exName(b.id, null)}</strong></p>
@@ -133,10 +133,10 @@ export function MonthByMonth() {
           </div>
         ))}
       </Metric>
-      <Metric id="m-learn" title={copy.month.learn} line={copy.month.learnLine} months={learn.length} need={need}>
+      <Metric id="m-learn" title={copy.month.learn} months={learn.length} need={need}>
         <Rows values={pct(learn)} />
       </Metric>
-      <Metric id="m-song" title={copy.month.song} line={copy.month.songLine} months={song.length} need={need}>
+      <Metric id="m-song" title={copy.month.song} months={song.length} need={need}>
         <Rows values={pct(song)} />
       </Metric>
       <Metric id="m-feel" title={copy.month.feel} line={copy.month.feelLine} months={feel.length} need={copy.month.needRating}>

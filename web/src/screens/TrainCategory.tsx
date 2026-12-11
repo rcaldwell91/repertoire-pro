@@ -59,7 +59,6 @@ export function TrainCategory(props: { id: string }) {
     <section className="cat-page" id={'cat-' + cat.id} data-colour={cat.colour}>
       <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
       <h1>{copy.cats[cat.id]}</h1>
-      <p className="hint">{copy.catLines[cat.id]}</p>
       {list.map((e) => (
         <button key={e.id} type="button" className="ex-row" id={'ex-' + e.id} data-colour={cat.colour} onClick={() => navigate(exRoute(e.id), 'screen')}>
           <span className="ex-text">

@@ -167,13 +167,11 @@ export function ProgramToday(props: { run: Run }) {
     : x.to === 'line' ? copy.program.songLine : copy.program.songPart);
 
   return (
-    <section className="card routine" id="today" data-from="program">
+    <section className="card routine" id="today" data-from="program" data-eased={plan.eased ? (plan.easedFor ?? "yesterday") : ""}>
       <p className="ex-label">{copy.train.today}</p>
       <h2 id="today-name">{p.name}</h2>
       <p className="day-count" id="program-day">{fill(copy.program.dayOf, { n: plan.day, all: plan.of })}</p>
       <p className="hint" id="program-focus">{fill(copy.program.focus, { focus: plan.focus })}</p>
-      {plan.eased && <p className="hint" id="program-eased">{plan.easedFor === 'week' ? copy.program.easedWeek : copy.program.eased}</p>}
-      {plan.tests.length > 0 && <p className="hint" id="program-tests">{copy.program.tests}</p>}
       {moved && <p role="status" id="program-moved">{moved}</p>}
       {offer && run.adjust === 'ask' && !moved && (
         <div className="card" id="program-offer">

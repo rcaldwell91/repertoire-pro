@@ -19,7 +19,6 @@ export function Hello() {
     <section id="hello">
       <h1>{copy.hello.title}</h1>
       <p className="line">{copy.hello.line1}</p>
-      <p className="line">{copy.hello.line2}</p>
       <div className="gap" />
       <button type="button" className="btn" id="hello-make" onClick={() => {
         helloSeen();

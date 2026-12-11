@@ -139,7 +139,7 @@ try {
   const card = await page.eval(`({ day: document.querySelector('#program-day').textContent, focus: document.querySelector('#program-focus').textContent,
     tests: document.querySelector('#program-tests')?.textContent ?? null, keys: [...document.querySelectorAll('.plan-part')].map((e) => e.dataset.key),
     todo: [...document.querySelectorAll('.plan-part .plan-tick')].map((e) => e.dataset.done), checkin: !!document.querySelector('#checkin') })`);
-  check('today-card', card.day === fill(copy.program.dayOf, { n: 1, all: 30 }) && card.focus === fill(copy.program.focus, { focus: plan.focus }) && card.tests === copy.program.tests &&
+  check('today-card', card.day === fill(copy.program.dayOf, { n: 1, all: 30 }) && card.focus === fill(copy.program.focus, { focus: plan.focus }) && card.tests === null /* the line went (Build 14, the line check) */ &&
     JSON.stringify(card.keys) === JSON.stringify(plan.parts.map((x) => x.key)) && card.todo.every((d) => d === 'false') && !card.checkin, JSON.stringify(card));
   words.push(...(await stray()));
   if (!(await fits())) narrow.push('today at 390');
@@ -192,8 +192,9 @@ try {
   await page.eval(`localStorage.setItem(${JSON.stringify(key)}, JSON.stringify([{ day: ${JSON.stringify(dayOf(ago(1)))}, felt: 'okay', throat: 'sore' }, ...JSON.parse(localStorage.getItem(${JSON.stringify(key)}) || '[]')]))`);
   await page.eval(`localStorage.removeItem('rp.results')`);
   await go('/train', `!!document.querySelector('#program-day')`);
-  const eased = await page.waitFor(`document.querySelector('#program-eased')?.textContent === ${JSON.stringify(copy.program.eased)}`, 8000);
-  check('eased-after-sore', eased, 'after "sore" yesterday: ' + (await text('#program-eased')));
+  /* eased: marked on the card; its line moved to Help (Build 14, the line check) */
+  const eased = await page.waitFor(`document.querySelector('#today')?.dataset.eased === 'yesterday' && !document.querySelector('#program-eased')`, 8000);
+  check('eased-after-sore', eased, 'after "sore" yesterday: ' + (await page.eval(`document.querySelector('#today')?.dataset.eased`)));
 
   /* moving up: Foundations, asks first, after high scores on 3 sessions over 2 days */
   endAll();

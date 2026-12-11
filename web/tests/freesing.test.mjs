@@ -374,7 +374,8 @@ try {
         g.choices.every((c) => c.text === L[c.val] && c.h >= 44) && g.choices.filter((c) => c.on).map((c) => c.val).join() === first;
     });
     const noComp = groups.some((g) => g.key === 'comp');
-    const words = head.includes(F.effectsWhen) && head.includes(F.effectsDry);
+    /* "kept as you sang it" moved to Help (Build 14, the line check) */
+    const words = head.includes(F.effectsWhen) && !head.includes(F.effectsDry);
     /* a choice: the sound changes at once (Hear yourself's tone filters set to Brighter's),
        it is kept on the phone, and still chosen when the page is opened again */
     await page.eval(`localStorage.setItem('rp.monitor.on', '1')`);

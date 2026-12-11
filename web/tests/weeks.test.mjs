@@ -172,7 +172,7 @@ try {
     !wins.some((w) => w.text.includes('Intermediate')),
     `first on the page: ${firstCard}; wins: ${JSON.stringify(wins)}`);
   const days = await text('#week-days'), restLine = await text('#week-rest'), done = await text('#week-done'), plan = await text('#week-plan');
-  check('showed-up', days === fill(copy.week.days, { n: 3, of: 7 }) && restLine === fill(copy.week.rest, { n: 4 }) && done === fill(copy.week.done, { n: 4, m: 1 }) &&
+  check('showed-up', days === fill(copy.week.days, { n: 3, of: 7 }) && restLine === null /* the line went (Build 14) */ && done === fill(copy.week.done, { n: 4, m: 1 }) &&
     plan === fill(copy.week.plan, { n: 1, of: 7 }), `"${days}" "${restLine}" "${done}" "${plan}"`);
   const all = await pageText();
   check('never-words', !NEVER.test(all), NEVER.test(all) ? 'found: ' + all.match(NEVER)[0] : 'no other singers, shame, money or minutes on the page');
@@ -222,8 +222,9 @@ try {
   const r1 = runNow();
   check('ease-ask', offered && q === copy.week.easeQ && n === 2 && yes && (r1?.baseline?.easyWeeks ?? []).includes(2), `asked "${q}" with ${n} choices; said "${await text('#week-eased')}"; on the account: ${JSON.stringify(r1?.baseline)}`);
   await go('/train', `!!document.querySelector('#program-day')`);
-  const easedLine = await page.waitFor(`document.querySelector('#program-eased')?.textContent === ${JSON.stringify(copy.program.easedWeek)}`, 8000);
-  check('ease-week-plan', easedLine, `today (day 9, week 2): "${await text('#program-eased')}"`);
+  /* eased: marked on the card; its line moved to Help (Build 14, the line check) */
+  const easedLine = await page.waitFor(`document.querySelector('#today')?.dataset.eased === 'week' && !document.querySelector('#program-eased')`, 8000);
+  check('ease-week-plan', easedLine, `today (day 9, week 2): eased for ${await page.eval(`document.querySelector('#today')?.dataset.eased`)}`);
 
   /* by itself: eased and said, no question */
   startRun('auto');

@@ -2550,8 +2550,9 @@ try {
     const got = await page.eval(`({ holds: JSON.parse(document.querySelector('#ex-wobble')?.dataset.holds ?? '[]'),
       speed: document.querySelector('#ex-wobble-speed')?.textContent ?? null, width: document.querySelector('#ex-wobble-width')?.textContent ?? null,
       typical: [document.querySelector('#ex-typical-speed')?.textContent, document.querySelector('#ex-typical-width')?.textContent],
-      rounds: [...document.querySelectorAll('#ex-wobble-rounds li')].map((x) => x.textContent), kept: !!document.querySelector('#ex-wobble-kept'),
-      keptText: document.querySelector('#ex-wobble-kept')?.textContent ?? null, keptFrom: document.querySelector('#ex-wobble-kept')?.dataset.from ?? null,
+      /* where last time came from: marked on the result (Build 14: its line "Last time kept on this phone." went: the line check) */
+      rounds: [...document.querySelectorAll('#ex-wobble-rounds li')].map((x) => x.textContent), kept: !!document.querySelector('#ex-wobble')?.dataset.lastFrom,
+      keptText: document.querySelector('#ex-wobble-kept')?.textContent ?? null, keptFrom: document.querySelector('#ex-wobble')?.dataset.lastFrom || null,
       text: document.querySelector('#ex-result')?.textContent ?? '' })`);
     return { shown, got, rounds, swing };
   };
@@ -2613,7 +2614,7 @@ try {
     const { got } = await vibratoRun([{ kind: 'wobble', rate: 6, width: 60 }]);
     const w = got.holds[0];
     const keptNow = JSON.parse((await page.eval(`localStorage.getItem('rp.wobble.vibrato')`)) || 'null');
-    check('vibrato-again', got.kept && got.keptFrom === 'phone' && got.keptText === copy.train.wobbleKept && got.speed === fill(copy.train.lastTime, { line: fill(copy.train.wobbleSpeed, { r: '6.0' }), was: fill(copy.train.lastSpeed, { r: '5.2' }) }) &&
+    check('vibrato-again', got.kept && got.keptFrom === 'phone' && got.keptText === null && got.speed === fill(copy.train.lastTime, { line: fill(copy.train.wobbleSpeed, { r: '6.0' }), was: fill(copy.train.lastSpeed, { r: '5.2' }) }) &&
       /last time 70 cents\)$/.test(got.width || '') && !!w && w[1] === 'wobble' && Math.abs(w[2] - 6) < 0.3 && Math.abs(w[3] - 60) < 15 &&
       !!keptNow && Math.abs(keptNow.rate - w[2]) < 1e-9,
       `signed out, last time on this phone 5.2 a second and 70 cents; now "${got.speed}", "${got.width}", "${got.keptText}", ${JSON.stringify(got.holds)}; then kept ${JSON.stringify(keptNow)}`);
@@ -2670,7 +2671,7 @@ try {
     const againOk = got2.keptFrom === 'account' && !!w && got2.speed?.endsWith(`(last time ${w[2].toFixed(1)} a second)`) && got2.width?.endsWith(`(last time ${Math.round(w[3])} cents)`);
     const ok = planted.status < 300 && saidWhere === copy.train.saved &&
       got.speed === fill(copy.train.lastTime, { line: fill(copy.train.wobbleSpeed, { r: (w?.[2] ?? 0).toFixed(1) }), was: fill(copy.train.lastSpeed, { r: '4.8' }) }) &&
-      /last time 95 cents\)$/.test(got.width || '') && got.keptFrom === 'account' && got.keptText === copy.train.wobbleFromAccount &&
+      /last time 95 cents\)$/.test(got.width || '') && got.keptFrom === 'account' && got.keptText === null &&
       !!w && w[1] === 'wobble' && Math.abs(w[2] - 6) < 0.3 && Math.abs(w[3] - 60) < 15 &&
       rows(own).length === 2 && !!row && row.label === copy.ex.vibrato.name && row.level == null && row.score == null &&
       Math.abs(Number(row.wobble_rate) - Math.round(w[2] * 100) / 100) < 1e-9 && row.wobble_width === Math.round(w[3]) &&

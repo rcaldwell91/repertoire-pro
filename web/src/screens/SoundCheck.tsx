@@ -142,7 +142,7 @@ export function SoundCheck() {
         }}>{S.anotherMode}</button>
       </div>
       <p className="hint" id="mic-mode">{fillIn(S.modeLine, { mode: S[MODE_WORDS[micMode] ?? 'modeRaw'] })}</p>
-      {crashed && <p className="line problem" id="mic-crashed" role="status">{S.crashed} {S.crashedNot}</p>}
+      {crashed && <p className="line problem" id="mic-crashed" role="status">{S.crashed}</p>}
       {mode === 'no-mic' && mine && (
         <p className={'line' + (noMicDone && !cameBack ? ' problem' : '')} id="no-mic-result" role="status">
           {!noMicDone ? S.testing : cameBack ? S.noMicWorks : S.noMicStill}

@@ -183,8 +183,8 @@ try {
       await page.tap('.back');
       await page.waitFor(`location.hash === '#/library/takes'`, 5000);
     }
-    check('lib-empty', count === copy.library.none && counts.every((c) => c === copy.library.none) && inside.every((x) => x === copy.library.empty + copy.library.emptyHow),
-      `nothing kept: "${copy.library.takes}" says "${count}", each folder "${counts.join('", "')}", and inside each: "${copy.library.empty} ${copy.library.emptyHow}"`);
+    check('lib-empty', count === copy.library.none && counts.every((c) => c === copy.library.none) && inside.every((x) => x === copy.library.empty),
+      `nothing kept: "${copy.library.takes}" says "${count}", each folder "${counts.join('", "')}", and inside each: "${copy.library.empty}"`);
   }
 
   await go('/sing', `!!document.querySelector('#door-learn')`);
@@ -416,7 +416,7 @@ try {
       await sleep(500);
     }
     check('lib-delete', !!row && asked === copy.library.sure && btns.join() === [copy.library.no, copy.library.yes].join() && kept && gone && undone &&
-      empty === copy.library.empty + copy.library.emptyHow && !onPhone && freeEmpty && online.length === 0,
+      empty === copy.library.empty && !onPhone && freeEmpty && online.length === 0,
       `Delete asks "${asked}" (${btns.join(' / ')}); "${copy.library.no}" keeps it ${kept}; "${copy.library.yes}": gone ${gone}, "${copy.takes.undo}" brings it back ${undone}; ` +
       `deleted for good: the folder says "${empty}", gone from the phone ${!onPhone} and from Free sing's takes ${freeEmpty}, and from the account (${row ? `was there, now ${online.length} rows` : 'never got there'})`);
   }

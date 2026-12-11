@@ -280,7 +280,6 @@ export function PractisePart(props: { id: string }) {
                 keepLyrics(props.id, e.target.value);
               }} />
           </label>
-          {lyrics.trim() && <p className="sub" id="part-lyrics-yours">{copy.part.lyricsYours}</p>}
         </>
       )}
     </>

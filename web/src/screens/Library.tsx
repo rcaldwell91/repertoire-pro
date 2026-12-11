@@ -75,7 +75,6 @@ export function LibraryPage() {
         <button type="button" className="door" id="library-takes" onClick={() => navigate('/library/takes', 'screen')}>
           <FolderOpen size={30} strokeWidth={2} aria-hidden="true" />
           <strong>{copy.library.takes}</strong>
-          <span className="chip">{copy.library.takesLine}</span>
           <span className="chip" id="library-takes-count">{countOf(all)}</span>
         </button>
       </div>
@@ -324,7 +323,6 @@ export function KindTakes(props: { kind: Kind }) {
       {list && !list.length && (
         <div id="library-empty">
           <p className="line">{copy.library.empty}</p>
-          <p className="hint">{copy.library.emptyHow}</p>
         </div>
       )}
       <ul className="takes library-takes" aria-label={title}>

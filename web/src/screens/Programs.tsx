@@ -82,7 +82,6 @@ function MakePlan(props: { onMade: (m: Made) => void; onPreset: (p: Program) => 
   return (
     <div className="card" id="program-make">
       <h2>{copy.ai.make}</h2>
-      <p className="hint">{copy.ai.makeLine}</p>
       {!me && <p className="line" id="make-signin">{copy.ai.signIn}</p>}
       {me && (
         <>
@@ -134,7 +133,6 @@ export function ProgramPick() {
     <section className="program-pick" id="program-pick">
       <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
       <h1>{copy.program.pick}</h1>
-      <p className="hint">{copy.program.pickLine}</p>
       {run && on && (
         <div className="card" id="program-on">
           <p>{fill(copy.program.onIt, { name: on.name, n: Math.min(dayIndex(run.started_on) + 1, on.days) })}</p>
@@ -177,7 +175,6 @@ export function ProgramPick() {
             ))}
           </div>
           {!adjust && <p className="hint" id="adjust-pick">{copy.program.adjustPick}</p>}
-          <p className="hint">{copy.program.notCoach}</p>
           {tried && <LockedNote feature="presetPrograms" id="program-locked" />}
           <button type="button" className="btn btn-start" id="program-start" disabled={!adjust || busy} onClick={() => void go()}>{copy.program.start}</button>
         </fieldset>
@@ -230,7 +227,6 @@ export function ProgramProgress() {
       <p><strong>{p.name}</strong></p>
       <p className="day-count">{fill(copy.program.dayOf, { n: plan.day, all: p.days })}</p>
       <p className="tag">{copy.program.draft}</p>
-      <p className="hint">{copy.program.likeWithLike}</p>
       {p.goals.map((g) => {
         const now = goalProgress(g, rows, run.started_on, today, top);
         return (

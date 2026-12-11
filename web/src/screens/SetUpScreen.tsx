@@ -143,7 +143,6 @@ export function SetUpScreen() {
 
       {/* a program, picked here or later from Train (Robert, Big build 3) */}
       <section className="card" id="setup-program">
-        <p>{copy.program.pickLine}</p>
         <button type="button" className="btn btn-quiet" id="setup-go-programs" onClick={() => navigate('/train/programs', 'screen')}>{copy.program.pick}</button>
       </section>
 

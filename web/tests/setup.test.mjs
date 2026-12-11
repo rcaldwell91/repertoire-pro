@@ -13,8 +13,12 @@
      it on; answers are kept on the phone at once (a reload keeps them); the
      voice type is suggested from the range; tips can be turned off in
      Profile, and the ring goes.
+   - help-know (Build 14, the line check): Help's "Good to know", closed until tapped, holds every line moved off its
+     screen, in its own words ("Songs stay on the phone that added them." among them)
+   - lesson-lines (Build 14): an Ear lesson shows its line (the task); another lesson and an area's page show none
    Prints one line per check; exits 1 if any fails. */
 import { resolve } from 'node:path';
+import { KNOW } from '../src/core/know.ts';
 import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
 import { serve } from './harness.mjs';
@@ -26,7 +30,7 @@ const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
 const MIC = process.env.RP_MIC;
 
-const ALL = ['hello-first', 'hello-try', 'hello-make', 'songs-on-phone', 'offline-proved', 'signup-boxes', 'signup-checks-name', 'signup-checks-username', 'signup-checks-password', 'signup-offline-said', 'welcome-range-first',
+const ALL = ['hello-first', 'hello-try', 'hello-make', 'songs-on-phone', 'help-know', 'lesson-lines', 'offline-proved', 'signup-boxes', 'signup-checks-name', 'signup-checks-username', 'signup-checks-password', 'signup-offline-said', 'welcome-range-first',
   'welcome-range-opens-test', 'welcome-three-choices', 'welcome-then-train', 'welcome-not-saved-said', 'walk-starts-goals', 'voice-suggested', 'walk-moves-on',
   'walk-skip', 'setup-kept-on-reload', 'goals-four', 'goals-old-picks', 'profile-has-setup', 'tips-off-no-ring', 'tips-back-on', 'streak-none'];
 const results = [];
@@ -66,7 +70,7 @@ try {
   await page.waitFor(`!!document.querySelector('#hello') || !!document.querySelector('main h1')`, 10000);
   const hello = await page.eval(`({ on: !!document.querySelector('#hello'), hash: location.hash, lines: [...document.querySelectorAll('#hello p')].map((p) => p.textContent),
     buttons: [...document.querySelectorAll('#hello button')].map((b) => b.textContent) })`);
-  check('hello-first', hello.on && hello.lines.join('|') === [copy.hello.line1, copy.hello.line2].join('|') && hello.buttons.join('|') === [copy.hello.make, copy.hello.try].join('|'),
+  check('hello-first', hello.on && hello.lines.join('|') === [copy.hello.line1].join('|') && hello.buttons.join('|') === [copy.hello.make, copy.hello.try].join('|'),
     JSON.stringify(hello));
   await page.tap('#hello-try');
   const tried = await page.waitFor(`location.hash === '#/home' && !document.querySelector('#hello')`, 5000);
@@ -79,10 +83,36 @@ try {
   await page.waitFor(`!!document.querySelector('#hello-make')`, 8000);
   await page.tap('#hello-make');
   check('hello-make', await page.waitFor(`location.hash === '#/profile/account/new' && !!document.querySelector('#sign-up')`, 5000), 'Make an account opens the sign-up boxes');
-  /* Build 13 (Robert, 10 Dec): on a phone with no songs, songs stay on the phone that added them, said plainly */
+  /* Build 13 said "Songs stay on the phone that added them." on an empty song list; Build 14's line check moved it to
+     Help (Robert's own example): gone from the list, there in Help's Good to know */
   await go('/sing/learn', `!!document.querySelector('main h1')`);
-  await page.waitFor(`!!document.querySelector('#songs-on-phone')`, 5000);
-  check('songs-on-phone', (await text('#songs-on-phone')) === copy.songs.onPhone, 'the line: ' + (await text('#songs-on-phone')));
+  await sleep(1500);
+  const onList = await page.eval(`document.body.textContent.includes(${JSON.stringify(copy.songs.onPhone)})`);
+  await go('/profile/help', `!!document.querySelector('#help-know')`);
+  const inHelp = await page.eval(`document.querySelector('#help-know')?.textContent.includes(${JSON.stringify(copy.songs.onPhone)})`);
+  check('songs-on-phone', !onList && inHelp, `on the song list: ${onList}; in Help's Good to know: ${inHelp}`);
+  {
+    const shut = await page.eval(`!document.querySelector('#help-know').open`);
+    await page.tap('#help-know summary');
+    const opened = await page.waitFor(`document.querySelector('#help-know').open`, 3000);
+    const textNow = await page.eval(`document.querySelector('#help-know').textContent`);
+    const all = KNOW.flatMap((k) => [k.where, ...k.lines]);
+    const missing = all.filter((l) => !textNow.includes(l));
+    check('help-know', shut && opened && missing.length === 0 && all.length > 30,
+      `closed at first ${shut}; opened ${opened}; ${all.length - missing.length} of ${all.length} lines there${missing.length ? '; missing: ' + missing.slice(0, 3).join(' | ') : ''}`);
+  }
+  {
+    await go('/learn/lesson/echo', `!!document.querySelector('main h1')`);
+    const ear = await page.eval(`document.querySelector('#lesson-line')?.textContent ?? null`);
+    await go('/learn/lesson/registers', `!!document.querySelector('main h1')`);
+    const other = await page.eval(`({ line: !!document.querySelector('#lesson-line'), body: document.querySelector('main').textContent })`);
+    await go('/learn/voice', `!!document.querySelector('main h1')`);
+    const area = await page.eval(`document.querySelector('main').textContent`);
+    const { LESSONS, AREAS } = await import('../src/core/lessons.ts');
+    const reg = LESSONS.find((l) => l.id === 'registers'), voice = AREAS.find((a) => a.id === 'voice');
+    check('lesson-lines', ear === LESSONS.find((l) => l.id === 'echo').line && !other.line && !other.body.includes(reg.line) && !area.includes(voice.line),
+      `Echo a note: "${ear}"; Registers shows its line ${other.line || other.body.includes(reg.line)}; the voice area shows its line ${area.includes(voice.line)}`);
+  }
   await go('/profile', `!!document.querySelector('#tips')`);
   const reached = await page.eval(`fetch(${JSON.stringify(SUPABASE_URL)} + '/auth/v1/health').then(() => true, () => false)`);
   check('offline-proved', reached === false, reached ? 'the sign-in service answered: stopping before anything is sent' : '');

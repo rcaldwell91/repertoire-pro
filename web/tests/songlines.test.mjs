@@ -441,7 +441,8 @@ try {
       await openSpeak();
       const kept = await page.waitFor(`/Spoken · /.test(document.querySelector('#speak-spoken-kept')?.textContent || '') && /Sung · /.test(document.querySelector('#speak-sung-kept')?.textContent || '')`, 5000);
       const words = await page.eval(`({ again: document.querySelector('#speak-record')?.textContent, kept: document.querySelector('#speak-kept')?.textContent })`);
-      check('speak-kept', kept && words.again === copy.speak.speakAgain && words.kept === copy.speak.kept,
+      /* "Kept on this phone." moved to Help (Build 14, the line check): both recordings are still there; the line is not */
+      check('speak-kept', kept && words.again === copy.speak.speakAgain && words.kept === undefined,
         `reopened: both still there ${kept}, "${words.again}", "${words.kept}"`);
     }
     if (want('speak-no-score')) {

@@ -79,7 +79,6 @@ export function WrapUpReady() {
   return (
     <section className="card wrapup-ready" id="wrapup-ready">
       <h2>{fill(copy.week.ready, { n: due.n })}</h2>
-      <p className="hint">{copy.week.readyLine}</p>
       <button type="button" className="btn" id="wrapup-open" onClick={() => navigate('/train/week', 'screen')}>{copy.week.open}</button>
       <div className="gap" />
       <button type="button" className="btn btn-quiet" id="wrapup-later" onClick={() => markSeen(due.from)}>{copy.week.later}</button>
@@ -237,7 +236,6 @@ export function WeekWrapUp() {
       <div className="card" id="week-showed">
         <h2>{copy.week.showed}</h2>
         <p id="week-days">{fill(copy.week.days, { n: s.practiced, of })}</p>
-        {s.rest > 0 && <p className="hint" id="week-rest">{s.rest === 1 ? copy.week.restOne : fill(copy.week.rest, { n: s.rest })}</p>}
         <p id="week-done">{fill(copy.week.done, { n: s.exercises, m: s.lessons })}</p>
         {planned != null && <p id="week-plan">{fill(copy.week.plan, { n: s.planDays, of })}</p>}
       </div>

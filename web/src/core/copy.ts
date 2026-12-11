@@ -2020,6 +2020,8 @@ export const copy = {
     },
   },
   // draft words (5 Dec, Big build 5): the app's AI
+  // draft words (Build 14): the heading for lines moved off their screens
+  know: { title: 'Good to know' },
   ai: {
     tag: "From the app's AI",
     wait: 'Thinking…',

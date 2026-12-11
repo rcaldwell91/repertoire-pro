@@ -140,7 +140,7 @@ try {
   await go('/sing/part/' + ID, `!!document.querySelector('#part-lyrics')`);
   const kept = await page.eval(`({ shown: document.querySelector('#part-lyrics').value, yours: document.querySelector('#part-lyrics-yours')?.textContent,
     stored: JSON.parse(localStorage.getItem('rp.lyrics.${ID}') || 'null') })`);
-  check('part-lyrics', kept.shown === 'First line of my words\nSecond line' && kept.yours === copy.part.lyricsYours && kept.stored?.by === 'singer', JSON.stringify(kept));
+  check('part-lyrics', kept.shown === 'First line of my words\nSecond line' && kept.yours === undefined /* moved to Help (Build 14) */ && kept.stored?.by === 'singer', JSON.stringify(kept));
   const net = await page.eval(`window.__probe.net.slice(${before}).filter((u) => !u.startsWith(location.origin) && !u.startsWith('blob:') && !u.startsWith('data:'))`);
   check('part-no-fetch', net.length === 0, net.join(' '));
 } catch (e) {

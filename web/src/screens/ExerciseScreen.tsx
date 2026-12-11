@@ -1451,7 +1451,7 @@ function Wobbles({ o, last }: { o: Extract<Outcome, { kind: 'wobble' }>; last: W
   const was = (line: string, prev: string | null) => (prev ? fill(t.lastTime, { line, was: prev }) : line);
   const part = (p: WobblePart) => (p.rate != null && p.width != null ? fill(t.wobblePart, { r: p.rate.toFixed(1), c: Math.round(p.width) }) : t.noPart);
   return (
-    <div className="ex-landed" id="ex-wobble" data-holds={JSON.stringify(o.holds.map((h) => [h.m, h.kind, h.rate, h.width]))}>
+    <div className="ex-landed" id="ex-wobble" data-holds={JSON.stringify(o.holds.map((h) => [h.m, h.kind, h.rate, h.width]))} data-last-from={last?.from ?? ''}>
       <p className="ex-label">{t.wobbleHead}</p>
       {all ? (
         <>
@@ -1459,8 +1459,6 @@ function Wobbles({ o, last }: { o: Extract<Outcome, { kind: 'wobble' }>; last: W
           <p className="hint" id="ex-typical-speed">{t.typicalSpeed}</p>
           <p className="ex-score" id="ex-wobble-width">{was(fill(t.wobbleWidth, { c: Math.round(all.width) }), last ? fill(t.lastWidth, { c: Math.round(last.width) }) : null)}</p>
           <p className="hint" id="ex-typical-width">{t.typicalWidth}</p>
-          <p className="hint">{t.centsAre}</p>
-          <p className="hint">{t.notTarget}</p>
         </>
       ) : <p className="hint" id="ex-no-wobble">{t.noWobble}</p>}
       <ul className="wobble-rounds" id="ex-wobble-rounds">
@@ -1469,7 +1467,6 @@ function Wobbles({ o, last }: { o: Extract<Outcome, { kind: 'wobble' }>; last: W
             what: h.kind === 'wobble' ? fill(t.overHold, { a: part(h.start), b: part(h.middle), c: part(h.end) }) : h.kind === 'turns' ? t.stillTurns : t.noPart })}</li>
         ))}
       </ul>
-      {last && <p className="hint" id="ex-wobble-kept" data-from={last.from}>{last.from === 'account' ? t.wobbleFromAccount : t.wobbleKept}</p>}
     </div>
   );
 }

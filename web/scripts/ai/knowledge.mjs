@@ -10,6 +10,7 @@ import { LESSONS, AREAS } from '../../src/core/lessons.ts';
 import { EXERCISES, levelsOf, measures, CATEGORIES } from '../../src/core/exercises.ts';
 import { copy } from '../../src/core/copy.ts';
 import { PROGRAMS } from '../../src/core/programs.ts';
+import { KNOW } from '../../src/core/know.ts';
 import { FEELS, MINUTES } from '../../src/core/coach.ts';
 import { PROGRAM_TUNING, BODY, CLOSED, BIG, BELT, DOWNWARD } from '../../src/core/program-tuning.ts';
 import { EXPERIENCE, GOALS, OFTEN, VOICES, OLD_GOALS } from '../../src/core/setup.ts';
@@ -89,6 +90,8 @@ const APP = [
   'The app never finds or downloads lyrics or audio: you bring your own song files.',
   'A program is about 15 minutes a day: body and breath, warm-up, one focus, a song, cool-down, and a lesson about twice a week. You pick whether it changes by itself or asks first.',
   `The preset programs: ${PROGRAMS.map((p) => `${p.name} (${p.days} days)`).join(', ')}.`,
+  /* Build 14, Part 2: the lines moved off their screens to Help's "Good to know" */
+  ...KNOW.map((k) => `${k.where}: ${k.lines.join(' ')}`),
   /* Build 13, Part 2 (Robert, Build 12 Part 8): Coach me, from docs/coach.md and core/coach */
   `Coach me is one guided session, from the "Coach me" button on Home. Two taps first: how much time today (${MINUTES.join(', ')} minutes) and how your voice feels (${FEELS.map((f) => copy.coachMe.feels[f]).join(', ')}). Then the app gives one step at a time, warm-up first, picked by the app's own rules from your program, yesterday's check-in, your recent results and your singer level, not by the AI. After a sore or tired day it is gentler, with no big leaps or belting. After each take you see your score, then "Back to Coach me", and the next step adapts. You can type a question between takes, never while singing. Stop is one tap and every take already sung stays saved. At the end: your best today, the check-in and your streak.`,
 ];

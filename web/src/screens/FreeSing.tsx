@@ -9,7 +9,6 @@ import { closeness, cleanName, freeName, inView, readout, Follow, FREE_KEY, type
 import { gainOf, micLine, monitorOf, SONG_TOP } from '../core/song';
 import { fxFrom, fxNow, COMP_HELD, COMP_IDS, ECHO_IDS, EQ_IDS, VERB_IDS, FX_KEY, type Fx } from '../core/effects';
 import { localStore } from '../shell/env';
-import { TAKE_MAX_S } from '../audio/recorder';
 import type { Plan, Take } from '../audio/conductor/conductor';
 import { saveTake, takesFor, takeUrl, UNDO_MS, type StoredTake } from '../data/takes';
 import { takeHandoff } from '../shell/handoff';
@@ -288,7 +287,6 @@ export function FreeSing() {
       <BackButton label={copy.free.back} onBack={() => back('/sing')} />
       <h1>{copy.free.title}</h1>
       <WirelessNote />
-      <p className="sub">{copy.free.goal}</p>
 
       {over && (
         <div className="free-over" id="free-over">
@@ -334,7 +332,6 @@ export function FreeSing() {
         <section className="card take-review" id="free-take" aria-label={copy.take.title}>
           <h2>{copy.take.title}</h2>
           <p id="free-take-length">{fill(copy.free.takeLength, { length: clock(rv.take.seconds) })}</p>
-          {rv.take.seconds >= TAKE_MAX_S - 1 && <p className="hint" id="free-take-long">{copy.free.long}</p>}
           {naming == null ? (
             <div className="take-actions">
               <button type="button" className="btn btn-quiet" id="free-hear" onClick={(e) => hearTake(e, rv.url, rv.take.songAt, null)}>
@@ -379,7 +376,7 @@ export function FreeSing() {
           </label>
           <Slider id="monitor-volume" label={copy.song.hearVolume} value={monitorVol} onChange={setMonitorVol} />
           <h3 className="fx-title">{copy.free.effects}</h3>
-          <p className="hint">{copy.free.effectsWhen} {copy.free.effectsDry}</p>
+          <p className="hint">{copy.free.effectsWhen}</p>
           {([...(COMP_HELD ? [] : [['comp', COMP_IDS, copy.free.comp, copy.free.compLine]] as const),
             ['eq', EQ_IDS, copy.free.eq, copy.free.eqLine], ['echo', ECHO_IDS, copy.free.echo, copy.free.echoLine],
             ['verb', VERB_IDS, copy.free.verb, copy.free.verbLine]] as const).map(([key, ids, name, line]) => (

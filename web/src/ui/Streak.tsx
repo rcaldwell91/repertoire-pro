@@ -22,7 +22,6 @@ export function Streak() {
   return (
     <div className="card" id="streak">
       <p className="streak-n">{fill(n === 1 ? copy.streak.one : copy.streak.many, { n })}</p>
-      <p className="line sub">{copy.streak.rest}</p>
     </div>
   );
 }

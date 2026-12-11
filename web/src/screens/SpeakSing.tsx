@@ -201,9 +201,7 @@ export function SpeakSing(props: { id: string }) {
             <button type="button" className="btn btn-start" id="speak-hear" disabled={!urls || other('hear')} onClick={hearBoth}>
               {busy('hear') ? copy.speak.stop : copy.speak.hear}
             </button>
-            <p className="hint">{copy.speak.hearing}</p>
             <p className="hint" id="speak-listen">{copy.speak.listen}</p>
-            {(pair?.spoken || pair?.sung) && <p className="hint" id="speak-kept">{copy.speak.kept}</p>}
           </section>
         </>
       )}

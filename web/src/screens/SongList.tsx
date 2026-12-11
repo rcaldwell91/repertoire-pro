@@ -83,7 +83,6 @@ export function SongList() {
       {songs === false && <p className="line problem" id="no-storage" role="status">{copy.songs.noStorage}</p>}
       {songs && onList(songs).length === 0 && <p className="line">{copy.songs.none}</p>}
       {/* songs stay on the phone that added them (Robert, 10 Dec: storage cost and legal exposure); said plainly where there are none */}
-      {songs && songs.length === 0 && <p className="hint" id="songs-on-phone">{copy.songs.onPhone}</p>}
       {removed && (
         <p className="line" id="song-removed" role="status">{copy.songs.removed}{' '}
           <button type="button" className="btn btn-quiet" id="song-undo" onClick={() => {

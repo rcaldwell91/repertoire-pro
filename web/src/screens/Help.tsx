@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { copy } from '../core/copy';
 import { lessonById } from '../core/lessons';
+import { KNOW } from '../core/know';
 import { askAi, askPerson, myHelpRequests, type AiError, type HelpRequest } from '../data/ai';
 import { useUser } from '../shell/hooks';
 import { back, lessonRoute, navigate } from '../shell/router';
@@ -64,7 +65,6 @@ export function Help() {
       <BackButton label={copy.tabs.profile} onBack={() => back('/profile')} />
       <h1>{copy.profile.help}</h1>
       <p className="line">{copy.ai.helpLine}</p>
-      <p className="hint" id="help-who">{copy.ai.helpWho}</p>
       {!me && <p className="line" id="help-signin">{copy.ai.errors.signed_out}</p>}
 
       {turns.map((t, i) => (
@@ -121,6 +121,16 @@ export function Help() {
           ))}
         </section>
       )}
+      {/* lines moved off their screens (Build 14, the line check), behind one tap */}
+      <details className="card" id="help-know">
+        <summary>{copy.know.title}</summary>
+        {KNOW.map((k) => (
+          <div key={k.where} className="know" data-where={k.where}>
+            <h3>{k.where}</h3>
+            {k.lines.map((l) => <p key={l} className="line">{l}</p>)}
+          </div>
+        ))}
+      </details>
     </>
   );
 }

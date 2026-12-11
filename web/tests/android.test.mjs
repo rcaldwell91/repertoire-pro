@@ -608,7 +608,7 @@ try {
     await page.goto(URL_APP + 'favicon.svg');
     await page.eval(`localStorage.setItem('rp.mic.choice', 'phone'); localStorage.setItem('rp.mic.device', 'phone-mic'); localStorage.setItem('rp.mic.pending', 'phone-mic')`);
     await openCheck({ inputs: MICS });
-    const said = await page.waitFor(`document.querySelector('#mic-crashed')?.textContent === ${JSON.stringify(copy.soundCheck.crashed + ' ' + copy.soundCheck.crashedNot)}`, 3000);
+    const said = await page.waitFor(`document.querySelector('#mic-crashed')?.textContent === ${JSON.stringify(copy.soundCheck.crashed)}`, 3000);
     await page.tap('#sound-check-go');
     await page.waitFor(`window.__android.asked.length >= 1`, 8000);
     const asked = await page.eval(A('asked.slice()'));

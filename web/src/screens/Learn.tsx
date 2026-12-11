@@ -36,7 +36,6 @@ export function LearnPage() {
   return (
     <section className="learn-page" id="learn">
       <h1>{copy.tabs.learn}</h1>
-      <p className="hint">{copy.learn.line}</p>
       {AREAS.map((a) => (
         <button key={a.id} type="button" className="ex-row" id={'area-' + a.id} onClick={() => navigate(learnAreaRoute(a.id), 'screen')}>
           <span className="ex-text">
@@ -59,7 +58,6 @@ export function LearnArea(props: { id: AreaId }) {
     <section className="learn-area" id={'learn-' + area.id}>
       <BackButton label={copy.tabs.learn} onBack={() => back('/learn')} />
       <h1>{area.name}</h1>
-      <p className="hint">{area.line}</p>
       {lessonsIn(area.id).map((l) => (
         <button key={l.id} type="button" className="ex-row" id={'lesson-' + l.id} onClick={() => navigate(lessonRoute(l.id), 'screen')}>
           <span className="ex-text">
@@ -211,7 +209,8 @@ export function LessonScreen(props: { id: string }) {
     <article className="lesson" id={'lesson-page-' + l.id}>
       <BackButton label={area.name} onBack={() => back(learnAreaRoute(area.id))} />
       <h1>{l.title}</h1>
-      <p className="hint">{l.line}</p>
+      {/* the line check (Build 14): only an Ear lesson's line is the task ("Two notes. Which was higher?"); the others sum up what follows */}
+      {l.area === 'ear' && <p className="hint" id="lesson-line">{l.line}</p>}
       {/* no "Draft for review" tag on lessons (Robert, 10 Dec, Build 13) */}
       {!LOCKS_ON && lessonLabelOf(l) != null && <p className="hint lesson-level" id="lesson-level" data-level={lessonLabelOf(l)!}>{levelName(lessonLabelOf(l)!)}</p>}
       {/* not open yet at this singer level (Big build 8, Part 3): what opens it, and its check */}
@@ -231,7 +230,6 @@ export function LessonScreen(props: { id: string }) {
           <button type="button" className="btn btn-start" id="lesson-sing" onClick={() => navigate(exRoute(l.sung!), 'screen')}>
             {l.sung === 'match' ? copy.learn.singMatch : copy.learn.singInterval}
           </button>
-          <p className="hint">{copy.learn.singLine}</p>
         </section>
       )}
       {l.scored && !l.sung && <Check lesson={l} />}

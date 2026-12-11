@@ -24,7 +24,6 @@ export function TrainRoutines() {
     <>
       <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
       <h1>{copy.train.routines}</h1>
-      <p className="hint">{copy.train.routinesLine}</p>
       <section className="train-more" id="more-routines-list">
         {more.map((k) => (
           <button key={k} type="button" className="btn btn-quiet btn-row" id={'routine-' + k} data-opens={routineOpensAt(k)} onClick={() => {
