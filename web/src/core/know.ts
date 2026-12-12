@@ -1,4 +1,4 @@
-import { copy } from './copy';
+import { copy } from './copy.ts';
 
 /* "Good to know" on Help (Robert, 11 Dec, Build 14: the line check). A line that does not change what the singer
    does next on its screen comes off that screen; if it is still worth knowing, it moves here, in its own words,
