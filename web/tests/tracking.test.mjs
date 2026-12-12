@@ -91,12 +91,14 @@ try {
       return { pass: true };
     });
     await go('/home', `!!document.querySelector('main h1')`);
-    await sleep(1500);
-    const early = await page.eval(`!!localStorage.getItem('rp.range')`);
-    const coach = await page.waitFor(`!!document.querySelector('#go-coach') && !document.querySelector('#home-finish-setup')`, 12000);
+    /* before the range comes, Home has loaded and says "Finish setting up" (so the switch below is Home looking again) */
+    const before = await page.waitFor(`!!document.querySelector('#home-finish-setup') && !localStorage.getItem('rp.range')`, 3500);
+    const early = !(await page.eval(`!!localStorage.getItem('rp.range')`));
+    const came = await page.waitFor(`!!localStorage.getItem('rp.range')`, 15000);
+    const coach = came && (await page.waitFor(`!!document.querySelector('#go-coach') && !document.querySelector('#home-finish-setup')`, 3000));
     const seen = await page.eval(`({ range: localStorage.getItem('rp.range'), home: document.querySelector('main').innerText.replace(/\\n+/g, ' / ') })`);
     await page.fake(null);
-    check('home-range-later', !early && coach, `the range not yet on the phone 1.5 s after Home opened: ${!early}; Coach me shown once it came: ${coach}; then the phone's range ${seen.range}, Home says "${seen.home}"`);
+    check('home-range-later', before && came && coach, `Home first said Finish setting up, with no range on the phone: ${before} (range still missing just after: ${early}); the range came: ${came}; Coach me shown once it came: ${coach}; then the phone's range ${seen.range}, Home says "${seen.home}"`);
   }
 
   if (want('unsent-sent')) {
