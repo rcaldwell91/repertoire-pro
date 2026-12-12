@@ -128,6 +128,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Answer, change, skip | there | saved at once |
 | Another account on the same phone | built tonight | each account's answers are its own; a new account is never shown, or saves, the last person's (`songlist:setup-own`) |
 | On another phone | there | on the account |
+| The range, on another phone | built (Build 14) | the account's range comes down whenever the app opens signed in, not only at sign-in, and Home moves past "Finish setting up" when it arrives (found walking the live app; `tracking:home-range-later`) |
 
 ## The account
 
