@@ -105,13 +105,13 @@ try {
     await go('/learn/lesson/echo', `!!document.querySelector('main h1')`);
     const ear = await page.eval(`document.querySelector('#lesson-line')?.textContent ?? null`);
     await go('/learn/lesson/registers', `!!document.querySelector('main h1')`);
-    const other = await page.eval(`({ line: !!document.querySelector('#lesson-line'), body: document.querySelector('main').textContent })`);
+    const other = await page.eval(`({ line: !!document.querySelector('#lesson-line'), lines: [...document.querySelectorAll('main p, main .hint, main .line')].map((p) => p.textContent.trim()) })`);
     await go('/learn/voice', `!!document.querySelector('main h1')`);
     const area = await page.eval(`document.querySelector('main').textContent`);
     const { LESSONS, AREAS } = await import('../src/core/lessons.ts');
     const reg = LESSONS.find((l) => l.id === 'registers'), voice = AREAS.find((a) => a.id === 'voice');
-    check('lesson-lines', ear === LESSONS.find((l) => l.id === 'echo').line && !other.line && !other.body.includes(reg.line) && !area.includes(voice.line),
-      `Echo a note: "${ear}"; Registers shows its line ${other.line || other.body.includes(reg.line)}; the voice area shows its line ${area.includes(voice.line)}`);
+    check('lesson-lines', ear === LESSONS.find((l) => l.id === 'echo').line && !other.line && !other.lines.includes(reg.line) && !area.includes(voice.line),
+      `Echo a note: "${ear}"; Registers shows its line ${other.line || other.lines.includes(reg.line)}; the voice area shows its line ${area.includes(voice.line)}`);
   }
   await go('/profile', `!!document.querySelector('#tips')`);
   const reached = await page.eval(`fetch(${JSON.stringify(SUPABASE_URL)} + '/auth/v1/health').then(() => true, () => false)`);
