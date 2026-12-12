@@ -1,207 +1,124 @@
-# Report, 11 Dec 2026, commit f95a492
+# Report, 12 Dec 2026, commit 2a46e95
 
-Big build 13 (it also finishes Build 12, whose own report was never written: its Parts 1 and 2 are in Build 12's commits, and the rest is below).
+Big build 14: Robert's five yeses, the line check on every screen, and a live walk before showing Ja Ronn.
 
 ## Short version
 
-- **All five parts are live**, each on main before the next. Billing and the locks are still off, in the app and on the server. No singer sees a price, a limit or a lock.
-- **Part 1, cancelling and stopping:** finished. The database test ran on test accounts only, was undone, and matched, so it was applied. The cancel screen, the "your plan ended" notice with downloads, the warning, and hiding paid data are built.
-- **Part 2, Build 12 Parts 4 to 9:** built:
-  - duo and family
-  - the sale, counted for real
-  - locked things that stay visible, and the three offer moments
-  - the new placement tests
-  - the 15-day program, "First steps"
-  - Coach me in the AI's knowledge
-  - the lip trills fix, checked live
-  - the AI now asks before opening anything it only offered
-- **Part 3, your 10 Dec decisions:** all in:
-  - a welcome page for a first visit
-  - no phone number at sign-up
-  - the range comes from the account
-  - "Songs stay on the phone that added them."
-  - no "Draft for review" on lessons
-  - your trial settings
-  - email confirmation built and switched off
-- **Part 4, what you hit on your phone:** fixed:
-  - songs can be renamed, removed with Undo, and moved up or down
-  - new songs get a clean name from the file
-  - a half-split song carries on by itself when the app opens
-  - every step of the daily warm-up, sessions and Coach me can be skipped
-  - the breath hiss no longer counts background noise
-- **Part 5, closing the holes:** the table is in `web/docs/actions.md`: 19 things, 88 actions. I fixed 19 tonight, each with a check and a broken build it catches. 17 are still missing, with reasons below.
-- **New standing rule:** "never stop to wait for Robert" is now in the RULEBOOK. Nothing this build waited on you.
+- **All three parts are live**, each on main before the next. The live site's 31 files match what was pushed. Billing and the locks are still off everywhere.
+- **Part 1, your five yeses:** built, each with its check, the leave-and-come-back checks, and a broken build that the check catches.
+  - Takes and Speak it pairs with no owner are hidden while anyone is signed in.
+  - Name and username can be changed in Profile.
+  - A split partway has a Stop.
+  - A level check and a Coach me session pick up where they were left.
+  - Takes can be renamed.
+- **Part 2, the line check:** every line in the app was decided: 75 come off, 30 move to Help (under "Good to know"), and 6 are marked for screen design. The rest stay unchanged. The full list is in `web/docs/lines.md`.
+- **Part 3, the live walk:** done at phone size, signed out as a new person and signed in as the test account previewing Plan B. It found one real bug, now fixed and live: on a new phone, Home said "Finish setting up" and hid Coach me, even though the account had finished set-up. That would have hit you signing in on any other phone tonight.
+- **Nothing is waiting on you** for this build.
 
 ## Skipped, waiting on Robert
 
-Nothing stopped for a tap this time. These three need you or your accounts:
+Nothing in this build needed you. These standing ones are unchanged from Build 13, and only matter when you want them:
 
-1. **Stripe** (everything that takes or holds money: Checkout, pause, discount, the sale's coupon, cards, Apple Pay and Google Pay). It's all built and switched off. When you're ready:
-   1. Make a Stripe account at stripe.com and stay in its test area ("Test mode").
-   2. In Stripe: Developers, API keys, then "Reveal test key" on the Secret key.
-   3. In Supabase: Edge Functions, Secrets, Add new secret, name `STRIPE_SECRET_KEY`, paste it, Save.
-   4. Tell me "Stripe is in". I'll make the plans, prices and webhook myself, then run Stripe's test cards.
-2. **Email confirmation at sign-up** (built and switched off). Only you can make the account in your name and change your domain's settings:
-   1. Buy a domain for Repertoire, if there isn't one yet.
-   2. Make a free account at resend.com with Repertoire's own email.
-   3. In Resend: Domains, Add domain. Copy the records it shows into the domain's DNS settings, and wait for "Verified".
-   4. In Resend: API Keys, Create API key ("Sending access"), then copy it.
-   5. In Supabase: Edge Functions, Secrets, Add new secret, name `RESEND_API_KEY`, paste it, Save.
-   6. In Supabase: Authentication, Hooks, Add hook, "Send Email hook", HTTPS, choose `send-email`, then Generate secret. Save that secret too, as `SEND_EMAIL_HOOK_SECRET`, then save the hook.
-   7. Tell me the domain. I'll set it, test with a test account, and turn on "Confirm email" with your yes.
-3. **Stripe's own help pages are blocked from my machine**, so the "for later" list of Stripe settings (Part 2, item 9) is from memory, not checked. To unblock: add `docs.stripe.com` to this environment's allowed sites (environment settings, Network). Or I can check it the day Stripe goes live.
+1. **Stripe** (anything that takes money). Make a Stripe account and stay in its test area. Then put its secret key in Supabase (Edge Functions, Secrets, name `STRIPE_SECRET_KEY`) and tell me "Stripe is in". I'll do the rest.
+2. **Sign-up emails, and changing an email in Profile.** Both need a domain for Repertoire and a Resend account; the exact steps are in Build 13's report in `REPORTS/log.md`. Changing an email waits on this, as you said.
 
 ## Not checked
 
-- **Nothing on a real phone.**
-- **Roles (a limited admin's powers):** not run. It needs a test account made a limited admin in the database, and this build changed nothing about roles.
-- **Why Free sing fails under load:** not found. It passes alone, and this build didn't change Free sing.
-- **Nothing against Stripe.** No payment, pause, discount, sale coupon or card trial has run through Stripe. The Stripe setting names in the for-later list come from memory (see above).
-- **Email sending:** there's no domain, so nothing has been sent. The function is live and answers "email is switched off".
-- **The 30-day delete of a stopped singer's data runs on no schedule yet.** It's built and does nothing while billing is off. I've only run it on test accounts, inside a test that's undone at the end.
-- **A real split restarted on the live splitter:** not tried. The "same file, no new song" rule is proved in the splitter's own tests, which run outside Modal. Two deliberately broken versions were caught. The live splitter deployed fine with it.
-- **The breath hiss in a real noisy room:** proved with measured levels in the unit tests, not a real room.
-- **"Keeps the rounds sung when hidden":** proved with a recorded voice in the test browser, not a real phone call.
-- **Reminders after sign-out:** the test browser has no push service, so I used a stand-in for this phone's reminder sign-up.
-- **Offline behaviour:** proved in the test browser with a cut or stand-in connection, never with a phone actually going offline.
-- **The AI:** checked live with three questions. They don't cover the AI's plan-change limits with billing on.
+- **Nothing on a real phone.** The checks ran in a real Chrome at phone size.
+- **Stop on a real split on the live splitter:** not tried. The check uses a stand-in splitter. The splitter's own tests prove "same file, no new song" (18 of 18 pass), and the live splitter deployed fine.
+- **"The phone sleeps" for a level check and Coach me:** tested by closing and reopening the app, not by a phone really going to sleep.
+- **No signal:** tested with the connection cut in the test browser, never a phone really going offline.
+- **A take's new name stays on the phone that renamed it.** The database has no rule that lets the app change a take the account already holds. So on another phone the take keeps its first name. See My choices.
+- **Roles (a limited admin's powers):** not run. It needs a test account made a limited admin, and nothing about roles changed.
+- **The live AI checks:** not run in full, to keep cost down. I asked the live AI one question after updating what it knows (see Part 2's proof).
+- **Free sing under load:** it failed once in the full run (19 of 22) and passed 22 of 22 alone straight after. Still not found why; Free sing only lost two lines in this build.
+- **The streak check, after midnight:** it failed once in the last run (6 of 7). It needs a day the test account hasn't practiced yet, and tonight's earlier runs had already counted today, as the check's own message says. It passed 7 of 7 in the full run before midnight.
+- **One part of the Home fix can't be proven.** Home now also redraws when the range arrives. I couldn't make a check fail without it, because Home redraws for other reasons too. It's kept as a harmless guard, with no broken build. The other part of the fix, fetching the range when the app opens, is proven (below).
 
 ## Not tried on a real phone
 
-Everything in this build. I can't use a phone, and you asked me not to ask you to try. The checks ran in a real Chrome at phone size, signed in as the test accounts.
+Everything in this build. I can't use a phone, and you asked me not to ask you to try. The checks and both live walks ran in a real Chrome at phone size (390 by 844).
 
 ## What works
 
 What I checked myself, with proof, part by part.
 
-**Part 1: cancelling and stopping** (commit 2744b11, live)
-- The stopping script's test ran on the live database, on test accounts only, and was undone. Predicted equalled actual. I then applied it (migration `stopping_paid_data`).
-- I read it back live, signed in as each of the three test accounts: every billing and paid-data table refused direct reads and writes. The 30-day sweep refused a singer (403, "service_only"). The billing function's cancel answered 503 ("not_ready", billing off). The webhook refused an unsigned call (400).
-- Billing screens: 17 of 17 browser checks. 12 of 12 broken builds caught. 697 unit tests passed.
-- Free singers' scores: a unit test proves they never go to the account and only the practice day goes up. A broken version was caught.
-- Live site: 31 files, 0 different.
+**Part 1, your five yeses** (live at commit ad27f62)
 
-**Part 2: Build 12, Parts 4 to 9** (commit 9355336, live)
-- **Duo, family and the sale:** the database script's test ran and was undone. It matched every expected result:
-  - a full duo refuses a third person
-  - the payer's plan reaches a member
-  - sharing a song is refused
-  - the sale stops at its limit
-  - "who to tell" works
-  - only the owner sees the list
-  - a singer can't take a sale place themselves
+1. **Takes and pairs with no owner.** A take or Speak it pair made signed out, or before 11 Dec and never sent, is hidden while anyone is signed in. It's never sent to an account, and it shows again when signed out. Old Speak it pairs were moved into the new store with no owner. Proof: `ownerless-hidden` passes, in Learn a song's checks (18 of 18).
+2. **Name and username in Profile.** Saved to the account, to what coaches see, and kept after a reload. A bad username is refused on the spot. If the account doesn't answer, the screen says so and keeps what was typed. Proof: `change-names` passes. Tapping Save twice saved twice when I first tested it, which was a real bug, now fixed: two quick taps save once. The test account's name was put back afterwards.
+3. **Stop on a split.** Stop shows while a song splits. Two quick taps are one stop. The song is kept and says "Split stopped." With no signal, the splitter is told when the app next opens. A stopped split never restarts by itself, and "Split now" finishes it. Proof: `split-stop` passes, plus the splitter's own new test that a stopped split splits again with no new song (18 of 18).
+4. **Level check and Coach me pick up where they were.** Close the app partway through a level check, and Home offers "Carry on your {level} check". It opens at the same step, with the takes already sung kept. Coach me reopens at the same step; a session from another day isn't carried on. Proof: `check-resume` and `coach-resume` pass, in the way-out checks (8 of 8).
+5. **Rename a take.** From its menu in Library and in each song's takes, the same way as a song. Kept after a reload. Escape leaves it as it was, and an empty name puts the first one back. Proof: `take-rename` passes.
 
-  Then I applied it (migration `groups_and_sale`).
-- **Browser checks:** billing 20 of 20, levels 18 of 18, AI 28 of 28, programs 20 of 20, plus set-up, account, wording, weeks, Day 1, tracking, lessons and streak, all passing.
-- **Broken builds, all caught:** sharing sends the wrong thing, the sale ending is told too early, a locked door opens, placement uses the ordinary check.
-- **Live AI proof** (on the deployed function):
-  - "set lip trills to advanced" used the real exercise and asked before changing anything.
-  - "What is Coach me?" was answered correctly.
-  - An opening the AI only suggested waited for "Open it".
-- **Programs:** "First steps" (15 days) passes every program rule. Lengths are now 15, 30 and 60. On the programs page, "just browse" is a link, so it never shows more than 4 choices.
-- **Placement tests:** "some experience" tests into Intermediate 1 with Sustain, Match the note, Loo and Lips and tongue, one judged exercise from each Beginner level, each training that level's skill. "Lots" tests into Advanced 1 and Expert 1 the same way.
-- **For later (Stripe, list only)** is in `web/docs/billing.md`: automatic retries and failed-card emails, renewal reminders, trial abuse (we already allow one trial per account and per card), Apple Pay and Google Pay. Not checked, see above.
+- **Broken builds:** all 37 in the song list and way-out checks were caught, plus 2 more I repointed in Your takes and Free sing. A unit check now flags any broken build whose code no longer exists.
+- **Every suite after Part 1:** passed, including song list 18, way out 8, Your takes 17, takes 21, account 16 and billing 22.
+- **Clean-up:** one real take that an early test run uploaded was deleted through the app's own Library delete. Read back: 0 rows, 0 files.
 
-**Part 3: your 10 Dec decisions** (commit a873000, live)
-- **Browser checks:** set-up 26 of 26 (the welcome page, no phone box, the songs line), account 16 of 16 (a brand-new sign-up has no phone box), tracking (the range came from the account and the welcome didn't ask again), lessons 23 of 23 (no "Draft for review"), main suite 15 of 15.
-- **8 of 8 broken builds caught.**
-- **Trial settings:** the test was undone and matched, then I applied it (migration `trial_decided`). Read back: 14 days, no card, at sign-up, 5 songs, billing still off, no trials made.
-- **Email:** the function is live and answers "email is switched off" (503). A unit test proves it only ever sends from Repertoire's own domain. A switched-on broken version was caught.
-- **Live site:** 31 files, 0 different.
+**Part 2, the line check** (live at commit e461383)
 
-**Part 4: what you hit on your phone** (commit c1f42da, live)
-- **Song list and stuck split:** 9 checks in a new suite.
-  - rename, reorder, remove with Undo, and gone for good after Undo runs out
-  - "YTDown.com YouTube Media Jolene 009 128k (1).mp3" is offered as "Jolene"
-  - a song with only its first 30 seconds, after the app was closed and reopened, finished by itself with no new upload
-  - a song whose job the splitter had lost started again by itself and finished
-  - a half-split song's screen always offers a way to finish
+- **Every line decided:** 2,131 in all, written to `web/docs/lines.md` with the screen, the line, the decision, where it went and why.
+  - Lines from the app's words file, every lesson's and area's line, and the exercise text.
+  - A helper judged the first pass against your rule. I then read and decided every move, cut and design call, and changed 16 of its calls.
+- **Cuts and moves only.** No line that stays was reworded. The 30 that moved are under Help's "Good to know", grouped by the screen they came from, in their own words. That section stays closed until tapped. "Songs stay on the phone that added them." is there now, under Learn a song.
+- **What the AI knows:** the moved lines were added. Proof: I asked the live AI "If I get a new phone, will my songs from Learn a song be on it?" It answered: "Songs stay on the phone that added them, so a new phone won't have them unless you add the song files again." Status 200, from the AI deployed at this commit.
+- **Kept a way to do each job:** where a cut line was the only explanation of a number (the vibrato "Typical" ranges, the ratings "out of 5"), it stays and is marked for screen design.
+- **Checks updated:** each check that looked for a removed line now checks it's gone. Where it moved, the check also confirms it's in Help. New checks:
+  - `help-know`: every moved line is in Help, closed until tapped.
+  - `lesson-lines`: only Ear lessons show their line, and an area's page shows none.
+  - I fixed one check of my own: it searched the whole lesson for Registers' line, and the lesson's first sentence happens to start with the same words.
+- **One real fault of mine, caught by the full run:** the set-up checks couldn't load the new "Good to know" list. Fixed, and set-up then passed 28 of 28.
+- **Broken builds:** all 11 caught. They cover the songs line missing from Help, the songs line back on the list, "Good to know" open before it's tapped, every lesson showing its line again, and an eased day not marked. They also cover the 5 I repointed: vibrato last time, wins first, lyrics, the empty folder and the gear while singing.
 
-  The splitter's answers were stood in by the test, so nothing real was split.
-- **The splitter's free restart:** 17 of 17 of its own tests pass, and 2 broken versions were caught. Three older splitter tests fail the same way without my change: this machine has no splitting model and no test song. The live deploy went green.
-- **Skip:** 5 of 5. Before a step, while it runs, through to the end, and on Coach me's first (exercise) step.
-- **Breath hiss:** with a fan-like noise heard during the count-in, the noise alone never starts the clock. A hiss over it is timed and ends when only the noise is left. 2 broken versions were caught.
-- **Suites:** Train 95 of 95, song 20, library 7, levels 18, main 15, lessons 23, all passing.
-- **Broken builds:** all caught, after I fixed three faults in my own new test (it switched edit mode off when run alone, and didn't report a check it never reached).
-- **Live site:** 31 files, 0 different.
+**Part 3, the live walk** (live at commit 2a46e95)
 
-**Part 5: closing the holes** (commit f95a492, live: 31 files, 0 different)
-- A read of every screen, store and database rule gave the table in `web/docs/actions.md`.
-- Each fix tonight has a check and a broken build. 13 of 13 broken builds were caught:
-  - a take belongs to whoever sang it, so another account's take on the same phone is neither shown nor sent up
-  - each account has its own set-up answers on a shared phone
-  - a take deleted with no signal is removed online later and doesn't come back
-  - a check-in or a program saved with no signal reaches the account later, once only (checked live on the test account, then cleared)
-  - signing out turns that phone's reminders off
-  - you can change your password while signed in
-  - hiding the app partway through a sung exercise keeps the rounds sung
-  - the AI says it didn't answer after 45 seconds, and you can ask again
-  - saving every take shows progress and has Stop
-  - leaving or ending a group, or removing someone, asks first
-- **Found by the full run, and fixed:**
-  - The reminder time you pick on the set-up page could vanish a moment later, taking the "Turn on reminders" button with it. Cause: the page loads your answers from the account in the background, and a late load overwrote a change made first. Tonight's shared-phone fix exposed it. Now a late load never undoes what you just changed. The reminders check failed on tonight's build and passed all 6 on Part 4's, which is how I pinned it to tonight. It passes 6 of 6 now, and its broken build is caught.
-  - Nine broken builds (of 620) pointed at code that had since changed, so they could never run. I repointed eight, and all eight were caught. The ninth tested a row tag Build 9 removed, so I dropped it. A new unit test now fails if any broken build stops applying, and I proved it catches one.
-- **Live, as a stranger:** a fresh browser at phone size on the live address shows the welcome page ("Short daily singing practice.", "Make an account", "Try it first"). "Try it first" opens Home. No page errors, and nothing runs off the screen.
+- **Walked twice** on the live site at phone size: signed out as a brand-new person, then signed in as the test account previewing Plan B. Each walk covered:
+  - welcome, sign-up (no account made), Home, Coach me start (time, then feel, then step 1, then Stop)
+  - Train, then the daily warm-up: a step started, then skipped while running, which moved to the next step
+  - an exercise, a lesson, the song list, Free sing, Library, Profile and Help
+- **Each screen was checked for being blank, being wider than the phone, page errors, and any of the 105 lines that come off still showing.**
+- **Song list on two test songs** (put on the test browser only, never split):
+  - renamed, and the name held after a reload
+  - moved down, and the order held after a reload
+  - removed: gone at once, "Song removed. Undo" shown, and Undo brought it back
+- **Found and fixed:** on a new phone, the account's range only came down at the moment of signing in. Open the app already signed in, and it never asked. So Home said "Finish setting up" and hid Coach me for an account that had finished. Now the app asks whenever it opens signed in.
+  - Proof: the new check `home-range-later` passes. Home first says "Finish setting up" with no range on the phone; when the range arrives, Home shows Coach me.
+  - The broken build that removes the fetch is caught.
+  - The tracking (7 of 7), set-up (28), Day 1 (11), browser (15), way-out (8), levels (18), billing (22) and Train (95) checks all pass with the fix.
+- **Second walk, after the fix went live:** nothing broken, blank or too wide, and no cut line showing anywhere. The only flag is a new person's Home, which is just "Coach me". That's the bare first screen you already have on Build 11's list, a design call, not a break.
+- **Not a bug, but worth saying:** my first walk showed "Singer level: Expert 4" to a new person. That came from my own test browser, which fills in the top level so older checks can open everything. With it switched off, the live app shows "Beginner 1", as it should.
 
 ## What was measured
 
-- **`web/docs/actions.md`:** 19 things and 88 actions, plus who else can see each one.
-  - there before tonight: 43
-  - built tonight: 19
-  - still missing: 17
-  - not wanted, by a decision already made: 9
-- **The full run of every browser suite** (35 suites, one at a time, on the Part 5 build):
-  - 29 passed first time.
-  - Scoring accuracy and loudness didn't start, because the run didn't pass them their recordings. Run with them, accuracy passed 22 of 22 and loudness 16 of 16. On accuracy, no right note was marked wrong and no wrong note was marked right: the Build 8 standard.
-  - Free sing failed 19 of 22 under load (its timing check read 0.16 seconds where it allows 0.12), then passed 22 of 22 alone. It has done this in earlier builds, and I still haven't found why.
-  - Practise a line failed 1 of 29 (Next line didn't move on) while I was rebuilding the app mid-run. It passed 29 of 29 alone.
-  - Reminders failed for real (see Part 5). It is fixed and passes 6 of 6.
-  - Roles wasn't run (see "Not checked").
-  - After the last fixes, Train (95), way out (6) and Practise a line (29) passed again, and all 4 way-out broken builds were caught.
-- **Unit tests:** 719 of 719 (one new: every broken build still applies).
-
-## For Robert to decide
-
-Worst first. These are the missing ones that need a decision, or are look-and-feel:
-
-1. **A shared phone, older and signed-out recordings:** takes from before 11 Dec, or sung while signed out, have no owner. Whoever uses the phone still sees them. "Speak it" pairs are the same. Hide them once someone signs in, or leave them?
-2. **Changing your name, username or email:** not possible yet. Email needs the email sender (above). Name and username are a small build if you want them.
-3. **The Team screen can stop an account but not let it back in.** The server already can. It's a one-button build if you want it.
-4. **Cancelling a song split partway:** there's no Stop. You can only remove the song.
-5. **A level check or a Coach me session after the app is closed** starts again. Keep them across closing?
-6. **Past programs, past check-ins and past weeks** aren't listed anywhere.
-7. **"By itself or asks first"** can't be changed after a program starts.
-8. **Help requests:** a singer can't withdraw one, and the team can't mark one closed.
-9. **Search** on long lists (songs, takes): none yet. Lists are short today.
-10. **Takes:** they can't be renamed, there's no "hide", and Free sing and exercise takes can't be sent to a coach.
-11. **A newer weekly rating made with no signal**, for a week the account already has, stays on the phone. It's rare.
-12. **AI plans:** can't be deleted, and aren't in the records download.
+- **Counts from `web/docs/lines.md`:** stays 1,999 · moves 30 · goes 75 · design 6 · not shown 21 (in the words file, but no screen shows them) · 2,131 in all.
+  - The 75 that go: 55 lesson second lines (every lesson but Ear's), 6 area-page lines, and 14 others.
+- **Counts from `web/docs/actions.md`:** 19 things, 98 actions.
+  - 43 there, 19 built in Build 13, 7 built in Build 14 (the five yeses, take rename's two places, and the range on a new phone)
+  - 12 still missing, 9 not wanted, 8 with no action to take
+- **Full check run after the line cuts:** all 719 unit tests pass; type and style checks pass (one old style warning, unchanged). Of 34 browser suites, 32 passed in the run and the other two passed alone straight after:
+  - Billing 22, song list 18, way out 8, wording 6, levels 18, tracking 6, AI 30, reminders 6, fix a line 15, programs 20, weeks 17, months 14, Day 1 11, Learn 23, browser 15, Android 28, Library 7, note map 14, song 20, takes 21, volume 13, account 16, Practice a part 9, part sound 6, streak 7, old coach 4, Train 95, Practise a line 29, Your takes 17, security 11, loudness 16, scoring accuracy 22.
+  - Set-up and Free sing, alone: 28 and 22.
+- **Scoring is as accurate as the Build 8 audit:** the accuracy lab passed 22 of 22 on real voices after the cuts.
 
 ## My choices
 
-- The RULEBOOK's top line now says "follow the later instruction ... never stop to ask", to match the new standing rule.
-- The new standing rule is in RULEBOOK section 1, in Robert's words.
-- "First steps" (15 days: breath, clean starts, then pitch, lighter) is the 15-day draft. It ends by offering Foundations.
-- A 15-day program, like a 30-day one, ends by offering the next.
-- On the programs page, "just browse" became a link, to keep to 4 choices with three presets.
-- The trial's start date on the server stays empty until billing is switched on, so testers' accounts don't all start a trial that day.
-- The welcome page shows only on a first visit, judged by no sign-in, range, results or set-up on the phone.
-- The welcome's draft lines: "Short daily singing practice." and "Exercises, songs and lessons, at your level."
-- "Songs stay on the phone that added them." shows only where the phone has no songs.
-- A removed song has 8 seconds of Undo, then is gone from the phone.
-- A restarted split counts no new song only if its voice and music never reached the phone, and only within this month or last.
-- The hiss counts a sound only at 3 times the room's level, and ends at under 30% of the hiss's own level.
-- The AI waits 45 seconds for an answer, and 150 for a plan.
-- When the AI's words only offer ("if you'd like", "I can"), the app shows "Open it" and "No thanks".
-- The sale tells a singer on Home 30 days before their half price ends.
-- A take shared in a group is a link that lasts a week.
-- A check-in sent again first checks the day isn't already on the account, because the database allows two.
-- I dropped the broken build for Vibrato's "wobble measured" row tag, because Build 9 removed those tags on your yes.
-- Your choices from Build 12 are all kept.
+- A level check left partway is kept until it's finished, even across days.
+- A Coach me session is kept for its day only; the next day plans a new one.
+- A take's new name is kept on the phone only, because the database has no rule that lets the app change a take; adding one would be a database change.
+- "No owner" means a take never sent to an account; a sent take's owner is read from where its recording went.
+- Speak it pairs are now kept per account on a shared phone.
+- Home's "Carry on your {level} check" button words are a draft.
+- The "Good to know" heading on Help is a draft, and it stays closed until tapped.
+- Lesson second lines stay only on Ear lessons, where they say what to do.
+- I kept the Coach tab's "coaches are coming" line, the set-up reminders line, the headphones line on a song, and the AI's "From the app's AI" tags. Each changes what the singer does or knows on that screen.
+- Six lines are marked for screen design, not cut: the vibrato's two "Typical" lines, "out of 5" on Months, the plan offer's only line, and the "Draft" marks on programs and exercises. You removed the lessons' draft tag; say if these two go too.
+- The test account now keeps the username `rp_test` (it had none before Part 1's check set one).
+- A stopped split is free to split again only for the same file, this month or last.
+- I kept Home's second fix (redrawing when the range arrives) as a guard, though no check can prove it yet.
+- The uneven gaps between lines in Help's "Good to know" are left for screen design.
 
 ## Your taps
 
 1. Nothing is waiting on you to carry on.
-2. When you want money in: "Stripe is in" (steps above).
-3. When you want sign-up emails: the Resend steps above.
-4. The list under "For Robert to decide": reply with the numbers you want built.
+2. When you want money in: "Stripe is in" (the steps are above).
+3. When you want sign-up emails and email changes: the Resend steps in Build 13's report.
