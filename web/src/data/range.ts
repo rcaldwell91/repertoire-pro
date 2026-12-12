@@ -107,4 +107,6 @@ export function startRangeSync(): void {
   onUser((u) => {
     if (u) void pullRange();
   });
+  /* the app opened already signed in (Build 14, found walking the live app): no sign-in happens, so ask now */
+  void pullRange();
 }

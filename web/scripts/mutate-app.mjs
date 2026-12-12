@@ -1267,6 +1267,11 @@ const MUTATIONS = [
     from: "    localStorage.setItem(HELLO_SEEN, '1');", to: "    localStorage.removeItem(HELLO_SEEN);", checks: ['hello-try'] },
   { test: 'setup', what: 'sign-up asks for a phone number again', file: 'src/screens/Account.tsx',
     from: "          {field('password', copy.account.newPassword, password, setPassword, 'password', 'new-password')}", to: "          <input className=\"input\" id=\"new-phone\" type=\"tel\" />\n          {field('password', copy.account.newPassword, password, setPassword, 'password', 'new-password')}", checks: ['signup-boxes'] },
+  /* Build 14, Part 3 (found walking the live app) */
+  { test: 'tracking', online: true, what: "Home does not look again when the account's range arrives", file: 'src/screens/HomePage.tsx',
+    from: 'welcomeStep(hasRange, exp)', to: 'welcomeStep(keptRange() !== null, exp)', checks: ['home-range-later'] },
+  { test: 'tracking', online: true, what: "the account's range is not fetched when the app opens signed in", file: 'src/data/range.ts',
+    from: '  /* the app opened already signed in (Build 14, found walking the live app): no sign-in happens, so ask now */\n  void pullRange();\n', to: '', checks: ['home-range-later'] },
   /* Build 14, Part 2: the line check */
   { test: 'setup', what: 'the songs line is not in Help', file: 'src/core/know.ts',
     from: '  { where: copy.songs.title, lines: [copy.songs.onPhone] },', to: '  { where: copy.songs.title, lines: [] },', checks: ['songs-on-phone', 'help-know'] },

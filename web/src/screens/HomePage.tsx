@@ -4,7 +4,7 @@ import { TrialEnded } from '../ui/TrialEnded';
 import { useEffect, useState } from 'react';
 import { copy, fill } from '../core/copy';
 import { askTheRest, welcomeStep, type SetUp } from '../core/setup';
-import { keptRange } from '../data/range';
+import { keptRange, onRange } from '../data/range';
 import { keptResults } from '../data/results';
 import { keptSetUp, loadExperience, loadSetUp, saveSetUp } from '../data/setup';
 import { useUser } from '../shell/hooks';
@@ -20,6 +20,9 @@ export function HomePage() {
   const me = useUser();
   const [exp, setExp] = useState<number | null | undefined>(undefined);
   const [s, setS] = useState<SetUp>(keptSetUp);
+  /* the account's range can arrive after Home opens (signed in on a new phone): look again when it does */
+  const [hasRange, setHasRange] = useState(() => keptRange() !== null);
+  useEffect(() => onRange(() => setHasRange(keptRange() !== null)), []);
 
   useEffect(() => {
     if (!me) return;
@@ -31,7 +34,7 @@ export function HomePage() {
     };
   }, [me]);
 
-  const unfinished = me && exp !== undefined && welcomeStep(keptRange() !== null, exp) !== 'done';
+  const unfinished = me && exp !== undefined && welcomeStep(hasRange, exp) !== 'done';
   const ask = !unfinished && askTheRest(!!me, keptResults().length, s);
   /* a level check left partway (Robert, 11 Dec): carried on at the same step */
   const check = checkUnderWay();

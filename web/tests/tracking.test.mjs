@@ -7,6 +7,8 @@
    - lost-answer: a result the account already has but the phone thinks
      wasn't sent (its answer was lost on the way) is sent again and the
      account still has it once.
+   - home-range-later (Build 14): the account's range arriving after Home opened brings Coach me back (it stayed on
+     "Finish setting up")
    - checkin-later (Build 13, Part 5): a check-in saved with no signal reaches the account once the phone is back,
      once only (it used to stay on the phone for good)
    - run-later (Build 13, Part 5): a program started while the account couldn't be reached reaches it once the
@@ -79,6 +81,22 @@ try {
     await sleep(1500);
     const asked = await page.eval(`!!document.querySelector('#welcome-range')`);
     check('range-from-account', came && !!r && r.hi > r.lo && !asked, `the account's range on this phone: ${JSON.stringify(r)}; the welcome asks for it again: ${asked}`);
+  }
+  if (want('home-range-later')) {
+    /* Build 14, Part 3 (found walking the live app): signed in on a phone with no range, the account's range arrives
+       after Home has opened; Home must then show Coach me, not "Finish setting up" */
+    await page.eval(`localStorage.removeItem('rp.range'); localStorage.removeItem('rp_range')`);
+    await page.fake('*supabase.co/rest/v1/profiles*', async (q) => {
+      if (q.method === 'GET' && q.url.includes('range_lo')) await sleep(4000);
+      return { pass: true };
+    });
+    await go('/home', `!!document.querySelector('main h1')`);
+    await sleep(1500);
+    const early = await page.eval(`!!localStorage.getItem('rp.range')`);
+    const coach = await page.waitFor(`!!document.querySelector('#go-coach') && !document.querySelector('#home-finish-setup')`, 12000);
+    const seen = await page.eval(`({ range: localStorage.getItem('rp.range'), home: document.querySelector('main').innerText.replace(/\\n+/g, ' / ') })`);
+    await page.fake(null);
+    check('home-range-later', !early && coach, `the range not yet on the phone 1.5 s after Home opened: ${!early}; Coach me shown once it came: ${coach}; then the phone's range ${seen.range}, Home says "${seen.home}"`);
   }
 
   if (want('unsent-sent')) {
