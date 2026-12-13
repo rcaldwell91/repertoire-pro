@@ -13,7 +13,7 @@
    through the screen:
    - welcome-asks-experience: after the range, the welcome asks "Beginner / Some experience / Experienced" (the database
      fills in 2 for every new account; it used to skip the question) and the answer is kept;
-   - range-next-welcome: after the range check, "Next" goes back to the welcome steps, not on to Advanced 4's Octave leaps;
+   - range-next-welcome: after the range check, "Next" carries on to the start's questions (Build 15), not on to Octave leaps;
    - new-singer-no-billing: with billing off the server tells an ordinary new singer billing is off, that they can't open its screens, and refuses the billing function (Big build 11, Part 3);
    - new-account-removed: the new singer's account is deleted through the screen and can't sign in afterwards.
    Prints one line per check; exits 1 if any fails. */
@@ -185,26 +185,29 @@ try {
     const noPhone = !(await page.eval(`!!document.querySelector('#new-phone')`)) && !(await page.eval(`document.querySelector('#sign-up').innerText.includes('Phone')`));
     await fillIn('#new-password', password(NEW));
     await page.tap('#make-account');
-    if (!(await page.waitFor(`location.hash === '#/profile/welcome'`, 20000))) throw new Error('the new singer was not taken to the welcome');
+    /* a brand-new singer lands on Home, which holds one card: Find your range (Build 15) */
+    if (!(await page.waitFor(`location.hash === '#/home' && !!document.querySelector('#home-find-range')`, 20000))) throw new Error('the new singer was not taken to Home\'s first card');
     await page.eval(`localStorage.removeItem('rp.range')`);
     /* the range check, then Next */
-    await go('/train/ex/rangecheck', `!!document.querySelector('#ex-start')`);
+    await page.tap('#home-find-range');
+    await page.waitFor(`!!document.querySelector('#ex-start')`, 8000);
     await page.tap('#ex-start');
     const ranged = await page.waitFor(`!!document.querySelector('#ex-next')`, 90000);
     if (ranged) await page.tap('#ex-next');
     await sleep(1500);
     const nextTo = await page.eval(`location.hash`);
-    check('range-next-welcome', ranged && nextTo === '#/profile/welcome', `Next after the range check went to ${nextTo}`);
+    check('range-next-welcome', ranged && nextTo === '#/home/start', `Next after the range check went to ${nextTo}`);
     check('no-phone', noPhone, `sign-up has no phone box: ${noPhone}`);
-    /* the welcome: the experience question, which the database's default used to hide */
-    await page.waitFor(`!!document.querySelector('#welcome-experience') || !!document.querySelector('#welcome-done')`, 8000);
-    const asks = await page.eval(`!!document.querySelector('#welcome-experience')`);
+    /* the start: goals, then the experience question, which the database's default used to hide */
+    await page.waitFor(`!!document.querySelector('#start-goals')`, 8000);
+    await sleep(700);
+    await page.tap('#start-next');
+    const asks = await page.waitFor(`!!document.querySelector('#start-experience')`, 8000);
     let given = null;
     if (asks) {
       await page.tap('#exp-1');
-      await page.waitFor(`!!document.querySelector('#welcome-done')`, 8000);
-      /* the answer is saved after the screen moves on: give the save a moment */
-      await page.waitFor(`!document.querySelector('.problem')`, 3000);
+      /* the answer is saved as it is picked: give the save a moment */
+      await page.waitFor(`document.querySelector('#exp-1')?.getAttribute('aria-checked') === 'true'`, 3000);
       await sleep(2500);
       const tokN = rest('POST', '/auth/v1/token?grant_type=password', null, { email: NEW, password: password(NEW) }).json;
       const prof = rest('GET', `/rest/v1/profiles?select=experience&id=eq.${tokN?.user?.id}`, tokN?.access_token).json;

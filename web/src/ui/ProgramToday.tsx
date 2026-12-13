@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { openCtx, useSingerLevel } from '../data/levels';
 import { givesNow, usePlan } from '../data/billing';
 import { copy, fill } from '../core/copy';
@@ -42,8 +43,10 @@ const writeDay = (k: string, v: string) => {
   }
 };
 
-export function ProgramToday(props: { run: Run }) {
+export function ProgramToday(props: { run: Run; label?: string; foot?: ReactNode }) {
   const run = props.run;
+  /* on Home it is "Today's session" (Build 15), with "Change today's session" at its foot */
+  const label = props.label ?? copy.train.today;
   usePlan();
   const p = programById(run.program)!;
   const me = useUser()?.id ?? 'signed-out';
@@ -128,7 +131,7 @@ export function ProgramToday(props: { run: Run }) {
     const next = programById(p.next);
     return (
       <section className="card routine" id="today" data-from="program">
-        <p className="ex-label">{copy.train.today}</p>
+        <p className="ex-label">{label}</p>
         <h2 id="today-name">{p.name}</h2>
         <p id="program-over">{copy.program.over}</p>
         {next && (
@@ -137,7 +140,8 @@ export function ProgramToday(props: { run: Run }) {
             <button type="button" className="btn btn-start" id="program-next" onClick={() => void startRun(next.id, run.adjust)}>{fill(copy.program.nextGo, { name: next.name })}</button>
           </>
         )}
-        <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/train/program', 'screen')}>{copy.program.progress}</button>
+        <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/profile/program', 'screen')}>{copy.program.progress}</button>
+        {props.foot}
       </section>
     );
   }
@@ -147,10 +151,11 @@ export function ProgramToday(props: { run: Run }) {
   if (cap !== null && p.days === 30 && index >= cap) {
     return (
       <section className="card routine" id="today" data-from="program">
-        <p className="ex-label">{copy.train.today}</p>
+        <p className="ex-label">{label}</p>
         <h2 id="today-name">{p.name}</h2>
         <p id="program-limit">{fill(copy.billing.limitProgram, { n: cap })}</p>
-        <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/train/program', 'screen')}>{copy.program.progress}</button>
+        <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/profile/program', 'screen')}>{copy.program.progress}</button>
+        {props.foot}
       </section>
     );
   }
@@ -168,7 +173,7 @@ export function ProgramToday(props: { run: Run }) {
 
   return (
     <section className="card routine" id="today" data-from="program" data-eased={plan.eased ? (plan.easedFor ?? "yesterday") : ""}>
-      <p className="ex-label">{copy.train.today}</p>
+      <p className="ex-label">{label}</p>
       <h2 id="today-name">{p.name}</h2>
       <p className="day-count" id="program-day">{fill(copy.program.dayOf, { n: plan.day, all: plan.of })}</p>
       <p className="hint" id="program-focus">{fill(copy.program.focus, { focus: plan.focus })}</p>
@@ -223,7 +228,8 @@ export function ProgramToday(props: { run: Run }) {
           }}>{copy.program.extrasGo}</button>
         </>
       )}
-      <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/train/program', 'screen')}>{copy.program.progress}</button>
+      <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/profile/program', 'screen')}>{copy.program.progress}</button>
+        {props.foot}
     </section>
   );
 }

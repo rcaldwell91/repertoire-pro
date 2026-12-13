@@ -27,7 +27,9 @@ import { TakeFullNote } from '../ui/TakeFullNote';
 import { ExerciseScreen } from '../screens/ExerciseScreen';
 import { ExerciseTakes } from '../screens/ExerciseTakes';
 import { TabBar } from '../ui/TabBar';
-import { Welcome } from '../screens/Welcome';
+import { Start } from '../screens/Start';
+import { ChangeSession } from '../screens/ChangeSession';
+import { Tour } from '../ui/Tour';
 import { SetUpScreen } from '../screens/SetUpScreen';
 import { HomePage } from '../screens/HomePage';
 import { DeleteAccount } from '../screens/DeleteAccount';
@@ -61,8 +63,9 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/sing/learn': () => <SongList />,
   '/sing/learn/add': () => <AddSong />,
   '/sing/free': () => <FreeSing />,
-  '/train/routines': () => <TrainRoutines />,
-  '/profile/welcome': () => <Welcome />,
+  '/home/sessions': () => <TrainRoutines />,
+  '/home/start': () => <Start />,
+  '/home/change': () => <ChangeSession />,
   '/home/hello': () => <Hello />,
   '/profile/account/new': () => <Account start="new" />,
   '/profile/setup': () => <SetUpScreen />,
@@ -72,13 +75,13 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/profile/billing': () => <Billing />,
   '/profile/billing/cancel': () => <CancelPlan />,
   '/profile/group': () => <GroupPage />,
-  '/train/programs': () => <ProgramPick />,
-  '/train/program': () => <ProgramProgress />,
-  '/train/week': () => <WeekWrapUp />,
-  '/train/months': () => <MonthByMonth />,
+  '/profile/programs': () => <ProgramPick />,
+  '/profile/program': () => <ProgramProgress />,
+  '/home/week': () => <WeekWrapUp />,
+  '/profile/progress': () => <MonthByMonth />,
   '/profile/help': () => <Help />,
   '/profile/xp': () => <XpPage />,
-  '/train/coach': () => <CoachMe />,
+  '/home/session': () => <CoachMe />,
   '/profile/content': () => <ContentMedia />,
 };
 
@@ -139,6 +142,8 @@ export function App(props: { conductor: Conductor }) {
         {/* the assistant: one button on every screen, never while singing (Big build 5) */}
         <Assistant route={route} />
         <TakeFullNote />
+        {/* the short tour after the start's questions, and from Help (Build 15, Part 4) */}
+        <Tour route={route} />
         <TabBar active={tabOf(route)} onPick={(t) => navigate(('/' + t) as Route, 'tab')} />
       </div>
     </ConductorContext.Provider>

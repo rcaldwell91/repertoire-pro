@@ -77,7 +77,7 @@ export function MonthByMonth() {
     };
   }, [months, me]);
   const rows: Row[] = useMemo(() => mine?.rows ?? [], [mine]);
-  if (!mine) return <section className="months" id="months"><BackButton label={copy.tabs.train} onBack={() => back('/train')} /></section>;
+  if (!mine) return <section className="months" id="months"><BackButton label={copy.pages.profile} onBack={() => back('/profile')} /></section>;
 
   const pitch = pitchByMonth(rows, byOf, months);
   const range = rangeByMonth(rangesFound(rows), months);
@@ -94,14 +94,14 @@ export function MonthByMonth() {
 
   if (scoresHidden) return (
     <section className="months" id="months">
-      <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+      <BackButton label={copy.pages.profile} onBack={() => back('/profile')} />
       <h1>{copy.month.title}</h1>
       <NotKept />
     </section>
   );
   return (
     <section className="months" id="months">
-      <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+      <BackButton label={copy.pages.profile} onBack={() => back('/profile')} />
       <h1>{copy.month.title}</h1>
       <NotKept />
       {mine.from === 'unreached' && <p className="hint" id="months-unreached">{copy.month.unreached}</p>}

@@ -91,7 +91,7 @@ function BlockView(props: { b: Block }) {
 /** where a "try it" button goes, and its words */
 function tryDoor(id: string): { to: string; label: string } {
   if (id === 'free') return { to: '/sing/free', label: copy.learn.toFree };
-  if (id.startsWith('routine:')) return { to: '/train/routines', label: copy.learn.toRoutines };
+  if (id.startsWith('routine:')) return { to: '/home/sessions', label: copy.learn.toRoutines };
   if (id === 'song:line') return { to: '/sing/learn', label: copy.learn.toLine };
   if (id === 'song:part') return { to: '/sing/part', label: copy.learn.toPart };
   return { to: exRoute(id), label: copy.ex[id as keyof typeof copy.ex].name };

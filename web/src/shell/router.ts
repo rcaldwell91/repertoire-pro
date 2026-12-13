@@ -16,6 +16,15 @@ export const MOVED: Readonly<Record<string, string>> = {
   '/coach': '/profile',
   /* the levels list became "How XP works" (Build 15, Part 9) */
   '/profile/levels': '/profile/xp',
+  /* Home follows the plan (Build 15, Part 4): Today's session, its change page, the sessions and the week's wrap-up
+     live under Home; programs and progress under the profile; the welcome steps became the start */
+  '/train/coach': '/home/session',
+  '/train/routines': '/home/sessions',
+  '/train/week': '/home/week',
+  '/train/programs': '/profile/programs',
+  '/train/program': '/profile/program',
+  '/train/months': '/profile/progress',
+  '/profile/welcome': '/home/start',
 };
 
 /* Every screen's address. A song's screen carries the song's id. */
@@ -27,11 +36,11 @@ export const ROUTES = [
   '/sing/learn', '/sing/learn/add',
   /* Free sing (Robert, 1 Dec) */
   '/sing/free',
-  '/train/routines',
+  '/home/sessions',
   /* Library's "Your takes" (Robert, 2 Dec) */
   '/library/takes',
   /* sign-up and set-up (Robert, 3 Dec) */
-  '/profile/welcome', '/profile/setup', '/profile/account/delete',
+  '/home/start', '/profile/setup', '/profile/account/delete',
   /* the first screen for a brand-new visitor, and making an account straight from it (Robert, 10 Dec, Build 13) */
   '/home/hello', '/profile/account/new',
   /* Practise a part of a song (Robert, 3 Dec) */
@@ -39,17 +48,17 @@ export const ROUTES = [
   /* roles (Robert, 3 Dec) */
   '/profile/team',
   /* programs (Robert, Big build 3) */
-  '/train/programs', '/train/program',
+  '/profile/programs', '/profile/program',
   /* the weekly wrap-up (Big build 4) */
-  '/train/week',
+  '/home/week',
   /* month by month (Big build 4) */
-  '/train/months',
+  '/profile/progress',
   /* Help: the AI answers first (Big build 5) */
   '/profile/help',
   /* singer levels (Big build 8, Part 3) */
   '/profile/xp',
   /* Coach me (Big build 8, Part 4) */
-  '/train/coach',
+  '/home/session', '/home/change',
   /* demos and guide notes, for the owner and content designers (Big build 8, Part 6) */
   '/profile/content',
   /* billing, test mode only (Big build 10, Part 4) */

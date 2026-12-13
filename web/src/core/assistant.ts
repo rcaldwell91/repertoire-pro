@@ -108,11 +108,11 @@ export function stepFor(a: Proposed | null | undefined, songs: readonly Song[], 
     case 'open_help':
       return { kind: 'go', to: '/profile/help' };
     case 'show_progress':
-      return { kind: 'go', to: '/train/program' };
+      return { kind: 'go', to: '/profile/program' };
     case 'show_week':
-      return { kind: 'go', to: '/train/week' };
+      return { kind: 'go', to: '/home/week' };
     case 'show_months':
-      return { kind: 'go', to: '/train/months' };
+      return { kind: 'go', to: '/profile/progress' };
     case 'open_song':
       return song ? { kind: 'go', to: '/sing/learn/song/' + song.id } : missing;
     case 'open_part':

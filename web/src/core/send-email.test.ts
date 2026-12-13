@@ -16,8 +16,8 @@ describe('the sign-up email', () => {
     expect(fromLine('repertoireapp.com')).toBe('Repertoire <hello@repertoireapp.com>');
   });
   it('the link is Supabase\'s own check, then back to the app', () => {
-    const l = confirmLink('https://x.supabase.co/', { token_hash: 'abc', email_action_type: 'signup', redirect_to: 'https://a.b/app/#/profile/welcome' });
-    expect(l).toBe('https://x.supabase.co/auth/v1/verify?token=abc&type=signup&redirect_to=https%3A%2F%2Fa.b%2Fapp%2F%23%2Fprofile%2Fwelcome');
+    const l = confirmLink('https://x.supabase.co/', { token_hash: 'abc', email_action_type: 'signup', redirect_to: 'https://a.b/app/#/home' });
+    expect(l).toBe('https://x.supabase.co/auth/v1/verify?token=abc&type=signup&redirect_to=https%3A%2F%2Fa.b%2Fapp%2F%23%2Fhome');
     const m = emailFor({ token_hash: 'abc', email_action_type: 'signup', redirect_to: '' }, l + '"><script>');
     expect(m.subject).toBe('Confirm your email');
     expect(m.html).not.toContain('<script>');

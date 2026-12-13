@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { askTheRest, EXPERIENCE, GOALS, goalIds, nextQuestion, OLD_GOALS, signUpProblem, suggestVoice, welcomeStep } from './setup';
+import { EXPERIENCE, GOALS, goalIds, nextQuestion, OLD_GOALS, signUpProblem, nextStartStep, startStep, suggestVoice } from './setup';
 
 const form = { name: 'Sam', username: 'sam_sings', email: 'sam@example.com', password: 'longenough' };
 
@@ -22,11 +22,26 @@ describe('sign-up and set-up (3 Dec)', () => {
     expect(goalIds(goalIds(['belt', 'runs']))).toEqual(['loud', 'runs']);
   });
 
-  it('the range test comes first, then experience', () => {
-    expect(welcomeStep(false, null)).toBe('range');
-    expect(welcomeStep(false, 2)).toBe('range');
-    expect(welcomeStep(true, null)).toBe('experience');
-    expect(welcomeStep(true, 1)).toBe('done');
+  it('the start (Build 15): goals, then experience, then how often; kept where it was left; not asked of someone already set up or practicing', () => {
+    /* brand-new, signed out or in: from the first question */
+    expect(startStep({}, false, null, false, false)).toBe('goals');
+    expect(startStep({}, true, null, false, false)).toBe('goals');
+    /* left partway: the same question */
+    expect(startStep({ step: 'experience' }, true, null, false, false)).toBe('experience');
+    expect(startStep({ step: 'often' }, false, 2, false, true)).toBe('often');
+    /* finished: never again */
+    expect(startStep({ done: true }, true, null, false, false)).toBeNull();
+    /* an account from before, set up or already practicing: not sent through it */
+    expect(startStep({}, true, 2, true, false)).toBeNull();
+    expect(startStep({}, true, 2, false, true)).toBeNull();
+    expect(startStep({}, false, null, false, true)).toBeNull();
+    /* an account never asked its experience is asked, even after the rest was answered */
+    expect(startStep({}, true, null, true, true)).toBe('experience');
+    /* the account could not be asked (no signal): not taken as "never answered" */
+    expect(startStep({}, true, undefined, true, true)).toBeNull();
+    expect(nextStartStep('goals')).toBe('experience');
+    expect(nextStartStep('experience')).toBe('often');
+    expect(nextStartStep('often')).toBeNull();
   });
 
   it('suggests the voice type a range covers most', () => {
@@ -44,12 +59,6 @@ describe('sign-up and set-up (3 Dec)', () => {
     expect(nextQuestion({ goals: ['steady'], voice: 'tenor', birthday: '1990-01-02', often: 'daily', reminders: ['18:00'], when: 'after work', where: 'car' })).toBe(null);
   });
 
-  it('the rest is asked only after a first exercise, and not again once closed', () => {
-    expect(askTheRest(true, 0, {})).toBe(false);
-    expect(askTheRest(true, 1, {})).toBe(true);
-    expect(askTheRest(true, 1, { done: true })).toBe(false);
-    expect(askTheRest(false, 3, {})).toBe(false);
-  });
 
   it('checks each sign-up box where it is typed', () => {
     expect(signUpProblem(form)).toBe(null);
@@ -73,11 +82,10 @@ describe('a new singer is asked their experience, and "Next" after the range che
     expect(experienceGiven(null, false)).toBeNull();
     expect(experienceGiven(0, false)).toBeNull();
   });
-  it('Next after the range check: the welcome while it is unfinished, otherwise Train; never the next exercise in Range', async () => {
+  it('Next after the range check: on to the start while it is unfinished, otherwise Train; never the next exercise in Range', async () => {
     const { afterRangeRoute } = await import('./setup');
-    expect(afterRangeRoute(true, null)).toBe('/profile/welcome');
-    expect(afterRangeRoute(true, undefined)).toBe('/profile/welcome');
-    expect(afterRangeRoute(true, 1)).toBe('/train');
-    expect(afterRangeRoute(false, null)).toBe('/train');
+    expect(afterRangeRoute('goals')).toBe('/home/start');
+    expect(afterRangeRoute('often')).toBe('/home/start');
+    expect(afterRangeRoute(null)).toBe('/train');
   });
 });

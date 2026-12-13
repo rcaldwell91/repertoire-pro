@@ -1,5 +1,6 @@
 /* Goal: pick a program to follow, or see how the one under way is going. */
 import { openCtx } from '../data/levels';
+import { setCantaToday } from '../data/start';
 import { useEffect, useState } from 'react';
 import { copy, fill } from '../core/copy';
 import { keyName } from '../core/notemap';
@@ -126,17 +127,19 @@ export function ProgramPick() {
     const { where } = await startRun(p.id, adjust);
     setBusy(false);
     setSaid(where === 'online' ? copy.program.startedOnline : copy.program.startedPhone);
-    navigate('/train', 'screen');
+    /* its first day is today's session, on Home (Build 15) */
+    setCantaToday(false);
+    navigate('/home', 'screen');
   };
   const on = run ? programById(run.program) : null;
   return (
     <section className="program-pick" id="program-pick">
-      <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+      <BackButton label={copy.pages.profile} onBack={() => back('/profile')} />
       <h1>{copy.program.pick}</h1>
       {run && on && (
         <div className="card" id="program-on">
           <p>{fill(copy.program.onIt, { name: on.name, n: Math.min(dayIndex(run.started_on) + 1, on.days) })}</p>
-          <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/train/program', 'screen')}>{copy.program.progress}</button>
+          <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/profile/program', 'screen')}>{copy.program.progress}</button>
         </div>
       )}
       {[...(made ? [made.program] : []), ...PROGRAMS].map((x) => (
@@ -210,9 +213,9 @@ export function ProgramProgress() {
   if (!run || !p) {
     return (
       <>
-        <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+        <BackButton label={copy.pages.profile} onBack={() => back('/profile')} />
         <h1>{copy.program.progress}</h1>
-        <button type="button" className="btn" id="go-pick" onClick={() => navigate('/train/programs', 'screen')}>{copy.program.pick}</button>
+        <button type="button" className="btn" id="go-pick" onClick={() => navigate('/profile/programs', 'screen')}>{copy.program.pick}</button>
       </>
     );
   }
@@ -222,7 +225,7 @@ export function ProgramProgress() {
   const plan = planFor(p, dayNow - 1, openCtx());
   return (
     <section className="program-progress" id="program-progress">
-      <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+      <BackButton label={copy.pages.profile} onBack={() => back('/profile')} />
       <h1>{copy.program.progress}</h1>
       <p><strong>{p.name}</strong></p>
       <p className="day-count">{fill(copy.program.dayOf, { n: plan.day, all: p.days })}</p>
@@ -245,7 +248,7 @@ export function ProgramProgress() {
         );
       })}
       {marks.map((d) => <DayOneAtMark key={'day1:' + d} run={run} p={p} mark={d} label={d === 7 ? copy.program.week1 : fill(copy.program.checkpoint, { n: d })} />)}
-      <button type="button" className="btn btn-quiet btn-link" id="go-months" onClick={() => navigate('/train/months', 'screen')}>{copy.week.months}</button>
+      <button type="button" className="btn btn-quiet btn-link" id="go-months" onClick={() => navigate('/profile/progress', 'screen')}>{copy.week.months}</button>
       {!sure ? (
         <button type="button" className="btn btn-quiet btn-danger" id="program-end" onClick={() => setSure(true)}>{copy.program.end}</button>
       ) : (
@@ -253,7 +256,7 @@ export function ProgramProgress() {
           <p>{copy.program.endSure}</p>
           <button type="button" className="btn" id="program-end-no" onClick={() => setSure(false)}>{copy.program.endNo}</button>
           <div className="gap" />
-          <button type="button" className="btn btn-quiet btn-danger" id="program-end-yes" onClick={() => void endRun().then(() => navigate('/train', 'screen'))}>{copy.program.endYes}</button>
+          <button type="button" className="btn btn-quiet btn-danger" id="program-end-yes" onClick={() => void endRun().then(() => navigate('/home', 'screen'))}>{copy.program.endYes}</button>
         </div>
       )}
     </section>

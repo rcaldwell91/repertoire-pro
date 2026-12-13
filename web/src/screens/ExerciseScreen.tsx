@@ -2,6 +2,7 @@
 import { dayOf } from '../core/streak';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { afterRangeRoute } from '../core/setup';
+import { startNow } from '../data/start';
 import { PlanOffer } from '../ui/Locked';
 import { loadExperience } from '../data/setup';
 import type { SyntheticEvent } from 'react';
@@ -128,11 +129,11 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   const levels = levelsOf(base);
   /* who is signed in, and what they said about their experience (for "Next" after the range check) */
   const me = useUser();
-  const [welcomeExp, setWelcomeExp] = useState<number | null>(null);
+  const [welcomeExp, setWelcomeExp] = useState<number | null | undefined>(undefined);
   useEffect(() => {
     if (base.id !== 'rangecheck' || !me) return;
     let live = true;
-    void loadExperience().then((v) => live && setWelcomeExp(v));
+    void loadExperience().then((v) => live && setWelcomeExp(v), () => undefined);
     return () => {
       live = false;
     };
@@ -1056,8 +1057,8 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
      a level was applied, so Next always went to the group's first, and on
      that one did nothing) */
   const nextId = steps ? steps[step + 1] : nextInGroup(e.id);
-  /* after the range check, "Next" goes back to the welcome steps (or Train), never on to the next exercise in Range (Big build 11) */
-  const afterRange = e.id === 'rangecheck' && !steps ? afterRangeRoute(!!me, welcomeExp) : null;
+  /* after the range check, "Next" carries on to the start's questions while they are not finished (Build 15), else Train; never on to the next exercise in Range (Big build 11) */
+  const afterRange = e.id === 'rangecheck' && !steps ? afterRangeRoute(startNow(welcomeExp)) : null;
   /* the proper name is the title; the plain words under it (Robert, 28 Oct) */
   const name = copy.ex[e.id].name;
   const plain = (copy.ex[e.id] as { plain?: string }).plain;
@@ -1267,7 +1268,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
             <button type="button" className="btn" id="ex-back-check" onClick={() => navigate(levelRoute(forCheck), 'screen')}>{copy.singer.backToCheck}</button>
           )}
           {forCoach && (
-            <button type="button" className="btn" id="ex-back-coach" onClick={() => navigate('/train/coach', 'screen')}>{copy.coachMe.back}</button>
+            <button type="button" className="btn" id="ex-back-coach" onClick={() => navigate('/home/session', 'screen')}>{copy.coachMe.back}</button>
           )}
           {shown.o.kind === 'wobble' && <Wobbles o={shown.o} last={lastWobble} />}
           {shown.o.kind === 'time' && e.engine.kind === 'timed' && (

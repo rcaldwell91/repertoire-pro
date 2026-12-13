@@ -119,14 +119,6 @@ export function nextQuestion(s: SetUp): Question | null {
   return QUESTIONS.find((q) => !answered(s, q) && !s.skipped?.includes(q)) ?? null;
 }
 
-/** Right after sign-up: the range test first, then the experience level. */
-export type WelcomeStep = 'range' | 'experience' | 'done';
-export function welcomeStep(hasRange: boolean, experience: number | null | undefined): WelcomeStep {
-  if (!hasRange) return 'range';
-  if (!experience) return 'experience';
-  return 'done';
-}
-
 /** The experience answer a new account really gave. The database fills 2 ("Some experience") for every new
     account, so until the person answers it in the welcome steps (the account's "exp_open" mark, set at sign-up,
     cleared by the answer) it counts as not answered: otherwise the question is never asked (Big build 11). */
@@ -135,16 +127,38 @@ export function experienceGiven(stored: number | null | undefined, open: boolean
   return stored === 1 || stored === 2 || stored === 3 ? stored : null;
 }
 
-/** Where "Next" goes after the range check: back to the welcome steps while they aren't finished,
-    otherwise Train. Never on to the next exercise in Range, which for a new singer is Advanced 4. */
-export function afterRangeRoute(signedIn: boolean, experience: number | null | undefined): '/profile/welcome' | '/train' {
-  return signedIn && !experience ? '/profile/welcome' : '/train';
+/* The start (Robert, 13 Dec, Build 15, Part 4). Right after the range, the same flow carries on to the set-up, with
+   no trip back to Home: goals; experience, with the placement test; how often and reminders. Then a short tour,
+   then the normal Home. */
+export const START_STEPS = ['goals', 'experience', 'often'] as const;
+export type StartStep = (typeof START_STEPS)[number];
+/** what this phone keeps of the start: the step it is at, and whether it was finished */
+export interface Started {
+  readonly step?: StartStep;
+  readonly done?: boolean;
+  /** the experience picked while signed out (an account keeps its own) */
+  readonly exp?: Experience;
+}
+/** Where the start stands: the step to show, or null when it is finished or was never theirs to do (someone who
+    already answered the set-up, or already practiced, is not sent through it). `experience` is the account's
+    answer (null: not given yet; undefined: not known, the account could not be asked); signed out, the phone's own. */
+export function startStep(k: Started, signedIn: boolean, experience: number | null | undefined, setUpDone: boolean, practiced: boolean): StartStep | null {
+  if (k.done) return null;
+  if (k.step) return k.step;
+  /* an account that was never asked its experience is asked, whatever else it did */
+  if (signedIn && experience === null) return setUpDone ? 'experience' : 'goals';
+  if (setUpDone || practiced) return null;
+  return 'goals';
+}
+/** the step after this one, or null after the last */
+export function nextStartStep(s: StartStep): StartStep | null {
+  return START_STEPS[START_STEPS.indexOf(s) + 1] ?? null;
 }
 
-/** After their first exercise, the rest is asked, once, until they finish
-    or close it (it stays in Profile either way). */
-export function askTheRest(signedIn: boolean, exercisesDone: number, s: SetUp): boolean {
-  return signedIn && exercisesDone > 0 && !s.done;
+/** Where "Next" goes after the range check: on to the start's questions while they are not finished, otherwise
+    Train. Never on to the next exercise in Range, which for a new singer is Level 12. */
+export function afterRangeRoute(start: StartStep | null): '/home/start' | '/train' {
+  return start ? '/home/start' : '/train';
 }
 
 /** Sign-up's boxes, checked where they are typed (standard 21). */

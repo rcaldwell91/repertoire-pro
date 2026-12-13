@@ -78,8 +78,8 @@ export function WrapUpReady() {
   if (!due || !rows || !wrapUpOffered(due, rows)) return null;
   return (
     <section className="card wrapup-ready" id="wrapup-ready">
-      <h2>{fill(copy.week.ready, { n: due.n })}</h2>
-      <button type="button" className="btn" id="wrapup-open" onClick={() => navigate('/train/week', 'screen')}>{copy.week.open}</button>
+      <h2>{copy.home.weekReady}</h2>
+      <button type="button" className="btn" id="wrapup-open" onClick={() => navigate('/home/week', 'screen')}>{copy.week.open}</button>
       <div className="gap" />
       <button type="button" className="btn btn-quiet" id="wrapup-later" onClick={() => markSeen(due.from)}>{copy.week.later}</button>
     </section>
@@ -182,14 +182,14 @@ export function WeekWrapUp() {
     if (showRange && rangeOffer !== today) markRangeOffered(today);
   }, [showRange, rangeOffer, today]);
 
-  if (!mine || !runKnown) return <section className="week-wrapup" id="week-wrapup"><BackButton label={copy.tabs.train} onBack={() => back('/train')} /></section>;
+  if (!mine || !runKnown) return <section className="week-wrapup" id="week-wrapup"><BackButton label={copy.tabs.home} onBack={() => back('/home')} /></section>;
   if (!w) {
     return (
       <section className="week-wrapup" id="week-wrapup">
-        <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+        <BackButton label={copy.tabs.home} onBack={() => back('/home')} />
         <h1>{copy.week.heading}</h1>
         <p id="week-none">{copy.week.none}</p>
-        <button type="button" className="btn btn-quiet btn-link" id="go-months" onClick={() => navigate('/train/months', 'screen')}>{copy.week.months}</button>
+        <button type="button" className="btn btn-quiet btn-link" id="go-months" onClick={() => navigate('/profile/progress', 'screen')}>{copy.week.months}</button>
       </section>
     );
   }
@@ -213,14 +213,14 @@ export function WeekWrapUp() {
   };
   if (scoresHidden) return (
     <section className="week-wrapup" id="week-wrapup">
-      <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+      <BackButton label={copy.tabs.home} onBack={() => back('/home')} />
       <h1>{copy.week.heading}</h1>
       <NotKept />
     </section>
   );
   return (
     <section className="week-wrapup" id="week-wrapup" data-week={w.n} data-from={w.from}>
-      <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+      <BackButton label={copy.tabs.home} onBack={() => back('/home')} />
       <h1>{fill(copy.week.title, { n: w.n })}</h1>
       <NotKept />
       <p className="hint" id="week-dates">{fill(copy.week.dates, { from: shortDay(w.from), to: shortDay(w.to) })}</p>
@@ -264,7 +264,7 @@ export function WeekWrapUp() {
           <button type="button" className="btn btn-quiet" id="week-range-go" onClick={() => navigate(exRoute('rangecheck'), 'screen')}>{copy.week.rangeGo}</button>
         </div>
       )}
-      <button type="button" className="btn btn-quiet btn-link" id="go-months" onClick={() => navigate('/train/months', 'screen')}>{copy.week.months}</button>
+      <button type="button" className="btn btn-quiet btn-link" id="go-months" onClick={() => navigate('/profile/progress', 'screen')}>{copy.week.months}</button>
     </section>
   );
 }

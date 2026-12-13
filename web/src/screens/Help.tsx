@@ -6,6 +6,7 @@ import { KNOW } from '../core/know';
 import { askAi, askPerson, myHelpRequests, type AiError, type HelpRequest } from '../data/ai';
 import { useUser } from '../shell/hooks';
 import { back, lessonRoute, navigate } from '../shell/router';
+import { setTour } from '../data/start';
 import { BackButton } from '../ui/BackButton';
 
 /* Help (Robert, 2 Dec, and Big build 5, Part C): the AI answers first, from
@@ -131,6 +132,11 @@ export function Help() {
           </div>
         ))}
       </details>
+      {/* the short tour of the tabs, your picture and Canta, again (Build 15) */}
+      <button type="button" className="btn btn-quiet" id="help-tour" onClick={() => {
+        setTour(0);
+        navigate('/home', 'screen');
+      }}>{copy.tour.replay}</button>
     </>
   );
 }

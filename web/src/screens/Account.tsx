@@ -85,11 +85,11 @@ export function Account({ start = 'sign-in' }: { start?: 'sign-in' | 'new' } = {
     setNote(null);
     if (problem) return;
     setBusy(true);
-    const r = await signUp(form, location.origin + location.pathname + '#/profile/welcome');
+    const r = await signUp(form, location.origin + location.pathname + '#/home');
     setBusy(false);
     if (r === 'signed-in') {
       setPassword('');
-      navigate('/profile/welcome', 'screen');
+      navigate('/home', 'screen');
     } else if (r === 'check-email') setNote({ text: copy.account.checkEmail, problem: false });
     else if (r === 'taken') setNote({ text: copy.account.taken, problem: true });
     else if (r === 'refused') setNote({ text: copy.account.refused, problem: true });

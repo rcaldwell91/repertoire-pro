@@ -66,13 +66,19 @@ async function myId(): Promise<string | null> {
   }
 }
 
-/** The experience level: from the account when signed in, else null. */
-export async function loadExperience(): Promise<Experience | null> {
+/** The experience level: from the account when signed in, else null. Undefined when the account could not be
+    asked (no signal): not known, which is not the same as never answered. */
+export async function loadExperience(): Promise<Experience | null | undefined> {
   const id = await myId();
   if (!id) return null;
-  const { data } = await supabase.from('profiles').select('experience').eq('id', id).maybeSingle();
-  const { data: s } = await supabase.auth.getSession();
-  return experienceGiven(Number(data?.experience), s.session?.user?.user_metadata?.exp_open === true);
+  try {
+    const { data, error } = await supabase.from('profiles').select('experience').eq('id', id).maybeSingle();
+    if (error) return undefined;
+    const { data: s } = await supabase.auth.getSession();
+    return experienceGiven(Number(data?.experience), s.session?.user?.user_metadata?.exp_open === true);
+  } catch {
+    return undefined;
+  }
 }
 
 /** Save the experience level; says whether it reached the account. */

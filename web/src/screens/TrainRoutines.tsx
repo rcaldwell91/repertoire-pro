@@ -16,14 +16,16 @@ import { BackButton } from '../ui/BackButton';
    24 Oct): each a row with its length, opening its first step paused. */
 export function TrainRoutines() {
   const singer = useSingerLevel();
-  const more = (Object.keys(ROUTINES) as RoutineId[]).filter((k) => k !== DAILY && !PLANNED.includes(k));
+  /* every ready-made session, the daily warm-up first (it was Train's Today card until Build 15) */
+  const all = (Object.keys(ROUTINES) as RoutineId[]).filter((k) => !PLANNED.includes(k));
+  const more = [...all.filter((k) => k === DAILY), ...all.filter((k) => k !== DAILY)];
   /* each one's length worked out from its exercises, for your range (Robert, 4 Nov) */
   const range = rangeNow();
   const stepsOf = (k: RoutineId) => routineSteps(k, tensionEverDone());
   return (
     <>
-      <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
-      <h1>{copy.train.routines}</h1>
+      <BackButton label={copy.tabs.home} onBack={() => back('/home')} />
+      <h1>{copy.home.sessions}</h1>
       <section className="train-more" id="more-routines-list">
         {more.map((k) => (
           <button key={k} type="button" className="btn btn-quiet btn-row" id={'routine-' + k} data-opens={routineOpensAt(k)} onClick={() => {

@@ -11,9 +11,6 @@ import { ownToday, today } from '../data/today';
 import { beginRoutine } from '../shell/routine-session';
 import { catRoute, exRoute, navigate, routineRoute } from '../shell/router';
 import { QuickRun } from '../ui/icons';
-import { ProgramToday } from '../ui/ProgramToday';
-import { useRun } from './Programs';
-import { WrapUpReady } from './Weeks';
 
 /* Train (RULEBOOK 1b, 3; Robert, 24 and 27 Oct). Tier one: the Today card
    (what to sing next, its length and Start, with one line to the other
@@ -32,8 +29,6 @@ const PICTURE: Record<CategoryId, ComponentType<{ size?: number; strokeWidth?: n
 export function TrainPage() {
   /* the singer's own plan, known on the phone, until the sources answer */
   const [t, setT] = useState<TodayItem>(ownToday);
-  /* a program under way: its day is today's card (Robert, Big build 3) */
-  const run = useRun();
   useEffect(() => {
     let live = true;
     void today().then((got) => live && setT(got));
@@ -54,7 +49,6 @@ export function TrainPage() {
       {/* your level and the XP bar (Build 15, Part 9) */}
       <LevelCard where="train" />
 
-      {run ? <ProgramToday run={run} /> : (
       <section className="card routine" id="today" data-from={t.from}>
         <p className="ex-label">{copy.train.today}</p>
         <h2 id="today-name">{t.name}</h2>
@@ -62,16 +56,7 @@ export function TrainPage() {
         <button type="button" className="btn btn-start" id="today-start" onClick={start}>
           {copy.train.start}
         </button>
-        <button type="button" className="btn btn-quiet btn-link" id="more-routines" onClick={() => navigate('/train/routines', 'screen')}>
-          {copy.train.routines}
-        </button>
       </section>
-      )}
-      {/* the week's wrap-up, when one is ready (Big build 4): optional */}
-      <WrapUpReady />
-      <button type="button" className="btn btn-quiet btn-link" id="go-programs" onClick={() => navigate('/train/programs', 'screen')}>
-        {copy.program.door}
-      </button>
 
       <div className="cat-cards" id="cat-cards">
         {CATEGORIES.map((c) => {
