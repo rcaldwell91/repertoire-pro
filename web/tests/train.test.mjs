@@ -370,7 +370,7 @@ try {
     await sleep(800);
     const step = await text('#routine-step');
     const quiet = await page.eval(`window.__probe.started === 0 && !!document.querySelector('#end-session')`);
-    check('routines-page', title === copy.train.routines && JSON.stringify(rows) === JSON.stringify(['intermediate', 'advanced', 'quiet', 'cooldown']) &&
+    check('routines-page', title === copy.home.sessions && JSON.stringify(rows) === JSON.stringify(['daily', 'intermediate', 'advanced', 'quiet', 'cooldown']) &&
       step === fill(copy.train.step, { name: copy.routineNames.cooldown, i: 1, n: 3 }) && quiet,
       `"${title}": ${rows.join(', ')}; the cool-down opened at "${step}", paused ${quiet}`);
   }

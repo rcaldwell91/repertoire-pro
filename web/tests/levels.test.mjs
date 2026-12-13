@@ -75,7 +75,7 @@ try {
     check('lock-screen', !start && line === 'Level 10 · Upper range' && !way, `Start shown ${start}; "${line}"; a button into a test ${way}`);
   }
   if (want('sessions-lock')) {
-    await go('/train/routines', `!!document.querySelector('#routine-quiet')`);
+    await go('/home/sessions', `!!document.querySelector('#routine-quiet')`);
     const rows = await page.eval(`Object.fromEntries([...document.querySelectorAll('.btn-row[id^="routine-"]')].map((r) => [r.id.replace('routine-', ''), r.querySelector('.ex-locked')?.textContent ?? null]))`);
     const want2 = { quiet: 'Level 2', cooldown: 'Level 3', intermediate: 'Level 7', advanced: 'Level 11' };
     const ok = Object.entries(want2).every(([k, lv]) => rows[k] === lv);
@@ -232,7 +232,7 @@ try {
     if (want('ladder-labels') || want('level-tag-plain')) {
       await to('/train/cat/tone', `!!document.querySelector('#ex-mum')`);
       const tone = await pg.eval(`Object.fromEntries([...document.querySelectorAll('.ex-row')].map((r) => [r.id.replace('ex-', ''), r.querySelector('.ex-level')?.textContent ?? null]))`);
-      await to('/train/routines', `!!document.querySelector('#routine-quiet')`);
+      await to('/home/sessions', `!!document.querySelector('#routine-quiet')`);
       const rs = await pg.eval(`Object.fromEntries([...document.querySelectorAll('.btn-row[id^="routine-"]')].map((r) => [r.id.replace('routine-', ''), r.querySelector('.ex-level')?.textContent ?? null]))`);
       await to('/learn/lesson/major', `!!document.querySelector('#lesson-level')`);
       const lesson = await text2('#lesson-level');

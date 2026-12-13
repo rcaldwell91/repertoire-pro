@@ -101,8 +101,13 @@ try {
   await page.eval(`localStorage.removeItem('rp.results'); Object.keys(localStorage).filter((k) => k.startsWith('rp.program.') || k.startsWith('rp.checkins.') || k.startsWith('rp.keepat.') || k.startsWith('rp.checkin.skip.') || k.startsWith('rp.ticks.')).forEach((k) => localStorage.removeItem(k))`);
 
   /* picking */
-  await go('/train', `!!document.querySelector('#go-programs')`);
-  await page.tap('#go-programs');
+  /* Programs: from Home's "Change today's session" (Build 15) */
+  await go('/home', `!!document.querySelector('#session-change')`);
+  await sleep(300);
+  await page.tap('#session-change');
+  await page.waitFor(`!!document.querySelector('#change-programs')`, 8000);
+  await sleep(300);
+  await page.tap('#change-programs');
   await page.waitFor(`!!document.querySelector('#program-pick')`, 8000);
   /* Big build 9: a program shows its name and one line; its goals sit behind a tap */
   const hidden = await page.eval(`document.querySelectorAll('.program-goals').length`);
@@ -124,17 +129,17 @@ try {
   words.push(...(await stray()));
   if (!(await fits())) narrow.push('pick at 390');
   await page.tap('#program-start');
-  await page.waitFor(`location.hash === '#/train' && !!document.querySelector('#program-day')`, 15000);
+  await page.waitFor(`location.hash === '#/home' && !!document.querySelector('#program-day')`, 15000);
   const r1 = runs()[0];
   check('start-saved', r1?.program === 'pitchtop' && r1.adjust === 'ask' && r1.started_on === today && !r1.ended_at, JSON.stringify(r1));
 
   /* set-up has the door too */
   await go('/profile/setup', `!!document.querySelector('#setup-go-programs')`);
   await page.tap('#setup-go-programs');
-  check('setup-door', await page.waitFor(`location.hash === '#/train/programs'`, 8000));
+  check('setup-door', await page.waitFor(`location.hash === '#/profile/programs'`, 8000));
 
   /* today */
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   const plan = planFor(PITCH_TOP, 0);
   const card = await page.eval(`({ day: document.querySelector('#program-day').textContent, focus: document.querySelector('#program-focus').textContent,
     tests: document.querySelector('#program-tests')?.textContent ?? null, keys: [...document.querySelectorAll('.plan-part')].map((e) => e.dataset.key),
@@ -153,7 +158,7 @@ try {
   /* every part done today (as each would keep its result): ticked, the day kept */
   const ex = plan.parts.filter((x) => x.kind === 'ex');
   await keep([...ex.map((x) => ({ id: x.id, level: x.level, pct: 60 })), { id: 'practise-line', pct: 70 }, ...plan.parts.filter((x) => x.kind === 'lesson').map((x) => ({ id: 'lesson-' + x.id }))]);
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   const ticked = await page.waitFor(`[...document.querySelectorAll('.plan-part .plan-tick')].every((e) => e.dataset.done === 'true') && !!document.querySelector('#program-day-done')`, 10000);
   check('ticks', ticked, `${await page.eval(`[...document.querySelectorAll('.plan-part .plan-tick')].filter((e) => e.dataset.done === 'true').length`)} of ${plan.parts.length} parts done`);
   await sleep(2500);
@@ -191,7 +196,7 @@ try {
   const key = 'rp.checkins.' + ME;
   await page.eval(`localStorage.setItem(${JSON.stringify(key)}, JSON.stringify([{ day: ${JSON.stringify(dayOf(ago(1)))}, felt: 'okay', throat: 'sore' }, ...JSON.parse(localStorage.getItem(${JSON.stringify(key)}) || '[]')]))`);
   await page.eval(`localStorage.removeItem('rp.results')`);
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   /* eased: marked on the card; its line moved to Help (Build 14, the line check) */
   const eased = await page.waitFor(`document.querySelector('#today')?.dataset.eased === 'yesterday' && !document.querySelector('#program-eased')`, 8000);
   check('eased-after-sore', eased, 'after "sore" yesterday: ' + (await page.eval(`document.querySelector('#today')?.dataset.eased`)));
@@ -199,20 +204,20 @@ try {
   /* moving up: Foundations, asks first, after high scores on 3 sessions over 2 days */
   endAll();
   await page.eval(`localStorage.setItem(${JSON.stringify(key)}, '[]')`);
-  await go('/train/programs', `!!document.querySelector('#choose-foundations')`);
+  await go('/profile/programs', `!!document.querySelector('#choose-foundations')`);
   await page.tap('#choose-foundations');
   await page.tap('#adjust-ask');
   await page.tap('#program-start');
   await page.waitFor(`!!document.querySelector('#program-day')`, 15000);
   await keep([{ id: 'sustain', level: 1, pct: 95, at: sec(30) }, { id: 'sustain', level: 1, pct: 92, at: sec(20) }, { id: 'sustain', level: 1, pct: 91, at: sec(10) }]);
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   const noOfferOneDay = !(await page.waitFor(`!!document.querySelector('#program-offer')`, 4000));
   await keep([{ id: 'sustain', level: 1, pct: 95, at: ago(1) }, { id: 'sustain', level: 1, pct: 92, at: sec(20) }, { id: 'sustain', level: 1, pct: 91, at: sec(10) }]);
   /* yesterday is before the run started: the offer counts only from the start, so the run is started a day earlier here, as a real one begun yesterday would be */
   const fr = runs()[0];
   rest('PATCH', `/rest/v1/program_runs?id=eq.${fr.id}`, TOKEN, { ended_at: new Date().toISOString() });
   const back1 = rest('POST', '/rest/v1/program_runs', TOKEN, { student_id: ME, program: 'foundations', started_on: dayOf(ago(1)), adjust: 'ask', moves: {}, baseline: {} });
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   const offered = await page.waitFor(`!!document.querySelector('#program-offer')`, 10000);
   const offerText = await text('#program-offer p');
   const offerButtons = await page.eval(`document.querySelectorAll('#program-offer button').length`);
@@ -225,7 +230,7 @@ try {
   /* by itself: done and said */
   rest('PATCH', `/rest/v1/program_runs?id=eq.${movedRow.id}`, TOKEN, { ended_at: new Date().toISOString() });
   rest('POST', '/rest/v1/program_runs', TOKEN, { student_id: ME, program: 'foundations', started_on: dayOf(ago(1)), adjust: 'auto', moves: {}, baseline: {} });
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   const said = await page.waitFor(`document.querySelector('#program-moved')?.textContent === ${JSON.stringify(fill(copy.program.moved, { name: copy.ex.sustain.name, level: copy.levels[2] }))}`, 10000);
   await sleep(1500);
   const autoRow = runs().find((r) => !r.ended_at);
@@ -235,7 +240,7 @@ try {
   /* the newest is at another level: it must not count */
   /* seconds apart, just now (4 Dec: set at 8am and 9am, a run before 9am had the order wrong and proved nothing) */
   await keep([{ id: 'match', level: 1, pct: 50, at: sec(30) }, { id: 'match', level: 1, pct: 70, at: sec(20) }, { id: 'match', level: 2, pct: 99, at: sec(10) }]);
-  await go('/train/program', `!!document.querySelector('#goal-notes')`);
+  await go('/profile/program', `!!document.querySelector('#goal-notes')`);
   await page.waitFor(`document.querySelector('#goal-notes .goal-start')?.textContent.includes('50%')`, 10000);
   const g = await page.eval(`({ start: document.querySelector('#goal-notes .goal-start').textContent, now: document.querySelector('#goal-notes .goal-now').textContent,
     goals: [...document.querySelectorAll('.program-goal')].length })`);
@@ -247,14 +252,14 @@ try {
   await page.tap('#program-end');
   await page.waitFor(`!!document.querySelector('#program-end-sure')`, 4000);
   await page.tap('#program-end-yes');
-  await page.waitFor(`location.hash === '#/train'`, 8000);
-  const gone = await page.waitFor(`!document.querySelector('#program-day') && !!document.querySelector('#today-start')`, 8000);
+  await page.waitFor(`location.hash === '#/home'`, 8000);
+  const gone = await page.waitFor(`!document.querySelector('#program-day') && !!document.querySelector('#go-coach')`, 8000);
   const left = runs().filter((r) => !r.ended_at).length;
   check('end-program', gone && left === 0, `the program's card gone, the usual Today back: ${gone}; runs still open: ${left}`);
 
   /* 360 wide */
   await page.c.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 2, mobile: true });
-  for (const h of ['/train/programs', '/train', '/train/program']) {
+  for (const h of ['/profile/programs', '/home', '/profile/program']) {
     await go(h, `!!document.querySelector('h1')`);
     await sleep(400);
     if (!(await fits())) narrow.push(h + ' at 360');

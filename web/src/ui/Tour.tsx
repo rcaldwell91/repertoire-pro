@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { copy } from '../core/copy';
 import { onStart, setTour, tourAt } from '../data/start';
 import { isTabRoot, type Route } from '../shell/router';
+import { notDoubleTap } from './tap';
 
 /* The short tour (Robert, 13 Dec, Build 15, Part 4): after the start's questions, it points at the four tabs, your
    picture and Canta, one at a time. Skip is on every step; Help replays it. The step is kept on the phone, so the
@@ -42,8 +43,7 @@ export function Tour(props: { route: Route }) {
   if (!on || !step || !box) return null;
   const last = at === TOUR_STEPS.length - 1;
   const go = (to: number | null) => {
-    if (Date.now() - movedAt.current < 600) return;
-    movedAt.current = Date.now();
+    if (!notDoubleTap(movedAt)) return;
     setTour(to);
   };
   /* the words sit away from what they point at: above something low on the screen, below something high */

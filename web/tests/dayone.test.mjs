@@ -116,7 +116,7 @@ try {
 
   /* day 1 */
   startRun(today);
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   const asked = await page.waitFor(`!!document.querySelector('#day1-save')`, 8000);
   const askText = await text('#day1-save p');
   check('day1-asks', asked && askText === fill(copy.dayone.save, { ex: NAME }) && (await text('#day1-sing')) === fill(copy.dayone.go, { ex: NAME }), `"${askText}", "${await text('#day1-sing')}"`);
@@ -125,18 +125,18 @@ try {
   await page.tap('#day1-sing');
   const opened = await page.waitFor(`location.hash.includes('match') && !!document.querySelector('h1')`, 8000);
   await sleep(1500);
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   await sleep(1200);
   const none = await takesOf('match');
   check('day1-no-auto-keep', opened && none === 0 && (await page.eval(`!!document.querySelector('#day1-save')`)), `opened ${NAME}: ${opened}; takes kept without Save take: ${none}; still asked`);
 
   await putTakes([{ id: 'd1-mum', ex: 'mum', created: Date.now() - 60e3, secs: 1.5, pct: 50 }]);
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   await sleep(1200);
   check('day1-other-ex', await page.eval(`!!document.querySelector('#day1-save')`), 'a take of Mum is not the first take of Match the note');
 
   await putTakes([{ id: 'd1-first', ex: 'match', created: Date.now() - 30e3, secs: 2.25, pct: 62 }]);
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   const kept = await page.waitFor(`document.querySelector('#day1-kept')?.textContent === ${JSON.stringify(copy.dayone.kept)}`, 8000);
   check('day1-kept', kept && !(await page.eval(`!!document.querySelector('#day1-save')`)), `"${await text('#day1-kept')}"`);
 
@@ -146,7 +146,7 @@ try {
   await wipeTakes();
   await putTakes([{ id: 'd1-first', ex: 'match', created: at(start), secs: 2.25, pct: 62 }]);
   await page.eval(`localStorage.removeItem('rp.program.${ME}')`);
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   const again = await page.waitFor(`!!document.querySelector('#day1-now')`, 8000);
   const againText = await page.eval(`document.querySelector('#day1-now p')?.textContent`);
   check('mark-asks-again', again && (await text('#day1-now h3')) === copy.dayone.title && againText === fill(copy.dayone.again, { ex: NAME }) && (await page.eval(`!!document.querySelector('#day1-now #day1-sing')`)),
@@ -154,7 +154,7 @@ try {
   words.push(...(await known()));
 
   await putTakes([{ id: 'd1-now', ex: 'match', created: Date.now() - 20e3, secs: 3.5, pct: 78 }]);
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   const both = await page.waitFor(`!!document.querySelector('#day1-now .day1-both')`, 8000);
   const f = await text('#day1-now .day1-first'), n = await text('#day1-now .day1-now');
   check('mark-both-scores', both && f === fill(copy.dayone.first, { v: fill(copy.dayone.pct, { v: 62 }) }) && n === fill(copy.dayone.now, { v: fill(copy.dayone.pct, { v: 78 }) }), `"${f}" and "${n}"`);
@@ -168,14 +168,14 @@ try {
   check('mark-hears-both', playing && heard && ended, `playing ${playing}; both takes started (2.25 s and 3.5 s): ${heard} (${JSON.stringify(decoded)}); ended ${ended}`);
   words.push(...(await known()));
 
-  await go('/train/program', `!!document.querySelector('#program-progress')`);
+  await go('/profile/program', `!!document.querySelector('#program-progress')`);
   const mark = await page.waitFor(`!!document.querySelector('.day1-mark[data-mark="7"] .day1-both')`, 8000);
   check('progress-mark', mark && (await text('.day1-mark[data-mark="7"] .day1-first')) === f && (await text('.day1-mark[data-mark="7"] .day1-now')) === n, `at the week 1 mark: ${mark}`);
   words.push(...(await known()));
   if (!(await fits())) narrow.push('progress at 390');
 
   await page.c.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 2, mobile: true });
-  for (const [h, ready] of [['/train', '#day1-now'], ['/train/program', '#program-progress']]) {
+  for (const [h, ready] of [['/home', '#day1-now'], ['/profile/program', '#program-progress']]) {
     await go(h, `!!document.querySelector('${ready}')`);
     await sleep(500);
     if (!(await fits())) narrow.push(h + ' at 360');

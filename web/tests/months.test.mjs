@@ -90,7 +90,7 @@ const knownWords = async () => (await strayWords(page));
 
 try {
   /* nothing yet: signed out, on a phone that kept nothing (the test account holds other checks' results) */
-  await go('/train/months', `!!document.querySelector('#m-pitch')`);
+  await go('/profile/progress', `!!document.querySelector('#m-pitch')`);
   const empty = [];
   for (const id of ['m-pitch', 'm-range', 'm-breath', 'm-days', 'm-learn', 'm-song', 'm-feel']) {
     const m = await metric(id);
@@ -100,7 +100,7 @@ try {
   check('not-enough', empty.length === 0 && numbers === 0, empty.join('; ') || `each of 7 says "${copy.month.notYet}"; values shown: ${numbers}`);
   words.push(...(await knownWords()));
   /* the three main numbers, the rest behind More */
-  await go('/train/months', `!!document.querySelector('#m-pitch')`);
+  await go('/profile/progress', `!!document.querySelector('#m-pitch')`);
   const shownFirst = await page.eval(`['m-pitch', 'm-range', 'm-days', 'm-breath', 'm-learn', 'm-song', 'm-feel'].filter((id) => !!document.querySelector('#' + id))`);
   await page.tap('#months-more');
   const shownAfter = await page.eval(`['m-pitch', 'm-range', 'm-days', 'm-breath', 'm-learn', 'm-song', 'm-feel'].filter((id) => !!document.querySelector('#' + id))`);
@@ -119,10 +119,10 @@ try {
 
   /* the doors: from the wrap-up, and from the program's progress page */
   const run = rest('POST', '/rest/v1/program_runs', TOKEN, { student_id: ME, program: 'pitchtop', started_on: dayOf(Date.now() - 8 * 86400e3), adjust: 'ask', moves: {}, baseline: {} });
-  await go('/train/week', `!!document.querySelector('#go-months')`);
+  await go('/home/week', `!!document.querySelector('#go-months')`);
   await page.tap('#go-months');
   const fromWeek = await page.waitFor(`!!document.querySelector('#months #m-pitch')`, 8000);
-  await go('/train/program', `!!document.querySelector('#go-months')`);
+  await go('/profile/program', `!!document.querySelector('#go-months')`);
   await page.tap('#go-months');
   const fromProgress = await page.waitFor(`!!document.querySelector('#months #m-pitch')`, 8000);
   check('months-doors', run.status < 300 && fromWeek && fromProgress, `from the wrap-up ${fromWeek}; from the progress page ${fromProgress}`);
@@ -145,7 +145,7 @@ try {
   ];
   await keep(seeds);
   await page.eval(`localStorage.setItem('rp.ratings.${ME}', JSON.stringify([{ week: '${day(M1, 3)}', comfort: 2, confidence: 3 }, { week: '${day(M1, 10)}', comfort: 3, confidence: 4 }]))`);
-  await go('/train/months', `document.querySelector('#m-pitch')?.dataset.months !== undefined`);
+  await go('/profile/progress', `document.querySelector('#m-pitch')?.dataset.months !== undefined`);
   await sleep(1200);
   const pitch = await metric('m-pitch');
   /* the months seeded here: this month is left out, as the test account may hold this month's results from other checks
@@ -183,7 +183,7 @@ try {
   if (!(await fits())) narrow.push('months at 390');
 
   await page.c.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 2, mobile: true });
-  await go('/train/months', `!!document.querySelector('#m-pitch')`);
+  await go('/profile/progress', `!!document.querySelector('#m-pitch')`);
   await sleep(800);
   if (!(await fits())) narrow.push('months at 360');
   words.push(...(await knownWords()));

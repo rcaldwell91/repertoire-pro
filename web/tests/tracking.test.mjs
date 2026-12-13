@@ -91,14 +91,15 @@ try {
       return { pass: true };
     });
     await go('/home', `!!document.querySelector('main h1')`);
-    /* before the range comes, Home has loaded and says "Finish setting up" (so the switch below is Home looking again) */
-    const before = await page.waitFor(`!!document.querySelector('#home-finish-setup') && !localStorage.getItem('rp.range')`, 3500);
+    /* before the range comes, Home has loaded and offers nothing yet: not "Find your range" (the account has one, on its way), not Today's session (so the switch below is Home looking again) */
+    await sleep(1200);
+    const before = await page.eval(`!document.querySelector('#home-first') && !document.querySelector('#home-session') && !localStorage.getItem('rp.range')`);
     const early = !(await page.eval(`!!localStorage.getItem('rp.range')`));
     const came = await page.waitFor(`!!localStorage.getItem('rp.range')`, 15000);
-    const coach = came && (await page.waitFor(`!!document.querySelector('#go-coach') && !document.querySelector('#home-finish-setup')`, 3000));
+    const coach = came && (await page.waitFor(`!!document.querySelector('#go-coach') && !document.querySelector('#home-first')`, 3000));
     const seen = await page.eval(`({ range: localStorage.getItem('rp.range'), home: document.querySelector('main').innerText.replace(/\\n+/g, ' / ') })`);
     await page.fake(null);
-    check('home-range-later', before && came && coach, `Home first said Finish setting up, with no range on the phone: ${before} (range still missing just after: ${early}); the range came: ${came}; Coach me shown once it came: ${coach}; then the phone's range ${seen.range}, Home says "${seen.home}"`);
+    check('home-range-later', before && came && coach, `with no range on the phone and the account's on its way, Home offered neither "Find your range" nor a session: ${before} (range still missing just after: ${early}); the range came: ${came}; Today's session shown once it came: ${coach}; then the phone's range ${seen.range}, Home says "${seen.home}"`);
   }
 
   if (want('unsent-sent')) {

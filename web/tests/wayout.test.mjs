@@ -113,7 +113,7 @@ try {
   if (want('coach-resume')) {
     await go('/home', `!!document.querySelector('#go-coach')`);
     await page.eval(`localStorage.removeItem('rp.coach.now.out')`);
-    await go('/train/coach', `!!document.querySelector('#coach-mins')`);
+    await go('/home/session', `!!document.querySelector('#coach-mins')`);
     await page.tap('#coach-mins [data-mins="10"]');
     await page.waitFor(`!!document.querySelector('#coach-feel')`, 3000);
     await page.tap('#coach-feel [data-feel="good"]');
@@ -129,7 +129,7 @@ try {
       at: JSON.parse(localStorage.getItem('rp.coach.now.out') || 'null')?.at })`);
     /* another day: a new session is planned */
     await page.eval(`(() => { const k = 'rp.coach.now.out'; const v = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ ...v, day: '2000-01-01' })); })()`);
-    await go('/train/coach', `!!document.querySelector('#coach-mins') || !!document.querySelector('#coach-step')`);
+    await go('/home/session', `!!document.querySelector('#coach-mins') || !!document.querySelector('#coach-step')`);
     const fresh = await page.eval(`!!document.querySelector('#coach-mins')`);
     check('coach-resume', back && after.at === 1 && after.ex === before.ex && after.kind === before.kind && fresh,
       `before closing ${JSON.stringify(before)}; reopened ${back}: ${JSON.stringify(after)}; another day's session left: new ${fresh}`);

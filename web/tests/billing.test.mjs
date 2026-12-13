@@ -151,7 +151,7 @@ try {
       await page.waitFor(`!!document.querySelector('#free-open-sound')`, 8000);
       await sleep(800);
       const takes = await has(page, '#free-open-takes');
-      await page.eval(`location.hash = '#/train/coach'`);
+      await page.eval(`location.hash = '#/home/session'`);
       await page.waitFor(`!!document.querySelector('#coach-mins') || !!document.querySelector('#coach-limit')`, 8000);
       const choices = await has(page, '#coach-mins');
       check('no-limits-off', takes && choices, `Free sing keeps its takes button ${takes}; Coach me offers its times ${choices}`);
@@ -163,7 +163,7 @@ try {
       await go('/sing/free', `!!document.querySelector('#free-open-sound')`);
       await sleep(1200);
       const takes = await has(page, '#free-open-takes');
-      await go('/train/program', `!!document.querySelector('main h1')`);
+      await go('/profile/program', `!!document.querySelector('main h1')`);
       await go('/profile', `!!document.querySelector('#level-card')`);
       await sleep(1000);
       const entry = await has(page, '#go-billing');
@@ -182,21 +182,21 @@ try {
       await sleep(1000);
       const noTakes = !(await has(page, '#free-open-takes'));
       /* Coach me: one session, then the limit line */
-      await go('/train/coach', `!!document.querySelector('#coach-mins')`);
+      await go('/home/session', `!!document.querySelector('#coach-mins')`);
       await page.eval(`document.querySelector('#coach-mins [data-mins]').click()`);
       await page.waitFor(`!!document.querySelector('#coach-feel')`, 4000);
       await page.eval(`document.querySelector('#coach-feel [data-feel]').click()`);
       await sleep(600);
       /* that session over (Build 14: a session is kept on the phone for its day, so it is cleared there too) */
       await page.eval(`(() => { sessionStorage.clear(); Object.keys(localStorage).filter((k) => k.startsWith('rp.coach.now')).forEach((k) => localStorage.removeItem(k)); })()`);
-      await go('/train/coach', `!!document.querySelector('#coach-limit')`, 8000);
+      await go('/home/session', `!!document.querySelector('#coach-limit')`, 8000);
       const limit = await text(page, '#coach-limit');
       const none = !(await has(page, '#coach-mins'));
       /* a plan with no limits: none of it (Plan A has Coach me every day) */
       await go('/profile/billing', `!!document.querySelector('#preview-planA')`);
       await page.tap('#preview-planA');
       await sleep(600);
-      await go('/train/coach', `!!document.querySelector('#coach-mins') || !!document.querySelector('#coach-limit')`);
+      await go('/home/session', `!!document.querySelector('#coach-mins') || !!document.querySelector('#coach-limit')`);
       const freed = await has(page, '#coach-mins');
       check('preview-limits', on === fill(copy.billing.previewOn, { plan: copy.billing.previewFree }) && !!list && list.includes(fill(copy.billing.sumAi, { n: 2 })) && !!week && week.startsWith(copy.billing.thisWeek.split('{')[0]) && week.split(',').length === 6 && noTakes && limit === copy.billing.limitCoach && none && freed,
         `switch says "${on}"; this week "${week}"; the list says "${list}"; Free sing without saved takes ${noTakes}; Coach me says "${limit}"; Plan A starts again ${freed}`);
@@ -335,7 +335,7 @@ try {
       await go('/profile/billing', `!!document.querySelector('#preview-free')`);
       await page.tap('#preview-free');
       await sleep(400);
-      await go('/train/months', `!!document.querySelector('#months')`);
+      await go('/profile/progress', `!!document.querySelector('#months')`);
       await page.waitFor(`!!document.querySelector('#not-kept')`, 8000);
       const months = (await has(page, '#not-kept')) && !(await has(page, '#months .month-row, #months [data-month]'));
       await go('/library/takes', `!!document.querySelector('main h1')`);

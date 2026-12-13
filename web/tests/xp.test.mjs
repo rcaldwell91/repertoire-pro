@@ -315,14 +315,14 @@ try {
     const seedSession = () => page.eval(`localStorage.setItem('rp.coach.now.out', JSON.stringify({ mins: 10, feel: 'good', queue: [{ kind: 'lesson', id: 'howsound' }], at: 0,
       takes: [{ ex: 'mum', difficulty: 1, pct: 82 }], day: ${JSON.stringify(day)} }))`);
     await seedSession();
-    await go('/train/coach', `!!document.querySelector('#coach-step')`);
+    await go('/home/session', `!!document.querySelector('#coach-step')`);
     await page.tap('#coach-next');
     await page.waitFor(`!!document.querySelector('#coach-wins')`, 4000);
     await sleep(600);
     const done = await xp();
     /* a second session the same day, finished too: still once */
     await seedSession();
-    await go('/train/coach', `!!document.querySelector('#coach-step')`);
+    await go('/home/session', `!!document.querySelector('#coach-step')`);
     await page.tap('#coach-next');
     await sleep(900);
     const twice = await xp();
@@ -330,7 +330,7 @@ try {
     await page.eval(`localStorage.removeItem('rp.xp.out')`);
     await page.eval(`localStorage.setItem('rp.coach.now.out', JSON.stringify({ mins: 10, feel: 'good', queue: [{ kind: 'lesson', id: 'howsound' }, { kind: 'lesson', id: 'support' }], at: 0,
       takes: [{ ex: 'mum', difficulty: 1, pct: 82 }], day: ${JSON.stringify(day)} }))`);
-    await go('/train/coach', `!!document.querySelector('#coach-step')`);
+    await go('/home/session', `!!document.querySelector('#coach-step')`);
     await page.tap('#coach-stop');
     await page.waitFor(`!!document.querySelector('#coach-wins')`, 4000);
     await sleep(600);

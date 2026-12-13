@@ -229,7 +229,7 @@ try {
         await page.waitFor(`!!document.querySelector('#sign-out')`, 15000);
       }
       /* the program from the account, onto the phone */
-      await page.goto(URL_APP + '?load=' + ++loads + '#/train/programs');
+      await page.goto(URL_APP + '?load=' + ++loads + '#/profile/programs');
       const pulled = await page.waitFor(`JSON.parse(localStorage.getItem('rp.program.${me}') || 'null')?.id === ${JSON.stringify(made.id)}`, 15000);
       const r = await sing('mum', 2, voice({ shift: -0.7 }));
       await page.cutOff('*supabase.co/rest/*');

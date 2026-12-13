@@ -133,7 +133,7 @@ try {
   startRun('ask');
   /* Build 6: a week with no practice day gets no card (only practice from before the program) */
   await keep([{ id: 'match', level: 1, pct: 60, day: addDays(START, -4) }]);
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   await sleep(4000);
   check('wrapup-empty-week', !(await page.eval(`!!document.querySelector('#wrapup-ready')`)), 'no card after a week with no practice day');
   await keep([
@@ -146,7 +146,7 @@ try {
     { id: 'program-day', day: addDays(START, 1) },
     { id: 'hiss', seconds: 12, day: addDays(START, 4) },
   ]);
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   const card = await page.waitFor(`!!document.querySelector('#wrapup-ready')`, 8000);
   const cardText = await text('#wrapup-ready h2');
   check('wrapup-card', card && cardText === fill(copy.week.ready, { n: 1 }) && (await page.eval(`!!document.querySelector('#wrapup-open') && !!document.querySelector('#wrapup-later')`)),
@@ -156,13 +156,13 @@ try {
   /* Not now: put off, and still off after a reload */
   await page.tap('#wrapup-later');
   const gone = await page.waitFor(`!document.querySelector('#wrapup-ready')`, 4000);
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   await sleep(1500);
   const stillGone = !(await page.eval(`!!document.querySelector('#wrapup-ready')`));
   check('wrapup-later', gone && stillGone, `put off: gone ${gone}, still gone after a reload ${stillGone}`);
 
   /* opened */
-  await go('/train/week', `!!document.querySelector('#week-wins')`);
+  await go('/home/week', `!!document.querySelector('#week-wins')`);
   const order = await page.eval(`[...document.querySelector('#week-wrapup').children].map((c) => c.id).filter(Boolean)`);
   const wins = await page.eval(`[...document.querySelectorAll('#week-wins .win')].map((w) => ({ ex: w.dataset.ex, kind: w.dataset.kind, text: w.innerText.replace(/\\n+/g, ' | ') }))`);
   const firstCard = order.find((id) => id.startsWith('week-') && !['week-dates', 'week-unreached'].includes(id));
@@ -199,7 +199,7 @@ try {
   await sleep(1500);
   /* nothing offered: a good rating with good scores; a low rating with good scores; then, below, a good rating with low scores */
   const goodGood = !(await offeredNow());
-  await go('/train/week', `!!document.querySelector('#rate-save')`);
+  await go('/home/week', `!!document.querySelector('#rate-save')`);
   await rate(2, 2);
   const lowGood = !(await offeredNow());
 
@@ -207,11 +207,11 @@ try {
   await keep([
     { id: 'match', level: 1, pct: 40, day: addDays(START, 1) }, { id: 'match', level: 1, pct: 50, day: addDays(START, 2) }, { id: 'mum', level: 1, pct: 45, day: addDays(START, 3) },
   ]);
-  await go('/train/week', `!!document.querySelector('#rate-save')`);
+  await go('/home/week', `!!document.querySelector('#rate-save')`);
   await rate(4, 4);
   const goodLow = !(await offeredNow());
   check('good-week-no-offer', goodGood && lowGood && goodLow, `nothing offered: rated 4 and 4 with good scores ${goodGood}; 2 and 2 with good scores ${lowGood}; 4 and 4 with low scores ${goodLow}`);
-  await go('/train/week', `!!document.querySelector('#rate-save')`);
+  await go('/home/week', `!!document.querySelector('#rate-save')`);
   await rate(2, 3);
   const offered = await page.waitFor(`!!document.querySelector('#week-ease')`, 6000);
   const q = await text('#week-ease p');
@@ -221,7 +221,7 @@ try {
   await sleep(1500);
   const r1 = runNow();
   check('ease-ask', offered && q === copy.week.easeQ && n === 2 && yes && (r1?.baseline?.easyWeeks ?? []).includes(2), `asked "${q}" with ${n} choices; said "${await text('#week-eased')}"; on the account: ${JSON.stringify(r1?.baseline)}`);
-  await go('/train', `!!document.querySelector('#program-day')`);
+  await go('/home', `!!document.querySelector('#program-day')`);
   /* eased: marked on the card; its line moved to Help (Build 14, the line check) */
   const easedLine = await page.waitFor(`document.querySelector('#today')?.dataset.eased === 'week' && !document.querySelector('#program-eased')`, 8000);
   check('ease-week-plan', easedLine, `today (day 9, week 2): eased for ${await page.eval(`document.querySelector('#today')?.dataset.eased`)}`);
@@ -229,7 +229,7 @@ try {
   /* by itself: eased and said, no question */
   startRun('auto');
   await page.eval(`localStorage.removeItem('rp.program.${ME}')`);
-  await go('/train/week', `!!document.querySelector('#rate-save')`);
+  await go('/home/week', `!!document.querySelector('#rate-save')`);
   await rate(1, 2);
   const autoSaid = await page.waitFor(`document.querySelector('#week-eased')?.textContent === ${JSON.stringify(copy.week.eased)}`, 8000);
   await sleep(1500);
@@ -239,37 +239,37 @@ try {
 
   /* the range retest: offered when the last test is a month old; not again within the month */
   await page.eval(`localStorage.setItem('rp.range', JSON.stringify({ lo: 48, hi: 67, at: ${JSON.stringify(new Date(Date.now() - 40 * 86400e3).toISOString())}, by: 'test' })); localStorage.removeItem('rp.rangeoffer.${ME}')`);
-  await go('/train/week', `!!document.querySelector('#week-wins')`);
+  await go('/home/week', `!!document.querySelector('#week-wins')`);
   const shown = await page.waitFor(`!!document.querySelector('#week-range')`, 5000);
   const rangeText = await text('#week-range p');
-  await go('/train/week', `!!document.querySelector('#week-wins')`);
+  await go('/home/week', `!!document.querySelector('#week-wins')`);
   await sleep(800);
   const sameDay = await page.eval(`!!document.querySelector('#week-range')`);
   await page.eval(`localStorage.setItem('rp.rangeoffer.${ME}', JSON.stringify(${JSON.stringify(addDays(today, -10))}))`);
-  await go('/train/week', `!!document.querySelector('#week-wins')`);
+  await go('/home/week', `!!document.querySelector('#week-wins')`);
   await sleep(800);
   const tenDays = await page.eval(`!!document.querySelector('#week-range')`);
   await page.eval(`localStorage.setItem('rp.range', JSON.stringify({ lo: 48, hi: 67, at: ${JSON.stringify(new Date(Date.now() - 5 * 86400e3).toISOString())}, by: 'test' })); localStorage.removeItem('rp.rangeoffer.${ME}')`);
-  await go('/train/week', `!!document.querySelector('#week-wins')`);
+  await go('/home/week', `!!document.querySelector('#week-wins')`);
   await sleep(800);
   const fresh = await page.eval(`!!document.querySelector('#week-range')`);
-  await go('/train/week', `!!document.querySelector('#week-wins')`);
+  await go('/home/week', `!!document.querySelector('#week-wins')`);
   if (shown) {
     await page.eval(`localStorage.setItem('rp.range', JSON.stringify({ lo: 48, hi: 67, at: ${JSON.stringify(new Date(Date.now() - 40 * 86400e3).toISOString())}, by: 'test' })); localStorage.removeItem('rp.rangeoffer.${ME}')`);
-    await go('/train/week', `!!document.querySelector('#week-range')`);
+    await go('/home/week', `!!document.querySelector('#week-range')`);
     await page.tap('#week-range-go');
   }
   const opened = await page.waitFor(`location.hash.includes('rangecheck')`, 5000);
   check('range-offer', shown && rangeText === copy.week.range && sameDay && !tenDays && !fresh && opened,
     `a month since the last test: offered "${rangeText}"; again that day ${sameDay}; offered 10 days ago: ${tenDays}; tested 5 days ago: ${fresh}; Retest my range opens the range check: ${opened}`);
-  await go('/train', `!!document.querySelector('h1')`);
+  await go('/home', `!!document.querySelector('h1')`);
 
   /* no program: the weeks count from sign-up */
   endAll();
   await page.eval(`localStorage.removeItem('rp.program.${ME}')`);
   const since = dayOf(S.user.created_at);
   const wantN = weeksDone(since, today);
-  await go('/train/week', `!!document.querySelector('#week-wrapup[data-week]') || !!document.querySelector('#week-none')`);
+  await go('/home/week', `!!document.querySelector('#week-wrapup[data-week]') || !!document.querySelector('#week-none')`);
   const gotN = await page.eval(`+document.querySelector('#week-wrapup')?.dataset.week || 0`);
   const gotFrom = await page.eval(`document.querySelector('#week-wrapup')?.dataset.from`);
   check('no-program-weeks', wantN >= 1 && gotN === wantN && gotFrom === weekSpan(since, wantN).from && !(await page.eval(`!!document.querySelector('#week-plan')`)),
@@ -279,7 +279,7 @@ try {
   await page.c.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 2, mobile: true });
   startRun('ask');
   await page.eval(`localStorage.removeItem('rp.wrapup.seen.${ME}'); localStorage.removeItem('rp.program.${ME}')`);
-  for (const [h, ready] of [['/train', '#wrapup-ready'], ['/train/week', '#week-wins']]) {
+  for (const [h, ready] of [['/home', '#wrapup-ready'], ['/home/week', '#week-wins']]) {
     await go(h, `!!document.querySelector('${ready}')`);
     await sleep(300);
     if (!(await fits())) narrow.push(h + ' at 360');

@@ -55,7 +55,7 @@ try {
   }
 
   if (want('no-routine-word')) {
-    const routes = ['/home', '/train', '/train/routines', '/train/programs', '/train/cat/warmup', '/train/ex/mum', '/learn', '/learn/lesson/heard', '/profile', '/profile/xp', '/train/coach', '/coach'];
+    const routes = ['/home', '/train', '/home/sessions', '/profile/programs', '/train/cat/warmup', '/train/ex/mum', '/learn', '/learn/lesson/heard', '/profile', '/profile/xp', '/home/session', '/coach'];
     const bad = [];
     for (const r of routes) {
       await go(r, `!!document.querySelector('main h1') || !!document.querySelector('main button')`);

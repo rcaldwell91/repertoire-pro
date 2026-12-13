@@ -10,6 +10,7 @@ import { useUser } from '../shell/hooks';
 import { back, levelRoute, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 import { Reminders } from '../ui/Reminders';
+import { notDoubleTap } from '../ui/tap';
 
 /* The start (Robert, 13 Dec, Build 15, Part 4). Right after the range, the same flow carries on, with no trip back
    to Home: goals; experience, with the placement test; how often and reminders. Then the short tour, on Home.
@@ -56,8 +57,7 @@ export function Start() {
      right after the first (a double tap) does not skip the question that just appeared. */
   const movedAt = useRef(0);
   function next(from: StartStep) {
-    if (Date.now() - movedAt.current < 600) return;
-    movedAt.current = Date.now();
+    if (!notDoubleTap(movedAt)) return;
     const to = nextStartStep(from);
     if (to) {
       setStart({ ...keptStart(), step: to });

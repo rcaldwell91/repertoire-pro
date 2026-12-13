@@ -140,7 +140,7 @@ try {
       !(await page.eval(`!!document.querySelector('#help-question')`)), 'Help says to sign in, and has no question box');
   }
   if (want('plan-signed-out')) {
-    await go('/train/programs', `!!document.querySelector('#make-open') || !!document.querySelector('#program-make')`);
+    await go('/profile/programs', `!!document.querySelector('#make-open') || !!document.querySelector('#program-make')`);
     await openMake();
     await page.waitFor(`!!document.querySelector('#program-make')`, 3000);
     check('plan-signed-out', (await page.eval(`document.querySelector('#make-signin')?.textContent`)) === copy.ai.signIn && !(await page.eval(`!!document.querySelector('#make-go')`)));
@@ -234,7 +234,7 @@ try {
   /* ---------------- the assistant ---------------- */
   if (want('assistant-everywhere')) {
     const where = [];
-    for (const t of ['/home', '/train', '/sing', '/learn', '/library', '/profile', '/profile/help', '/train/programs']) {
+    for (const t of ['/home', '/train', '/sing', '/learn', '/library', '/profile', '/profile/help', '/profile/programs']) {
       await go(t, `!!document.querySelector('h1')`);
       if (!(await page.waitFor(`!!document.querySelector('#assistant-open')`, 3000))) where.push(t);
     }
@@ -367,7 +367,7 @@ try {
   if (want('plan-made')) {
     answer = (b) => ({ body: b.kind === 'plan' ? asAi(PITCH_TOP, 'Your pitch plan') : {} });
     sent.length = 0;
-    await go('/train/programs', `!!document.querySelector('#make-open') || !!document.querySelector('#program-make')`);
+    await go('/profile/programs', `!!document.querySelector('#make-open') || !!document.querySelector('#program-make')`);
     await openMake();
     await page.waitFor(`!!document.querySelector('#make-go')`, 3000);
     await page.tap('#make-go');
@@ -378,7 +378,7 @@ try {
     const chosen = await page.eval(`document.querySelector('#program-made')?.dataset.chosen`);
     const noResearch = !(await page.eval(`document.body.innerText.includes('rest days in each week')`));
     /* Build 6: never more than 4 choices to tap, with an AI plan on the page; Make me a plan is a link, not a fifth */
-    await go('/train/programs', `!!document.querySelector('#program-made')`);
+    await go('/profile/programs', `!!document.querySelector('#program-made')`);
     const choices = await page.eval(`document.querySelectorAll('[id^="choose-"]').length`);
     const makeIsLink = await page.eval(`!!document.querySelector('#make-open.btn-link') && !document.querySelector('#program-make')`);
     await page.tap('#choose-made');
@@ -406,7 +406,7 @@ try {
     bad.blocks[0].parts = bad.blocks[0].parts.map((x) => (x.role === 'focus' ? { ...x, mins: 9 } : x));
     answer = (b) => ({ body: b.kind === 'plan' ? bad : {} });
     sent.length = 0;
-    await go('/train/programs', `!!document.querySelector('#make-open') || !!document.querySelector('#program-make')`);
+    await go('/profile/programs', `!!document.querySelector('#make-open') || !!document.querySelector('#program-make')`);
     await openMake();
     await page.waitFor(`!!document.querySelector('#make-go')`, 3000);
     await page.tap('#make-go');
@@ -432,7 +432,7 @@ try {
     rest('POST', '/rest/v1/weekly_ratings', TOKEN, { student_id: ME, week: weekSpan(start, 1).from, comfort: 4, confidence: 4 });
     answer = (b) => ({ body: b.kind === 'adjust' ? reply(b.plan) : {} });
     sent.length = 0;
-    await go('/train/week', `!!document.querySelector('#week-rate')`, 20000);
+    await go('/home/week', `!!document.querySelector('#week-rate')`, 20000);
     await page.waitFor(`!!document.querySelector('#ai-week') && document.querySelector('#ai-week').dataset.said && document.querySelector('#ai-week').dataset.said !== 'busy'`, 15000);
     return { made, said: await page.eval(`document.querySelector('#ai-week')?.dataset.said`) };
   };

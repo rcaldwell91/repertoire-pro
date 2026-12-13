@@ -1280,8 +1280,8 @@ const MUTATIONS = [
   { test: 'programs', online: true, what: 'the Draft tag is back on the preset programs', file: 'src/screens/Programs.tsx',
     from: '          {isAiProgram(x.id) && <p className="tag">{copy.ai.madeTag}</p>}', to: '          <p className="tag">{isAiProgram(x.id) ? copy.ai.madeTag : "Draft for review"}</p>', checks: ['pick-shows'] },
   /* Build 14, Part 3 (found walking the live app) */
-  { test: 'tracking', online: true, what: "the account's range is not fetched when the app opens signed in", file: 'src/data/range.ts',
-    from: '  /* the app opened already signed in (Build 14, found walking the live app): no sign-in happens, so ask now */\n  void pullRange();\n', to: '', checks: ['home-range-later'] },
+  { test: 'tracking', online: true, what: "signed in on a new phone, Home says Find your range while the account's range is on its way", file: 'src/screens/HomePage.tsx',
+    from: '  const pulled = !me || pulledFor === me.id;', to: '  const pulled = true;', checks: ['home-range-later'] },
   /* Build 14, Part 2: the line check */
   { test: 'setup', what: 'the songs line is not in Help', file: 'src/core/know.ts',
     from: '  { where: copy.songs.title, lines: [copy.songs.onPhone] },', to: '  { where: copy.songs.title, lines: [] },', checks: ['songs-on-phone', 'help-know'] },
@@ -1449,6 +1449,35 @@ const MUTATIONS = [
     from: "    if (!me || !navigator.onLine) return;\n    for (const e of read(me)", to: "    if (me || !navigator.onLine) return;\n    for (const e of read(me)", checks: ['xp-sent-later'] },
   { test: 'xp', online: true, what: 'the free plan levels where limits apply', file: 'src/data/xp.ts',
     from: "const levels = (): boolean => givesNow()?.remembers !== false;", to: "const levels = (): boolean => givesNow()?.remembers !== null;", checks: ['xp-free-locked'] },
+  /* Build 15, Part 4: Home follows the plan; the start and the tour (tests/home.test.mjs) */
+  { test: 'home', what: "a brand-new person's Home shows more than the one card", file: 'src/screens/HomePage.tsx',
+    from: "  if (!hasRange) {\n    /* brand-new", to: "  if (hasRange === null) {\n    /* brand-new", checks: ['home-first'] },
+  { test: 'home', what: 'the start asks how often before the experience', file: 'src/core/setup.ts',
+    from: "export const START_STEPS = ['goals', 'experience', 'often'] as const;", to: "export const START_STEPS = ['goals', 'often', 'experience'] as const;", checks: ['start-flow'] },
+  { test: 'home', what: 'a double tap on Next skips a question', file: 'src/screens/Start.tsx',
+    from: "    if (!notDoubleTap(movedAt)) return;\n", to: '', checks: ['start-twice'] },
+  { test: 'home', what: 'the start left partway is not offered on Home', file: 'src/screens/HomePage.tsx',
+    from: "{start && <button type=\"button\" className=\"btn btn-quiet btn-row\" id=\"go-start\"", to: "{start && null && <button type=\"button\" className=\"btn btn-quiet btn-row\" id=\"go-start\"", checks: ['start-leave'] },
+  { test: 'home', what: 'a tab can be tapped under the tour', file: 'src/ui/tokens.css',
+    from: ".tour { position: fixed; inset: 0; z-index: 60; }", to: ".tour { position: fixed; top: 0; left: 0; z-index: 60; }", checks: ['tour'] },
+  { test: 'home', what: 'the tour starts over when the app is opened again', file: 'src/data/start.ts',
+    from: "    else localStorage.setItem(TOUR, String(at));", to: "    else localStorage.setItem(TOUR, '0');", checks: ['tour'] },
+  { test: 'home', what: "Today's session has no Start that asks how much time", file: 'src/screens/HomePage.tsx',
+    from: "id=\"go-coach\" onClick={() => navigate('/home/session', 'screen')}", to: "id=\"go-coach\" onClick={() => navigate('/train', 'screen')}", checks: ['home-normal'] },
+  { test: 'home', what: 'Let Canta pick lasts past today', file: 'src/data/start.ts',
+    from: "    return localStorage.getItem(CANTA(who())) === dayOf(Date.now());", to: "    return localStorage.getItem(CANTA(who())) !== null;", checks: ['home-program'] },
+  { test: 'home', what: 'the daily warm-up is not among the sessions', file: 'src/screens/TrainRoutines.tsx',
+    from: "  const more = [...all.filter((k) => k === DAILY), ...all.filter((k) => k !== DAILY)];", to: "  const more = all.filter((k) => k !== DAILY);", checks: ['home-sessions'] },
+  { test: 'home', what: '"Pick up where you left off" shows with nothing to pick up', file: 'src/screens/HomePage.tsx',
+    from: "        {(check || start) && (", to: "        {(check || start || hasRange) && (", checks: ['home-pickup'] },
+  { test: 'home', what: "the old Today's session address lands nowhere", file: 'src/shell/router.ts',
+    from: "  '/train/coach': '/home/session',\n", to: '', checks: ['home-moved'] },
+  { test: 'home', online: true, what: "a coach's finished assignment still shows", file: 'src/data/coach.ts',
+    from: "      .filter((r) => r.cadence === 'daily' || !r.done_at)\n", to: '', checks: ['home-coach'] },
+  { test: 'home', online: true, what: "a coach's card is not gold", file: 'src/ui/tokens.css',
+    from: ".coach-card { border: 1px solid var(--coach); }", to: ".coach-card { border: 1px solid var(--accent); }", checks: ['home-coach'] },
+  { test: 'home', online: true, what: 'with no signal, a question left partway is not offered', file: 'src/screens/HomePage.tsx',
+    from: " : keptStart().step ?? null;", to: " : null;", checks: ['home-no-signal'] },
   /* Build 15, Part 3: four tabs, your picture in the corner, old addresses land in the new place */
   { test: 'wording', what: "the old Coach address lands nowhere", file: 'src/shell/router.ts',
     from: "  '/coach': '/profile',\n", to: '', checks: ['coach-tab-gone'] },
@@ -1519,7 +1548,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

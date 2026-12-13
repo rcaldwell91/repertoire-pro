@@ -31,7 +31,7 @@ const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
 const MIC = process.env.RP_MIC;
 
 const ALL = ['hello-first', 'hello-try', 'hello-make', 'songs-on-phone', 'help-know', 'lesson-lines', 'offline-proved', 'signup-boxes', 'signup-checks-name', 'signup-checks-username', 'signup-checks-password', 'signup-offline-said', 'welcome-range-first',
-  'welcome-range-opens-test', 'welcome-three-choices', 'welcome-then-train', 'welcome-not-saved-said', 'walk-starts-goals', 'voice-suggested', 'walk-moves-on',
+  'welcome-range-opens-test', 'welcome-three-choices', 'welcome-then-often', 'welcome-kept-on-phone', 'walk-starts-goals', 'voice-suggested', 'walk-moves-on',
   'walk-skip', 'setup-kept-on-reload', 'goals-four', 'goals-old-picks', 'profile-has-setup', 'tips-off-no-ring', 'tips-back-on', 'streak-none'];
 const results = [];
 function check(name, ok, detail) {
@@ -143,20 +143,29 @@ try {
   check('signup-offline-said', await page.waitFor(`document.querySelector('#sign-up [role=status]')?.textContent === ${JSON.stringify(copy.account.offline)}`, 15000),
     'the line under the button: ' + (await text('#sign-up [role=status]')));
 
-  /* welcome: range first */
-  await page.eval(`localStorage.removeItem('rp.range'); localStorage.removeItem('rp_range'); localStorage.removeItem('rp.setup'); localStorage.removeItem('rp.tips')`);
-  await go('/profile/welcome', `!!document.querySelector('#welcome-range')`);
-  check('welcome-range-first', !(await page.eval(`!!document.querySelector('#welcome-experience')`)));
-  await page.tap('#welcome-find-range');
+  /* a brand-new person: the range first (Home's one card), then the start's questions (Build 15) */
+  await page.eval(`localStorage.removeItem('rp.range'); localStorage.removeItem('rp_range'); localStorage.removeItem('rp.setup'); localStorage.removeItem('rp.tips'); localStorage.removeItem('rp.start.out'); localStorage.removeItem('rp.tour')`);
+  await go('/home', `!!document.querySelector('#home-first')`);
+  check('welcome-range-first', !(await page.eval(`!!document.querySelector('#start-experience') || !!document.querySelector('#home-session')`)));
+  await sleep(300);
+  await page.tap('#home-find-range');
   check('welcome-range-opens-test', await page.waitFor(`location.hash === '#/train/ex/rangecheck'`));
   /* a range kept (as the range test keeps it) */
   await page.eval(`localStorage.setItem('rp.range', JSON.stringify({ lo: 47, hi: 71, at: '2026-12-03', by: 'test' }))`);
-  await go('/profile/welcome', `!!document.querySelector('#welcome-experience')`);
-  const choices = await page.eval(`[...document.querySelectorAll('#welcome-experience .choice')].map((b) => [b.children[0].textContent, b.children[1].textContent])`);
+  await go('/home/start', `!!document.querySelector('#start-goals')`);
+  await sleep(700);
+  await page.tap('#start-next');
+  await waitOr(`!!document.querySelector('#start-experience')`, 'the experience question did not follow the goals');
+  const choices = await page.eval(`[...document.querySelectorAll('#start-experience .choice')].map((b) => [b.children[0].textContent, b.children[1].textContent])`);
   check('welcome-three-choices', JSON.stringify(choices.map((c) => c[0])) === JSON.stringify(['Beginner', 'Some experience', 'Experienced']) && choices.every((c) => c[1].length > 10), JSON.stringify(choices));
   await page.tap('#exp-1');
-  check('welcome-then-train', await page.waitFor(`!!document.querySelector('#welcome-done')`));
-  check('welcome-not-saved-said', await page.waitFor(`document.querySelector('.problem')?.textContent === ${JSON.stringify(copy.welcome.notSaved)}`));
+  await sleep(700);
+  await page.tap('#start-next');
+  check('welcome-then-often', await page.waitFor(`!!document.querySelector('#start-often')`));
+  /* signed out, the answer is kept on this phone, and nothing is said to have failed */
+  const keptExp = await page.eval(`JSON.parse(localStorage.getItem('rp.start.out') || '{}').exp`);
+  check('welcome-kept-on-phone', keptExp === 1 && !(await page.eval(`!!document.querySelector('.problem')`)), `kept on the phone: ${keptExp}`);
+  await page.eval(`localStorage.setItem('rp.start.out', JSON.stringify({ done: true })); localStorage.removeItem('rp.setup')`);
 
   /* set-up: walkthrough */
   await go('/profile/setup', `!!document.querySelector('#setup-goals')`);
