@@ -304,7 +304,7 @@ try {
     const back = await page.waitFor(`location.hash === '#/profile/level/2' && document.querySelectorAll('.level-step').length > 0`, 5000);
     const keptTake = await page.eval(`document.querySelector('.level-step[data-ex]')?.dataset.pct ?? null`);
     const hadTake = await page.eval(`!!document.querySelector('.level-step[data-ex]')`);
-    check('xp-leave', carry === copy.singer.carryOn && c.full && c.have === 500 && back && (!hadTake || keptTake === '88'),
+    check('xp-leave', carry === copy.home.pickTest && c.full && c.have === 500 && back && (!hadTake || keptTake === '88'),
       `reopened: Home offers "${carry}", the bar still full ${c.full}; it opens the test at Level 2 ${back}, the take already sung kept at ${keptTake}%`);
   }
 

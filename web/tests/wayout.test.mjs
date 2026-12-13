@@ -38,6 +38,14 @@ const go = async (hash, ready, ms = 10000) => {
   if (!(await page.waitFor(ready, ms))) throw new Error('the screen did not open: ' + hash);
 };
 const hash = () => page.eval(`location.hash`);
+/* Home with Today's session on it: a phone with a range (Build 15, Part 4: without one, Home is only "Find your range") */
+const goHome = async () => {
+  await go('/home', `!!document.querySelector('#go-coach') || !!document.querySelector('#home-first')`);
+  if (await page.eval(`!!document.querySelector('#home-first')`)) {
+    await page.eval(`localStorage.setItem('rp.range', JSON.stringify({ lo: 48, hi: 67, at: '2026-12-01T00:00:00Z', by: 'test' }))`);
+    await go('/home', `!!document.querySelector('#go-coach')`);
+  }
+};
 
 try {
   if (want('skip-before')) {
@@ -69,9 +77,9 @@ try {
     check('skip-last', (await hash()) === '#/train' && k > 1, `Skip through ${k} steps ended on ${await hash()}`);
   }
   if (want('coach-skip')) {
-    await go('/home', `!!document.querySelector('#go-coach')`);
+    await goHome();
     await page.eval(`localStorage.removeItem('rp.coach.now.out')`);
-    await go('/home', `!!document.querySelector('#go-coach')`);
+    await goHome();
     await page.tap('#go-coach');
     await page.waitFor(`!!document.querySelector('#coach-mins')`, 5000);
     await page.tap('#coach-mins [data-mins="10"]');
@@ -88,7 +96,7 @@ try {
   /* closing the app: this tab's memory goes (a new visit), what the phone keeps stays */
   const closeApp = () => page.eval(`sessionStorage.clear()`);
   if (want('check-resume')) {
-    await go('/home', `!!document.querySelector('#go-coach')`);
+    await goHome();
     await page.eval(`localStorage.removeItem('rp.check.now.out')`);
     /* the test opens once the XP bar is full (Build 15, Part 9): a singer on Level 1 with 500 XP earned on the days before
        (the test browser otherwise opens everything, as a Level 16 singer, who has no test left to take) */
@@ -102,7 +110,7 @@ try {
     await page.eval(`(() => { const k = 'rp.check.now.out'; const v = JSON.parse(localStorage.getItem(k));
       v.takes = { ...v.takes, 0: { ex: ${JSON.stringify(ex0)}, difficulty: 1, pct: 85 } }; delete v.at; localStorage.setItem(k, JSON.stringify(v)); })()`);
     await closeApp();
-    await go('/home', `!!document.querySelector('#go-coach')`);
+    await goHome();
     const offered = await page.waitFor(`!!document.querySelector('#go-check')`, 3000);
     if (offered) await page.tap('#go-check');
     const at = await page.waitFor(`location.hash === '#/profile/level/2' && !!document.querySelector('#level-step-said-0')`, 5000);
@@ -111,7 +119,7 @@ try {
     await page.eval(`localStorage.removeItem('rp.singer.out'); localStorage.removeItem('rp.check.now.out'); localStorage.removeItem('rp.xp.out')`);
   }
   if (want('coach-resume')) {
-    await go('/home', `!!document.querySelector('#go-coach')`);
+    await goHome();
     await page.eval(`localStorage.removeItem('rp.coach.now.out')`);
     await go('/home/session', `!!document.querySelector('#coach-mins')`);
     await page.tap('#coach-mins [data-mins="10"]');
@@ -122,7 +130,7 @@ try {
     await sleep(500);
     const before = await page.eval(`({ ex: document.querySelector('#coach-step')?.dataset.ex, kind: document.querySelector('#coach-step')?.dataset.kind })`);
     await closeApp();
-    await go('/home', `!!document.querySelector('#go-coach')`);
+    await goHome();
     await page.tap('#go-coach');
     const back = await page.waitFor(`!!document.querySelector('#coach-step')`, 5000);
     const after = await page.eval(`({ ex: document.querySelector('#coach-step')?.dataset.ex, kind: document.querySelector('#coach-step')?.dataset.kind,

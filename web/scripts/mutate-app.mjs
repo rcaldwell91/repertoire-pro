@@ -1449,6 +1449,8 @@ const MUTATIONS = [
     from: "    if (!me || !navigator.onLine) return;\n    for (const e of read(me)", to: "    if (me || !navigator.onLine) return;\n    for (const e of read(me)", checks: ['xp-sent-later'] },
   { test: 'xp', online: true, what: 'the free plan levels where limits apply', file: 'src/data/xp.ts',
     from: "const levels = (): boolean => givesNow()?.remembers !== false;", to: "const levels = (): boolean => givesNow()?.remembers !== null;", checks: ['xp-free-locked'] },
+  { test: 'xp', online: true, what: "the level card misses the plan arriving, so the free plan's lock never shows on Home", file: 'src/data/xp.ts',
+    from: "    const offs = [onXp(f), onLevel(f), onUser(f), onPlan(f)];", to: "    const offs = [onXp(f), onLevel(f), onUser(f)];", checks: ['xp-free-locked'] },
   /* Build 15, Part 4: Home follows the plan; the start and the tour (tests/home.test.mjs) */
   { test: 'home', what: "a brand-new person's Home shows more than the one card", file: 'src/screens/HomePage.tsx',
     from: "  if (!hasRange) {\n    /* brand-new", to: "  if (hasRange === null) {\n    /* brand-new", checks: ['home-first'] },

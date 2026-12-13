@@ -3,7 +3,7 @@ import { EXERCISES, type Level } from '../core/exercises';
 import { dayOf } from '../core/streak';
 import { addEvent, barOf, mergeEvents, readXpSettings, XP_DEFAULT, xpFor, xpItem, xpKindOf, type XpDone, type XpEvent, type XpSettings } from '../core/xp';
 import { onUser, supabase, user } from './auth';
-import { givesNow } from './billing';
+import { givesNow, onPlan } from './billing';
 import { levelSince, missedToday, onLevel, singerLevel } from './levels';
 import type { ResultRow } from '../core/results';
 import { readSavedBy } from './results';
@@ -181,7 +181,8 @@ export function useBar(): Bar {
   const [v, setV] = useState(barNow);
   useEffect(() => {
     const f = () => setV(barNow());
-    const offs = [onXp(f), onLevel(f), onUser(f)];
+    /* the plan too: the account's answer arrives a moment after the screen opens, and the lock follows it */
+    const offs = [onXp(f), onLevel(f), onUser(f), onPlan(f)];
     f();
     return () => offs.forEach((off) => off());
   }, []);

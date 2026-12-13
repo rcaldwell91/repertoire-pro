@@ -153,6 +153,11 @@ export async function answerTrial(choice: 'pay' | 'free'): Promise<boolean> {
   return !error;
 }
 
+/** told whenever the plan (or the plan being previewed) changes */
+export function onPlan(f: () => void): () => void {
+  listeners.add(f);
+  return () => void listeners.delete(f);
+}
 export function usePlan(): MyPlan | null {
   const [, force] = useState(0);
   useEffect(() => {

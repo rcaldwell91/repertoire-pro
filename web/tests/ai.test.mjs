@@ -387,9 +387,9 @@ try {
     const kept = rows[0]?.plan?.program?.name === 'Your pitch plan' && rows[0]?.research?.[0]?.id === 'rest';
     await page.tap('#adjust-auto');
     await page.tap('#program-start');
-    const started = await page.waitFor(`location.hash === '#/train' && document.querySelector('#today-name')?.textContent === 'Your pitch plan'`, 15000);
+    const started = await page.waitFor(`location.hash === '#/home' && document.querySelector('#today-name')?.textContent === 'Your pitch plan'`, 15000);
     const run = rest('GET', `/rest/v1/program_runs?select=program&student_id=eq.${ME}&ended_at=is.null`, TOKEN).json?.[0];
-    await go('/train', `!!document.querySelector('h1')`);
+    await go('/home', `!!document.querySelector('h1')`);
     const seen = [];
     for (let i = 0; i < 40; i++) {
       const t = await page.eval(`document.querySelector('#today-name')?.textContent ?? '(none)'`);
