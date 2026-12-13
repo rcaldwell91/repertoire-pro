@@ -90,6 +90,8 @@ try {
   if (want('check-resume')) {
     await go('/home', `!!document.querySelector('#go-coach')`);
     await page.eval(`localStorage.removeItem('rp.check.now.out')`);
+    /* the test opens once the XP bar is full (Build 15, Part 9): 500 XP earned on the days before */
+    await page.eval(`localStorage.setItem('rp.xp.out', JSON.stringify([1, 2, 3].map((k) => ({ day: '2026-12-0' + k, item: 'ex:mum', xp: 200, at: '2026-12-0' + k + 'T10:00:00.000Z' }))))`);
     await go('/profile/level/2', `!!document.querySelector('#level-sing-0')`);
     const ex0 = await page.eval(`document.querySelector('#level-step-0')?.dataset.ex`);
     await page.tap('#level-sing-0');

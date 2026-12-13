@@ -196,7 +196,6 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Home › Coach me | A question? | stays |  | question or prompt to act on | coachMe.ask |
 | Home › Coach me | Ask | stays |  | button, label or value | coachMe.askGo |
 | Home › Coach me | Your best today: | stays |  | question or prompt to act on | coachMe.best |
-| Home › Coach me | You're close to {name}. | stays |  | shows data the singer reads | coachMe.close |
 | Home › Coach me | Done for today. | stays |  | result of the tap | coachMe.done |
 | Home › Coach me | How does your voice feel? | stays |  | question or prompt to act on | coachMe.feel |
 | Home › Coach me | Good | stays |  | button, label or value | coachMe.feels.good |
@@ -219,7 +218,6 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Home › Coach me / Profile › Singer levels | Open the lesson | stays |  | button, label or value | singer.open |
 | Home › Coach me / Profile › Singer levels | {name}, {d} | stays |  | shows data the singer reads | singer.step |
 | Home › Coach me / Profile › Singer levels +1 more | Sing it | stays |  | button, label or value | singer.sing |
-| Home › Coach me / Train › exercise +1 more | Take the check | stays |  | button, label or value | singer.takeCheck |
 | Learn | Play it again | stays |  | button, label or value | learn.again |
 | Learn | Quick check | stays |  | button, label or value | learn.check |
 | Learn | ✓ Done | stays |  | button, label or value | learn.done |

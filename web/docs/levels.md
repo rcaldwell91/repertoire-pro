@@ -4,8 +4,8 @@ Big build 8, Part 3. Everything here is a draft for Robert to change.
 
 ## What a level is
 
-- **A skill proven, not points.** You get a level by passing its check. There are no points, no badges and no XP.
-- **Sixteen levels:** Beginner, Intermediate, Advanced and Expert, each 1 to 4. The names are placeholders. They live in one file, `web/public/levels.json` (served beside the app as `levels.json`), so they can be renamed without a rebuild.
+- **XP opens the test; the test gives the level** (Robert, 13 Dec, Build 15). XP fills a bar: a warm-up 10; an exercise 20, plus 10 at 80% or better; a lesson 30, plus 10 for passing its quick check; finishing all of Today's session 50; each item once a day; times the item's own level (Beginner ×1, Intermediate ×1.5, Advanced ×2, Expert ×2.5); a harder setting adds 50%. The bar needs 500 at Beginner levels, 1,500 at Intermediate, 3,000 at Advanced, 5,000 at Expert. A full bar turns the level card into "Take your Level-up test". Pass: up one level, bar back to 0. Miss: the bar stays full, no XP lost, try again tomorrow. Every number lives in one file, `web/public/xp.json` (served beside the app as `xp.json`), so it can be tuned without a rebuild. The rules are in `src/core/xp.ts`. No badges.
+- **Sixteen levels**, shown as "Level N · Name" (the plain line on a tap). Levels 1 to 4 are Beginner, 5 to 8 Intermediate, 9 to 12 Advanced, 13 to 16 Expert. The names live in one file, `web/public/levels.json` (served beside the app as `levels.json`), so they can be renamed without a rebuild.
 - **Separate from the other two:** an exercise's own difficulty (Beginner, Intermediate, Advanced) and the experience answer at set-up. In the data, a level check is its own result (`levelcheck`, its level in `details.to`), never the result's `level` column, which is the exercise's difficulty. On screen, the level always shows as "Singer level: …".
 - **Never says** a singer "sings well", and says nothing about being a professional.
 

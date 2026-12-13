@@ -3,7 +3,6 @@
      screen); nothing a singer sees says Professional.
    - no-routine-word: no screen a singer reaches says "routine".
    - coach-tab-line: the Coach tab keeps its title and says coaches are coming.
-   - levels-next-only: Singer levels shows your level and the next; the rest behind "All levels".
    - goal-line: an exercise shows its short goal line.
    Prints one line per check; exits 1 if any fails. ONLY=name,name runs some. */
 import { readFileSync } from 'node:fs';
@@ -44,8 +43,7 @@ try {
     const names = JSON.parse(readFileSync(resolve(WEB, 'public/levels.json'), 'utf8')).names ?? JSON.parse(readFileSync(resolve(WEB, 'public/levels.json'), 'utf8'));
     /* Build 15 (Robert, 13 Dec): the levels have their own names now, shown as "Level N · Name"; the bands stay
        Beginner to Expert. The names file, the served file and the screen: Robert's 16, and never Professional. */
-    await go('/profile/levels', `document.body.innerText.includes('Level 1')`);
-    if (await page.eval(`!!document.querySelector('#levels-all')`)) await page.tap('#levels-all');
+    await go('/profile/xp', `document.body.innerText.includes('Level 1')`);
     await sleep(500);
     const t = await body();
     const live = await page.eval(`fetch('levels.json').then((r) => r.json())`);
@@ -53,11 +51,11 @@ try {
     const same = JSON.stringify(names) === JSON.stringify(LEVEL_NAMES) && JSON.stringify(live.names) === JSON.stringify(LEVEL_NAMES);
     const shown = LEVEL_NAMES.every((n, i) => t.includes(`Level ${i + 1} · ${n}`));
     check('expert-name', same && shown && !/Professional/.test(JSON.stringify(names)) && !/Professional/.test(liveText) && !/Professional/.test(t),
-      `the names file and the served file hold Robert's 16 names: ${same}; the Levels screen shows each as "Level N · Name": ${shown}; the screen ${/Professional/.test(t) ? 'says' : 'never says'} Professional`);
+      `the names file and the served file hold Robert's 16 names: ${same}; How XP works shows each as "Level N · Name": ${shown}; the screen ${/Professional/.test(t) ? 'says' : 'never says'} Professional`);
   }
 
   if (want('no-routine-word')) {
-    const routes = ['/home', '/train', '/train/routines', '/train/programs', '/train/cat/warmup', '/train/ex/mum', '/learn', '/learn/lesson/heard', '/profile', '/profile/levels', '/train/coach', '/coach'];
+    const routes = ['/home', '/train', '/train/routines', '/train/programs', '/train/cat/warmup', '/train/ex/mum', '/learn', '/learn/lesson/heard', '/profile', '/profile/xp', '/train/coach', '/coach'];
     const bad = [];
     for (const r of routes) {
       await go(r, `!!document.querySelector('main h1') || !!document.querySelector('main button')`);
@@ -97,21 +95,6 @@ try {
     await page.back();
     const backTo = await page.waitFor(`location.hash === '#/home'`, 3000);
     check('coach-tab-gone', !tab && landed && !said && backTo, `a Coach tab: ${tab}; the old address lands on the profile: ${landed}; "Coaches are coming" said: ${said}; Back from there goes Home: ${backTo}`);
-  }
-
-  if (want('levels-next-only')) {
-    /* the top level has no next one */
-    await go('/profile/levels', `!!document.querySelector('#level-now')`);
-    await sleep(300);
-    const top = await page.eval(`[...document.querySelectorAll('#levels .ex-row')].map((r) => r.dataset.level).join()`);
-    await page.eval(`localStorage.setItem('rp.singer.out', JSON.stringify({ level: 1, ex: {}, lessons: [] }))`);
-    await go('/profile/levels', `!!document.querySelector('#level-now')`);
-    await sleep(400);
-    const first = await page.eval(`[...document.querySelectorAll('#levels .ex-row')].map((r) => r.dataset.level).join()`);
-    if (await page.eval(`!!document.querySelector('#levels-all')`)) await page.tap('#levels-all');
-    const all = await page.eval(`document.querySelectorAll('#levels .ex-row').length`);
-    const hidden = await page.eval(`!document.querySelector('#levels-all')`);
-    check('levels-next-only', top === '16' && first === '1,2' && all === 16 && hidden, `at the top level ${top}; at Beginner 1 ${first}; after All levels ${all} rows`);
   }
 
   if (want('goal-line')) {

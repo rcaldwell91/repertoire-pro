@@ -2,8 +2,8 @@
    own singer): locks, a level check, Coach me, the media slot and the
    harmony drafts.
    - lock-line: a locked exercise stays in its list with "Opens at …".
-   - lock-screen: opened, it shows that line and "Take the check" in place
-     of Start; the button opens that level's check.
+   - lock-screen: opened, it shows that line in place of Start, and no way
+     into a test (Build 15: the Level-up test opens from a full XP bar).
    - sessions-lock: "More sessions" lists each session with its own opening level.
    - daily-open: the daily warm-up plays every step, even one from a higher level.
    - kept-open: an exercise the singer already has a result for stays open.
@@ -24,8 +24,8 @@
    - nothing-locked-lesson: a lesson opens, with its level label.
    - ladder-labels: Robert's ladder shows: Mum, Noo, Bratty Nay, the sessions and a lesson each say their level.
    - nothing-locked-coach: Coach me runs, and its steps start.
-   - levels-still-work: Profile shows "Singer level", the levels page and a
-     level's check still open.
+   - levels-still-work: the profile shows your level, How XP works marks it, and a
+     level's test page still opens.
    Prints one line per check; exits 1 if any fails. */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -71,12 +71,8 @@ try {
     await go('/train/ex/nay', `!!document.querySelector('#ex-locked') || !!document.querySelector('#ex-start')`);
     const start = await page.eval(`!!document.querySelector('#ex-start')`);
     const line = await text('#ex-locked-line');
-    let opened = false;
-    if (!start) {
-      await page.tap('#ex-locked-check');
-      opened = await page.waitFor(`location.hash === '#/profile/level/10' && !!document.querySelector('#level-check')`, 5000);
-    }
-    check('lock-screen', !start && line === 'Level 10 · Upper range' && opened, `Start shown ${start}; "${line}"; the check opened ${opened}`);
+    const way = await page.eval(`!!document.querySelector('#ex-locked-check')`);
+    check('lock-screen', !start && line === 'Level 10 · Upper range' && !way, `Start shown ${start}; "${line}"; a button into a test ${way}`);
   }
   if (want('sessions-lock')) {
     await go('/train/routines', `!!document.querySelector('#routine-quiet')`);
@@ -103,7 +99,9 @@ try {
     await page.eval(`localStorage.removeItem('rp.results'); localStorage.removeItem('rp.singer.out')`);
   }
   if (want('check-pass')) {
-    await go('/profile/level/2', `!!document.querySelector('#level-check')`);
+    /* the test opens once the XP bar is full (Build 15, Part 9): 500 XP earned on the days before */
+    await page.eval(`localStorage.setItem('rp.xp.out', JSON.stringify([1, 2, 3].map((k) => ({ day: '2026-12-0' + k, item: 'ex:mum', xp: 200, at: '2026-12-0' + k + 'T10:00:00.000Z' }))))`);
+    await go('/profile/level/2', `document.querySelectorAll('.level-step').length > 0`);
     const lessonStep = await page.eval(`document.querySelector('#level-lesson')?.dataset.lesson ?? null`);
     const takes = await page.eval(`document.querySelectorAll('.level-step[data-ex]').length`);
     const L = LESSONS.find((l) => l.id === lessonStep);
@@ -127,9 +125,9 @@ try {
       await page.tap('#check-back-level');
       passed = await page.waitFor(`!!document.querySelector('#level-passed')`, 5000);
       await sleep(800);
-      await go('/profile', `!!document.querySelector('#go-levels')`);
+      await go('/profile', `!!document.querySelector('#level-card-name')`);
       await sleep(500);
-      level = await text('#go-levels');
+      level = await text('#level-card-name');
     }
     check('check-pass', !!L && passed && level === 'Level 2 · Onset',
       `the check's lesson ${lessonStep}, takes ${takes}; passed ${passed}; Profile says "${level}"`);
@@ -262,12 +260,12 @@ try {
       check('nothing-locked-coach', started && (now?.queue?.length ?? 0) > 1, `${now?.queue?.length} steps, first ${now?.queue?.[0]?.ex}`);
     }
     if (want('levels-still-work')) {
-      await to('/profile', `!!document.querySelector('#go-levels')`);
-      const yours = await pg.eval(`document.querySelector('#go-levels')?.textContent ?? null`);
-      const page1 = await to('/profile/levels', `!!document.querySelector('#level-now')`);
-      const now = await pg.eval(`document.querySelector('#level-now')?.textContent ?? null`);
+      await to('/profile', `!!document.querySelector('#level-card-name')`);
+      const yours = await pg.eval(`document.querySelector('#level-card-name')?.textContent ?? null`);
+      const page1 = await to('/profile/xp', `!!document.querySelector('#xp-need')`);
+      const now = await pg.eval(`document.querySelector('.xp-level[data-mine="1"] .level-tag-go')?.textContent ?? null`);
       const chk = await to('/profile/level/2', `!!document.querySelector('#level-check')`);
-      check('levels-still-work', yours === 'Level 1 · Breath support' && page1 && now === yours && chk, `Profile "${yours}"; levels page ${page1}; Beginner 2's check opens ${chk}`);
+      check('levels-still-work', yours === 'Level 1 · Breath support' && page1 && now === yours && chk, `Profile "${yours}"; How XP works ${page1}, your level marked "${now}"; Level 2's test page opens ${chk}`);
     }
     check('no-page-errors-off', !pg.errors.length, pg.errors.slice(0, 3).join(' | '));
   } catch (e) {

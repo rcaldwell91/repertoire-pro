@@ -551,7 +551,14 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ Programs: each shows its name and one line; its goals sit behind a tap — test: `programs:pick-shows`
 - ✓ Month by month: the three main numbers show; the rest sit behind "More" — test: `months:months-more`
 - ✓ A lesson has no "Your coach might say" line; a Learn area lists lesson titles only — test: `learn:lesson-reads`, `learn:area-titles-only`
-- ✓ Singer levels: your level and the next show; the rest sit behind "All levels" — test: `wording:levels-next-only`
+- ✓ XP (Robert, 13 Dec, Build 15): a warm-up 10; an exercise 20, plus 10 at 80% or better; a lesson 30, plus 10 for passing its quick check; finishing Today's session 50; each item once a day; times the item's own level (Beginner ×1, Intermediate ×1.5, Advanced ×2, Expert ×2.5); a harder setting adds 50% — test: `xp:xp-warmup`, `xp:xp-lesson`, `xp:xp-session`, `unit:core/xp.test.ts:the item's own level multiplies it, bonus included`
+- ✓ Every XP number is in one settings file beside the app (xp.json), read at each open: tuned with no rebuild — test: `xp:xp-tuned`, `unit:core/xp.test.ts:the numbers file beside the app holds the same numbers`
+- ✓ The level card on Home, Train and Learn shows "Level N" and the bar, no numbers; the profile shows "Level N · Name", the numbers and "How XP works" — test: `xp:xp-start-zero`, `xp:xp-how`
+- ✓ A full bar turns the level card into "Take your Level-up test"; before that the test can't be taken — test: `xp:xp-full`, `xp:xp-not-yet`
+- ✓ Level-up test passed: up one level, the bar back to 0. Missed: the bar stays full, no XP lost, try again tomorrow — test: `xp:xp-pass`, `xp:xp-miss`
+- ✓ A Level-up test left partway is carried on from Home with its takes kept — test: `xp:xp-leave`, `wayout:check-resume`
+- ✓ XP earned with no signal waits on the phone and is sent once when back online; each account's XP is its own — test: `xp:xp-sent-later`
+- ✓ The free plan does not level where limits apply: the bar shows with a lock and one line — test: `xp:xp-free-locked`
 - ✓ Every exercise goal line is at most 8 words — test: `unit:core/cuts.test.ts:every exercise goal line is at most 8 words`, `wording:goal-line`
 - ✓ Set-up offers four goals (pick all that apply); a goal picked before reads as the one it was merged into, for the screen and the AI — test: `setup:goals-four`, `setup:goals-old-picks`, `unit:core/setup.test.ts:a singer's old picks read as the merged goals: each once, in order, unknown ones dropped`, `unit:core/ai.test.ts:a goal picked before the four-goal set-up reads as the goal it was merged into, said once`
 

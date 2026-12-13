@@ -121,7 +121,7 @@ try {
   await session(APP, async ({ page, go }) => {
     if (want('billing-hidden')) {
       mine = plan({ can_open: false });
-      await go('/profile', `!!document.querySelector('#go-levels')`);
+      await go('/profile', `!!document.querySelector('#level-card')`);
       await sleep(1200);
       const entry = await has(page, '#go-billing');
       await go('/profile/billing', `!!document.querySelector('main h1')`);
@@ -131,7 +131,7 @@ try {
     }
     if (want('billing-testers')) {
       mine = plan({ can_open: true });
-      await go('/profile', `!!document.querySelector('#go-levels')`);
+      await go('/profile', `!!document.querySelector('#level-card')`);
       const shown = await page.waitFor(`!!document.querySelector('#go-billing')`, 6000);
       const label = await text(page, '#go-billing');
       if (shown) await page.tap('#go-billing');
@@ -164,7 +164,7 @@ try {
       await sleep(1200);
       const takes = await has(page, '#free-open-takes');
       await go('/train/program', `!!document.querySelector('main h1')`);
-      await go('/profile', `!!document.querySelector('#go-levels')`);
+      await go('/profile', `!!document.querySelector('#level-card')`);
       await sleep(1000);
       const entry = await has(page, '#go-billing');
       check('off-means-off', takes && !entry, `Free sing keeps its takes ${takes}; a Plan entry for a singer ${entry}`);
@@ -473,7 +473,7 @@ try {
       }
       if (want('on-no-pay-screen-for-others')) {
         mine = plan({ billing_on: true, can_open: false, access: 'free' });
-        await go('/profile', `!!document.querySelector('#go-levels')`);
+        await go('/profile', `!!document.querySelector('#level-card')`);
         await sleep(1200);
         const entry = await has(page, '#go-billing');
         check('on-no-pay-screen-for-others', !entry, `a singer the server doesn't let in sees a Plan entry: ${entry} (the pay screen is still only for those it lets in while the server's flag is off)`);

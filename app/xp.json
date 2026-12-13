@@ -1,0 +1,12 @@
+{
+  "warmup": 10,
+  "exercise": 20,
+  "exerciseBonus": 10,
+  "bonusAtPct": 80,
+  "lesson": 30,
+  "lessonBonus": 10,
+  "session": 50,
+  "band": { "beginner": 1, "intermediate": 1.5, "advanced": 2, "expert": 2.5 },
+  "harder": 0.5,
+  "need": { "beginner": 500, "intermediate": 1500, "advanced": 3000, "expert": 5000 }
+}
