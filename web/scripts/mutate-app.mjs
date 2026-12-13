@@ -1449,8 +1449,8 @@ const MUTATIONS = [
     from: "  '/profile/levels': '/profile/xp',\n", to: '', checks: ['xp-how'] },
   { test: 'xp', what: 'the level card never becomes "Take your Level-up test"', file: 'src/ui/LevelCard.tsx',
     from: "  const ready = bar.full && !bar.wait && !bar.locked;", to: "  const ready = bar.full && !bar.wait && !bar.locked && bar.level > 99;", checks: ['xp-full'] },
-  { test: 'xp', online: true, what: 'XP sent to the account is never marked sent, so it goes again and again', file: 'src/data/xp.ts',
-    from: "x.xp === e.xp ? { ...x, sent: true } : x", to: "x.xp === e.xp ? { ...x, sent: false } : x", checks: ['xp-sent-later'] },
+  { test: 'xp', online: true, what: 'XP earned on the phone never reaches the account', file: 'src/data/xp.ts',
+    from: "    if (!me || !navigator.onLine) return;\n    for (const e of read(me)", to: "    if (me || !navigator.onLine) return;\n    for (const e of read(me)", checks: ['xp-sent-later'] },
   { test: 'xp', online: true, what: 'the free plan levels where limits apply', file: 'src/data/xp.ts',
     from: "const levels = (): boolean => givesNow()?.remembers !== false;", to: "const levels = (): boolean => givesNow()?.remembers !== null;", checks: ['xp-free-locked'] },
   /* Build 15, Part 3: four tabs, your picture in the corner, old addresses land in the new place */
