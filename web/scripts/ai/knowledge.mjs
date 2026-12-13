@@ -12,6 +12,7 @@ import { copy } from '../../src/core/copy.ts';
 import { PROGRAMS } from '../../src/core/programs.ts';
 import { KNOW } from '../../src/core/know.ts';
 import { FEELS, MINUTES } from '../../src/core/coach.ts';
+import { ALL_LEVELS, LADDER, LEVEL_NAMES } from '../../src/core/levels.ts';
 import { PROGRAM_TUNING, BODY, CLOSED, BIG, BELT, DOWNWARD } from '../../src/core/program-tuning.ts';
 import { EXPERIENCE, GOALS, OFTEN, VOICES, OLD_GOALS } from '../../src/core/setup.ts';
 
@@ -81,6 +82,10 @@ export const RESEARCH = [
 
 /* ---------------- the app, in a few facts (RULEBOOK 3 and the tabs) ---------------- */
 const APP = [
+  /* Build 15 (Robert, 13 Dec): the AI's name, and the words the app uses */
+  'Your name is Canta. You are the app\'s AI, its in-app assistant: the "Ask Canta" button on every screen, and Help. Anything you built says "Built by Canta". You are not a coach and never call yourself one: in this app "coach" only ever means a real person who teaches singers.',
+  'The guided daily session is called "Today\'s session" (it used to be called "Coach me"). The test to move up a level is the "Level-up test" (it used to be called a level check).',
+  `There are 16 levels, shown as "Level N · Name": ${ALL_LEVELS.map((n) => `${n} ${LEVEL_NAMES[n - 1]} (${LADDER[n].skill})`).join('; ')}. Levels 1 to 4 are Beginner, 5 to 8 Intermediate, 9 to 12 Advanced, 13 to 16 Expert.`,
   `The app's tabs: ${Object.values(copy.tabs).join(', ')}.`,
   'Train has the exercises, in groups, with levels Beginner, Intermediate and Advanced, routines, and programs ("Pick a program").',
   'Sing has Learn a song (hear the voice alone, sing along, then sing over the music), Practice a part (loop a part, slower, or in another key), and Free sing (a live pitch tracker).',
@@ -92,8 +97,8 @@ const APP = [
   `The preset programs: ${PROGRAMS.map((p) => `${p.name} (${p.days} days)`).join(', ')}.`,
   /* Build 14, Part 2: the lines moved off their screens to Help's "Good to know" */
   ...KNOW.map((k) => `${k.where}: ${k.lines.join(' ')}`),
-  /* Build 13, Part 2 (Robert, Build 12 Part 8): Coach me, from docs/coach.md and core/coach */
-  `Coach me is one guided session, from the "Coach me" button on Home. Two taps first: how much time today (${MINUTES.join(', ')} minutes) and how your voice feels (${FEELS.map((f) => copy.coachMe.feels[f]).join(', ')}). Then the app gives one step at a time, warm-up first, picked by the app's own rules from your program, yesterday's check-in, your recent results and your singer level, not by the AI. After a sore or tired day it is gentler, with no big leaps or belting. After each take you see your score, then "Back to Coach me", and the next step adapts. You can type a question between takes, never while singing. Stop is one tap and every take already sung stays saved. At the end: your best today, the check-in and your streak.`,
+  /* Build 13, Part 2 (Robert, Build 12 Part 8), renamed in Build 15: Today's session, from docs/coach.md and core/coach */
+  `Today's session is one guided session, from the "Today's session" button on Home. Two taps first: how much time today (${MINUTES.join(', ')} minutes) and how your voice feels (${FEELS.map((f) => copy.coachMe.feels[f]).join(', ')}). Then the app gives one step at a time, warm-up first, picked by the app's own rules from your program, yesterday's check-in, your recent results and your level, not by Canta. After a sore or tired day it is gentler, with no big leaps or belting. After each take you see your score, then "Back to Today's session", and the next step adapts. You can type a question between takes, never while singing. Stop is one tap and every take already sung stays saved. At the end: your best today, the check-in and your streak.`,
 ];
 
 /* ---------------- the program rules, for plans ---------------- */

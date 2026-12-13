@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
 import { serve } from './harness.mjs';
 import { copy } from '../src/core/copy.ts';
+import { LEVEL_NAMES } from '../src/core/levels.ts';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
@@ -39,14 +40,18 @@ try {
 
   if (want('expert-name')) {
     const names = JSON.parse(readFileSync(resolve(WEB, 'public/levels.json'), 'utf8')).names ?? JSON.parse(readFileSync(resolve(WEB, 'public/levels.json'), 'utf8'));
-    await go('/profile/levels', `!!document.querySelector('#levels-list') || document.querySelectorAll('.level-row, .level-step').length > 0 || document.body.innerText.includes('Beginner 1')`);
+    /* Build 15 (Robert, 13 Dec): the levels have their own names now, shown as "Level N · Name"; the bands stay
+       Beginner to Expert. The names file, the served file and the screen: Robert's 16, and never Professional. */
+    await go('/profile/levels', `document.body.innerText.includes('Level 1')`);
+    if (await page.eval(`!!document.querySelector('#levels-all')`)) await page.tap('#levels-all');
     await sleep(500);
     const t = await body();
-    const four = [1, 2, 3, 4].map((n) => 'Expert ' + n);
     const live = await page.eval(`fetch('levels.json').then((r) => r.json())`);
     const liveText = JSON.stringify(live);
-    check('expert-name', four.every((n) => JSON.stringify(names).includes(n)) && four.every((n) => liveText.includes(n)) && !/Professional/.test(JSON.stringify(names)) && !/Professional/.test(liveText) && !/Professional/.test(t),
-      `the names file ${JSON.stringify(names).includes('Expert 4') ? 'has' : 'lacks'} Expert 1 to 4; the served file ${liveText.includes('Expert 4') ? 'has' : 'lacks'} them; the screen ${/Professional/.test(t) ? 'says' : 'never says'} Professional`);
+    const same = JSON.stringify(names) === JSON.stringify(LEVEL_NAMES) && JSON.stringify(live.names) === JSON.stringify(LEVEL_NAMES);
+    const shown = LEVEL_NAMES.every((n, i) => t.includes(`Level ${i + 1} · ${n}`));
+    check('expert-name', same && shown && !/Professional/.test(JSON.stringify(names)) && !/Professional/.test(liveText) && !/Professional/.test(t),
+      `the names file and the served file hold Robert's 16 names: ${same}; the Levels screen shows each as "Level N · Name": ${shown}; the screen ${/Professional/.test(t) ? 'says' : 'never says'} Professional`);
   }
 
   if (want('no-routine-word')) {
@@ -62,6 +67,21 @@ try {
     await go('/train', `!!document.querySelector('#more-routines')`);
     const link = await page.eval(`document.querySelector('#more-routines')?.textContent ?? null`);
     check('no-routine-word', bad.length === 0 && link === copy.train.routines && link === 'More sessions', `Train's link says "${link}"; screens that say routine: ${bad.join(', ') || 'none'}`);
+  }
+
+  if (want('canta-bubble')) {
+    /* Build 15 (Robert, 13 Dec): the chat bubble reads "Ask Canta", on every tab, and fits beside the screen's edge */
+    const seen = [];
+    for (const tab of ['/home', '/train', '/learn', '/sing']) {
+      await go(tab, `!!document.querySelector('#assistant-open')`);
+      seen.push(await page.eval(`(() => { const b = document.querySelector('#assistant-open'); const r = b.getBoundingClientRect();
+        return { tab: ${JSON.stringify(tab)}, says: b.textContent.trim(), fits: r.left >= 0 && r.right <= window.innerWidth && r.height >= 44 }; })()`));
+    }
+    await page.tap('#assistant-open');
+    await page.waitFor(`!!document.querySelector('#assistant')`, 3000);
+    const title = await page.eval(`document.querySelector('#assistant h2')?.textContent ?? null`);
+    await page.eval(`document.querySelector('#assistant .assistant-top button')?.click()`);
+    check('canta-bubble', seen.every((s) => s.says === 'Ask Canta' && s.fits) && title === 'Ask Canta', JSON.stringify(seen) + `; opened, its title "${title}"`);
   }
 
   if (want('coach-tab-line')) {

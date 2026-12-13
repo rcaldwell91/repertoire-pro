@@ -51,11 +51,12 @@ import { useYourLine, yourLine } from '../shell/your-line';
 import { draftFor, dropDraft, keepDraft, takeOf, type Draft } from '../data/take-draft';
 import { checkFor, exerciseOpen, levelLabelOf, opensAt, type SingerLevel } from '../core/levels';
 import { LOCKS_ON } from '../core/settings';
-import { checkHeard, checkNow, levelName, useSingerLevel } from '../data/levels';
+import { checkHeard, checkNow, useSingerLevel } from '../data/levels';
 import { coachHeard } from '../data/coachme';
 import { recordOf } from '../core/challenge';
 import { ExMedia } from '../ui/ExMedia';
 import { BackButton } from '../ui/BackButton';
+import { LevelTag } from '../ui/LevelTag';
 import { Bubbles } from '../ui/Bubbles';
 import { PatternCard } from '../ui/PatternCard';
 import { SingLayout } from '../ui/SingLayout';
@@ -1371,11 +1372,11 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
             {stepsFor(e.id, { cooldown: down, level: e.level }).map((t) => <li key={t}>{t}</li>)}
           </ol>
           {/* nothing locked (LOCKS_ON off): the singer level this opens at, as a plain label */}
-          {!LOCKS_ON && !routine && levelLabelOf(base.id, sungLevel) != null && <p className="hint ex-level-label" id="ex-level-label" data-level={levelLabelOf(base.id, sungLevel)!}>{levelName(levelLabelOf(base.id, sungLevel)!)}</p>}
+          {!LOCKS_ON && !routine && levelLabelOf(base.id, sungLevel) != null && <p className="hint ex-level-label" data-level={levelLabelOf(base.id, sungLevel)!}><LevelTag n={levelLabelOf(base.id, sungLevel)!} id="ex-level-label" /></p>}
           {/* not open yet at this singer level (Big build 8, Part 3): what opens it, and its check; never inside a routine or a program */}
           {locked && (
             <div className="card" id="ex-locked" data-opens={opens}>
-              <p className="line" id="ex-locked-line">{fill(copy.singer.opens, { name: levelName(opens) })}</p>
+              <p className="line" id="ex-locked-line"><LevelTag n={opens} id="ex-opens" /></p>
               <button type="button" className="btn" id="ex-locked-check" onClick={() => navigate(levelRoute(opens), 'screen')}>{copy.singer.takeCheck}</button>
             </div>
           )}

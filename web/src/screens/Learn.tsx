@@ -8,12 +8,13 @@ import { listenRound, type ListenQuestion } from '../core/learn-games';
 import { keptResults, saveResult } from '../data/results';
 import { checkFor, lessonLabelOf, lessonOpen, lessonOpensAt, type SingerLevel } from '../core/levels';
 import { LOCKS_ON } from '../core/settings';
-import { checkLessonHeard, checkNow, levelName, useSingerLevel } from '../data/levels';
+import { checkLessonHeard, checkNow, useSingerLevel, levelShort } from '../data/levels';
 import { useConductor, useSnapshot } from '../shell/conductor-context';
 import { useUser } from '../shell/hooks';
 import { listenStep } from '../shell/learn-step';
 import { back, exRoute, learnAreaRoute, lessonRoute, levelRoute, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
+import { LevelTag } from '../ui/LevelTag';
 import { SoundTrouble } from '../ui/SoundTrouble';
 
 /* The Learn tab (Robert, 3 Dec, Part C): everything a singer learns rather
@@ -63,8 +64,8 @@ export function LearnArea(props: { id: AreaId }) {
           <span className="ex-text">
             <strong>{l.title}</strong>
             {done(l.id, me) && <span className="ex-tags lesson-done">{copy.learn.done}</span>}
-            {!LOCKS_ON && lessonLabelOf(l) != null && <span className="ex-tags ex-level" data-level={lessonLabelOf(l)!}>{levelName(lessonLabelOf(l)!)}</span>}
-            {!lessonOpen(l, singer.level, singer.kept) && <span className="ex-tags ex-locked" data-opens={lessonOpensAt(l)}>{fill(copy.singer.opens, { name: levelName(lessonOpensAt(l)) })}</span>}
+            {!LOCKS_ON && lessonLabelOf(l) != null && <span className="ex-tags ex-level" data-level={lessonLabelOf(l)!}>{levelShort(lessonLabelOf(l)!)}</span>}
+            {!lessonOpen(l, singer.level, singer.kept) && <span className="ex-tags ex-locked" data-opens={lessonOpensAt(l)}>{levelShort(lessonOpensAt(l))}</span>}
           </span>
           <ChevronRight size={22} strokeWidth={2} aria-hidden="true" />
         </button>
@@ -212,11 +213,11 @@ export function LessonScreen(props: { id: string }) {
       {/* the line check (Build 14): only an Ear lesson's line is the task ("Two notes. Which was higher?"); the others sum up what follows */}
       {l.area === 'ear' && <p className="hint" id="lesson-line">{l.line}</p>}
       {/* no "Draft for review" tag on lessons (Robert, 10 Dec, Build 13) */}
-      {!LOCKS_ON && lessonLabelOf(l) != null && <p className="hint lesson-level" id="lesson-level" data-level={lessonLabelOf(l)!}>{levelName(lessonLabelOf(l)!)}</p>}
+      {!LOCKS_ON && lessonLabelOf(l) != null && <p className="hint lesson-level" data-level={lessonLabelOf(l)!}><LevelTag n={lessonLabelOf(l)!} id="lesson-level" /></p>}
       {/* not open yet at this singer level (Big build 8, Part 3): what opens it, and its check */}
       {!open && (
         <div className="card" id="lesson-locked" data-opens={lessonOpensAt(l)}>
-          <p className="line">{fill(copy.singer.opens, { name: levelName(lessonOpensAt(l)) })}</p>
+          <p className="line"><LevelTag n={lessonOpensAt(l)} id="lesson-opens" /></p>
           <button type="button" className="btn" id="lesson-locked-check" onClick={() => navigate(levelRoute(lessonOpensAt(l)), 'screen')}>{copy.singer.takeCheck}</button>
         </div>
       )}

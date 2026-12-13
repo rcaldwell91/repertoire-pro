@@ -22,9 +22,14 @@ export type Band = 'beginner' | 'intermediate' | 'advanced' | 'expert';
 export const BAND_ORDER: readonly Band[] = ['beginner', 'intermediate', 'advanced', 'expert'];
 export const bandOfLevel = (n: SingerLevel): Band => BAND_ORDER[Math.floor((n - 1) / 4)];
 export const stepOfLevel = (n: SingerLevel): 1 | 2 | 3 | 4 => (((n - 1) % 4) + 1) as 1 | 2 | 3 | 4;
-const BAND_WORD: Record<Band, string> = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced', expert: 'Expert' };
-/** the fallback names; the ones shown come from public/levels.json (data/levels.ts) */
-export const LEVEL_NAMES: readonly string[] = ALL_LEVELS.map((n) => `${BAND_WORD[bandOfLevel(n)]} ${stepOfLevel(n)}`);
+export const BAND_WORD: Record<Band, string> = { beginner: 'Beginner', intermediate: 'Intermediate', advanced: 'Advanced', expert: 'Expert' };
+/** Each level's name (Robert, 13 Dec, Build 15): shown as "Level N · Name", with the level's plain line (its skill,
+    below) shown when tapped. Beginner, Intermediate, Advanced and Expert stay as the plan bands of four levels.
+    These are the fallback; the ones shown come from public/levels.json (data/levels.ts), kept the same. */
+export const LEVEL_NAMES: readonly string[] = ['Breath support', 'Onset', 'Pitch accuracy', 'Diction', 'Mixed voice', 'Ear training', 'Resonance', 'Staccato and stamina',
+  'Runs', 'Upper range', 'Dynamics', 'Leaps', 'Advanced runs', 'Harmony', 'Agility', 'Vibrato'];
+/** a level's band and step, as the plans count them ("Beginner 2") */
+export const bandStep = (n: SingerLevel): string => `${BAND_WORD[bandOfLevel(n)]} ${stepOfLevel(n)}`;
 
 /** One setting: Plan C opens every level with no checks (Robert, 9 Dec). It only matters with LOCKS_ON on and billing on. */
 export const PAID_PLAN_OPENS_ALL = true;
@@ -70,7 +75,7 @@ export const LADDER: Readonly<Record<SingerLevel, LadderRow>> = {
     lessons: ['jumps', 'onethreefive', 'intervals', 'third', 'slow'] },
   7: { skill: 'open sound, even vowels', exercises: ['yawnsigh', 'guh', 'vowels', 'cheekpuffs'], routines: ['intermediate'],
     lessons: ['vowels', 'tone', 'majorminor', 'dminor'] },
-  8: { skill: 'short notes and stamina', exercises: ['staccato', 'vfe', 'tonguefwd'], routines: [],
+  8: { skill: 'short notes, and lasting longer', exercises: ['staccato', 'vfe', 'tonguefwd'], routines: [],
     lessons: ['andof', 'movekey', 'choosekey', 'pick', 'mic'] },
   9: { skill: 'short runs, clean', exercises: ['threerun', 'run5', 'turns'], routines: [],
     lessons: ['pentatonic', 'relative', 'keychords'] },
@@ -78,7 +83,7 @@ export const LADDER: Readonly<Record<SingerLevel, LadderRow>> = {
     lessons: ['myths', 'function', 'wrongnote'] },
   11: { skill: 'loud and soft on one note', exercises: ['messa', 'tonguecresc'], routines: ['advanced'],
     lessons: ['perform', 'sevenths', 'nerves'] },
-  12: { skill: 'wide leaps', exercises: ['octleap', 'arp19'], routines: [],
+  12: { skill: 'wide jumps between notes', exercises: ['octleap', 'arp19'], routines: [],
     lessons: ['blues', 'click'] },
   13: { skill: 'longer runs in other scales', exercises: ['minor5', 'penta', 'ninetone'], routines: [],
     lessons: ['modes', 'band'] },
@@ -86,7 +91,7 @@ export const LADDER: Readonly<Record<SingerLevel, LadderRow>> = {
     lessons: ['harmony'] },
   15: { skill: 'bright, quick, exact', exercises: ['chrom', 'bends', 'brighta'], routines: [],
     lessons: ['nashville'] },
-  16: { skill: 'vibrato', exercises: ['vibrato'], routines: [],
+  16: { skill: 'a natural, even vibrato', exercises: ['vibrato'], routines: [],
     lessons: ['vibrato'] },
 };
 
@@ -401,7 +406,7 @@ export function ladderMarkdown(names: readonly string[], exName: (id: string) =>
     const c = checkFor(n, judged);
     const fresh = LADDER[n].exercises.filter((id) => !NEVER_LOCKED_EX.has(id));
     const warm = fresh.filter((id) => BINS[id]?.bin === 'Warm-ups').length;
-    out.push(`### ${n}. ${names[n - 1]}`, '', `- **Skill:** ${skillLine(n)}`);
+    out.push(`### Level ${n} · ${names[n - 1]} (${bandStep(n)})`, '', `- **Skill:** ${skillLine(n)}`);
     out.push(`- **Proves:** ${n === 1 ? 'Where everyone starts. No check.' : skillLine((n - 1) as SingerLevel)}`);
     out.push(`- **Opens exercises:** ${ex.length ? ex.map((s) => `${exName(s.ex)} (${diff(s.difficulty)})`).join(', ') : 'none'}`);
     out.push(`- **Opens sessions:** ${rs.length ? rs.map(routineName).join(', ') : 'none'}`);

@@ -24,7 +24,7 @@ export const PITCH_TOP: Program = {
   id: 'pitchtop', name: 'Pitch and top range', line: 'Hit more notes, reach a little higher, and hear 1-3-5-8.', draft: true, days: 30, next: 'foundations',
   goals: [
     { id: 'notes', line: 'By the end, you can hit more notes in Match the note, at the same level.', test: { ex: 'match', level: 1, by: 'pct' } },
-    { id: 'top', line: 'By the end, you can sing a higher top note in the range check.', test: { ex: 'rangecheck', level: 1, by: 'top' } },
+    { id: 'top', line: 'By the end, you can sing a higher top note in Find your range.', test: { ex: 'rangecheck', level: 1, by: 'top' } },
     { id: 'chord', line: 'By the end, you can sing 1-3-5-8 back in tune in Sing the interval.', test: { ex: 'interval', level: 2, by: 'pct' } },
   ],
   blocks: [

@@ -7,7 +7,7 @@ import { LESSONS } from '../core/lessons';
 import { PlanOffer } from '../ui/Locked';
 import { ALL_LEVELS, CHECK_PASS, checkFor, placementCheck, checkPassed, JUDGED, LEVEL_COUNT, SKILL, skillLine, type SingerLevel } from '../core/levels';
 import { tierNow } from '../data/tier';
-import { checkNow, levelName, saveLevelCheck, setCheckNow, useSingerLevel, type CheckNow, type CheckTake } from '../data/levels';
+import { checkNow, saveLevelCheck, setCheckNow, useSingerLevel, type CheckNow, type CheckTake, levelLabel } from '../data/levels';
 import { draftFor, dropDraft, takeOf } from '../data/take-draft';
 import { exerciseKey, saveTake } from '../data/takes';
 import { HOP } from '../audio/pitch/core';
@@ -33,12 +33,12 @@ export function LevelsPage() {
     <section className="levels-page" id="levels">
       <BackButton label={copy.tabs.profile} onBack={() => back('/profile')} />
       <h1>{copy.singer.title}</h1>
-      <p className="hint" id="level-now" data-level={level}>{fill(copy.singer.yours, { name: levelName(level) })}</p>
+      <p className="hint" id="level-now" data-level={level}>{levelLabel(level)}</p>
       {shown.map((n) => (
         <button key={n} type="button" className="ex-row" id={'level-' + n} data-level={n} disabled={n === 1}
           onClick={() => navigate(levelRoute(n), 'screen')}>
           <span className="ex-text">
-            <strong>{levelName(n)}</strong>
+            <strong>{levelLabel(n)}</strong>
             <span className="ex-plain">{skillLine(n)}</span>
             {n <= level && <span className="ex-tags">{copy.singer.reached}</span>}
           </span>
@@ -125,7 +125,7 @@ export function LevelCheckPage(props: { n: number }) {
   return (
     <section className="level-check" id="level-check" data-level={n}>
       <BackButton label={copy.singer.title} onBack={() => back('/profile/levels')} />
-      <h1>{levelName(n)}</h1>
+      <h1>{levelLabel(n)}</h1>
       <p className="ex-desc" id="level-skill">{n > 1 ? fill(copy.singer.proves, { skill: SKILL[(n - 1) as SingerLevel] }) : skillLine(n)}</p>
       {n <= level && <p className="hint" id="level-reached">{copy.singer.reached}</p>}
       {!c && <p className="hint" id="level-none">{copy.singer.none}</p>}
@@ -162,7 +162,7 @@ export function LevelCheckPage(props: { n: number }) {
           {saved === 'passed' && (
             <>
             <div className="card" id="level-passed" role="status">
-              <p className="line"><strong>{fill(copy.singer.passed, { name: levelName(n) })}</strong></p>
+              <p className="line"><strong>{fill(copy.singer.passed, { name: levelLabel(n) })}</strong></p>
               {!kept && c.takes.length > 0 && <button type="button" className="btn" id="level-keep" onClick={() => void keep()}>{copy.singer.keep}</button>}
               {kept && <p className="hint" id="level-kept">{copy.singer.kept}</p>}
             </div>

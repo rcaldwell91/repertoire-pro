@@ -110,8 +110,10 @@ export function Assistant(props: { route: string }) {
   if (singing) return null;
   if (!open) {
     return (
-      <button type="button" className="assistant-btn" id="assistant-open" aria-label={copy.ai.open} onClick={() => setOpen(true)}>
-        <MessageCircle size={26} strokeWidth={2} aria-hidden="true" />
+      <button type="button" className="assistant-btn" id="assistant-open" onClick={() => setOpen(true)}>
+        <MessageCircle size={22} strokeWidth={2} aria-hidden="true" />
+        {/* the bubble reads "Ask Canta" (Robert, 13 Dec) */}
+        <span className="assistant-btn-name">{copy.ai.open}</span>
       </button>
     );
   }

@@ -158,7 +158,7 @@ export type AdaptSaid = 'next' | 'again' | 'easier' | 'harder';
 /** The rules, as Robert reads them: what the session sees, and what it does
     next. web/docs/coach.md holds this same table (coach.test.ts). */
 export const COACH_RULES: ReadonlyArray<readonly [string, string]> = [
-  ['Coach me tapped on Today', 'Asks two things: how much time today (10, 20 or 30 minutes), and how the voice feels (good, okay, tired, sore).'],
+  ["Today's session started from Home", 'Asks two things: how much time today (10, 20 or 30 minutes), and how the voice feels (good, okay, tired, sore).'],
   ['Any session', 'Starts with a warm-up: one in 10 minutes, two in 20 or 30.'],
   ['A program under way', "Today's program focus, in its order, at its levels."],
   ['No program', "The singer's open exercises at their level, weakest recent scores first."],
@@ -176,8 +176,8 @@ export const COACH_RULES: ReadonlyArray<readonly [string, string]> = [
   ['Stop tapped', 'Ends at once; every take already sung stays saved.'],
   ['The end', "Wins first (each exercise's best take today), then the check-in, then the streak. Finishing counts as the practice day."],
   ['Close to the next level: every take its check uses reached the pass mark today', "Says so, and offers that level's check."],
-  ['A question typed between takes', 'The AI answers it (the existing service, its daily limits). Never while singing; never by voice.'],
-  ['The end, AI available', 'One short closing note from the AI, after the wins. Without the AI the session is the same, with no note.'],
+  ['A question typed between takes', 'Canta answers it (the existing service, its daily limits). Never while singing; never by voice.'],
+  ['The end, Canta available', 'One short closing note from Canta, after the wins. Without Canta the session is the same, with no note.'],
 ];
 
 /** the rules as a table, for web/docs/coach.md */

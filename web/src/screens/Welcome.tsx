@@ -6,7 +6,7 @@ import { keptRange, onRange, pullRange } from '../data/range';
 import { loadExperience, saveExperience } from '../data/setup';
 import { exRoute, levelRoute, navigate } from '../shell/router';
 import { placementsFor } from '../core/levels';
-import { levelName, setCheckNow } from '../data/levels';
+import { setCheckNow, levelShort } from '../data/levels';
 
 /* Sign-up's first two steps, in order (Robert, 3 Dec): the range test, then
    the experience level. The next step is the biggest thing on the screen. */
@@ -73,7 +73,7 @@ export function Welcome() {
               {placementsFor(exp).map((to, i) => (
                 <button key={to} type="button" className="btn btn-quiet" id={i === 0 ? 'welcome-place' : 'welcome-place-' + to} data-place={to}
                   onClick={() => { setCheckNow({ to: to as never, takes: {}, place: true }, true); navigate(levelRoute(to), 'screen'); }}>
-                  {fill(copy.singer.placeInto, { name: levelName(to as never) })}
+                  {fill(copy.singer.placeInto, { name: levelShort(to as never) })}
                 </button>
               ))}
             </>

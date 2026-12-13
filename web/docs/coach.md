@@ -1,4 +1,4 @@
-# Coach me (draft)
+# Today's session (draft; was "Coach me" until Build 15, when Robert kept "coach" for real people only)
 
 Big build 8, Part 4. Decided by Robert, 7 Dec. One guided live session. Every number is a draft.
 
@@ -11,7 +11,7 @@ Big build 8, Part 4. Decided by Robert, 7 Dec. One guided live session. Every nu
 
   There is no AI call per take.
 - **No program:** the rules in `docs/programs.md` still hold. Warm-up first, nothing locked, easier after a bad day, no big leaps or belting when eased.
-- **After each take:** the exercise screen shows its score and the fix line as always. Then "Back to Coach me", and the next step adapts.
+- **After each take:** the exercise screen shows its score and the fix line as always. Then "Back to Today's session", and the next step adapts.
 - **The AI:** Haiku, through the existing service and its daily limits. It is used only for:
   - a question typed between takes;
   - the short closing note.
@@ -28,7 +28,7 @@ Written from the app's own rules by `scripts/coach-doc.mjs`, and checked to matc
 
 | What it sees | What it does next |
 |---|---|
-| Coach me tapped on Today | Asks two things: how much time today (10, 20 or 30 minutes), and how the voice feels (good, okay, tired, sore). |
+| Today's session started from Home | Asks two things: how much time today (10, 20 or 30 minutes), and how the voice feels (good, okay, tired, sore). |
 | Any session | Starts with a warm-up: one in 10 minutes, two in 20 or 30. |
 | A program under way | Today's program focus, in its order, at its levels. |
 | No program | The singer's open exercises at their level, weakest recent scores first. |
@@ -46,8 +46,8 @@ Written from the app's own rules by `scripts/coach-doc.mjs`, and checked to matc
 | Stop tapped | Ends at once; every take already sung stays saved. |
 | The end | Wins first (each exercise's best take today), then the check-in, then the streak. Finishing counts as the practice day. |
 | Close to the next level: every take its check uses reached the pass mark today | Says so, and offers that level's check. |
-| A question typed between takes | The AI answers it (the existing service, its daily limits). Never while singing; never by voice. |
-| The end, AI available | One short closing note from the AI, after the wins. Without the AI the session is the same, with no note. |
+| A question typed between takes | Canta answers it (the existing service, its daily limits). Never while singing; never by voice. |
+| The end, Canta available | One short closing note from Canta, after the wins. Without Canta the session is the same, with no note. |
 
 <!-- /rules -->
 

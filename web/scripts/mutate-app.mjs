@@ -1267,6 +1267,13 @@ const MUTATIONS = [
     from: "    localStorage.setItem(HELLO_SEEN, '1');", to: "    localStorage.removeItem(HELLO_SEEN);", checks: ['hello-try'] },
   { test: 'setup', what: 'sign-up asks for a phone number again', file: 'src/screens/Account.tsx',
     from: "          {field('password', copy.account.newPassword, password, setPassword, 'password', 'new-password')}", to: "          <input className=\"input\" id=\"new-phone\" type=\"tel\" />\n          {field('password', copy.account.newPassword, password, setPassword, 'password', 'new-password')}", checks: ['signup-boxes'] },
+  /* Build 15, Part 2: names and words */
+  { test: 'levels', what: "tapping a level's label shows nothing", file: 'src/ui/LevelTag.tsx',
+    from: '          setOpen(!open);', to: '          setOpen(false);', checks: ['level-tag-plain'] },
+  { test: 'levels', what: 'a list shows a level by its old band name', file: 'src/data/levels.ts',
+    from: "export const levelShort = (n: SingerLevel): string => fill(copy.singer.short, { n });", to: "export const levelShort = (n: SingerLevel): string => ['Beginner', 'Intermediate', 'Advanced', 'Expert'][Math.floor((n - 1) / 4)] + ' ' + (((n - 1) % 4) + 1);", checks: ['ladder-labels'] },
+  { test: 'wording', what: 'the bubble does not read Ask Canta', file: 'src/ui/Assistant.tsx',
+    from: '        <span className="assistant-btn-name">{copy.ai.open}</span>', to: '', checks: ['canta-bubble'] },
   /* Build 15, Part 1: a take's name on every phone; no Draft tags */
   { test: 'songlist', online: true, what: "a take's new name is never sent to the account", file: 'src/data/takes.ts',
     from: '      if (t.nameDue && t.kept) {', to: '      if (t.nameDue && t.kept && me === "") {', checks: ['take-rename-everywhere'] },
@@ -1417,8 +1424,8 @@ const MUTATIONS = [
   { test: 'account', online: true, what: 'Next after the range check goes on to the next exercise in Range', file: 'src/screens/ExerciseScreen.tsx',
     from: "afterRangeRoute(!!me, welcomeExp) : null;", to: "null : null;", checks: ['range-next-welcome'] },
   /* Big build 9, Parts 1 and 2 */
-  { test: 'wording', what: 'the top band says Professional again', file: 'public/levels.json',
-    from: '"Expert 1", "Expert 2", "Expert 3", "Expert 4"', to: '"Professional 1", "Professional 2", "Professional 3", "Professional 4"', checks: ['expert-name'] },
+  { test: 'wording', what: 'a level is named Professional', file: 'public/levels.json',
+    from: '"Vibrato"', to: '"Professional"', checks: ['expert-name'] },
   { test: 'wording', what: "Train's link says More routines again", file: 'src/core/copy.ts',
     from: "routines: 'More sessions',", to: "routines: 'More routines',", checks: ['no-routine-word'] },
   { test: 'wording', what: 'a lesson says routine again', file: 'src/core/lessons.ts',

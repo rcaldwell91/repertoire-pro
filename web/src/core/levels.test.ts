@@ -8,6 +8,7 @@ import { LESSONS } from './lessons';
 import {
   ALL_LEVELS, checkFor, checkPassed, CHECK_PASS, difficultiesOf, exerciseOpen, FREE_LEVELS, freeCounts, freeExercise, freeLesson, freeRoutine, JUDGED, LADDER, ladderMarkdown,
   LESSON_LEVEL, LESSON_NEEDS, lessonOpen, LEVEL_NAMES, levelFrom, NEVER_LOCKED_EX, opensAt, PAID_PLAN_OPENS_ALL, placementFor, placementsFor, placementCheck, PLACEMENT, routineOpen, SKILL, type SingerLevel,
+  bandStep,
 } from './levels';
 import { onlyOpen, planFor, PROGRAMS } from './programs';
 
@@ -16,10 +17,14 @@ const EX_FIRST_LEVEL = (id: string) => ALL_LEVELS.find((n) => LADDER[n].exercise
 const exName = (id: string) => (copy.ex as Record<string, { name: string }>)[id].name;
 
 describe('singer levels (Big build 8, Part 3)', () => {
-  it('sixteen: Beginner, Intermediate, Advanced, Expert, 1 to 4; the names in levels.json, one place', () => {
-    expect(LEVEL_NAMES).toHaveLength(16);
-    expect(LEVEL_NAMES[0]).toBe('Beginner 1');
-    expect(LEVEL_NAMES[15]).toBe('Expert 4');
+  it("sixteen, each with Robert's name (13 Dec, Build 15); the bands stay Beginner to Expert, four levels each; the names in levels.json, one place", () => {
+    expect(LEVEL_NAMES).toEqual(['Breath support', 'Onset', 'Pitch accuracy', 'Diction', 'Mixed voice', 'Ear training', 'Resonance', 'Staccato and stamina',
+      'Runs', 'Upper range', 'Dynamics', 'Leaps', 'Advanced runs', 'Harmony', 'Agility', 'Vibrato']);
+    expect([1, 4, 5, 9, 16].map((n) => bandStep(n as SingerLevel))).toEqual(['Beginner 1', 'Beginner 4', 'Intermediate 1', 'Advanced 1', 'Expert 4']);
+    /* each level's plain line, in Robert's words */
+    expect(ALL_LEVELS.map((n) => LADDER[n].skill)).toEqual(['steady air, loose body', 'start a note cleanly and land on it', 'move between notes in tune', 'clear words on the notes',
+      'chest to head without a crack', 'hear it, then sing it', 'open sound, even vowels', 'short notes, and lasting longer', 'short runs, clean', 'up to the top without pushing',
+      'loud and soft on one note', 'wide jumps between notes', 'longer runs in other scales', 'hold your own part', 'bright, quick, exact', 'a natural, even vibrato']);
     const file = JSON.parse(readFileSync(new URL('../../public/levels.json', import.meta.url), 'utf8')) as { names: string[] };
     expect(file.names).toEqual(LEVEL_NAMES);
     expect(Object.keys(SKILL)).toHaveLength(16);
@@ -35,7 +40,7 @@ describe('singer levels (Big build 8, Part 3)', () => {
     expect(Object.keys(ROUTINES).filter((k) => !rs.includes(k)).sort()).toEqual(['daily', 'today', 'todaycool']);
     expect(LESSONS.filter((l) => !ls.includes(l.id)).every((l) => l.area === 'care')).toBe(true);
     expect(LADDER[1].skill).toBe('steady air, loose body');
-    expect(LADDER[16].skill).toBe('vibrato');
+    expect(LADDER[16].skill).toBe('a natural, even vibrato');
     expect(LADDER[16].exercises).toEqual(['vibrato']);
     expect(LADDER[2].routines).toEqual(['quiet']);
     expect([3, 7, 11].map((n) => LADDER[n as SingerLevel].routines.join())).toEqual(['cooldown', 'intermediate', 'advanced']);

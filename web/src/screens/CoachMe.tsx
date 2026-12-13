@@ -10,7 +10,7 @@ import { easesAfter, planFor, programById, dayIndex } from '../core/programs';
 import { askAi } from '../data/ai';
 import { coachBegan, coachBlocked, coachNow, setCoachNow, type CoachNow } from '../data/coachme';
 import { usePlan } from '../data/billing';
-import { levelName, openCtx, useSingerLevel } from '../data/levels';
+import { openCtx, useSingerLevel, levelLabel } from '../data/levels';
 import { checkinBefore, keptCheckins, keptRun } from '../data/programs';
 import { rangeNow } from '../data/range';
 import { keptResults } from '../data/results';
@@ -203,7 +203,7 @@ function End(props: { now: CoachNow; me: string | null; level: SingerLevel; onAg
     if (!wins.length) return;
     let live = true;
     const said = wins.map(([id, p]) => `${nameOf(id)} ${p}%`).join(', ');
-    void askAi<{ answer?: string }>({ kind: 'help', question: `Coach me just ended. Today's best takes: ${said}. In one short, plain sentence, what's one thing to keep doing?`, history: [] })
+    void askAi<{ answer?: string }>({ kind: 'help', question: `Today's session just ended. Today's best takes: ${said}. In one short, plain sentence, what's one thing to keep doing?`, history: [] })
       .then((r) => live && r.ok && r.data.answer && setNote(r.data.answer));
     return () => {
       live = false;
@@ -220,7 +220,7 @@ function End(props: { now: CoachNow; me: string | null; level: SingerLevel; onAg
       </div>
       {close && (
         <div className="card" id="coach-close">
-          <p className="line">{fill(copy.coachMe.close, { name: levelName(nextLv) })}</p>
+          <p className="line">{fill(copy.coachMe.close, { name: levelLabel(nextLv) })}</p>
           <button type="button" className="btn" id="coach-close-check" onClick={() => navigate(levelRoute(nextLv), 'screen')}>{copy.singer.takeCheck}</button>
         </div>
       )}

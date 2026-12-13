@@ -2,14 +2,14 @@
 import { PlanEnded } from '../ui/PlanEnded';
 import { TrialEnded } from '../ui/TrialEnded';
 import { useEffect, useState } from 'react';
-import { copy, fill } from '../core/copy';
+import { copy } from '../core/copy';
 import { askTheRest, welcomeStep, type SetUp } from '../core/setup';
 import { keptRange, onRange } from '../data/range';
 import { keptResults } from '../data/results';
 import { keptSetUp, loadExperience, loadSetUp, saveSetUp } from '../data/setup';
 import { useUser } from '../shell/hooks';
 import { levelRoute, navigate } from '../shell/router';
-import { checkUnderWay, levelName } from '../data/levels';
+import { checkUnderWay } from '../data/levels';
 import { Streak } from '../ui/Streak';
 import { Challenge } from '../ui/Challenge';
 
@@ -68,7 +68,7 @@ export function HomePage() {
         {check && (
           <div className="card" id="home-check">
             <button type="button" className="btn" id="go-check" onClick={() => navigate(levelRoute(check.to), 'screen')}>
-              {fill(copy.singer.carryOn, { name: levelName(check.to) })}
+              {copy.singer.carryOn}
             </button>
           </div>
         )}

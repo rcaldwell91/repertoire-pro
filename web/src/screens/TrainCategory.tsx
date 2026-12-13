@@ -7,7 +7,7 @@ import { keyName } from '../core/notemap';
 import { keptRange, onRange, pullRange } from '../data/range';
 import { difficultiesOf, exerciseOpen, levelLabelOf, opensAt } from '../core/levels';
 import { LOCKS_ON } from '../core/settings';
-import { levelName, useSingerLevel } from '../data/levels';
+import { useSingerLevel, levelShort } from '../data/levels';
 import { back, exRoute, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 
@@ -37,7 +37,7 @@ export function TrainCategory(props: { id: string }) {
     /* not open yet at any difficulty (Big build 8, Part 3): what opens it */
     const first = Math.min(...difficultiesOf(e)) as 1 | 2 | 3;
     if (!exerciseOpen(e.id, first, singer.level, singer.kept)) {
-      return <span className="ex-tags ex-locked" data-opens={opensAt(e.id, first)}>{fill(copy.singer.opens, { name: levelName(opensAt(e.id, first)) })}</span>;
+      return <span className="ex-tags ex-locked" data-opens={opensAt(e.id, first)}>{levelShort(opensAt(e.id, first))}</span>;
     }
     if (e.engine.kind === 'range') {
       return <span className="ex-tags" id="range-value">{range ? fill(copy.train.rangeIs, { lo: keyName(range.lo), hi: keyName(range.hi) }) : copy.train.notMeasured}</span>;
@@ -52,7 +52,7 @@ export function TrainCategory(props: { id: string }) {
     const label = !LOCKS_ON ? levelLabelOf(e.id, first) : null;
     return <>
       <span className="ex-tags">{tags}</span>
-      {label != null && <span className="ex-tags ex-level" data-level={label}>{levelName(label)}</span>}
+      {label != null && <span className="ex-tags ex-level" data-level={label}>{levelShort(label)}</span>}
     </>;
   };
   return (

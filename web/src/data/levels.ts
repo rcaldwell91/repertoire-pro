@@ -3,6 +3,7 @@ import { exercise, type Level } from '../core/exercises';
 import { lessonResultId } from '../core/lessons';
 import { exerciseOpen, lessonOpen, LEVEL_NAMES, levelFrom, type Kept, type SingerLevel } from '../core/levels';
 import { BINS } from '../core/bins';
+import { copy, fill } from '../core/copy';
 import { lessonById } from '../core/lessons';
 import { onUser, supabase, user } from './auth';
 import { keptResults, myResults, onResults, saveResult } from './results';
@@ -135,6 +136,10 @@ let loaded = false;
 export function levelName(n: SingerLevel): string {
   return names[n - 1] ?? LEVEL_NAMES[n - 1];
 }
+/** a level as it is shown (Robert, 13 Dec): "Level 2 · Onset" */
+export const levelLabel = (n: SingerLevel): string => fill(copy.singer.label, { n, name: levelName(n) });
+/** and short, where there is no room for the name (a locked row): "Level 2" */
+export const levelShort = (n: SingerLevel): string => fill(copy.singer.short, { n });
 export async function loadLevelNames(): Promise<void> {
   if (loaded) return;
   loaded = true;
@@ -219,7 +224,7 @@ export function checkLessonHeard(id: string, right: number, of: number, want: st
 /** Save a level check's outcome as a result (passed or not; not passing costs nothing). */
 export async function saveLevelCheck(to: SingerLevel, passed: boolean, takes: readonly CheckTake[], lesson: CheckNow['lesson']): Promise<'online' | 'phone'> {
   const right = takes.filter((t) => t.pct != null && t.pct >= 0).length;
-  const where = await saveResult({ kind: 'practice', label: 'Level check: ' + levelName(to), app_ex_id: LEVEL_CHECK_ID, score: right, out_of: takes.length,
+  const where = await saveResult({ kind: 'practice', label: 'Level-up test: ' + levelLabel(to), app_ex_id: LEVEL_CHECK_ID, score: right, out_of: takes.length,
     details: { v: 'levelcheck-1', to, passed, takes: takes.map((t) => ({ ex: t.ex, d: t.difficulty, pct: t.pct })), ...(lesson ? { lesson } : {}) } });
   await refreshLevel();
   return where;

@@ -4,7 +4,7 @@ import { copy, fill } from '../core/copy';
 import { DAILY, PLANNED, ROUTINES, routineMins, routineSteps, type RoutineId } from '../core/exercises';
 import { routineLabelOf, routineOpen, routineOpensAt } from '../core/levels';
 import { LOCKS_ON } from '../core/settings';
-import { levelName, useSingerLevel } from '../data/levels';
+import { useSingerLevel, levelShort } from '../data/levels';
 import { levelRoute } from '../shell/router';
 import { rangeNow } from '../data/range';
 import { tensionEverDone } from '../data/tension';
@@ -35,8 +35,8 @@ export function TrainRoutines() {
             <span>
               <strong>{copy.routineNames[k]}</strong>
               <span className="hint">{fill(copy.train.minsSteps, { mins: routineMins(stepsOf(k), range, !!ROUTINES[k].down), n: stepsOf(k).length })}</span>
-              {!LOCKS_ON && routineLabelOf(k) != null && <span className="hint ex-level" data-level={routineLabelOf(k)!}>{levelName(routineLabelOf(k)!)}</span>}
-              {!routineOpen(k, singer.level) && <span className="hint ex-locked" data-opens={routineOpensAt(k)}>{fill(copy.singer.opens, { name: levelName(routineOpensAt(k)) })}</span>}
+              {!LOCKS_ON && routineLabelOf(k) != null && <span className="hint ex-level" data-level={routineLabelOf(k)!}>{levelShort(routineLabelOf(k)!)}</span>}
+              {!routineOpen(k, singer.level) && <span className="hint ex-locked" data-opens={routineOpensAt(k)}>{levelShort(routineOpensAt(k))}</span>}
             </span>
             <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
           </button>

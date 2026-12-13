@@ -812,14 +812,20 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
   position: fixed;
   right: 16px;
   bottom: calc(var(--tabs-h) + 12px);
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
+  min-width: 56px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--ink);
-  display: grid;
-  place-items: center;
   z-index: 7;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
 }
@@ -846,3 +852,8 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 /* the song list's basics (Build 13): two buttons side by side, each a full tap target */
 .row-buttons { display: flex; gap: 8px; }
 .row-buttons .btn { flex: 1; }
+
+/* a level as it is shown (Build 15): "Level N · Name"; tapped, its plain line under it */
+.level-tag { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+.level-tag-go { background: none; border: 0; padding: 12px 0; min-height: 44px; font: inherit; font-weight: 700; color: var(--accent); cursor: pointer; text-align: left; }
+.level-plain { color: var(--muted); font-size: 0.9rem; }

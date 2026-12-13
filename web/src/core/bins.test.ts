@@ -16,6 +16,9 @@ const ROBERT: Record<string, Record<string, string[]>> = {
     'Mix and safe belting': ['Bratty Nay'], 'Twang and brightness': ['Tongue-out bright "a"'], Vibrato: ['Vibrato'] },
 };
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+/* Robert's renames of 13 Dec (Build 15): his 6 Dec list above is by the names of that day */
+const RENAMED: Record<string, string> = { 'Range check': 'Find your range', '"Ah" tension check': 'Tension check', 'Find your resting note': 'Resting note',
+  'Humming M N NG': 'Humming', 'Gee or Kee': 'Gee', 'Match the tone': 'Lose the wobble' };
 const name = (id: string) => (copy.ex as Record<string, { name: string }>)[id].name;
 
 describe('bins and sub-groups (Big build 6, Part 7)', () => {
@@ -26,19 +29,20 @@ describe('bins and sub-groups (Big build 6, Part 7)', () => {
     const count = (b: string) => Object.values(BINS).filter((x) => x.bin === b).length;
     expect([count('Warm-ups'), count('Foundations'), count('Skills')]).toEqual([14, 32, 19]);
   });
-  it("each tag is Robert's, by his name: 61 word for word, the two punctuation-only differences listed", () => {
+  it("each tag is Robert's, by his name (six of them since renamed, 13 Dec): all word for word", () => {
     const loose: string[] = [];
     for (const [bin, subs] of Object.entries(ROBERT)) {
       for (const [sub, names] of Object.entries(subs)) {
         for (const n of names) {
-          const hit = EXERCISES.filter((e) => name(e.id) === n);
-          const e = hit.length === 1 ? hit[0] : EXERCISES.find((x) => norm(name(x.id)) === norm(n));
+          const now = RENAMED[n] ?? n;
+          const hit = EXERCISES.filter((e) => name(e.id) === now);
+          const e = hit.length === 1 ? hit[0] : EXERCISES.find((x) => norm(name(x.id)) === norm(now));
           expect(e, n).toBeDefined();
           if (hit.length !== 1) loose.push(n);
           expect(binOf(e!.id), n).toEqual({ bin, sub });
         }
       }
     }
-    expect(loose).toEqual(['Humming M N NG', 'Gee or Kee']);
+    expect(loose).toEqual([]);
   });
 });

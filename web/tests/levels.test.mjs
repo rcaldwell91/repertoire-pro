@@ -64,7 +64,7 @@ try {
     const line = await page.eval(`document.querySelector('#ex-nay .ex-locked')?.textContent ?? null`);
     await go('/train/cat/breath', `!!document.querySelector('#ex-hiss')`);
     const hiss = await page.eval(`!!document.querySelector('#ex-hiss .ex-locked')`);
-    check('lock-line', line === fill(copy.singer.opens, { name: 'Advanced 2' }) && !hiss, `Bratty Nay says "${line}"; Steady hiss (Beginner 1) locked ${hiss}`);
+    check('lock-line', line === 'Level 10' && !hiss, `Bratty Nay says "${line}"; Steady hiss (Level 1) locked ${hiss}`);
   }
   if (want('lock-screen')) {
     await page.eval(`localStorage.setItem('rp.level.nay', '1')`);
@@ -76,13 +76,13 @@ try {
       await page.tap('#ex-locked-check');
       opened = await page.waitFor(`location.hash === '#/profile/level/10' && !!document.querySelector('#level-check')`, 5000);
     }
-    check('lock-screen', !start && line === fill(copy.singer.opens, { name: 'Advanced 2' }) && opened, `Start shown ${start}; "${line}"; the check opened ${opened}`);
+    check('lock-screen', !start && line === 'Level 10 · Upper range' && opened, `Start shown ${start}; "${line}"; the check opened ${opened}`);
   }
   if (want('sessions-lock')) {
     await go('/train/routines', `!!document.querySelector('#routine-quiet')`);
     const rows = await page.eval(`Object.fromEntries([...document.querySelectorAll('.btn-row[id^="routine-"]')].map((r) => [r.id.replace('routine-', ''), r.querySelector('.ex-locked')?.textContent ?? null]))`);
-    const want2 = { quiet: 'Beginner 2', cooldown: 'Beginner 3', intermediate: 'Intermediate 3', advanced: 'Advanced 3' };
-    const ok = Object.entries(want2).every(([k, lv]) => rows[k] === fill(copy.singer.opens, { name: lv }));
+    const want2 = { quiet: 'Level 2', cooldown: 'Level 3', intermediate: 'Level 7', advanced: 'Level 11' };
+    const ok = Object.entries(want2).every(([k, lv]) => rows[k] === lv);
     await page.tap('#routine-quiet');
     const opened = await page.waitFor(`location.hash === '#/profile/level/2' && !!document.querySelector('#level-check')`, 5000);
     check('sessions-lock', ok && opened, `${JSON.stringify(rows)}; tapping Quiet opens Beginner 2's check ${opened}`);
@@ -131,7 +131,7 @@ try {
       await sleep(500);
       level = await text('#go-levels');
     }
-    check('check-pass', !!L && passed && level === fill(copy.singer.yours, { name: 'Beginner 2' }),
+    check('check-pass', !!L && passed && level === 'Level 2 · Onset',
       `the check's lesson ${lessonStep}, takes ${takes}; passed ${passed}; Profile says "${level}"`);
   }
   if (want('placement')) {
@@ -206,7 +206,9 @@ try {
   };
   const names = JSON.parse(readFileSync(resolve(WEB, 'public/levels.json'), 'utf8')).names;
   const text2 = (sel) => pg.eval(`document.querySelector(${JSON.stringify(sel)})?.textContent ?? null`);
-  const plain = (t) => /^(Beginner|Intermediate|Advanced|Expert) [1-4]$/.test(t ?? '');
+  /* a level as shown (Build 15): "Level N" in a list, "Level N · Name" on a page */
+  const plain = (t) => /^Level \d+ · \S/.test(t ?? '');
+  const short = (t) => /^Level \d+$/.test(t ?? '');
   try {
     await to('/train', `!!document.querySelector('main h1')`);
     await pg.eval(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('rp.range', JSON.stringify({ lo: 48, hi: 67, at: '2026-12-01T00:00:00Z', by: 'test' }))`);
@@ -216,7 +218,7 @@ try {
       const info = await pg.eval(`({ locked: document.querySelectorAll('.ex-locked').length, opensText: /Opens at/.test(document.body.innerText),
         rows: [...document.querySelectorAll('.ex-row')].filter((r) => r.querySelector('.ex-level')).length, all: document.querySelectorAll('.ex-row').length,
         nay: document.querySelector('#ex-nay .ex-level')?.textContent ?? null, nayLevel: Number(document.querySelector('#ex-nay .ex-level')?.dataset.level) })`);
-      check('nothing-locked-list', info.locked === 0 && !info.opensText && info.rows === info.all && plain(info.nay) && info.nay === names[info.nayLevel - 1],
+      check('nothing-locked-list', info.locked === 0 && !info.opensText && info.rows === info.all && short(info.nay) && info.nay === 'Level ' + info.nayLevel && info.nayLevel === 10,
         `locks shown ${info.locked}; "Opens at" ${info.opensText}; rows with a level label ${info.rows} of ${info.all}; Bratty Nay: "${info.nay}"`);
     }
     if (want('nothing-locked-exercise')) {
@@ -229,15 +231,21 @@ try {
       const info = await pg.eval(`({ body: !!document.querySelector('#lesson-body'), locked: !!document.querySelector('#lesson-locked'), label: document.querySelector('#lesson-level')?.textContent ?? null })`);
       check('nothing-locked-lesson', info.body && !info.locked && plain(info.label), `lesson shown ${info.body}; lock ${info.locked}; label "${info.label}"`);
     }
-    if (want('ladder-labels')) {
+    if (want('ladder-labels') || want('level-tag-plain')) {
       await to('/train/cat/tone', `!!document.querySelector('#ex-mum')`);
       const tone = await pg.eval(`Object.fromEntries([...document.querySelectorAll('.ex-row')].map((r) => [r.id.replace('ex-', ''), r.querySelector('.ex-level')?.textContent ?? null]))`);
       await to('/train/routines', `!!document.querySelector('#routine-quiet')`);
       const rs = await pg.eval(`Object.fromEntries([...document.querySelectorAll('.btn-row[id^="routine-"]')].map((r) => [r.id.replace('routine-', ''), r.querySelector('.ex-level')?.textContent ?? null]))`);
       await to('/learn/lesson/major', `!!document.querySelector('#lesson-level')`);
       const lesson = await text2('#lesson-level');
-      const ok = tone.mum === names[1] && tone.gee === names[1] && tone.noo === names[4] && tone.nay === names[9] && tone.mee === names[5]
-        && rs.quiet === names[1] && rs.cooldown === names[2] && rs.intermediate === names[6] && rs.advanced === names[10] && lesson === names[2];
+      const ok = tone.mum === 'Level 2' && tone.gee === 'Level 2' && tone.noo === 'Level 5' && tone.nay === 'Level 10' && tone.mee === 'Level 6'
+        && rs.quiet === 'Level 2' && rs.cooldown === 'Level 3' && rs.intermediate === 'Level 7' && rs.advanced === 'Level 11' && lesson === 'Level 3 · ' + names[2];
+      /* the plain line, shown when the label is tapped, and put away when tapped again (Robert, 13 Dec) */
+      await pg.tap('#lesson-level');
+      const shown = await text2('#lesson-level-plain');
+      await pg.tap('#lesson-level');
+      const away = !(await pg.eval(`!!document.querySelector('#lesson-level-plain')`));
+      check('level-tag-plain', shown === 'Move between notes in tune.' && away, `tapped: "${shown}"; tapped again, put away ${away}`);
       check('ladder-labels', ok, `Mum ${tone.mum}, Noo ${tone.noo}, Bratty Nay ${tone.nay}; Quiet ${rs.quiet}, Cool-down ${rs.cooldown}, Intermediate ${rs.intermediate}, Advanced ${rs.advanced}; The major scale ${lesson}`);
     }
     if (want('nothing-locked-coach')) {
@@ -259,7 +267,7 @@ try {
       const page1 = await to('/profile/levels', `!!document.querySelector('#level-now')`);
       const now = await pg.eval(`document.querySelector('#level-now')?.textContent ?? null`);
       const chk = await to('/profile/level/2', `!!document.querySelector('#level-check')`);
-      check('levels-still-work', yours === fill(copy.singer.yours, { name: 'Beginner 1' }) && page1 && now === yours && chk, `Profile "${yours}"; levels page ${page1}; Beginner 2's check opens ${chk}`);
+      check('levels-still-work', yours === 'Level 1 · Breath support' && page1 && now === yours && chk, `Profile "${yours}"; levels page ${page1}; Beginner 2's check opens ${chk}`);
     }
     check('no-page-errors-off', !pg.errors.length, pg.errors.slice(0, 3).join(' | '));
   } catch (e) {
