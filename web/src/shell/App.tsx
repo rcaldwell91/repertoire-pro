@@ -41,7 +41,8 @@ import { Hello } from '../screens/Hello';
 import { Assistant } from '../ui/Assistant';
 import { AvatarButton } from '../ui/Avatar';
 import { CAT_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, isTabRoot, tabOf, type Route } from './router';
-import { LevelCheckPage, LevelsPage } from '../screens/Levels';
+import { LevelCheckPage } from '../screens/Levels';
+import { XpPage } from '../screens/XpPage';
 import { CoachMe } from '../screens/CoachMe';
 import { ContentMedia } from '../screens/ContentMedia';
 
@@ -76,7 +77,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/train/week': () => <WeekWrapUp />,
   '/train/months': () => <MonthByMonth />,
   '/profile/help': () => <Help />,
-  '/profile/levels': () => <LevelsPage />,
+  '/profile/xp': () => <XpPage />,
   '/train/coach': () => <CoachMe />,
   '/profile/content': () => <ContentMedia />,
 };

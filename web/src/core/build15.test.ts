@@ -26,7 +26,7 @@ describe('names and words (Build 15, Part 2)', () => {
     expect(ALL.filter((s) => /\bcoach me\b/i.test(s))).toEqual([]);
     expect(ALL.filter((s) => /level check/i.test(s))).toEqual([]);
     expect(copy.coachMe.title).toBe("Today's session");
-    expect(copy.singer.takeCheck).toBe('Take the Level-up test');
+    expect(copy.xp.take).toBe('Take your Level-up test');
   });
   it('"coach" in the app\'s words only ever means a real person', () => {
     /* each line that says coach, read: a person who teaches (sending a take, your coaches, "not a coach") */

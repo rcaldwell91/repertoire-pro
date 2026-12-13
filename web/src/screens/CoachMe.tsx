@@ -4,18 +4,19 @@ import { copy, fill } from '../core/copy';
 import { buildSession, FEELS, MINUTES, type CoachStep, type Feel, type Minutes } from '../core/coach';
 import { EXERCISES, measures } from '../core/exercises';
 import { LESSONS, lessonResultId } from '../core/lessons';
-import { CHECK_PASS, checkFor, JUDGED, NEVER_LOCKED_EX, lessonOpen, type SingerLevel } from '../core/levels';
+import { JUDGED, NEVER_LOCKED_EX, lessonOpen } from '../core/levels';
 import { dayOf } from '../core/streak';
 import { easesAfter, planFor, programById, dayIndex } from '../core/programs';
 import { askAi } from '../data/ai';
 import { coachBegan, coachBlocked, coachNow, setCoachNow, type CoachNow } from '../data/coachme';
 import { usePlan } from '../data/billing';
-import { openCtx, useSingerLevel, levelLabel } from '../data/levels';
+import { openCtx, useSingerLevel } from '../data/levels';
+import { earn } from '../data/xp';
 import { checkinBefore, keptCheckins, keptRun } from '../data/programs';
 import { rangeNow } from '../data/range';
 import { keptResults } from '../data/results';
 import { useSongs, useUser } from '../shell/hooks';
-import { back, exRoute, lessonRoute, levelRoute, navigate } from '../shell/router';
+import { back, exRoute, lessonRoute, navigate } from '../shell/router';
 import { setJumpLevel, setLevelFor } from '../shell/settings';
 import { BackButton } from '../ui/BackButton';
 import { CheckIn } from '../ui/ProgramToday';
@@ -70,7 +71,8 @@ export function CoachMe() {
   };
   const stop = () => {
     if (!now) return;
-    const v = { ...now, over: true };
+    /* stopped early: the session was not finished (no XP for finishing it; Build 15, Part 9) */
+    const v = { ...now, over: true, stopped: true };
     setCoachNow(v);
     setNow(v);
   };
@@ -109,7 +111,7 @@ export function CoachMe() {
         </div>
       )}
       {now && !now.over && <Step now={now} onSkip={skip} onStop={stop} />}
-      {now && now.over && <End now={now} me={me} level={singer.level} onAgain={again} />}
+      {now && now.over && <End now={now} me={me} onAgain={again} />}
     </section>
   );
 }
@@ -186,7 +188,7 @@ function Ask() {
   );
 }
 
-function End(props: { now: CoachNow; me: string | null; level: SingerLevel; onAgain: () => void }) {
+function End(props: { now: CoachNow; me: string | null; onAgain: () => void }) {
   const { now } = props;
   /* wins first: each exercise's best take today */
   const wins = useMemo(() => {
@@ -194,10 +196,12 @@ function End(props: { now: CoachNow; me: string | null; level: SingerLevel; onAg
     for (const t of now.takes) if (t.pct != null) best.set(t.ex, Math.max(best.get(t.ex) ?? 0, t.pct));
     return [...best.entries()];
   }, [now.takes]);
-  /* close to the next level: every take its check uses reached the pass mark today */
-  const nextLv = Math.min(16, props.level + 1) as SingerLevel;
-  const c = props.level < 16 ? checkFor(nextLv) : null;
-  const close = !!c && c.takes.length > 0 && c.takes.every((s) => now.takes.some((t) => t.ex === s.ex && t.difficulty === s.difficulty && (t.pct ?? 0) >= CHECK_PASS * 100));
+  /* finishing all of Today's session earns its XP, once a day (Robert, 13 Dec): taken to its end, not stopped, with
+     something sung */
+  useEffect(() => {
+    if (!now.stopped && now.takes.length > 0) earn({ kind: 'session' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => {
     if (!wins.length) return;
@@ -218,12 +222,6 @@ function End(props: { now: CoachNow; me: string | null; level: SingerLevel; onAg
         {wins.map(([id, p]) => <p key={id} className="line" data-ex={id}>{fill(copy.coachMe.win, { name: nameOf(id), pct: p })}</p>)}
         {note && <p className="line" id="coach-note">{note}</p>}
       </div>
-      {close && (
-        <div className="card" id="coach-close">
-          <p className="line">{fill(copy.coachMe.close, { name: levelLabel(nextLv) })}</p>
-          <button type="button" className="btn" id="coach-close-check" onClick={() => navigate(levelRoute(nextLv), 'screen')}>{copy.singer.takeCheck}</button>
-        </div>
-      )}
       {props.me && <CheckIn me={props.me} today={today} checkins={keptCheckins()} onSaved={() => undefined} />}
       <Streak />
       <button type="button" className="btn btn-quiet" id="coach-again-start" onClick={props.onAgain}>{copy.coachMe.another}</button>

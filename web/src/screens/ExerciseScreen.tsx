@@ -1377,7 +1377,6 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
           {locked && (
             <div className="card" id="ex-locked" data-opens={opens}>
               <p className="line" id="ex-locked-line"><LevelTag n={opens} id="ex-opens" /></p>
-              <button type="button" className="btn" id="ex-locked-check" onClick={() => navigate(levelRoute(opens), 'screen')}>{copy.singer.takeCheck}</button>
             </div>
           )}
           {!locked && <button type="button" className="btn btn-start" id="ex-start" onClick={start}

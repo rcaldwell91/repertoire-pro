@@ -25,6 +25,8 @@ export interface CoachNow {
   readonly takes: readonly CoachTake[];
   readonly said?: AdaptSaid;
   readonly over?: boolean;
+  /** ended by Stop, before its last step */
+  readonly stopped?: boolean;
   /** the day it began, on the phone's calendar: a session is planned for its day */
   readonly day?: string;
 }

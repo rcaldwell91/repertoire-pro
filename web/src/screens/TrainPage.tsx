@@ -1,4 +1,5 @@
 /* Goal: start what to sing today in one tap. */
+import { LevelCard } from '../ui/LevelCard';
 import { useEffect, useState } from 'react';
 import { Ear, Flame, MoveVertical, Music2, Speech, Wind } from 'lucide-react';
 import type { ComponentType } from 'react';
@@ -50,6 +51,8 @@ export function TrainPage() {
   return (
     <>
       <h1>{copy.tabs.train}</h1>
+      {/* your level and the XP bar (Build 15, Part 9) */}
+      <LevelCard where="train" />
 
       {run ? <ProgramToday run={run} /> : (
       <section className="card routine" id="today" data-from={t.from}>

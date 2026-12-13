@@ -8,7 +8,7 @@ import { myRole } from '../data/roles';
 import { back, navigate, type Route } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 import { fixLineOn, setFixLineOn } from '../shell/settings';
-import { useSingerLevel, levelLabel } from '../data/levels';
+import { LevelCard } from '../ui/LevelCard';
 import { loadPlan, usePlan } from '../data/billing';
 
 const ENTRIES: Array<[string, Route]> = [
@@ -33,7 +33,6 @@ export function ProfilePage() {
       live = false;
     };
   }, []);
-  const singer = useSingerLevel();
   /* the billing screen only for the owner and the test accounts: the server says (can_open) */
   const plan = usePlan();
   return (
@@ -41,11 +40,8 @@ export function ProfilePage() {
       {/* no longer a tab (Build 15): opened from your picture, so it has a way back */}
       <BackButton label={copy.tabs.home} onBack={() => back('/home')} />
       <h1>{copy.pages.profile}</h1>
-      {/* the singer level, apart from the experience answer (Big build 8, Part 3): any check, any time */}
-      <button type="button" className="btn btn-quiet btn-row" id="go-levels" data-level={singer.level} onClick={() => navigate('/profile/levels', 'screen')}>
-        <span>{levelLabel(singer.level)}</span>
-        <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
-      </button>
+      {/* your level, its name, the XP bar with its numbers, and "How XP works" (Build 15, Part 9) */}
+      <LevelCard where="profile" />
       {ENTRIES.map(([label, to]) => (
         <button key={to} type="button" className="btn btn-quiet btn-row" id={'go-' + to.split('/').pop()}
           onClick={() => navigate(to, 'screen')}>

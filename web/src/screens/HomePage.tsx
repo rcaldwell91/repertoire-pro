@@ -11,6 +11,7 @@ import { useUser } from '../shell/hooks';
 import { levelRoute, navigate } from '../shell/router';
 import { checkUnderWay } from '../data/levels';
 import { Streak } from '../ui/Streak';
+import { LevelCard } from '../ui/LevelCard';
 import { Challenge } from '../ui/Challenge';
 
 /* Home (3 Dec): the next step on top. After sign-up, the welcome steps
@@ -43,6 +44,8 @@ export function HomePage() {
     <>
       <h1>{copy.tabs.home}</h1>
       <div className="home-cards">
+        {/* your level and the XP bar, with the streak (Robert, 13 Dec, Build 15): the bar only, no numbers */}
+        {!unfinished && <LevelCard where="home"><Streak inline /></LevelCard>}
         <TrialEnded />
         <PlanEnded />
         {unfinished && (
@@ -79,7 +82,7 @@ export function HomePage() {
           </div>
         )}
         {me && !unfinished && <Challenge />}
-        <Streak />
+        {unfinished && <Streak />}
       </div>
     </>
   );

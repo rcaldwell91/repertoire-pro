@@ -1,4 +1,5 @@
 /* Goal: learn one thing a singer needs to know, then check it. */
+import { LevelCard } from '../ui/LevelCard';
 import { useState } from 'react';
 import type { ReactNode, SyntheticEvent } from 'react';
 import { ChevronRight } from 'lucide-react';
@@ -37,6 +38,8 @@ export function LearnPage() {
   return (
     <section className="learn-page" id="learn">
       <h1>{copy.tabs.learn}</h1>
+      {/* your level and the XP bar (Build 15, Part 9) */}
+      <LevelCard where="learn" />
       {AREAS.map((a) => (
         <button key={a.id} type="button" className="ex-row" id={'area-' + a.id} onClick={() => navigate(learnAreaRoute(a.id), 'screen')}>
           <span className="ex-text">
@@ -218,7 +221,6 @@ export function LessonScreen(props: { id: string }) {
       {!open && (
         <div className="card" id="lesson-locked" data-opens={lessonOpensAt(l)}>
           <p className="line"><LevelTag n={lessonOpensAt(l)} id="lesson-opens" /></p>
-          <button type="button" className="btn" id="lesson-locked-check" onClick={() => navigate(levelRoute(lessonOpensAt(l)), 'screen')}>{copy.singer.takeCheck}</button>
         </div>
       )}
       {open && <>

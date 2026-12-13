@@ -4,6 +4,7 @@ import { lessonResultId } from '../core/lessons';
 import { exerciseOpen, lessonOpen, LEVEL_NAMES, levelFrom, type Kept, type SingerLevel } from '../core/levels';
 import { BINS } from '../core/bins';
 import { copy, fill } from '../core/copy';
+import { dayOf } from '../core/streak';
 import { lessonById } from '../core/lessons';
 import { onUser, supabase, user } from './auth';
 import { keptResults, myResults, onResults, saveResult } from './results';
@@ -23,6 +24,10 @@ interface Saved {
   readonly level: SingerLevel;
   readonly ex: Record<string, number[]>;
   readonly lessons: string[];
+  /** when this level was reached: the time of the last Level-up test passed (the XP bar counts from here) */
+  readonly since?: string;
+  /** the last Level-up test missed: which level it was for, and when (try again tomorrow) */
+  readonly missed?: { readonly to: number; readonly at: string };
 }
 const EMPTY: Saved = { level: 1, ex: {}, lessons: [] };
 
@@ -44,6 +49,20 @@ function write(me: string | null, v: Saved): void {
 
 const listeners = new Set<() => void>();
 const told = () => listeners.forEach((f) => f());
+/** told when the level, or what is known about it, changes (the XP bar reads it: data/xp) */
+export function onLevel(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+/** when the level they are on began: the XP bar counts what was earned since (Build 15, Part 9) */
+export const levelSince = (): string | null => read(user()?.id ?? null).since ?? null;
+/** the Level-up test for the next level was missed today: it can be tried again tomorrow (Robert, 13 Dec) */
+export function missedToday(): boolean {
+  const s = read(user()?.id ?? null);
+  return !!s.missed && s.missed.to === s.level + 1 && dayOf(s.missed.at) === dayOf(Date.now());
+}
 
 /** the singer's level now (1 until a check is passed) */
 /* While someone's paid data is held (the free plan, or a plan that ended), levels above the free placement are
@@ -65,20 +84,27 @@ export function keptOpen(): Kept {
   return { ex: new Map(Object.entries(s.ex).map(([k, v]) => [k, new Set(v)])), lessons: new Set(s.lessons) };
 }
 
-type Row = { app_ex_id?: string | null; level?: number | null; details?: unknown };
+type Row = { app_ex_id?: string | null; level?: number | null; details?: unknown; created_at?: string | null };
+const later = (a: string | undefined, b: string | undefined): string | undefined => (!a ? b : !b ? a : new Date(a) >= new Date(b) ? a : b);
 function fold(rows: readonly Row[]): Saved {
   const ex: Record<string, Set<number>> = {};
   const lessons = new Set<string>();
   const passed: number[] = [];
+  let since: string | undefined;
+  let missed: Saved['missed'];
   for (const r of rows) {
     const id = r.app_ex_id ?? '';
     if (id === LEVEL_CHECK_ID) {
       const d = r.details as { to?: number; passed?: boolean } | null;
-      if (d?.passed && typeof d.to === 'number') passed.push(d.to);
+      const at = r.created_at ? new Date(r.created_at).toISOString() : undefined;
+      if (d?.passed && typeof d.to === 'number') {
+        passed.push(d.to);
+        since = later(since, at);
+      } else if (d && d.passed === false && typeof d.to === 'number' && at && (!missed || new Date(at) > new Date(missed.at))) missed = { to: d.to, at };
     } else if (id.startsWith('lesson-')) lessons.add(id.slice(7));
     else if (exercise(id)) (ex[id] ??= new Set()).add(r.level ?? exercise(id)!.level);
   }
-  return { level: levelFrom(passed), ex: Object.fromEntries(Object.entries(ex).map(([k, v]) => [k, [...v]])), lessons: [...lessons] };
+  return { level: levelFrom(passed), ex: Object.fromEntries(Object.entries(ex).map(([k, v]) => [k, [...v]])), lessons: [...lessons], ...(since ? { since } : {}), ...(missed ? { missed } : {}) };
 }
 
 /** Read it again: this phone's own results, and the account's when signed in. */
@@ -88,7 +114,7 @@ export async function refreshLevel(): Promise<void> {
   let rows: Row[] = phone;
   if (me) {
     try {
-      const { data, error } = await supabase.from('results').select('app_ex_id,level,details').eq('student_id', me).limit(10000);
+      const { data, error } = await supabase.from('results').select('app_ex_id,level,details,created_at').eq('student_id', me).limit(10000);
       if (!error && data) rows = [...(data as Row[]), ...phone];
     } catch {
       /* offline: this phone's */
@@ -99,7 +125,9 @@ export async function refreshLevel(): Promise<void> {
   /* never lower than known: an account that can't be reached loses nothing */
   const keep: Saved = { level: Math.max(was.level, now.level) as SingerLevel,
     ex: Object.fromEntries([...new Set([...Object.keys(was.ex), ...Object.keys(now.ex)])].map((k) => [k, [...new Set([...(was.ex[k] ?? []), ...(now.ex[k] ?? [])])]])),
-    lessons: [...new Set([...was.lessons, ...now.lessons])] };
+    lessons: [...new Set([...was.lessons, ...now.lessons])],
+    ...(later(was.since, now.since) ? { since: later(was.since, now.since) } : {}),
+    ...(was.missed || now.missed ? { missed: !was.missed ? now.missed : !now.missed ? was.missed : new Date(now.missed.at) >= new Date(was.missed.at) ? now.missed : was.missed } : {}) };
   write(me, keep);
   told();
 }

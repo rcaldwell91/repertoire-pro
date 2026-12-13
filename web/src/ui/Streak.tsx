@@ -8,7 +8,7 @@ import { useUser } from '../shell/hooks';
    day, counted from the signed-in account (4 Dec). Nothing is shown when
    there is none, when signed out, or when the account can't be reached: no
    "streak lost", no badge. */
-export function Streak() {
+export function Streak(props: { inline?: boolean }) {
   const me = useUser();
   const [n, setN] = useState(0);
   useEffect(() => {
@@ -19,6 +19,8 @@ export function Streak() {
     };
   }, [me]);
   if (n < 1) return null;
+  /* inside the level card on Home (Build 15): no card of its own */
+  if (props.inline) return <p className="streak-n streak-inline" id="streak">{fill(n === 1 ? copy.streak.one : copy.streak.many, { n })}</p>;
   return (
     <div className="card" id="streak">
       <p className="streak-n">{fill(n === 1 ? copy.streak.one : copy.streak.many, { n })}</p>

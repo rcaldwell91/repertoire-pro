@@ -45,6 +45,11 @@ export function onResults(fn: () => void): () => void {
   };
 }
 const told = () => listeners.forEach((f) => f());
+/* each result as it is saved (XP reads it: data/xp registers here; no import cycle) */
+let afterSave: (row: ResultRow) => void = () => {};
+export function readSavedBy(f: (row: ResultRow) => void): void {
+  afterSave = f;
+}
 
 function write(all: KeptResult[]): void {
   try {
@@ -84,6 +89,7 @@ export async function saveResult(row: ResultRow): Promise<'online' | 'phone'> {
   }
   keep({ ...row, id: rid, created_at: new Date().toISOString(), online, ...(by ? { by } : {}), ...(free ? { free: true as const } : {}) });
   told();
+  afterSave(row);
   if (free && by) void sendResults();
   /* one that missed the account goes when it can (sendResults) */
   return online ? 'online' : 'phone';

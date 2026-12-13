@@ -17,6 +17,7 @@ import { startRatingSync } from './data/weeks';
 import { startRunSync } from './data/programs';
 import { startResultSync } from './data/results';
 import { loadLevelNames, startLevels } from './data/levels';
+import { startXp } from './data/xp';
 /* plans the AI made, known before any screen asks for the program under way (Big build 5) */
 import { startMadeSync } from './data/aiplans';
 import { startStore } from './data/db';
@@ -55,6 +56,7 @@ void startAuth().finally(() => {
   startRunSync();
   startResultSync();
   startLevels();
+  startXp();
   startBilling();
   void loadLevelNames();
   startMadeSync();

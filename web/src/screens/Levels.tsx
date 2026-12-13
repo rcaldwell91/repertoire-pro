@@ -1,20 +1,21 @@
-/* Goal: see your singer level, and take a level check. */
+/* Goal: take your Level-up test. */
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
 import { copy, fill } from '../core/copy';
 import { exercise } from '../core/exercises';
 import { LESSONS } from '../core/lessons';
 import { PlanOffer } from '../ui/Locked';
-import { ALL_LEVELS, CHECK_PASS, checkFor, placementCheck, checkPassed, JUDGED, LEVEL_COUNT, SKILL, skillLine, type SingerLevel } from '../core/levels';
+import { CHECK_PASS, checkFor, placementCheck, checkPassed, JUDGED, LEVEL_COUNT, SKILL, skillLine, type SingerLevel } from '../core/levels';
 import { tierNow } from '../data/tier';
-import { checkNow, saveLevelCheck, setCheckNow, useSingerLevel, type CheckNow, type CheckTake, levelLabel } from '../data/levels';
+import { checkNow, missedToday, saveLevelCheck, setCheckNow, useSingerLevel, type CheckNow, type CheckTake, levelLabel } from '../data/levels';
 import { draftFor, dropDraft, takeOf } from '../data/take-draft';
 import { exerciseKey, saveTake } from '../data/takes';
 import { HOP } from '../audio/pitch/core';
-import { back, exRoute, lessonRoute, levelRoute, navigate } from '../shell/router';
+import { back, exRoute, lessonRoute, navigate } from '../shell/router';
 import { setJumpLevel, setLevelFor } from '../shell/settings';
 import { review, toStored } from '../shell/take-review';
 import { BackButton } from '../ui/BackButton';
+import { LevelCard } from '../ui/LevelCard';
+import { useBar } from '../data/xp';
 import { useUser } from '../shell/hooks';
 
 /* Singer levels (Big build 8, Part 3). The ladder: each level's name and
@@ -24,32 +25,6 @@ import { useUser } from '../shell/hooks';
    again. Passing gives the level and offers to keep the takes; not
    passing costs nothing and says which part to work on. Draft words. */
 
-export function LevelsPage() {
-  const { level } = useSingerLevel();
-  /* your level and the next one; the rest behind "All levels" (Big build 9) */
-  const [all, setAll] = useState(false);
-  const shown = all ? ALL_LEVELS : ALL_LEVELS.filter((n) => n === level || n === level + 1);
-  return (
-    <section className="levels-page" id="levels">
-      <BackButton label={copy.pages.profile} onBack={() => back('/profile')} />
-      <h1>{copy.singer.title}</h1>
-      <p className="hint" id="level-now" data-level={level}>{levelLabel(level)}</p>
-      {shown.map((n) => (
-        <button key={n} type="button" className="ex-row" id={'level-' + n} data-level={n} disabled={n === 1}
-          onClick={() => navigate(levelRoute(n), 'screen')}>
-          <span className="ex-text">
-            <strong>{levelLabel(n)}</strong>
-            <span className="ex-plain">{skillLine(n)}</span>
-            {n <= level && <span className="ex-tags">{copy.singer.reached}</span>}
-          </span>
-          {n > 1 && <ChevronRight size={22} strokeWidth={2} aria-hidden="true" />}
-        </button>
-      ))}
-      {!all && <button type="button" className="btn btn-quiet btn-link" id="levels-all" onClick={() => setAll(true)}>{copy.singer.allLevels}</button>}
-    </section>
-  );
-}
-
 const nameOf = (id: string) => (copy.ex as Record<string, { name: string }>)[id]?.name ?? id;
 
 export function LevelCheckPage(props: { n: number }) {
@@ -58,7 +33,8 @@ export function LevelCheckPage(props: { n: number }) {
   /* this level's check under way, or a fresh one */
   const begin = (): CheckNow => {
     const v = checkNow();
-    if (v && v.to === n) return v;
+    /* one under way, or just finished, is shown as it is; a test missed on an earlier day is behind us: a fresh one */
+    if (v && v.to === n && !(v.saved === 'not' && !v.place && !missedToday())) return v;
     const fresh: CheckNow = { to: n, takes: {} };
     setCheckNow(fresh, true);
     return fresh;
@@ -75,12 +51,17 @@ export function LevelCheckPage(props: { n: number }) {
   const place = !!now.place && (n === 5 || n === 9 || n === 13);
   const c = useMemo(() => (place ? placementCheck(n as 5 | 9 | 13) : checkFor(n, JUDGED, tierNow())), [n, place]);
   const [kept, setKept] = useState(false);
+  /* Build 15, Part 9 (Robert, 13 Dec): the Level-up test is for the next level, once the XP bar is full; missed
+     today, it waits for tomorrow. A placement test (set-up) is its own thing and needs no XP. One already begun, or
+     just finished, stays on screen. */
+  const bar = useBar();
 
   const takes: Array<CheckTake | undefined> = c ? c.takes.map((_, i) => now.takes[i]) : [];
   const lessonRight = now.lesson ? now.lesson.right === now.lesson.of : null;
   const doneAll = !!c && takes.every((t) => t && t.pct != null) && (!c.lesson || lessonRight != null);
   const passed = !!c && doneAll && checkPassed(c, takes.map((t) => (t ? { ex: t.ex, pct: t.pct } : undefined)), lessonRight);
   const saved: null | 'passed' | 'not' = doneAll ? (passed ? 'passed' : 'not') : null;
+  const canTake = place || !!saved || (n === level + 1 && bar.full && !bar.wait && !bar.locked);
   /* the outcome, saved once (passed or not: not passing costs nothing) */
   useEffect(() => {
     const cur = checkNow();
@@ -124,12 +105,19 @@ export function LevelCheckPage(props: { n: number }) {
 
   return (
     <section className="level-check" id="level-check" data-level={n}>
-      <BackButton label={copy.singer.title} onBack={() => back('/profile/levels')} />
+      <BackButton label={copy.tabs.home} onBack={() => back('/home')} />
       <h1>{levelLabel(n)}</h1>
       <p className="ex-desc" id="level-skill">{n > 1 ? fill(copy.singer.proves, { skill: SKILL[(n - 1) as SingerLevel] }) : skillLine(n)}</p>
       {n <= level && <p className="hint" id="level-reached">{copy.singer.reached}</p>}
       {!c && <p className="hint" id="level-none">{copy.singer.none}</p>}
-      {c && (
+      {/* not yet: the bar says how far there is to go */}
+      {c && !canTake && n > level && (
+        <>
+          <p className="line" id="level-not-yet">{bar.full && bar.wait ? copy.xp.tomorrow : copy.xp.notYet}</p>
+          <LevelCard where="train" />
+        </>
+      )}
+      {c && canTake && (
         <>
           <p className="hint" id="level-each">{fill(copy.singer.each, { pct: Math.round((c.pass ?? CHECK_PASS) * 100) })}</p>
           {c.takes.map((s, i) => {
@@ -172,7 +160,9 @@ export function LevelCheckPage(props: { n: number }) {
           {saved === 'not' && (
             <div className="card" id="level-not" role="status">
               <p className="line">{fill(copy.singer.notYet, { name: work })}</p>
-              <button type="button" className="btn btn-quiet" id="level-again" onClick={again}>{copy.singer.tryAgain}</button>
+              {/* a placement test can be tried again; a Level-up test missed waits for tomorrow, and no XP is lost */}
+              {place ? <button type="button" className="btn btn-quiet" id="level-again" onClick={again}>{copy.singer.tryAgain}</button>
+                : <p className="hint" id="level-tomorrow">{copy.xp.tomorrow}</p>}
             </div>
           )}
         </>

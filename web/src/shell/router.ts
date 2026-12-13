@@ -14,6 +14,8 @@ export type Tab = (typeof TABS)[number];
 /** an address that moved: where it lives now. Old links, and anything kept by a phone, land in the new place. */
 export const MOVED: Readonly<Record<string, string>> = {
   '/coach': '/profile',
+  /* the levels list became "How XP works" (Build 15, Part 9) */
+  '/profile/levels': '/profile/xp',
 };
 
 /* Every screen's address. A song's screen carries the song's id. */
@@ -45,7 +47,7 @@ export const ROUTES = [
   /* Help: the AI answers first (Big build 5) */
   '/profile/help',
   /* singer levels (Big build 8, Part 3) */
-  '/profile/levels',
+  '/profile/xp',
   /* Coach me (Big build 8, Part 4) */
   '/train/coach',
   /* demos and guide notes, for the owner and content designers (Big build 8, Part 6) */
