@@ -38,7 +38,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Make | there | kept on the phone at once, then sent to the account |
 | Find | there | folder per kind in Library, newest first; no search (design call) |
 | Open, hear | there | |
-| Rename | built (Build 14) | from the take's menu, on its song and in Library; kept on this phone, as a song's name is. A take pulled down to another phone shows its first name: the takes table lets a singer add and delete, not change (a database rule would be needed) (`songlist:take-rename`) |
+| Rename | built (Build 14) | from the take's menu, on its song and in Library; kept on the phone at once (`songlist:take-rename`). Build 15: the name holds on every phone: the account keeps it as the take's title, a second phone shows it, another account can't change it, and a rename with no signal goes up later (`songlist:take-rename-everywhere`; database rule in `scripts/db/2026-12-13-take-rename.sql`) |
 | Delete, with Undo | there | 6 seconds of Undo |
 | Deleted with no signal | built tonight | the account's copy goes once the phone is back, and the next sync never brings it back (`songlist:take-delete-later`) |
 | Hide, archive | missing | design call |
