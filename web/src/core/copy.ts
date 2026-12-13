@@ -44,7 +44,6 @@ export const copy = {
     pickLine: 'A plan for each day, or your way.',
     door: 'Programs',
     days: '{n} days',
-    draft: 'Draft for review',
     goalsTitle: 'Its goals',
     notCoach: 'A plan, not a coach.',
     choose: 'Choose this one',
@@ -1083,7 +1082,6 @@ export const copy = {
     settled: 'Once settled: {how}',
     lastTime: '{line} (last time {was})',
     sungAt: 'Sung at {level}',
-    exDraft: 'Draft, for {who} to review',
     near: { veryClose: 'very close', close: 'close', bitOff: 'a bit off', farOff: 'far off' },
     /* Vibrato's measures (24 Nov): numbers beside the typical ranges, never a verdict */
     vowel: 'Sing on',

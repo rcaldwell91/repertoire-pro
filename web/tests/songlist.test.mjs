@@ -28,6 +28,9 @@
      answering says so and keeps what was typed; two quick taps save once. The test account's own name is put back.
    - take-rename (Build 14, Robert 11 Dec): a take is renamed from its menu, as a song is; kept after a reload; Escape
      leaves it as it was; an empty name puts the first one back
+   - take-rename-everywhere (Build 15, Robert 13 Dec): a take renamed on one phone has its new name on the account and
+     on a second phone signed in as the same account; another account cannot rename it; renamed with no signal, the
+     name goes up once the phone is back; an empty name puts the first one back on the account too
    - ownerless-hidden (Build 14, Robert 11 Dec): a take and a Speak it pair with no owner (made signed out, or before
      11 Dec and never sent; a pair kept before the owner mark, carried over) are hidden while anyone is signed in and
      never put up to the account; this account's own pair shows; signed out, the ownerless ones show again
@@ -39,7 +42,8 @@ import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
 import { serve } from './harness.mjs';
 import { copy } from '../src/core/copy.ts';
-import { EMAIL, password } from './test-account.mjs';
+import { execFileSync } from 'node:child_process';
+import { EMAIL, OUTSIDER_EMAIL, password } from './test-account.mjs';
 import { SUPABASE_KEY, SUPABASE_URL } from '../src/data/config.ts';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
@@ -461,6 +465,84 @@ try {
     const pairs = await page.eval(`[...document.querySelectorAll('[data-take]')].map((x) => x.dataset.take)`);
     return { takes, pairs };
   };
+  if (want('take-rename-everywhere')) {
+    /* Build 15, Part 1 (Robert, 13 Dec): a take's new name holds on every phone. A real take on the test account
+       ("Take 5", put there by the download checks) is renamed here; the account's row has the new name; a second
+       browser signing in as the same account shows it; another account cannot rename it; renamed with no signal, the
+       name goes up when the phone is back; the first name is put back at the end. */
+    const curl = (method, path, token, body) => {
+      const out = execFileSync('curl', ['-sS', '-w', '\n%{http_code}', '-X', method, SUPABASE_URL + path, '-H', 'apikey: ' + SUPABASE_KEY, '-H', 'prefer: return=representation',
+        ...(token ? ['-H', 'authorization: Bearer ' + token] : []), '-H', 'content-type: application/json', ...(body ? ['--data', JSON.stringify(body)] : [])], { encoding: 'utf8' });
+      const i = out.lastIndexOf('\n');
+      let json = null;
+      try { json = JSON.parse(out.slice(0, i)); } catch { /* not json */ }
+      return { status: Number(out.slice(i + 1)), json };
+    };
+    const mine = curl('POST', '/auth/v1/token?grant_type=password', null, { email: EMAIL, password: password(EMAIL) }).json;
+    const theirs = curl('POST', '/auth/v1/token?grant_type=password', null, { email: OUTSIDER_EMAIL, password: password(OUTSIDER_EMAIL) }).json;
+    const PATH = mine.user.id + '/dl-5.wav', Q = '/rest/v1/takes?select=id,title&audio_path=eq.' + encodeURIComponent(PATH);
+    const onAccount = () => (curl('GET', Q, mine.access_token).json ?? []).map((r) => r.title).join('|');
+    const first = onAccount();
+    const stamp = Date.now().toString(36);
+    const row = (pg) => pg.eval(`document.querySelector('[data-take="dl-5"] .take-hear')?.textContent ?? ''`);
+    const rename = async (pg, to) => {
+      await pg.waitFor(`!!document.querySelector('[data-take="dl-5"] .take-more')`, 15000);
+      await pg.tap('[data-take="dl-5"] .take-more');
+      await pg.waitFor(`!!document.querySelector('[data-take="dl-5"] .take-rename-go')`, 3000);
+      await pg.tap('[data-take="dl-5"] .take-rename-go');
+      await pg.waitFor(`!!document.querySelector('#take-name-dl-5')`, 3000);
+      await pg.eval(`(() => { const r = document.querySelector('#take-name-dl-5'); r.focus();
+        const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(r, ${JSON.stringify(to)});
+        r.dispatchEvent(new Event('input', { bubbles: true })); r.blur(); })()`);
+      await pg.waitFor(`!document.querySelector('#take-name-dl-5')`, 3000);
+    };
+    const until = async (f, ms = 30000) => { const end = Date.now() + ms; let v = f(); while (!(await v) && Date.now() < end) { await sleep(700); v = f(); } return v; };
+    await go('/library/takes/free', `!!document.querySelector('[data-take="dl-5"]')`, 30000);
+    /* 1. renamed on this phone: the account has it */
+    const A = 'Everywhere ' + stamp;
+    await rename(page, A);
+    const up = await until(() => onAccount() === A);
+    /* 2. a second phone, signed in as the same account, shows it */
+    const env2 = await launch({ online: true });
+    let seen = '', seenLater = '';
+    const B = 'Later ' + stamp;
+    let held = '', sentLater = false, other = { status: 0, rows: -1 }, afterOther = '';
+    try {
+      const p2 = env2.page;
+      await p2.goto(URL_APP + '?load=b1#/profile/account');
+      await p2.waitFor(`!!document.querySelector('#email')`, 15000);
+      await p2.tap('#email'); await p2.type(EMAIL); await p2.tap('#password'); await p2.type(password(EMAIL)); await p2.tap('#sign-in');
+      await p2.waitFor(`!!document.querySelector('#sign-out')`, 15000);
+      await p2.goto(URL_APP + '?load=b2#/library/takes/free');
+      await until(async () => (await row(p2)).includes(A), 30000);
+      seen = await row(p2);
+      /* 3. another account cannot rename it */
+      const r = curl('PATCH', '/rest/v1/takes?audio_path=eq.' + encodeURIComponent(PATH), theirs.access_token, { title: 'Not yours' });
+      other = { status: r.status, rows: Array.isArray(r.json) ? r.json.length : -1 };
+      afterOther = onAccount();
+      /* 4. renamed with no signal: kept on the phone, sent when it is back */
+      await page.cutOff('*supabase.co/rest/v1/takes*');
+      await rename(page, B);
+      await sleep(2500);
+      held = onAccount();
+      await page.cutOff(null);
+      await page.eval(`window.dispatchEvent(new Event('online'))`);
+      sentLater = await until(() => onAccount() === B, 40000);
+      /* the second phone, already holding the take, takes the new name when it next looks */
+      await p2.goto(URL_APP + '?load=b3#/library/takes/free');
+      await until(async () => (await row(p2)).includes(B), 40000);
+      seenLater = await row(p2);
+    } finally {
+      await env2.close();
+    }
+    /* 5. an empty name puts the first one back, on the account too */
+    await go('/library/takes/free', `!!document.querySelector('[data-take="dl-5"]')`, 30000);
+    await rename(page, '');
+    const back = await until(() => onAccount() === first);
+    check('take-rename-everywhere', first === 'Take 5' && !!up && seen.includes(A) && other.rows === 0 && afterOther === A && held === A && !!sentLater && seenLater.includes(B) && !!back,
+      `on the account at first "${first}"; renamed here, on the account ${!!up}; a second phone shows "${seen}"; another account's try changed ${other.rows} rows (status ${other.status}), the name still "${afterOther}"; `
+      + `renamed with no signal, the account still had "${held}", and got it once back: ${!!sentLater}; the second phone then shows "${seenLater}"; emptied, the account has the first name back: ${!!back}`);
+  }
   if (want('ownerless-hidden')) {
     const meNow = await page.eval(`(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('sb-') && x.endsWith('-auth-token')); return k ? JSON.parse(localStorage.getItem(k)).user.id : null; })()`);
     /* a pair kept before the owner mark, in the first store: on a fresh phone (a second browser, never opened the app),
@@ -556,7 +638,7 @@ try {
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
 } catch (e) {
   /* a check that never ran is a failed check, never a silent pass */
-  const ALL = ['list-rename', 'list-reorder', 'list-remove-undo', 'list-remove-gone', 'add-clean-name', 'resume-first30', 'resume-gone', 'split-stop', 'finish-shown', 'takes-own', 'take-delete-later', 'setup-own', 'change-password', 'change-names', 'take-rename', 'ownerless-hidden', 'signout-reminders', 'no-page-errors'];
+  const ALL = ['list-rename', 'list-reorder', 'list-remove-undo', 'list-remove-gone', 'add-clean-name', 'resume-first30', 'resume-gone', 'split-stop', 'finish-shown', 'takes-own', 'take-delete-later', 'setup-own', 'change-password', 'change-names', 'take-rename', 'take-rename-everywhere', 'ownerless-hidden', 'signout-reminders', 'no-page-errors'];
   for (const n of ALL) if (want(n) && !results.some((r) => r.name === n)) check(n, false, 'the test stopped: ' + e.message);
   check('setup', false, e.message);
 } finally {

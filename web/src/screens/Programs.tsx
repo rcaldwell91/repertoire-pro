@@ -142,7 +142,7 @@ export function ProgramPick() {
       {[...(made ? [made.program] : []), ...PROGRAMS].map((x) => (
         <div key={x.id} className="card program-card" id={isAiProgram(x.id) ? 'program-made' : 'program-' + x.id} data-chosen={chosen === x.id}>
           <h2 data-user={isAiProgram(x.id) ? 'ai' : undefined}>{x.name}</h2>
-          <p className="tag">{isAiProgram(x.id) ? copy.ai.madeTag : copy.program.draft}</p>
+          {isAiProgram(x.id) && <p className="tag">{copy.ai.madeTag}</p>}
           {isAiProgram(x.id) && made?.coach && <p className="hint made-coach" data-user="ai">{made.coach}</p>}
           <p data-user={isAiProgram(x.id) ? 'ai' : undefined}>{x.line}</p>
           <p className="hint">{fill(copy.program.days, { n: x.days })}</p>
@@ -226,7 +226,6 @@ export function ProgramProgress() {
       <h1>{copy.program.progress}</h1>
       <p><strong>{p.name}</strong></p>
       <p className="day-count">{fill(copy.program.dayOf, { n: plan.day, all: p.days })}</p>
-      <p className="tag">{copy.program.draft}</p>
       {p.goals.map((g) => {
         const now = goalProgress(g, rows, run.started_on, today, top);
         return (

@@ -180,9 +180,11 @@ try {
   }
   if (want('harmony-draft')) {
     await page.eval(`localStorage.setItem('rp.singer.out', JSON.stringify({ level: 16, ex: {}, lessons: [] }))`);
-    const ok = await go('/train/ex/harm3', `!!document.querySelector('#ex-draft-tag')`);
-    const tag = await text('#ex-draft-tag');
-    check('harmony-draft', ok && tag === fill(copy.train.exDraft, { who: 'Ja Ronn' }), `"${tag}"`);
+    /* Build 15 (Robert, 13 Dec): the Draft tag is gone from exercises, as it went from lessons; the draft exercise still opens */
+    const ok = await go('/train/ex/harm3', `!!document.querySelector('#ex-start')`);
+    const tag = await page.eval(`document.querySelector('#ex-draft-tag')?.textContent ?? null`);
+    const words = await page.eval(`document.querySelector('main').innerText.includes('Draft')`);
+    check('harmony-draft', ok && tag === null && !words, `the exercise opens ${ok}; a Draft tag: ${tag}; the word Draft on the page: ${words}`);
   }
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
 } catch (e) {

@@ -1231,7 +1231,6 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
       {view === 'preview' && <ExMedia id={base.id} />}
       <div className="tags" id="ex-tags">
         <span className="tag" data-colour={cat.colour}>{copy.cats[e.category]}</span>
-        {base.draft && <span className="tag" id="ex-draft-tag">{fill(copy.train.exDraft, { who: base.draft })}</span>}
       </div>
 
       {sheet && view === 'preview' && (

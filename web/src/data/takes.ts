@@ -58,8 +58,10 @@ export interface StoredTake {
   /** the account that sang it (Build 13): only they see it on this phone, and it only ever goes up to their account.
       None: kept before 11 Dec, or sung signed out; shown to whoever uses the phone, as before */
   readonly owner?: string;
-  /** a name the singer gave it (Robert, 11 Dec: renamed as songs are; kept on this phone) */
+  /** a name the singer gave it (Robert, 11 Dec: renamed as songs are). Build 15: it holds on every phone: the
+      account keeps it as the take's title, and nameDue marks a name this phone has not yet sent up */
   readonly name?: string;
+  readonly nameDue?: true;
 }
 
 /** whose a take is: its own mark, or, for one sent before the mark was kept (before 11 Dec), the account its
@@ -137,11 +139,16 @@ export async function takeUrl(t: StoredTake): Promise<string | null> {
 function get(id: string): Promise<StoredTake | undefined> {
   return inStore<StoredTake | undefined>('takes', 'readonly', (s) => s.get(id) as IDBRequest<StoredTake | undefined>);
 }
-/** Rename a take (Robert, 11 Dec): kept on this phone, as a song's name is. An empty name puts the first one back. */
+/** Rename a take (Robert, 11 Dec). An empty name puts the first one back. Kept on this phone at once; a take the
+    account has gets its new name there too, now or when the phone is next online (Build 15: on every phone). */
 export async function renameTake(id: string, name: string): Promise<void> {
   const v = name.trim().slice(0, 120);
-  await patch(id, { name: v || undefined });
+  const t = await patch(id, { name: v || undefined, nameDue: true });
+  if (t) void syncTakes();
 }
+/** the singer's own name for a take, as the account keeps it: its title, when that is not just the song's */
+export const nameOnAccount = (title: string | null | undefined, songTitle: string | undefined): string | undefined =>
+  title && title !== songTitle ? title : undefined;
 /** what a take is called: the name the singer gave it, or the song's (or Free sing's) */
 export const takeName = (t: Pick<StoredTake, 'name' | 'songTitle'>): string => t.name || t.songTitle;
 
@@ -354,11 +361,20 @@ async function sync(): Promise<void> {
         path = p;
       }
       if (!path) continue;
+      /* a new name, for a take the account already has (Build 15): its title there, on every row of this recording
+         (its own and each coach's). The database lets a singer change only the title, and only on their own takes. */
+      if (t.nameDue && t.kept) {
+        const r = await supabase.from('takes').update({ title: takeName(t) }).eq('student_id', me).eq('audio_path', path).select('id');
+        if (r.error) throw r.error;
+        /* cleared only if that is still its name: one changed again meanwhile goes up next time */
+        const now = await get(t.id);
+        if (now && takeName(now) === takeName(t)) await patch(t.id, { nameDue: undefined });
+      }
       /* an exercise's take: the same row, its kind and the exercise in it (no new column) */
       const details = { app: t.free ? 'free' : t.exercise ? 'train' : 'learn', songId: t.songId, songTitle: t.songTitle, songAt: t.songAt, created: t.created,
         rightPct: t.rightPct, anyOctave: t.anyOctave, t: Array.from(t.line.t, round2), m: Array.from(t.line.m, round2),
         ...(t.exercise ? { exercise: t.exercise.id, piano: t.exercise.notes } : {}), ...(t.delays ? { delays: t.delays } : {}), ...(t.fx ? { fx: t.fx } : {}) };
-      const row = (coach: string | null) => ({ student_id: me, coach_id: coach, title: t.songTitle, note: '', audio_path: path,
+      const row = (coach: string | null) => ({ student_id: me, coach_id: coach, title: takeName(t), note: '', audio_path: path,
         duration: Math.round(t.seconds * 10) / 10, kind: t.free ? 'free' : t.exercise ? 'exercise' : 'song', notes: details });
       /* a row already there is not written again: the page can be closed or opened
          again between a row going online and the phone noting it (2 Dec: found
@@ -403,7 +419,7 @@ const num = (v: number | null) => (v == null ? NaN : v);
 /* the singer's takes kept online that this phone does not have (a new
    phone, or one that lost its data): brought back, ready to hear */
 async function pull(me: string): Promise<void> {
-  const r = await supabase.from('takes').select('audio_path, coach_id, created_at, duration, notes')
+  const r = await supabase.from('takes').select('audio_path, coach_id, created_at, duration, notes, title')
     .eq('student_id', me).not('audio_path', 'is', null);
   if (r.error || !r.data) return;
   const rows = r.data.filter((x) => ['learn', 'train', 'free'].includes((x.notes as { app?: string } | null)?.app ?? ''));
@@ -418,6 +434,18 @@ async function pull(me: string): Promise<void> {
   const local = await inStore<StoredTake[]>('takes', 'readonly', (s) => s.getAll() as IDBRequest<StoredTake[]>);
   const have = new Set<string | undefined>([...local.map((t) => t.path), ...local.map((t) => `${me}/${t.id}.wav`)]);
   const added = new Set<string>();
+  /* a take renamed on another phone takes its new name here (Build 15), unless this phone has a newer one to send */
+  let renamed = false;
+  for (const x of rows) {
+    if (x.coach_id) continue;
+    const mine = local.find((t) => t.path === x.audio_path && ownerOf(t) === me);
+    if (!mine || mine.nameDue) continue;
+    const theirs = nameOnAccount(x.title as string | null, (x.notes as { songTitle?: string } | null)?.songTitle);
+    if (theirs !== mine.name) {
+      await inStore('takes', 'readwrite', (s) => s.put({ ...mine, name: theirs }));
+      renamed = true;
+    }
+  }
   for (const x of rows) {
     const path = x.audio_path as string;
     if (have.has(path) || added.has(path) || x.coach_id || removedPaths().includes(path)) continue;
@@ -431,11 +459,12 @@ async function pull(me: string): Promise<void> {
     const take: StoredTake = { id, songId: d.songId, songTitle: d.songTitle, created: d.created, audio: null,
       seconds: Number(x.duration) || 0, songAt: d.songAt, line: { t: Float32Array.from(d.t, num), m: Float32Array.from(d.m, num) },
       anyOctave: d.anyOctave, rightPct: d.rightPct, path, kept: true, sendTo: [], sent, owner: me,
+      ...(nameOnAccount(x.title as string | null, d.songTitle) ? { name: nameOnAccount(x.title as string | null, d.songTitle) } : {}),
       ...(d.exercise ? { exercise: { id: d.exercise, notes: d.piano ?? [] } } : {}), ...(d.delays ? { delays: d.delays } : {}),
       ...(d.app === 'free' ? { free: true as const } : {}), ...(d.fx ? { fx: d.fx } : {}) };
     await inStore('takes', 'readwrite', (s) => s.put(take));
   }
-  if (added.size) changed();
+  if (added.size || renamed) changed();
 }
 
 let started = false;

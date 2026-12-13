@@ -1267,6 +1267,15 @@ const MUTATIONS = [
     from: "    localStorage.setItem(HELLO_SEEN, '1');", to: "    localStorage.removeItem(HELLO_SEEN);", checks: ['hello-try'] },
   { test: 'setup', what: 'sign-up asks for a phone number again', file: 'src/screens/Account.tsx',
     from: "          {field('password', copy.account.newPassword, password, setPassword, 'password', 'new-password')}", to: "          <input className=\"input\" id=\"new-phone\" type=\"tel\" />\n          {field('password', copy.account.newPassword, password, setPassword, 'password', 'new-password')}", checks: ['signup-boxes'] },
+  /* Build 15, Part 1: a take's name on every phone; no Draft tags */
+  { test: 'songlist', online: true, what: "a take's new name is never sent to the account", file: 'src/data/takes.ts',
+    from: '      if (t.nameDue && t.kept) {', to: '      if (t.nameDue && t.kept && me === "") {', checks: ['take-rename-everywhere'] },
+  { test: 'songlist', online: true, what: "a take renamed on another phone keeps its old name here", file: 'src/data/takes.ts',
+    from: '    if (theirs !== mine.name) {', to: '    if (theirs !== mine.name && me === "") {', checks: ['take-rename-everywhere'] },
+  { test: 'levels', what: 'the Draft tag is back on a draft exercise', file: 'src/screens/ExerciseScreen.tsx',
+    from: '        <span className="tag" data-colour={cat.colour}>{copy.cats[e.category]}</span>\n      </div>', to: '        <span className="tag" data-colour={cat.colour}>{copy.cats[e.category]}</span>\n        {base.draft && <span className="tag" id="ex-draft-tag">Draft</span>}\n      </div>', checks: ['harmony-draft'] },
+  { test: 'programs', online: true, what: 'the Draft tag is back on the preset programs', file: 'src/screens/Programs.tsx',
+    from: '          {isAiProgram(x.id) && <p className="tag">{copy.ai.madeTag}</p>}', to: '          <p className="tag">{isAiProgram(x.id) ? copy.ai.madeTag : "Draft for review"}</p>', checks: ['pick-shows'] },
   /* Build 14, Part 3 (found walking the live app) */
   { test: 'tracking', online: true, what: "the account's range is not fetched when the app opens signed in", file: 'src/data/range.ts',
     from: '  /* the app opened already signed in (Build 14, found walking the live app): no sign-in happens, so ask now */\n  void pullRange();\n', to: '', checks: ['home-range-later'] },
@@ -1294,7 +1303,7 @@ const MUTATIONS = [
     from: "  [list[i], list[j]] = [list[j], list[i]];", to: "  void j;", checks: ['list-reorder'] },
   /* Build 14, Part 1: takes renamed as songs are (Robert, 11 Dec) */
   { test: 'songlist', online: true, what: 'a new take name is not kept', file: 'src/data/takes.ts',
-    from: '  await patch(id, { name: v || undefined });', to: '  void id; void v;', checks: ['take-rename'] },
+    from: '  const t = await patch(id, { name: v || undefined, nameDue: true });', to: '  const t = await patch(id, {});', checks: ['take-rename'] },
   { test: 'songlist', online: true, what: "Library's take list shows the first name, not the new one", file: 'src/screens/Library.tsx',
     from: '              ? fill(copy.free.row, { name: takeName(t), date: when(t.created), length: clock(t.seconds) })',
     to: '              ? fill(copy.free.row, { name: t.songTitle, date: when(t.created), length: clock(t.seconds) })', checks: ['take-rename'] },
