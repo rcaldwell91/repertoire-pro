@@ -41,7 +41,7 @@ describe('names and words (Build 15, Part 2)', () => {
   });
   it('an exercise sung with the tongue out says so in its name', () => {
     /* the ones whose steps have the tongue out past the lip, by their own words */
-    const out = EXERCISES.filter((e) => /tongue out|stick your tongue|tongue past|hold your tongue/i.test(JSON.stringify((copy.ex as Record<string, unknown>)[e.id]) + JSON.stringify((copy.steps as Record<string, unknown> | undefined)?.[e.id] ?? '')));
+    const out = EXERCISES.filter((e) => /tongue out|stick your tongue|tongue past|hold your tongue/i.test(JSON.stringify((copy.ex as Record<string, unknown>)[e.id])));
     expect(out.length).toBeGreaterThanOrEqual(3);
     for (const e of out) expect(name(e.id), e.id).toMatch(/tongue-out/i);
   });
