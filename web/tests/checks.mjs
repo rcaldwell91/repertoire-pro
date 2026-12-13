@@ -11,6 +11,9 @@ export async function strayWords(page) {
   const templates = [];
   for (const { text } of allCopy()) {
     if (/\{\w+\}/.test(text)) {
+      /* a line that is only blanks to fill ("{level}") would match any words at all: what fills it is checked as
+         its own line of copy instead (Build 15: found when a stray line slipped through) */
+      if (!text.replace(/\{\w+\}/g, '').trim()) continue;
       const esc = text.replace(/[.*+?^$()|[\]\\]/g, '\\$&');
       templates.push(new RegExp('^' + esc.replace(/\\?\{\w+\\?\}/g, '.+') + '$'));
     } else known.add(text);

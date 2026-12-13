@@ -466,10 +466,11 @@ try {
     return { takes, pairs };
   };
   if (want('take-rename-everywhere')) {
-    /* Build 15, Part 1 (Robert, 13 Dec): a take's new name holds on every phone. A real take on the test account
-       ("Take 5", put there by the download checks) is renamed here; the account's row has the new name; a second
-       browser signing in as the same account shows it; another account cannot rename it; renamed with no signal, the
-       name goes up when the phone is back; the first name is put back at the end. */
+    /* Build 15, Part 1 (Robert, 13 Dec): a take's new name holds on every phone. A take put on the test account
+       for this check (its own row, as the app writes one; removed at the end through the account's own delete) is
+       renamed here; the account's row has the new name; a second browser signing in as the same account shows it;
+       another account cannot rename it; renamed with no signal, the name goes up when the phone is back; an empty
+       name puts the first one back. */
     const curl = (method, path, token, body) => {
       const out = execFileSync('curl', ['-sS', '-w', '\n%{http_code}', '-X', method, SUPABASE_URL + path, '-H', 'apikey: ' + SUPABASE_KEY, '-H', 'prefer: return=representation',
         ...(token ? ['-H', 'authorization: Bearer ' + token] : []), '-H', 'content-type: application/json', ...(body ? ['--data', JSON.stringify(body)] : [])], { encoding: 'utf8' });
@@ -480,24 +481,27 @@ try {
     };
     const mine = curl('POST', '/auth/v1/token?grant_type=password', null, { email: EMAIL, password: password(EMAIL) }).json;
     const theirs = curl('POST', '/auth/v1/token?grant_type=password', null, { email: OUTSIDER_EMAIL, password: password(OUTSIDER_EMAIL) }).json;
-    const PATH = mine.user.id + '/dl-5.wav', Q = '/rest/v1/takes?select=id,title&audio_path=eq.' + encodeURIComponent(PATH);
-    const onAccount = () => (curl('GET', Q, mine.access_token).json ?? []).map((r) => r.title).join('|');
-    const first = onAccount();
     const stamp = Date.now().toString(36);
-    const row = (pg) => pg.eval(`document.querySelector('[data-take="dl-5"] .take-hear')?.textContent ?? ''`);
+    const TID = 'ren-' + stamp, FIRST = 'Rename test take';
+    const PATH = mine.user.id + '/' + TID + '.wav', Q = '/rest/v1/takes?select=id,title&audio_path=eq.' + encodeURIComponent(PATH);
+    const onAccount = () => (curl('GET', Q, mine.access_token).json ?? []).map((r) => r.title).join('|');
+    const made = curl('POST', '/rest/v1/takes', mine.access_token, { student_id: mine.user.id, coach_id: null, title: FIRST, note: '', audio_path: PATH, duration: 1, kind: 'free',
+      notes: { app: 'free', songId: 'free', songTitle: FIRST, songAt: 0, created: Date.now(), rightPct: null, anyOctave: false, t: [], m: [] } });
+    const first = onAccount();
+    const row = (pg) => pg.eval(`document.querySelector('[data-take="${TID}"] .take-hear')?.textContent ?? ''`);
     const rename = async (pg, to) => {
-      await pg.waitFor(`!!document.querySelector('[data-take="dl-5"] .take-more')`, 15000);
-      await pg.tap('[data-take="dl-5"] .take-more');
-      await pg.waitFor(`!!document.querySelector('[data-take="dl-5"] .take-rename-go')`, 3000);
-      await pg.tap('[data-take="dl-5"] .take-rename-go');
-      await pg.waitFor(`!!document.querySelector('#take-name-dl-5')`, 3000);
-      await pg.eval(`(() => { const r = document.querySelector('#take-name-dl-5'); r.focus();
+      await pg.waitFor(`!!document.querySelector('[data-take="${TID}"] .take-more')`, 15000);
+      await pg.tap(`[data-take="${TID}"] .take-more`);
+      await pg.waitFor(`!!document.querySelector('[data-take="${TID}"] .take-rename-go')`, 3000);
+      await pg.tap(`[data-take="${TID}"] .take-rename-go`);
+      await pg.waitFor(`!!document.querySelector('#take-name-${TID}')`, 3000);
+      await pg.eval(`(() => { const r = document.querySelector('#take-name-${TID}'); r.focus();
         const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(r, ${JSON.stringify(to)});
         r.dispatchEvent(new Event('input', { bubbles: true })); r.blur(); })()`);
-      await pg.waitFor(`!document.querySelector('#take-name-dl-5')`, 3000);
+      await pg.waitFor(`!document.querySelector('#take-name-${TID}')`, 3000);
     };
     const until = async (f, ms = 30000) => { const end = Date.now() + ms; let v = f(); while (!(await v) && Date.now() < end) { await sleep(700); v = f(); } return v; };
-    await go('/library/takes/free', `!!document.querySelector('[data-take="dl-5"]')`, 30000);
+    await go('/library/takes/free', `!!document.querySelector('[data-take="${TID}"]')`, 30000);
     /* 1. renamed on this phone: the account has it */
     const A = 'Everywhere ' + stamp;
     await rename(page, A);
@@ -536,11 +540,17 @@ try {
       await env2.close();
     }
     /* 5. an empty name puts the first one back, on the account too */
-    await go('/library/takes/free', `!!document.querySelector('[data-take="dl-5"]')`, 30000);
+    await go('/library/takes/free', `!!document.querySelector('[data-take="${TID}"]')`, 30000);
     await rename(page, '');
     const back = await until(() => onAccount() === first);
-    check('take-rename-everywhere', first === 'Take 5' && !!up && seen.includes(A) && other.rows === 0 && afterOther === A && held === A && !!sentLater && seenLater.includes(B) && !!back,
-      `on the account at first "${first}"; renamed here, on the account ${!!up}; a second phone shows "${seen}"; another account's try changed ${other.rows} rows (status ${other.status}), the name still "${afterOther}"; `
+    /* the check's own take, removed: its row on the account (the account's own delete), and its copy on this phone */
+    curl('DELETE', '/rest/v1/takes?audio_path=eq.' + encodeURIComponent(PATH), mine.access_token);
+    const left = onAccount();
+    await page.eval(`(async () => {
+      const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+      await new Promise((ok) => { const t = db.transaction('takes', 'readwrite'); t.objectStore('takes').delete(${JSON.stringify(TID)}); t.oncomplete = ok; }); db.close(); })()`);
+    check('take-rename-everywhere', made.status === 201 && first === FIRST && left === '' && !!up && seen.includes(A) && other.rows === 0 && afterOther === A && held === A && !!sentLater && seenLater.includes(B) && !!back,
+      `a take put on the account for this (status ${made.status}), named "${first}", and removed afterwards (left: "${left}"); renamed here, on the account ${!!up}; a second phone shows "${seen}"; another account's try changed ${other.rows} rows (status ${other.status}), the name still "${afterOther}"; `
       + `renamed with no signal, the account still had "${held}", and got it once back: ${!!sentLater}; the second phone then shows "${seenLater}"; emptied, the account has the first name back: ${!!back}`);
   }
   if (want('ownerless-hidden')) {
