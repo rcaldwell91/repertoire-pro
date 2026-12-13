@@ -12,7 +12,9 @@ import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
 import { serve } from './harness.mjs';
 import { copy } from '../src/core/copy.ts';
-import { LEVEL_NAMES } from '../src/core/levels.ts';
+/* Robert's 16 level names (13 Dec, Build 15) */
+const LEVEL_NAMES = ['Breath support', 'Onset', 'Pitch accuracy', 'Diction', 'Mixed voice', 'Ear training', 'Resonance', 'Staccato and stamina',
+  'Runs', 'Upper range', 'Dynamics', 'Leaps', 'Advanced runs', 'Harmony', 'Agility', 'Vibrato'];
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
