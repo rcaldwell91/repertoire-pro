@@ -5,13 +5,15 @@ import { copy } from '../core/copy';
 import { setTips, tipsOn } from '../data/setup';
 import { editsContent, showsTeam, type MyRole } from '../core/roles';
 import { myRole } from '../data/roles';
-import { navigate, type Route } from '../shell/router';
+import { back, navigate, type Route } from '../shell/router';
+import { BackButton } from '../ui/BackButton';
 import { fixLineOn, setFixLineOn } from '../shell/settings';
 import { useSingerLevel, levelLabel } from '../data/levels';
 import { loadPlan, usePlan } from '../data/billing';
 
 const ENTRIES: Array<[string, Route]> = [
   [copy.profile.account, '/profile/account'],
+  [copy.pages.library, '/library'],
   [copy.profile.setup, '/profile/setup'],
   [copy.profile.look, '/profile/look'],
   [copy.profile.soundCheck, '/profile/sound-check'],
@@ -36,7 +38,9 @@ export function ProfilePage() {
   const plan = usePlan();
   return (
     <>
-      <h1>{copy.tabs.profile}</h1>
+      {/* no longer a tab (Build 15): opened from your picture, so it has a way back */}
+      <BackButton label={copy.tabs.home} onBack={() => back('/home')} />
+      <h1>{copy.pages.profile}</h1>
       {/* the singer level, apart from the experience answer (Big build 8, Part 3): any check, any time */}
       <button type="button" className="btn btn-quiet btn-row" id="go-levels" data-level={singer.level} onClick={() => navigate('/profile/levels', 'screen')}>
         <span>{levelLabel(singer.level)}</span>

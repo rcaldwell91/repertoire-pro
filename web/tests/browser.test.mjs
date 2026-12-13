@@ -61,9 +61,17 @@ async function fresh(env, hash = '') {
   await env.page.waitFor(`!!document.querySelector("main h1")`);
 }
 
+/* the profile is reached from your picture, in the top corner of a tab screen (Build 15) */
+async function openProfile(page) {
+  if (!(await page.eval(`!!document.querySelector('#go-profile')`))) {
+    await page.tap(sel.tab('home'));
+    await page.waitFor(`!!document.querySelector('#go-profile')`, 2000);
+  }
+  await page.tap('#go-profile');
+  return page.waitFor(`${H1} === ${JSON.stringify(copy.pages.profile)}`);
+}
 async function openSoundCheck(page) {
-  await page.tap(sel.tab('profile'));
-  await page.waitFor(`${H1} === ${JSON.stringify(copy.tabs.profile)}`);
+  await openProfile(page);
   await page.tap(sel.entry);
   return page.waitFor(`${H1} === ${JSON.stringify(copy.soundCheck.title)}`);
 }
@@ -99,10 +107,13 @@ try {
 
   if (want('nothing-before-start')) {
     /* every tab, the Sound check screen, and back - and no Start */
-    for (const t of ['train', 'sing', 'coach', 'learn', 'library', 'profile']) {
+    for (const t of ['train', 'learn', 'sing']) {
       await page.tap(sel.tab(t));
       await page.waitFor(`${H1} === ${JSON.stringify(copy.tabs[t])}`, 2000);
     }
+    await page.tap('#door-library');
+    await page.waitFor(`${H1} === ${JSON.stringify(copy.pages.library)}`, 2000);
+    await openProfile(page);
     await page.tap(sel.entry);
     await page.waitFor(`${H1} === ${JSON.stringify(copy.soundCheck.title)}`);
     await sleep(1500);
@@ -114,9 +125,12 @@ try {
   if (want('tabs')) {
     /* every tab its icon with its name underneath (Robert, 21 Nov, replacing
        the name on the active tab only); the active one marked, and only it;
-       all seven names whole and at least 12 px at 360 wide */
+       all four names whole and at least 12 px at 360 wide. Build 15 (Robert, 13 Dec): four tabs only, Home, Train,
+       Learn, Sing; no Coach, Library or Profile tab; your picture in the top corner of each tab screen opens the
+       profile, and under the profile no tab is marked */
     await fresh(env, '#/home');
-    const order = ['home', 'train', 'sing', 'coach', 'learn', 'library', 'profile'];
+    const order = ['home', 'train', 'learn', 'sing'];
+    const avatars = [];
     let reached = 0, named = 0, marked = 0;
     for (const t of order) {
       await page.tap(sel.tab(t));
@@ -130,30 +144,38 @@ try {
       })`);
       if (look.map((x) => x.name).join('|') === order.map((o) => copy.tabs[o]).join('|') && look.every((x) => x.under)) named++;
       if (look.filter((x) => x.on && x.pill).length === 1 && look[order.indexOf(t)].on && look.filter((x) => x.pill).length === 1) marked++;
+      avatars.push(await page.eval(`(() => { const b = document.querySelector('#go-profile'); if (!b) return null; const r = b.getBoundingClientRect();
+        return { top: r.top < 80, right: innerWidth - r.right < 24, size: Math.round(Math.min(r.width, r.height)) }; })()`));
     }
+    const avatarOk = avatars.length === 4 && avatars.every((a) => a && a.top && a.right && a.size >= 44);
+    await page.tap('#go-profile');
+    const profile = await page.waitFor(`${H1} === ${JSON.stringify(copy.pages.profile)}`, 2000);
+    const noneMarked = await page.eval(`!document.querySelector('.tab[aria-current="page"]') && !document.querySelector('#go-profile')`);
+    const gone = await page.eval(`['coach', 'library', 'profile'].every((t) => !document.querySelector('#tab-' + t))`);
+    await page.tap(sel.tab('home'));
     const icons = await page.eval(`[...document.querySelectorAll(".tab")].map((b) => b.querySelector("svg")?.getAttribute("class") || "")`);
-    const allIcons = icons.length === 7 && icons.every((c) => c.includes('lucide'));
-    const disc = icons[5].includes('disc');
+    const allIcons = icons.length === 4 && icons.every((c) => c.includes('lucide'));
     await page.c.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 740, deviceScaleFactor: 1, mobile: true });
     await sleep(300);
     const fit = await page.eval(`[...document.querySelectorAll(".tab")].map((b) => { const n = b.querySelector(".tab-name");
       return { name: n.textContent, whole: n.scrollWidth <= b.clientWidth && n.getBoundingClientRect().left >= b.getBoundingClientRect().left - 0.5 && n.getBoundingClientRect().right <= b.getBoundingClientRect().right + 0.5,
         px: parseFloat(getComputedStyle(n).fontSize), w: Math.round(n.scrollWidth), tab: Math.round(b.clientWidth), tall: b.getBoundingClientRect().height }; })`);
     await page.c.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-    const fits = fit.length === 7 && fit.every((f) => f.whole && f.px >= 12 && f.tall >= 48);
-    check('tabs', reached === 7 && named === 7 && marked === 7 && allIcons && disc && fits,
-      `${reached} of 7 reached by tap; all seven names under their icons on ${named} of 7; the active one marked, and only it, on ${marked} of 7; ` +
-      `icons ${icons.filter((c) => c.includes('lucide')).length} of 7, Library a disc: ${disc}; at 360 wide ${fit.map((f) => `${f.name} ${f.w} of ${f.tab} px at ${f.px} px`).join(', ')}, tabs ${fit[0]?.tall} px tall`);
+    const fits = fit.length === 4 && fit.every((f) => f.whole && f.px >= 12 && f.tall >= 48);
+    check('tabs', reached === 4 && named === 4 && marked === 4 && allIcons && fits && avatarOk && profile && noneMarked && gone,
+      `${reached} of 4 reached by tap; all four names under their icons on ${named} of 4; the active one marked, and only it, on ${marked} of 4; ` +
+      `icons ${icons.filter((c) => c.includes('lucide')).length} of 4; no Coach, Library or Profile tab: ${gone}; your picture in the top corner of each tab screen: ${JSON.stringify(avatars)}; ` +
+      `it opens the profile ${profile}, where no tab is marked ${noneMarked}; at 360 wide ${fit.map((f) => `${f.name} ${f.w} of ${f.tab} px at ${f.px} px`).join(', ')}, tabs ${fit[0]?.tall} px tall`);
   }
 
   if (want('back')) {
-    /* tap through every tab, then Back walks Library ... Home */
+    /* tap through every tab, then Back walks Learn ... Home */
     await fresh(env, '#/home');
-    for (const t of ['train', 'sing', 'coach', 'learn', 'library', 'profile']) {
+    for (const t of ['train', 'learn', 'sing']) {
       await page.tap(sel.tab(t));
       await page.waitFor(`${H1} === ${JSON.stringify(copy.tabs[t])}`, 2000);
     }
-    const order = ['library', 'learn', 'coach', 'sing', 'train', 'home'];
+    const order = ['learn', 'train', 'home'];
     let ok = 0;
     for (const t of order) {
       await page.back();
@@ -161,11 +183,11 @@ try {
     }
     await openSoundCheck(page);
     await page.back();
-    const phoneBack = await page.waitFor(`${H1} === ${JSON.stringify(copy.tabs.profile)}`, 2000);
+    const phoneBack = await page.waitFor(`${H1} === ${JSON.stringify(copy.pages.profile)}`, 2000);
     await page.tap(sel.entry);
     await page.waitFor(`${H1} === ${JSON.stringify(copy.soundCheck.title)}`);
     await page.tap(sel.backBtn);
-    const screenBack = await page.waitFor(`${H1} === ${JSON.stringify(copy.tabs.profile)}`, 2000);
+    const screenBack = await page.waitFor(`${H1} === ${JSON.stringify(copy.pages.profile)}`, 2000);
     check('back', ok === order.length && phoneBack && screenBack,
       `phone back through tabs ${ok} of ${order.length}; from Sound check by phone back ${phoneBack}, by its own back ${screenBack}`);
   }
@@ -256,7 +278,7 @@ try {
     await startListening(page);
     await page.back();
     const q = await quietWithin(page);
-    const where = await page.waitFor(`${H1} === ${JSON.stringify(copy.tabs.profile)}`, 2000);
+    const where = await page.waitFor(`${H1} === ${JSON.stringify(copy.pages.profile)}`, 2000);
     check('back-while-running', quietOk(q) && where, `${quietSays(q)}; on Profile ${where}`);
   }
 
@@ -285,7 +307,7 @@ try {
 
   if (want('words')) {
     const strays = [];
-    for (const hash of ['#/home', '#/train', '#/train/cat/tone', '#/train/cat/range', '#/train/cat/words', '#/train/routines', '#/train/ex/mum', '#/train/ex/vowels', '#/sing', '#/coach', '#/learn',
+    for (const hash of ['#/home', '#/train', '#/train/cat/tone', '#/train/cat/range', '#/train/cat/words', '#/train/routines', '#/train/ex/mum', '#/train/ex/vowels', '#/sing', '#/learn',
       '#/library', '#/profile', '#/profile/sound-check', '#/profile/account', '#/profile/look', '#/sing/learn', '#/sing/learn/add']) {
       await fresh(env, hash);
       for (const l of await strayWords(page)) strays.push(hash + ': ' + l);

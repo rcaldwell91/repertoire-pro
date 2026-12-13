@@ -1,0 +1,35 @@
+import { CircleUser } from 'lucide-react';
+import { copy } from '../core/copy';
+import type { User } from '../data/auth';
+import { useUser } from '../shell/hooks';
+import { navigate } from '../shell/router';
+
+/** up to two letters from a name ("Robert Caldwell" gives RC), else from the username or the email */
+export function initials(u: Pick<User, 'name' | 'username' | 'email'> | null): string {
+  const from = (u?.name || u?.username || u?.email?.split('@')[0] || '').trim();
+  const parts = from.split(/[\s._-]+/).filter(Boolean);
+  const two = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : (parts[0] ?? '').slice(0, 2);
+  return two.toUpperCase();
+}
+
+/* Your picture, or your initials (Robert, 13 Dec, Build 15): no picture can be added yet, so it is the initials; a
+   plain person when no one is signed in. */
+export function Avatar(props: { size?: number }) {
+  const me = useUser();
+  const s = props.size ?? 40;
+  const letters = initials(me);
+  return (
+    <span className="avatar" style={{ width: s, height: s, fontSize: Math.round(s * 0.4) }} data-signed={me ? 'in' : 'out'}>
+      {letters ? letters : <CircleUser size={Math.round(s * 0.7)} strokeWidth={2} aria-hidden="true" />}
+    </span>
+  );
+}
+
+/* In the top corner of each tab screen: tap it for the profile page. */
+export function AvatarButton() {
+  return (
+    <button type="button" className="avatar-btn" id="go-profile" aria-label={copy.pages.profile} onClick={() => navigate('/profile', 'screen')}>
+      <Avatar />
+    </button>
+  );
+}

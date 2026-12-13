@@ -15,7 +15,6 @@ import { SpeakSing } from '../screens/SpeakSing';
 import { FreeSing } from '../screens/FreeSing';
 import { SendTake } from '../screens/SendTake';
 import { SoundCheck } from '../screens/SoundCheck';
-import { TabPage } from '../screens/TabPage';
 import { LearnArea, LearnPage, LessonScreen } from '../screens/Learn';
 import { ProgramPick, ProgramProgress } from '../screens/Programs';
 import { WeekWrapUp } from '../screens/Weeks';
@@ -40,7 +39,8 @@ import { ConductorContext } from './conductor-context';
 import { Help } from '../screens/Help';
 import { Hello } from '../screens/Hello';
 import { Assistant } from '../ui/Assistant';
-import { CAT_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
+import { AvatarButton } from '../ui/Avatar';
+import { CAT_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, isTabRoot, tabOf, type Route } from './router';
 import { LevelCheckPage, LevelsPage } from '../screens/Levels';
 import { CoachMe } from '../screens/CoachMe';
 import { ContentMedia } from '../screens/ContentMedia';
@@ -50,7 +50,6 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/home': () => <HomePage />,
   '/train': () => <TrainPage />,
   '/sing': () => <SingPage />,
-  '/coach': () => <TabPage tab="coach" />,
   '/learn': () => <LearnPage />,
   '/library': () => <LibraryPage />,
   '/library/takes': () => <TakeFolders />,
@@ -130,6 +129,8 @@ export function App(props: { conductor: Conductor }) {
     <ConductorContext.Provider value={props.conductor}>
       <div className="app">
         <main className="screen" key={route} data-screen={route}>
+          {/* your picture, in the top corner of each tab screen: the way to the profile (Robert, 13 Dec) */}
+          {isTabRoot(route) && <AvatarButton />}
           {screenFor(route)}
         </main>
         {/* the menu on every screen, so anywhere is one tap away (Robert, 13 Nov);

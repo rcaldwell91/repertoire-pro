@@ -29,7 +29,7 @@ export function ContentMedia() {
   const ok = (v: string) => !v.trim() || /^https:\/\/\S+$/.test(v.trim());
   return (
     <section className="content-media" id="content-media">
-      <BackButton label={copy.tabs.profile} onBack={() => back('/profile')} />
+      <BackButton label={copy.pages.profile} onBack={() => back('/profile')} />
       <h1>{copy.media.title}</h1>
       <label className="field">
         <span>{copy.media.exercise}</span>

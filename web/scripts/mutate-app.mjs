@@ -155,9 +155,9 @@ const MUTATIONS = [
   },
   {
     what: 'a screen writes its own words',
-    file: 'src/screens/TabPage.tsx',
-    from: '<h1>{copy.tabs[props.tab]}</h1>',
-    to: "<><h1>{copy.tabs[props.tab]}</h1><p>{'Nothing here yet'}</p></>",
+    file: 'src/screens/SingPage.tsx',
+    from: '      <h1>{copy.sing.title}</h1>',
+    to: "      <h1>{copy.sing.title}</h1><p>{'Nothing here yet'}</p>",
     checks: ['words'],
   },
   /* Learn a song (tests/song.test.mjs, against the real separator) */
@@ -1430,8 +1430,13 @@ const MUTATIONS = [
     from: "routines: 'More sessions',", to: "routines: 'More routines',", checks: ['no-routine-word'] },
   { test: 'wording', what: 'a lesson says routine again', file: 'src/core/lessons.ts',
     from: "'Train has a Quiet session made of these.'", to: "'Train has a Quiet routine made of these.'", checks: ['no-routine-word'] },
-  { test: 'wording', what: 'the Coach tab is blank again', file: 'src/screens/TabPage.tsx',
-    from: "{props.tab === 'coach' && <p className=\"hint\" id=\"coach-soon\">{copy.coachTab.soon}</p>}", to: '', checks: ['coach-tab-line'] },
+  /* Build 15, Part 3: four tabs, your picture in the corner, old addresses land in the new place */
+  { test: 'wording', what: "the old Coach address lands nowhere", file: 'src/shell/router.ts',
+    from: "  '/coach': '/profile',\n", to: '', checks: ['coach-tab-gone'] },
+  { test: 'browser', what: 'no picture in the corner of the tab screens', file: 'src/shell/App.tsx',
+    from: '          {isTabRoot(route) && <AvatarButton />}', to: '', checks: ['tabs'] },
+  { test: 'browser', what: 'a tab is marked while the profile is open', file: 'src/shell/router.ts',
+    from: "  return (TABS as readonly string[]).includes(t) ? (t as Tab) : null;", to: "  return (TABS as readonly string[]).includes(t) ? (t as Tab) : 'home';", checks: ['tabs'] },
   /* Big build 9, Part 3 */
   { test: 'programs', online: true, what: 'a program shows its goals without a tap', file: 'src/screens/Programs.tsx',
     from: 'const [open, setOpen] = useState(false);\n  return (\n    <>\n      <button type="button" className="btn btn-quiet btn-link" id={\'goals-\'', to: 'const [open, setOpen] = useState(true);\n  return (\n    <>\n      <button type="button" className="btn btn-quiet btn-link" id={\'goals-\'', checks: ['pick-shows'] },

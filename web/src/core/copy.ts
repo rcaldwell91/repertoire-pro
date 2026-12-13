@@ -12,16 +12,17 @@ export const copy = {
     name: 'Repertoire',
     tabsLabel: 'Sections',
   },
-  /* the Coach tab, until coaches arrive (Big build 9, draft) */
-  coachTab: { soon: 'Coaches are coming.' },
+  /* the bottom bar (Robert, 13 Dec, Build 15): four tabs */
   tabs: {
     home: 'Home',
     train: 'Train',
-    sing: 'Sing',
-    coach: 'Coach',
     learn: 'Learn',
-    library: 'Library',
+    sing: 'Sing',
+  },
+  /* pages that were tabs until Build 15: the profile (from your picture) and Library (from Sing and the profile) */
+  pages: {
     profile: 'Profile',
+    library: 'Library',
   },
   profile: {
     soundCheck: 'Sound check',

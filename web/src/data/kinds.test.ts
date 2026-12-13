@@ -15,11 +15,12 @@ describe('the kind of each take', () => {
 });
 
 describe('Library\'s addresses', () => {
-  it('each kind\'s folder has its own address, on the Library tab', () => {
+  it('each kind\'s folder has its own address, under Library (a page under no tab since Build 15)', () => {
     for (const k of ['free', 'learn', 'train', 'speak']) {
       expect(isRoute(kindRoute(k))).toBe(true);
       expect(KIND_ROUTE.exec(kindRoute(k))?.[1]).toBe(k);
-      expect(tabOf(kindRoute(k))).toBe('library');
+      expect(tabOf(kindRoute(k))).toBe(null);
+      expect(kindRoute(k).startsWith('/library/')).toBe(true);
     }
     expect(isRoute('/library/takes')).toBe(true);
     expect(isRoute('/library/takes/line')).toBe(false);

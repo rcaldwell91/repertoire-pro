@@ -6,12 +6,21 @@ import type { LeaveReason } from '../audio/conductor/conductor';
    GitHub Pages has no fallback page, so the # keeps every address on the
    one file. */
 
-export const TABS = ['home', 'train', 'sing', 'coach', 'learn', 'library', 'profile'] as const;
+/* The bottom bar (Robert, 13 Dec, Build 15): Home, Train, Learn, Sing. Four tabs only. The Coach tab is gone
+   (coaches never get a tab); Library and the profile left the bar: Library is reached from Sing and the profile,
+   the profile from your picture in the top corner of each tab screen. */
+export const TABS = ['home', 'train', 'learn', 'sing'] as const;
 export type Tab = (typeof TABS)[number];
+/** an address that moved: where it lives now. Old links, and anything kept by a phone, land in the new place. */
+export const MOVED: Readonly<Record<string, string>> = {
+  '/coach': '/profile',
+};
 
 /* Every screen's address. A song's screen carries the song's id. */
 export const ROUTES = [
   ...TABS.map((t) => '/' + t),
+  /* pages that were tabs until Build 15 */
+  '/profile', '/library',
   '/profile/sound-check', '/profile/account', '/profile/look',
   '/sing/learn', '/sing/learn/add',
   /* Free sing (Robert, 1 Dec) */
@@ -132,14 +141,21 @@ export function sendRoute(id: string, takeId?: string): Route {
   return songRoute(id) + '/send' + (takeId ? '/' + takeId : '');
 }
 
-export function tabOf(route: Route): Tab {
-  return route.split('/')[1] as Tab;
+/** the tab a screen sits under, or null for one under no tab (the profile, Library) */
+export function tabOf(route: Route): Tab | null {
+  const t = route.split('/')[1];
+  return (TABS as readonly string[]).includes(t) ? (t as Tab) : null;
 }
+/** a tab's own first screen */
+export const isTabRoot = (route: Route): boolean => (TABS as readonly string[]).some((t) => route === '/' + t);
 
 function read(): Route | null {
   /* a query after the address is ignored (Stripe sends the singer back to #/profile/billing?paid=1) */
   const h = location.hash.replace(/^#/, '').split('?')[0];
-  return isRoute(h) ? h : null;
+  const to = MOVED[h] ?? h;
+  /* an address that moved: the new one takes its place in the history, so Back does not land on the old one */
+  if (to !== h && isRoute(to)) history.replaceState(null, '', '#' + to);
+  return isRoute(to) ? to : null;
 }
 
 type Listener = (to: Route, why: LeaveReason) => void;

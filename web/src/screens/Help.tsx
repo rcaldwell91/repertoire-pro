@@ -62,7 +62,7 @@ export function Help() {
 
   return (
     <>
-      <BackButton label={copy.tabs.profile} onBack={() => back('/profile')} />
+      <BackButton label={copy.pages.profile} onBack={() => back('/profile')} />
       <h1>{copy.profile.help}</h1>
       <p className="line">{copy.ai.helpLine}</p>
       {!me && <p className="line" id="help-signin">{copy.ai.errors.signed_out}</p>}

@@ -546,7 +546,8 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 
 - ✓ The top singer band is Expert (names file, screens, ladder doc); nothing a singer sees says Professional — test: `wording:expert-name`
 - ✓ No screen a singer reaches says "routine"; Train's link says "More sessions" — test: `wording:no-routine-word`
-- ✓ The Coach tab keeps its title and says coaches are coming — test: `wording:coach-tab-line`
+- ✓ Four tabs: Home, Train, Learn, Sing; no Coach, Library or Profile tab; your picture in the top corner of each tab screen opens the profile (Robert, 13 Dec, Build 15) — test: `browser:tabs`
+- ✓ The Coach tab is gone and its old address lands on the profile, Back going to where the singer was — test: `wording:coach-tab-gone`
 - ✓ Programs: each shows its name and one line; its goals sit behind a tap — test: `programs:pick-shows`
 - ✓ Month by month: the three main numbers show; the rest sit behind "More" — test: `months:months-more`
 - ✓ A lesson has no "Your coach might say" line; a Learn area lists lesson titles only — test: `learn:lesson-reads`, `learn:area-titles-only`

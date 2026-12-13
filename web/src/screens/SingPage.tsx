@@ -1,5 +1,5 @@
 /* Goal: pick how to sing today. */
-import { AudioLines, ListMusic, Music, Repeat } from 'lucide-react';
+import { AudioLines, Disc3, ListMusic, Music, Repeat } from 'lucide-react';
 import { copy } from '../core/copy';
 import { navigate } from '../shell/router';
 import { useState } from 'react';
@@ -38,6 +38,11 @@ export function SingPage() {
           <span className="chip">{copy.part.door}</span>
         </button>
         {tried && <LockedNote feature="practicePart" id="part-locked" />}
+        {/* Library, now that it has left the bottom bar (Robert, 13 Dec) */}
+        <button type="button" className="door" data-kind="songs" id="door-library" onClick={() => navigate('/library', 'screen')}>
+          <Disc3 size={30} strokeWidth={2} aria-hidden="true" />
+          <strong>{copy.pages.library}</strong>
+        </button>
         {SOON.map(({ name, Icon, kind }) => (
           <div key={name} className="door" data-kind={kind} aria-disabled="true">
             <Icon size={30} strokeWidth={2} aria-hidden="true" />

@@ -31,7 +31,7 @@ export function LevelsPage() {
   const shown = all ? ALL_LEVELS : ALL_LEVELS.filter((n) => n === level || n === level + 1);
   return (
     <section className="levels-page" id="levels">
-      <BackButton label={copy.tabs.profile} onBack={() => back('/profile')} />
+      <BackButton label={copy.pages.profile} onBack={() => back('/profile')} />
       <h1>{copy.singer.title}</h1>
       <p className="hint" id="level-now" data-level={level}>{levelLabel(level)}</p>
       {shown.map((n) => (

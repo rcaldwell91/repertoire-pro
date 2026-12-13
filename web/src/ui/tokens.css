@@ -100,6 +100,7 @@ h1, h2, strong { font-weight: 700; }
 }
 
 .screen {
+  position: relative;
   flex: 1;
   /* room under the last thing on a screen for the tab bar and the assistant's button (Big build 5) */
   padding: 16px 16px calc(var(--tabs-h) + 88px);
@@ -857,3 +858,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .level-tag { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .level-tag-go { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0 14px; min-height: 44px; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; text-align: left; }
 .level-plain { color: var(--muted); font-size: 0.9rem; }
+
+/* your picture, or initials (Build 15): a circle; in the top corner of each tab screen it is the way to the profile */
+.avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--card); border: 2px solid var(--accent); color: var(--ink); font-weight: 800; line-height: 1; overflow: hidden; }
+.avatar-btn { position: absolute; top: 18px; right: 16px; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--bg); cursor: pointer; }

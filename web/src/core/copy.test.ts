@@ -93,7 +93,9 @@ describe('copy-lint', () => {
   });
 
   it('has a name for every tab', () => {
-    expect(Object.keys(copy.tabs)).toEqual(['home', 'train', 'sing', 'coach', 'learn', 'library', 'profile']);
+    /* four tabs (Robert, 13 Dec, Build 15); the profile and Library are pages, each with its name */
+    expect(Object.keys(copy.tabs)).toEqual(['home', 'train', 'learn', 'sing']);
+    expect(copy.pages).toEqual({ profile: 'Profile', library: 'Library' });
   });
 });
 

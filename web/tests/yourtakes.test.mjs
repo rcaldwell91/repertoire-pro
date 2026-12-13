@@ -191,9 +191,9 @@ try {
   await seed();
 
   if (want('lib-door')) {
-    /* reached by tapping: the Library tab, then the folder */
+    /* reached by tapping: Library, on Sing (it left the bottom bar in Build 15), then the folder */
     await go('/sing', `!!document.querySelector('#door-learn')`);
-    await page.tap('#tab-library');
+    await page.tap('#door-library');
     const atLib = await page.waitFor(`location.hash === '#/library' && !!document.querySelector('#library-takes')`, 5000);
     await page.waitFor(`document.querySelector('#library-takes-count')?.textContent === ${JSON.stringify(fill(copy.library.many, { n: 5 }))}`, 5000);
     const door = await text('#library-takes');

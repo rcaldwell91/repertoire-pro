@@ -70,7 +70,9 @@ export function LibraryPage() {
   const all = KINDS.reduce((s, k) => s + (n[k] ?? 0), 0);
   return (
     <>
-      <h1>{copy.tabs.library}</h1>
+      {/* no longer a tab (Build 15): reached from Sing and the profile, so it has a way back */}
+      <BackButton label={copy.sing.title} onBack={() => back('/sing')} />
+      <h1>{copy.pages.library}</h1>
       <div className="doors">
         <button type="button" className="door" id="library-takes" onClick={() => navigate('/library/takes', 'screen')}>
           <FolderOpen size={30} strokeWidth={2} aria-hidden="true" />
@@ -88,14 +90,14 @@ export function TakeFolders() {
   const n = useCounts();
   if (scoresHidden) return (
     <>
-      <BackButton label={copy.tabs.library} onBack={() => back('/library')} />
+      <BackButton label={copy.pages.library} onBack={() => back('/library')} />
       <h1>{copy.library.takes}</h1>
       <NotKept />
     </>
   );
   return (
     <>
-      <BackButton label={copy.tabs.library} onBack={() => back('/library')} />
+      <BackButton label={copy.pages.library} onBack={() => back('/library')} />
       <h1>{copy.library.takes}</h1>
       <div className="doors">
         {KINDS.map((k) => {
