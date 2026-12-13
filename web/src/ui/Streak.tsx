@@ -20,7 +20,7 @@ export function Streak(props: { inline?: boolean }) {
   }, [me]);
   if (n < 1) return null;
   /* inside the level card on Home (Build 15): no card of its own */
-  if (props.inline) return <p className="streak-n streak-inline" id="streak">{fill(n === 1 ? copy.streak.one : copy.streak.many, { n })}</p>;
+  if (props.inline) return <p className="streak-inline" id="streak"><span className="streak-n">{fill(n === 1 ? copy.streak.one : copy.streak.many, { n })}</span></p>;
   return (
     <div className="card" id="streak">
       <p className="streak-n">{fill(n === 1 ? copy.streak.one : copy.streak.many, { n })}</p>

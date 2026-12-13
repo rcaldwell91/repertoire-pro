@@ -90,7 +90,9 @@ try {
   if (want('check-resume')) {
     await go('/home', `!!document.querySelector('#go-coach')`);
     await page.eval(`localStorage.removeItem('rp.check.now.out')`);
-    /* the test opens once the XP bar is full (Build 15, Part 9): 500 XP earned on the days before */
+    /* the test opens once the XP bar is full (Build 15, Part 9): a singer on Level 1 with 500 XP earned on the days before
+       (the test browser otherwise opens everything, as a Level 16 singer, who has no test left to take) */
+    await page.eval(`localStorage.setItem('rp.singer.out', JSON.stringify({ level: 1, ex: {}, lessons: [] }))`);
     await page.eval(`localStorage.setItem('rp.xp.out', JSON.stringify([1, 2, 3].map((k) => ({ day: '2026-12-0' + k, item: 'ex:mum', xp: 200, at: '2026-12-0' + k + 'T10:00:00.000Z' }))))`);
     await go('/profile/level/2', `!!document.querySelector('#level-sing-0')`);
     const ex0 = await page.eval(`document.querySelector('#level-step-0')?.dataset.ex`);
@@ -106,6 +108,7 @@ try {
     const at = await page.waitFor(`location.hash === '#/profile/level/2' && !!document.querySelector('#level-step-said-0')`, 5000);
     const shown = await page.eval(`({ pct: document.querySelector('#level-step-0')?.dataset.pct, next: !!document.querySelector('#level-sing-1') })`);
     check('check-resume', offered && at && shown.pct === '85' && shown.next, `Home offered ${offered}; opened at the check ${at}; ${JSON.stringify(shown)}`);
+    await page.eval(`localStorage.removeItem('rp.singer.out'); localStorage.removeItem('rp.check.now.out'); localStorage.removeItem('rp.xp.out')`);
   }
   if (want('coach-resume')) {
     await go('/home', `!!document.querySelector('#go-coach')`);

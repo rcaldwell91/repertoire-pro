@@ -871,6 +871,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .xp-bar span { display: block; height: 100%; border-radius: 999px; background: var(--brand); min-width: 0; transition: width 0.3s ease; }
 .xp-numbers { margin: 0; font-variant-numeric: tabular-nums; color: var(--muted); }
 .streak-inline { margin: 0; }
+.streak-inline .streak-n { margin: 0; }
 .xp-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 8px 0; }
 .xp-row strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .xp-level { align-items: flex-start; }
