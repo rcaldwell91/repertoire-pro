@@ -1,11 +1,12 @@
 /* Goal: learn one thing a singer needs to know, then check it. */
 import { LevelCard } from '../ui/LevelCard';
 import { useState } from 'react';
-import type { ReactNode, SyntheticEvent } from 'react';
-import { ChevronRight } from 'lucide-react';
+import type { ComponentType, ReactNode, SyntheticEvent } from 'react';
+import { AudioLines, BookOpen, Brain, Ear, HeartPulse, Lock, MicVocal } from 'lucide-react';
 import { copy, fill } from '../core/copy';
 import { AREAS, lessonById, lessonResultId, lessonsIn, type AreaId, type Block, type Lesson } from '../core/lessons';
 import { listenRound, type ListenQuestion } from '../core/learn-games';
+import { inOrder } from '../core/traingroups';
 import { keptResults, saveResult } from '../data/results';
 import { checkFor, lessonLabelOf, lessonOpen, lessonOpensAt, type SingerLevel } from '../core/levels';
 import { LOCKS_ON } from '../core/settings';
@@ -34,26 +35,40 @@ function done(id: string, me: string | null): boolean {
   return keptResults().some((r) => r.app_ex_id === lessonResultId(id) && (r.by ?? null) === me);
 }
 
+/* each topic's simple picture */
+const AREA_PICTURE: Record<AreaId, ComponentType<{ size?: number; strokeWidth?: number }>> = {
+  ear: Ear, theory: BookOpen, voice: AudioLines, care: HeartPulse, mind: Brain, practice: MicVocal };
+
+/* Learn (Robert, 13 Dec, Build 15, Part 6): on your own. Your level and the XP bar, then the six topics as cards,
+   each with "x of y done". */
 export function LearnPage() {
+  const me = useUser()?.id ?? null;
   return (
     <section className="learn-page" id="learn">
       <h1>{copy.tabs.learn}</h1>
       {/* your level and the XP bar (Build 15, Part 9) */}
       <LevelCard where="learn" />
-      {AREAS.map((a) => (
-        <button key={a.id} type="button" className="ex-row" id={'area-' + a.id} onClick={() => navigate(learnAreaRoute(a.id), 'screen')}>
-          <span className="ex-text">
-            <strong>{a.name}</strong>
-            <span className="ex-plain">{a.line}</span>
-            <span className="ex-tags">{fill(copy.learn.lessons, { n: lessonsIn(a.id).length })}</span>
-          </span>
-          <ChevronRight size={22} strokeWidth={2} aria-hidden="true" />
-        </button>
-      ))}
+      <div className="cat-cards" id="learn-cards">
+        {AREAS.map((a) => {
+          const all = lessonsIn(a.id);
+          const n = all.filter((l) => done(l.id, me)).length;
+          const Picture = AREA_PICTURE[a.id];
+          return (
+            <button key={a.id} type="button" className="cat-card" id={'area-' + a.id} data-colour="learn" data-done={n} data-of={all.length}
+              onClick={() => navigate(learnAreaRoute(a.id), 'screen')}>
+              <Picture size={34} strokeWidth={2} />
+              <strong>{a.name}</strong>
+              <span className="ex-tags area-done">{fill(copy.learn.doneOf, { n, of: all.length })}</span>
+            </button>
+          );
+        })}
+      </div>
     </section>
   );
 }
 
+/* A topic's lessons (Build 15, Part 6): each with "Done", Start, or "Level N" (with a lock where levels are locked).
+   Voice care carries no level: it is open on every plan. Titles only (Build 9). */
 export function LearnArea(props: { id: AreaId }) {
   const me = useUser()?.id ?? null;
   const singer = useSingerLevel();
@@ -62,17 +77,27 @@ export function LearnArea(props: { id: AreaId }) {
     <section className="learn-area" id={'learn-' + area.id}>
       <BackButton label={copy.tabs.learn} onBack={() => back('/learn')} />
       <h1>{area.name}</h1>
-      {lessonsIn(area.id).map((l) => (
-        <button key={l.id} type="button" className="ex-row" id={'lesson-' + l.id} onClick={() => navigate(lessonRoute(l.id), 'screen')}>
-          <span className="ex-text">
-            <strong>{l.title}</strong>
-            {done(l.id, me) && <span className="ex-tags lesson-done">{copy.learn.done}</span>}
-            {!LOCKS_ON && lessonLabelOf(l) != null && <span className="ex-tags ex-level" data-level={lessonLabelOf(l)!}>{levelShort(lessonLabelOf(l)!)}</span>}
-            {!lessonOpen(l, singer.level, singer.kept) && <span className="ex-tags ex-locked" data-opens={lessonOpensAt(l)}>{levelShort(lessonOpensAt(l))}</span>}
-          </span>
-          <ChevronRight size={22} strokeWidth={2} aria-hidden="true" />
-        </button>
-      ))}
+      {/* the ones the singer can do first, in teaching order; harder ones below, by the level that opens them (as in a Train group) */}
+      {inOrder<Lesson>(lessonsIn(area.id), (l) => lessonLabelOf(l), singer.level).map(({ item: l, opens, harder }) => {
+        const locked = !lessonOpen(l, singer.level, singer.kept);
+        const isDone = done(l.id, me);
+        return (
+          <button key={l.id} type="button" className="ex-row" id={'lesson-' + l.id} data-harder={harder ? '1' : '0'} onClick={() => navigate(lessonRoute(l.id), 'screen')}>
+            <span className="ex-text">
+              <strong>{l.title}</strong>
+            </span>
+            <span className="ex-side">
+              {(harder || locked) && (
+                <span className={'ex-level' + (locked ? ' ex-locked' : '')} data-level={opens ?? lessonOpensAt(l)} data-opens={lessonOpensAt(l)}>
+                  {locked && <Lock size={16} strokeWidth={2} aria-hidden="true" />}
+                  {levelShort((opens ?? lessonOpensAt(l)) as SingerLevel)}
+                </span>
+              )}
+              {isDone ? <span className="ex-tags lesson-done">{copy.learn.done}</span> : !locked && <span className="ex-go">{copy.train.start}</span>}
+            </span>
+          </button>
+        );
+      })}
     </section>
   );
 }

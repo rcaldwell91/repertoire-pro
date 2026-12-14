@@ -29,7 +29,7 @@ import { SUPABASE_URL } from '../src/data/config.ts';
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
-const ALL = ['offline-proved', 'learn-areas', 'area-lists', 'area-titles-only', 'area-back', 'lesson-reads', 'check-wrong', 'check-right', 'check-score-kept', 'lesson-done',
+const ALL = ['offline-proved', 'learn-areas', 'area-lists', 'area-titles-only', 'area-back', 'lesson-reads', 'check-wrong', 'check-right', 'check-score-kept', 'lesson-done', 'topic-cards', 'lesson-start', 'topic-count',
   'listen-play-first', 'listen-plays', 'sharpflat-guess-first', 'sharpflat-really-off', 'sung-opens', 'sung-back', 'try-opens', 'bars-no-check',
   'leave-silences', 'sources-hidden', 'pages-360', 'pages-words', 'no-page-errors'];
 const results = [];
@@ -72,8 +72,15 @@ try {
   await page.eval(`localStorage.removeItem('rp.results')`);
 
   /* the areas */
-  const areas = await page.eval(`[...document.querySelectorAll('#learn .ex-row strong')].map((e) => e.textContent)`);
+  const areas = await page.eval(`[...document.querySelectorAll('#learn .cat-card strong')].map((e) => e.textContent)`);
   check('learn-areas', JSON.stringify(areas) === JSON.stringify(['Ear', 'Music theory', 'Your voice', 'Voice care', 'The mind', 'Practicing and performing']), JSON.stringify(areas));
+  /* Build 15, Part 6: the level card, then the six topics as cards, each with "x of y done" and nothing else */
+  const cards = await page.eval(`({ order: [...document.querySelector('#learn').children].map((el) => el.id || el.tagName.toLowerCase()),
+    said: Object.fromEntries([...document.querySelectorAll('#learn .cat-card')].map((c) => [c.id.replace('area-', ''), c.querySelector('.area-done')?.textContent ?? null])),
+    pictures: document.querySelectorAll('#learn .cat-card svg').length, second: document.querySelectorAll('#learn .ex-plain').length, rows: document.querySelectorAll('#learn .ex-row').length })`);
+  check('topic-cards', JSON.stringify(cards.order) === JSON.stringify(['h1', 'level-card', 'learn-cards']) && cards.pictures === 6 && cards.second === 0 && cards.rows === 0 &&
+    AREAS.every((a) => cards.said[a.id] === fill(copy.learn.doneOf, { n: 0, of: lessonsIn(a.id).length })),
+    `on the page: ${cards.order.join(', ')}; ${JSON.stringify(cards.said)}; pictures ${cards.pictures}; second lines ${cards.second}`);
   stray.push(...(await strays()));
   let listsOk = true;
   let secondLines = 0;
@@ -141,6 +148,14 @@ try {
   await page.waitFor(`!!document.querySelector('#learn-theory')`, 8000);
   const doneMark = await page.eval(`({ mine: document.querySelector('#lesson-notenames .lesson-done')?.textContent ?? null, other: !!document.querySelector('#lesson-steps .lesson-done') })`);
   check('lesson-done', doneMark.mine === copy.learn.done && !doneMark.other, JSON.stringify(doneMark));
+  /* each lesson row: "Done" once its check is done, else Start (Build 15, Part 6) */
+  const rowSide = await page.eval(`({ doneStart: !!document.querySelector('#lesson-notenames .ex-go'), other: document.querySelector('#lesson-steps .ex-go')?.textContent ?? null,
+    starts: document.querySelectorAll('#learn-theory .ex-row .ex-go').length, rows: document.querySelectorAll('#learn-theory .ex-row').length })`);
+  check('lesson-start', !rowSide.doneStart && rowSide.other === copy.train.start && rowSide.starts === rowSide.rows - 1, JSON.stringify(rowSide));
+  await page.tap('.back');
+  await page.waitFor(`!!document.querySelector('#learn')`, 8000);
+  const counted = await page.eval(`({ theory: document.querySelector('#area-theory .area-done')?.textContent ?? null, ear: document.querySelector('#area-ear .area-done')?.textContent ?? null })`);
+  check('topic-count', counted.theory === fill(copy.learn.doneOf, { n: 1, of: lessonsIn('theory').length }) && counted.ear === fill(copy.learn.doneOf, { n: 0, of: lessonsIn('ear').length }), JSON.stringify(counted));
 
   /* a played check: High or low */
   await hashTo('/learn/lesson/highlow', `!!document.querySelector('#check-play')`);

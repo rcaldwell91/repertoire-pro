@@ -264,6 +264,7 @@ export const copy = {
       practice: { name: 'Practicing and performing', line: 'Making it stick, and singing for people.' },
     },
     lessons: '{n} lessons',
+    doneOf: '{n} of {of} done',
     done: '✓ Done',
     check: 'Quick check',
     of: 'Question {n} of {all}',

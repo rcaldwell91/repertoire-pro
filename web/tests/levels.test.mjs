@@ -73,6 +73,21 @@ try {
     check('lock-line', line === 'Level 10' && !hiss.locked && hiss.go === 'Start' && hiss.first === '0' && ordered && locks,
       `Bratty Nay says "${line}"; Steady hiss (Level 1) locked ${hiss.locked}, with "${hiss.go}"; Tone in order (can-do first, harder below by level) ${ordered}: ${tone.map((r) => r.id + (r.harder ? ':' + r.level : '')).join(' ')}; harder rows locked with no Start ${locks}`);
   }
+  if (want('lesson-lock-row')) {
+    /* Build 15, Part 6: a topic's lessons, each with Start, or a lock with "Level N"; Voice care open on every plan */
+    const rowsOf = async (area) => {
+      await go('/learn/' + area, `document.querySelectorAll('#learn-${area} .ex-row').length > 0`);
+      return page.eval(`[...document.querySelectorAll('.ex-row')].map((r) => ({ id: r.id.replace('lesson-', ''), lock: !!r.querySelector('.ex-locked svg'), level: r.querySelector('.ex-level')?.textContent ?? null, go: r.querySelector('.ex-go')?.textContent ?? null }))`);
+    };
+    const theory = await rowsOf('theory'), care = await rowsOf('care');
+    const locked = theory.filter((r) => r.lock), open = theory.filter((r) => !r.lock);
+    /* the ones the singer can do first; the locked ones below, by level */
+    const firstLocked = theory.findIndex((r) => r.lock);
+    const inOrder = theory.slice(firstLocked).every((r) => r.lock) && locked.every((r, k) => k === 0 || Number(locked[k - 1].level.replace('Level ', '')) <= Number(r.level.replace('Level ', '')));
+    check('lesson-lock-row', locked.length > 0 && inOrder && locked.every((r) => /^Level \d+$/.test(r.level ?? '') && r.go === null) && open.every((r) => r.go === 'Start' && r.level === null) &&
+      care.length > 0 && care.every((r) => !r.lock && r.level === null && r.go === 'Start'),
+      `Music theory at Level 1: ${locked.length} locked (${locked.slice(0, 3).map((r) => r.id + ' ' + r.level).join(', ')}...), ${open.length} with Start; Voice care: ${care.length} lessons, locked ${care.filter((r) => r.lock).length}`);
+  }
   if (want('lock-screen')) {
     await page.eval(`localStorage.setItem('rp.level.nay', '1')`);
     await go('/train/ex/nay', `!!document.querySelector('#ex-locked') || !!document.querySelector('#ex-start')`);
@@ -227,6 +242,12 @@ try {
         nay: document.querySelector('#ex-nay .ex-level')?.textContent ?? null, nayLevel: Number(document.querySelector('#ex-nay .ex-level')?.dataset.level) })`);
       check('nothing-locked-list', info.locked === 0 && !info.opensText && info.rows === info.all && info.starts === info.all && info.harder > 0 && short(info.nay) && info.nay === 'Level ' + info.nayLevel && info.nayLevel === 10,
         `locks shown ${info.locked}; "Opens at" ${info.opensText}; rows labelled as they should be ${info.rows} of ${info.all}, ${info.harder} harder; with Start ${info.starts}; Bratty Nay: "${info.nay}"`);
+    }
+    if (want('nothing-locked-lessons')) {
+      await to('/learn/theory', `document.querySelectorAll('#learn-theory .ex-row').length > 0`);
+      const rows = await pg.eval(`[...document.querySelectorAll('.ex-row')].map((r) => ({ lock: !!r.querySelector('.ex-locked'), harder: r.dataset.harder === '1', level: r.querySelector('.ex-level')?.textContent ?? null, go: r.querySelector('.ex-go')?.textContent ?? null }))`);
+      check('nothing-locked-lessons', rows.length > 0 && rows.every((r) => !r.lock && r.go === 'Start' && (r.harder ? short(r.level) : r.level === null)) && rows.some((r) => r.harder),
+        `Music theory, nothing locked: ${rows.length} lessons, with Start ${rows.filter((r) => r.go).length}, harder ones labelled ${rows.filter((r) => r.harder && r.level).length}, locks ${rows.filter((r) => r.lock).length}`);
     }
     if (want('nothing-locked-exercise')) {
       const ok = await to('/train/ex/nay', `!!document.querySelector('#ex-start') || !!document.querySelector('#ex-locked')`);
