@@ -21,6 +21,8 @@ import { useUser } from '../shell/hooks';
 import { pianoStep } from '../shell/piano-step';
 import { back, libSendRoute, navigate, sendRoute, songRoute } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
+import { SearchBox } from '../ui/Search';
+import { matching } from '../core/playlists';
 import { useLongPress } from '../ui/longpress';
 import { PlaylistPick } from '../ui/PlaylistPick';
 import type { Kind } from './LibraryHome';
@@ -46,6 +48,7 @@ export function KindTakes(props: { kind: Kind }) {
   const owner = 'library:' + kind;
   const playing = c.active() && snap.owner === owner;
   const [heard, setHeard] = useState<string | null>(null);
+  const [q, setQ] = useState('');
   /* Send to a coach is offered only to a singer who has one (signed in, linked, reachable) */
   const [hasCoach, setHasCoach] = useState(false);
   useEffect(() => {
@@ -246,6 +249,9 @@ export function KindTakes(props: { kind: Kind }) {
 
   const list = kind === 'speak' ? pairs : takes;
   const title = copy.library.kinds[kind];
+  /* search once there are more than 8 (Build 16, Part 5): by name or song */
+  const shownTakes = matching(takes ?? [], q, (t) => takeName(t) + ' ' + t.songTitle);
+  const shownPairs = matching(pairs ?? [], q, (p) => songs.get(p.songId)?.title ?? '');
   return (
     <>
       <BackButton label={copy.pages.library} onBack={() => back('/library/takes')} />
@@ -264,9 +270,11 @@ export function KindTakes(props: { kind: Kind }) {
           <p className="line">{copy.library.empty}</p>
         </div>
       )}
+      <SearchBox id="takes-search" count={list?.length ?? 0} value={q} onChange={setQ} />
+      {q && !(kind === 'speak' ? shownPairs : shownTakes).length && <p className="line" id="takes-no-match">{copy.library.noMatch}</p>}
       <ul className="takes library-takes" aria-label={title}>
         {kind === 'speak'
-          ? (pairs ?? []).map((p) => {
+          ? shownPairs.map((p) => {
             const id = 'pair:' + p.songId;
             const at = Math.max(p.spoken?.made ?? 0, p.sung?.made ?? 0);
             const song = songs.get(p.songId)?.title ?? '';
@@ -286,7 +294,7 @@ export function KindTakes(props: { kind: Kind }) {
               </li>
             );
           })
-          : (takes ?? []).map((t) => {
+          : shownTakes.map((t) => {
             const before = beforeFor(t);
             const label = kind === 'free'
               ? fill(copy.free.row, { name: takeName(t), date: when(t.created), length: clock(t.seconds) })

@@ -94,6 +94,11 @@ export const PLAYLIST_ROUTE = /^\/library\/playlist\/([A-Za-z0-9-]+)$/;
 export function playlistRoute(id: string): Route {
   return '/library/playlist/' + id;
 }
+/** Play all on a practice playlist (Build 16, Part 5): one item after the next */
+export const PLAYLIST_PLAY_ROUTE = /^\/library\/playlist\/([A-Za-z0-9-]+)\/play$/;
+export function playlistPlayRoute(id: string): Route {
+  return '/library/playlist/' + id + '/play';
+}
 /** sending any kept take to a coach, from Library (Build 15, Part 7: Free sing and exercise takes too) */
 export const LIB_SEND_ROUTE = /^\/library\/send\/([A-Za-z0-9-]+)$/;
 export function libSendRoute(takeId: string): Route {
@@ -141,7 +146,7 @@ export function coachRoute(id: string): Route {
 
 export function isRoute(r: string): boolean {
   return (ROUTES as readonly string[]).includes(r) || SONG_ROUTE.test(r) || SEND_ROUTE.test(r) || EX_ROUTE.test(r) || EX_TAKES_ROUTE.test(r) || ROUTINE_ROUTE.test(r) ||
-    PLAYLIST_ROUTE.test(r) || LIB_SEND_ROUTE.test(r) || COACH_ROUTE.test(r) || CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || PART_EDIT_ROUTE.test(r) || PART_PRACTICE_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r) || LEVEL_ROUTE.test(r);
+    PLAYLIST_ROUTE.test(r) || PLAYLIST_PLAY_ROUTE.test(r) || LIB_SEND_ROUTE.test(r) || COACH_ROUTE.test(r) || CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || PART_EDIT_ROUTE.test(r) || PART_PRACTICE_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r) || LEVEL_ROUTE.test(r);
 }
 
 export function exRoute(id: string): Route {

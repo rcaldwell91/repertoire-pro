@@ -1,17 +1,17 @@
 /* Goal: find a song, a take or a playlist, and play it. */
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode, SyntheticEvent } from 'react';
-import { AudioLines, Dumbbell, ListMusic, MessageSquareText, MoreHorizontal, Music, Play, Plus, Square, X } from 'lucide-react';
+import { AudioLines, Dumbbell, MessageSquareText, MoreHorizontal, Music, Play, Plus, Square } from 'lucide-react';
 import { gives, songListHasRoom } from '../core/billing';
 import { copy } from '../core/copy';
-import { NAME_MAX, present, type PlaylistItem } from '../core/playlists';
+import { matching, NAME_MAX, type PlaylistKind } from '../core/playlists';
 import { accessNow, usePlan } from '../data/billing';
 import { markSongUsed } from '../data/songused';
-import { addPlaylist, playlistById, onPlaylists, removeFromPlaylist, removePlaylist, renamePlaylist, undoRemovePlaylist } from '../data/playlists';
+import { addPlaylist, removePlaylist, renamePlaylist, undoRemovePlaylist } from '../data/playlists';
 import { PLAYLIST_UNDO_MS } from '../core/playlists';
 import { holdPicked, moveSong, onList, removeSong, renameSong, undoRemove, UNDO_MS, type Song } from '../data/songs';
 import { allPairs, onPairs } from '../data/speak';
-import { onTakes, takeName, takesOfKind, takeUrl, type StoredTake, type TakeKind } from '../data/takes';
+import { onTakes, takesOfKind, type TakeKind } from '../data/takes';
 import { useSongs, useUser } from '../shell/hooks';
 import { back, kindRoute, navigate, partRoute, playlistRoute, songRoute } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
@@ -21,9 +21,10 @@ import { useLongPress } from '../ui/longpress';
 import { NameField } from '../ui/NameField';
 import { NotKept, useScoresHidden } from '../ui/NotKept';
 import { PlaylistPick, usePlaylists } from '../ui/PlaylistPick';
+import { SearchBox } from '../ui/Search';
+import { KIND_FEATURE, KIND_ICON, KindChoice } from './Playlist';
 import { Seg } from '../ui/Seg';
 import { fill } from '../core/copy';
-import { when } from './TakesList';
 
 /* Library (Robert, 13 Dec, Build 15, Part 7), reached from Sing and the profile: a switch, Songs | Takes |
    Playlists, and a + to add (a song, or a playlist on Playlists).
@@ -74,6 +75,8 @@ export function SongRow(props: { song: Song; playing: boolean; onPlay: (ev: Synt
 function SongsSide() {
   const songs = useSongs();
   const list = songs ? onList(songs) : [];
+  const [q, setQ] = useState('');
+  const found = matching(list, q, (s) => s.title);
   const hear = useHear('library:songs');
   const partLocked = useLocked('practicePart');
   const [menu, setMenu] = useState<string | null>(null);
@@ -104,8 +107,10 @@ function SongsSide() {
           }}>{copy.songs.undo}</button>
         </p>
       )}
+      <SearchBox id="songs-search" count={list.length} value={q} onChange={setQ} />
+      {q && !found.length && <p className="line" id="songs-no-match">{copy.library.noMatch}</p>}
       <ul className="lib-list" id="library-songs" aria-label={copy.library.songs}>
-        {list.map((s, i) => (
+        {found.map((s) => [s, list.indexOf(s)] as const).map(([s, i]) => (
           <SongRow key={s.id} song={s} playing={hear.playing === s.id} press={press(s.id)} onPlay={(ev) => hear.toggle(ev, s.id, () => [{ id: s.id, url: hear.urlOf(s.id, s.file) }])}
             after={menu === s.id && (
               <span className="lib-menu song-menu" role="group" aria-label={copy.library.more}>
@@ -188,6 +193,9 @@ function PlaylistsSide(props: { adding: boolean; onAdded: () => void }) {
   const [renaming, setRenaming] = useState<string | null>(null);
   const [removed, setRemoved] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const [kind, setKind] = useState<PlaylistKind>('listen');
+  const kindLocked = useLocked(KIND_FEATURE[kind] ?? 'remembers');
+  const blocked = kind !== 'listen' && !!kindLocked;
   const timer = useRef<number | undefined>(undefined);
   const press = useLongPress((id) => {
     setRenaming(null);
@@ -202,9 +210,11 @@ function PlaylistsSide(props: { adding: boolean; onAdded: () => void }) {
   }
   return (
     <>
-      {props.adding && (
+      {props.adding && <KindChoice value={kind} onPick={setKind} />}
+      {props.adding && blocked && KIND_FEATURE[kind] && <LockedNote feature={KIND_FEATURE[kind]!} id="playlist-kind-locked" />}
+      {props.adding && !blocked && (
         <NameField id="playlist-name" label={copy.library.playlistName} value="" max={NAME_MAX}
-          onKeep={(v) => setFailed(!addPlaylist(v))} onDone={props.onAdded} />
+          onKeep={(v) => setFailed(!addPlaylist(v, kind))} onDone={() => { setKind('listen'); props.onAdded(); }} />
       )}
       {failed && <p className="line problem" id="playlist-not-kept" role="status">{copy.library.notKept}</p>}
       {all.length === 0 && !props.adding && !removed && <p className="line" id="library-no-playlists">{copy.library.noPlaylists}</p>}
@@ -220,7 +230,10 @@ function PlaylistsSide(props: { adding: boolean; onAdded: () => void }) {
         {all.map((p) => (
           <li key={p.id} className="lib-row" data-playlist={p.id} {...press(p.id)}>
             <button type="button" className="lib-open" onClick={() => navigate(playlistRoute(p.id), 'screen')}>
-              <ListMusic size={22} strokeWidth={2} aria-hidden="true" />
+              {(() => {
+                const Icon = KIND_ICON[p.kind];
+                return <Icon size={22} strokeWidth={2} aria-label={copy.library.kinds3[p.kind]} />;
+              })()}
               <strong data-user="playlist">{p.name}</strong>
             </button>
             <button type="button" className="round lib-more" aria-label={copy.library.more} aria-expanded={menu === p.id} onClick={() => { setRenaming(null); setMenu(menu === p.id ? null : p.id); }}>
@@ -288,100 +301,6 @@ export function LibraryPage(props: { start?: LibrarySide }) {
       {side === 'songs' && <SongsSide />}
       {side === 'takes' && <TakesSide />}
       {side === 'playlists' && <PlaylistsSide adding={adding} onAdded={() => setAdding(false)} />}
-    </section>
-  );
-}
-
-/* One playlist: its songs and takes, in the order they were added. Play starts there and carries on down the
-   list. A song or take no longer on this phone is left out. */
-export function PlaylistPage(props: { id: string }) {
-  const [p, setP] = useState(() => playlistById(props.id));
-  useEffect(() => onPlaylists(() => setP(playlistById(props.id))), [props.id]);
-  const songs = useSongs();
-  const hear = useHear('library:playlist');
-  const [takes, setTakes] = useState<ReadonlyMap<string, StoredTake> | null>(null);
-  const [urls, setUrls] = useState<ReadonlyMap<string, string>>(new Map());
-  useEffect(() => {
-    let live = true;
-    const load = () => void Promise.all((['free', 'learn', 'train'] as const).map((k) => takesOfKind(k).catch(() => [] as StoredTake[])))
-      .then((got) => live && setTakes(new Map(got.flat().map((t) => [t.id, t]))));
-    load();
-    const off = onTakes(load);
-    return () => {
-      live = false;
-      off();
-    };
-  }, []);
-  /* where each take on the list can be heard from, ready before it is tapped */
-  useEffect(() => {
-    if (!p || !takes) return;
-    const missing = p.items.filter((i) => i.kind === 'take' && !urls.has(i.id)).map((i) => takes.get(i.id)).filter((t): t is StoredTake => !!t && !!(t.audio || t.path));
-    if (!missing.length) return;
-    let live = true;
-    void Promise.all(missing.map(async (t) => [t.id, await takeUrl(t)] as const)).then((got) => {
-      const ok = got.filter((x): x is readonly [string, string] => !!x[1]);
-      if (live && ok.length) setUrls((was) => new Map([...was, ...ok]));
-    });
-    return () => {
-      live = false;
-    };
-  }, [p, takes, urls]);
-  if (!p) {
-    return (
-      <>
-        <BackButton label={copy.pages.library} onBack={() => back('/library')} />
-        <p className="line problem" id="no-playlist">{copy.library.noPlaylist}</p>
-      </>
-    );
-  }
-  const songById = new Map((songs || []).map((s) => [s.id, s]));
-  const here = songs && takes ? present(p, (i) => (i.kind === 'song' ? songById.has(i.id) : takes.has(i.id))) : [];
-  const key = (i: PlaylistItem) => i.kind + ':' + i.id;
-  const urlOf = (i: PlaylistItem): string | null => {
-    if (i.kind === 'song') {
-      const s = songById.get(i.id);
-      return s ? hear.urlOf(s.id, s.file) : null;
-    }
-    return urls.get(i.id) ?? null;
-  };
-  /* from this one on, back to back */
-  const play = (ev: SyntheticEvent, at: number) => hear.toggle(ev, key(here[at]), () => here.slice(at).map((i) => ({ id: key(i), url: urlOf(i) })).filter((x): x is { id: string; url: string } => !!x.url));
-  const drop = (i: PlaylistItem) => {
-    hear.stop();
-    removeFromPlaylist(p.id, i);
-  };
-  const out = (i: PlaylistItem) => (
-    <button type="button" className="round lib-out" aria-label={copy.library.removeFrom} onClick={() => drop(i)}>
-      <X size={20} aria-hidden="true" />
-    </button>
-  );
-  return (
-    <section id="playlist" data-playlist={p.id}>
-      <BackButton label={copy.pages.library} onBack={() => back('/library')} />
-      <h1 data-user="playlist">{p.name}</h1>
-      {songs && takes && here.length === 0 && <p className="line" id="playlist-empty">{copy.library.emptyPlaylist}</p>}
-      <ul className="lib-list" id="playlist-items" aria-label={p.name}>
-        {here.map((i, at) => {
-          if (i.kind === 'song') {
-            const s = songById.get(i.id)!;
-            return <SongRow key={key(i)} song={s} playing={hear.playing === key(i)} onPlay={(ev) => play(ev, at)}>{out(i)}</SongRow>;
-          }
-          const t = takes!.get(i.id)!;
-          return (
-            <li key={key(i)} className="lib-row" data-take={t.id} data-playing={hear.playing === key(i)}>
-              <button type="button" className="round lib-play" aria-label={hear.playing === key(i) ? copy.library.stop : copy.library.play} aria-pressed={hear.playing === key(i)}
-                disabled={!urls.has(t.id)} onClick={(ev) => play(ev, at)}>
-                {hear.playing === key(i) ? <Square size={18} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
-              </button>
-              <span className="lib-name">
-                <strong data-user="title">{takeName(t)}</strong>
-                <span className="sub" data-user="">{when(t.created)}</span>
-              </span>
-              {out(i)}
-            </li>
-          );
-        })}
-      </ul>
     </section>
   );
 }

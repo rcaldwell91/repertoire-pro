@@ -969,3 +969,13 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
 .perform-work { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .perform-work li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .perform-work li[data-done='true'] span { color: var(--muted); text-decoration: line-through; }
+/* playlists of three kinds, search on long lists (Build 16, Part 5) */
+.search-field { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.search-field .input { flex: 1 1 auto; min-width: 0; }
+.playlist-item { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
+.playlist-kind-icon { flex: none; color: var(--muted); margin: 0 12px; }
+.playlist-kinds { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.playlist-kinds .choice { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.playlist-adding .lib-row .lib-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+#playlist-run .row-actions { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
+.drag-row > .lib-row { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }

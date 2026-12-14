@@ -17,7 +17,7 @@ const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 const want = (n) => !ONLY.length || ONLY.includes(n);
-const ALL = ['price-sing-door', 'price-library', 'price-level', 'price-programs', 'price-words', 'price-plan-b', 'price-weekly', 'price-perform', 'price-locks-off'];
+const ALL = ['price-sing-door', 'price-library', 'price-level', 'price-programs', 'price-words', 'price-plan-b', 'price-weekly', 'price-perform', 'price-playlists', 'price-locks-off'];
 const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok });
@@ -134,6 +134,27 @@ try {
     await go('/home/perform', `!!document.querySelector('#perform-date') || !!document.querySelector('#perform-price')`);
     const opens = await page.eval(`!!document.querySelector('#perform-date') && !document.querySelector('#perform-price')`);
     check('price-perform', row === C && screen === C && noDate && opens, `Plan B: row "${row}", screen "${screen}", no date box ${noDate}; Plan C opens ${opens}`);
+  }
+
+  if (want('price-playlists')) {
+    /* a playlist's kind (Build 16, Part 5): Takes is Plan A, Practice Plan B; a locked kind says so and makes nothing */
+    const kinds = async (plan) => {
+      await preview(plan);
+      await go('/library', `!!document.querySelector('#library')`);
+      await page.tap('#library-switch-playlists');
+      await page.tap('#library-add');
+      await page.waitFor(`!!document.querySelector('#playlist-kind')`, 4000);
+      await sleep(700);
+      return page.eval(`[...document.querySelectorAll('#playlist-kind .choice')].map((b) => b.querySelector('.lock-price')?.textContent ?? '')`);
+    };
+    const free = await kinds('free');
+    await page.tap('#playlist-kind-practice');
+    await sleep(200);
+    const note = await page.eval(`document.querySelector('#playlist-kind-locked')?.textContent ?? ''`);
+    const noBox = !(await page.eval(`!!document.querySelector('#playlist-name')`));
+    const b = await kinds('planB');
+    check('price-playlists', free.join('|') === ['', A, B].join('|') && note.includes(B) && noBox && b.join('|') === '||',
+      `free: ${JSON.stringify(free)}, Practice tapped: "${note}", no name box ${noBox}; Plan B: ${JSON.stringify(b)}`);
   }
 
   if (want('price-plan-b')) {

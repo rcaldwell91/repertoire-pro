@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { copy, fill } from '../core/copy';
-import { NAME_MAX, type Playlist, type PlaylistItem } from '../core/playlists';
+import { holds, NAME_MAX, type Playlist, type PlaylistItem } from '../core/playlists';
 import { addPlaylist, addToPlaylist, onPlaylists, playlists } from '../data/playlists';
+import { LockPrice, useLocked } from './Locked';
 
 export function usePlaylists(): Playlist[] {
   const [all, setAll] = useState<Playlist[]>(playlists);
@@ -11,14 +12,20 @@ export function usePlaylists(): Playlist[] {
 
 /* "Add to playlist" (Build 15, Part 7): pick one of your playlists, or name a new one. It says where it went. */
 export function PlaylistPick(props: { item: PlaylistItem; onDone: () => void }) {
-  const all = usePlaylists();
+  /* only the playlists whose kind can hold it; a new one is of the item's own kind (Build 16, Part 5) */
+  const all = usePlaylists().filter((p) => holds(p.kind, props.item));
   const [name, setName] = useState('');
   const [said, setSaid] = useState<string | null>(null);
+  const kind = props.item.kind === 'take' ? 'takes' : props.item.kind === 'song' ? 'listen' : 'practice';
+  const feature = kind === 'takes' ? 'takesPlaylists' : kind === 'practice' ? 'practicePlaylists' : null;
+  const locked = useLocked(feature ?? 'remembers');
+  const newLocked = !!feature && !!locked;
   const add = (p: { id: string; name: string }) => {
     setSaid(addToPlaylist(p.id, props.item) ? fill(copy.library.addedTo, { name: p.name }) : copy.library.notKept);
   };
   const makeNew = () => {
-    const id = addPlaylist(name);
+    if (newLocked) return;
+    const id = addPlaylist(name, kind);
     if (!id) {
       if (name.trim()) setSaid(copy.library.notKept);
       return;
@@ -41,14 +48,15 @@ export function PlaylistPick(props: { item: PlaylistItem; onDone: () => void }) 
           <span data-user="playlist">{p.name}</span>
         </button>
       ))}
-      <label className="field name-field">
+      {newLocked && feature && <span className="hint">{copy.library.newPlaylist} <LockPrice feature={feature} /></span>}
+      {!newLocked && <label className="field name-field">
         <span>{copy.library.newPlaylist}</span>
         <input className="input playlist-new-name" value={name} maxLength={NAME_MAX} onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') makeNew();
           }} />
-      </label>
-      <button type="button" className="btn btn-quiet playlist-new-go" disabled={!name.trim()} onClick={makeNew}>{copy.library.add}</button>
+      </label>}
+      {!newLocked && <button type="button" className="btn btn-quiet playlist-new-go" disabled={!name.trim()} onClick={makeNew}>{copy.library.add}</button>}
       <button type="button" className="btn btn-quiet playlist-pick-cancel" onClick={props.onDone}>{copy.library.cancel}</button>
     </span>
   );

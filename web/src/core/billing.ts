@@ -152,6 +152,10 @@ export interface Gives {
   readonly performancePrep: boolean;
   /** singing over saved takes in Free sing; free: takes can't be saved, loaded or sung over */
   readonly singOver: boolean;
+  /** playlists (Build 16, Part 5): songs to listen to on every plan; takes playlists (Plan A and up); practice
+      playlists, the singer's own routines (Plan B and up) */
+  readonly takesPlaylists: boolean;
+  readonly practicePlaylists: boolean;
   /** songs on the list, new songs a month, saved takes (null: no limit; 0: none) */
   readonly songsOnList: number;
   readonly newSongsPerMonth: number;
@@ -162,16 +166,16 @@ export interface Gives {
 
 const FREE: Gives = {
   access: 'free', levelWay: 'placed', remembers: false, weeklySet: true, coachMeEveryDay: false, coachMePerWeek: 1, programDays: 3, presetPrograms: false,
-  aiPlan: false, planChangesPerDay: 0, aiMessagesPerDay: 2, practicePart: false, performancePrep: false, singOver: false,
+  aiPlan: false, planChangesPerDay: 0, aiMessagesPerDay: 2, practicePart: false, performancePrep: false, singOver: false, takesPlaylists: false, practicePlaylists: false,
   songsOnList: 2, newSongsPerMonth: 2, savedTakes: 0, alwaysOpen: true,
 };
 const PAID: Readonly<Record<PlanId, Gives>> = {
   planA: { ...FREE, access: 'planA', levelWay: 'checks-capped', remembers: true, weeklySet: false, coachMeEveryDay: true, coachMePerWeek: null, programDays: null, presetPrograms: true,
-    aiPlan: true, planChangesPerDay: 1, aiMessagesPerDay: 20, singOver: true, songsOnList: 5, newSongsPerMonth: 5, savedTakes: 25 },
+    aiPlan: true, planChangesPerDay: 1, aiMessagesPerDay: 20, singOver: true, takesPlaylists: true, songsOnList: 5, newSongsPerMonth: 5, savedTakes: 25 },
   planB: { ...FREE, access: 'planB', levelWay: 'checks', remembers: true, weeklySet: false, coachMeEveryDay: true, coachMePerWeek: null, programDays: null, presetPrograms: true,
-    aiPlan: true, planChangesPerDay: 3, aiMessagesPerDay: 50, practicePart: true, singOver: true, songsOnList: 10, newSongsPerMonth: 10, savedTakes: 50 },
+    aiPlan: true, planChangesPerDay: 3, aiMessagesPerDay: 50, practicePart: true, singOver: true, takesPlaylists: true, practicePlaylists: true, songsOnList: 10, newSongsPerMonth: 10, savedTakes: 50 },
   planC: { ...FREE, access: 'planC', levelWay: 'open', remembers: true, weeklySet: false, coachMeEveryDay: true, coachMePerWeek: null, programDays: null, presetPrograms: true,
-    aiPlan: true, planChangesPerDay: 5, aiMessagesPerDay: 50, practicePart: true, performancePrep: true, singOver: true, songsOnList: 25, newSongsPerMonth: 25, savedTakes: null },
+    aiPlan: true, planChangesPerDay: 5, aiMessagesPerDay: 50, practicePart: true, performancePrep: true, singOver: true, takesPlaylists: true, practicePlaylists: true, songsOnList: 25, newSongsPerMonth: 25, savedTakes: null },
 };
 export function gives(access: Access): Gives {
   return access === 'free' ? FREE : PAID[access];
@@ -195,7 +199,7 @@ export function checkOffered(access: Access, level: number): boolean {
 }
 
 /** the plan a feature is on: the first plan that has it, for the line "On {plan name}." (a draft line) */
-export type Feature = 'practicePart' | 'performancePrep' | 'presetPrograms' | 'aiPlan' | 'singOver' | 'remembers' | 'coachMeEveryDay';
+export type Feature = 'practicePart' | 'performancePrep' | 'presetPrograms' | 'aiPlan' | 'singOver' | 'remembers' | 'coachMeEveryDay' | 'takesPlaylists' | 'practicePlaylists';
 export function planWith(feature: Feature): PlanId {
   return PLAN_IDS.find((p) => gives(p)[feature]) as PlanId;
 }

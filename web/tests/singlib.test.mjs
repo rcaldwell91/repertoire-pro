@@ -490,20 +490,27 @@ try {
         `a long press on a take opens its menu ${held} and plays nothing (${started} started): ${words.join(', ')}; with no coach, no "${copy.takes.send}"`);
     }
     if (want('playlist-add-take')) {
+      /* a takes playlist (Build 16, Part 5): a songs-to-listen playlist is not offered for a take; a new one named here holds takes */
       await page.tap(`.take-row[data-take="${TAKES.free.id}"] .take-playlist`);
-      await page.tap(`[data-playlist-pick="${id}"]`);
+      const offeredListen = await has(`[data-playlist-pick="${id}"]`);
+      await page.tap('.playlist-new-name');
+      await page.type('My takes');
+      await page.tap('.playlist-new-go');
       await page.waitFor(`!!document.querySelector('.playlist-added')`, 3000);
       const said = await text('.playlist-added');
       await page.tap('.playlist-pick-done');
+      const mine = (await stored()).find((p) => p.name === 'My takes');
       /* an exercise take too */
       await go('/library/takes/train', `document.querySelectorAll('.take-row').length === 1`);
       await page.tap(`.take-row[data-take="${TAKES.ex.id}"] .take-more`);
       await page.tap(`.take-row[data-take="${TAKES.ex.id}"] .take-playlist`);
-      await page.tap(`[data-playlist-pick="${id}"]`);
+      await page.tap(`[data-playlist-pick="${mine?.id}"]`);
       await page.waitFor(`!!document.querySelector('.playlist-added')`, 3000);
-      const items = (await stored()).find((p) => p.id === id)?.items ?? [];
-      check('playlist-add-take', said === fill(copy.library.addedTo, { name: 'Morning set' }) && items.filter((i) => i.kind === 'take').map((i) => i.id).join() === `${TAKES.free.id},${TAKES.ex.id}`,
-        `a Free sing take and an exercise take are added from their menus: "${said}"; the playlist now holds ${items.map((i) => i.kind + ' ' + i.id).join(', ')}`);
+      const now = (await stored()).find((p) => p.id === mine?.id);
+      const items = now?.items ?? [];
+      check('playlist-add-take', !offeredListen && said === fill(copy.library.addedTo, { name: 'My takes' }) && now?.kind === 'takes'
+        && items.filter((i) => i.kind === 'take').map((i) => i.id).join() === `${TAKES.free.id},${TAKES.ex.id}`,
+        `a songs playlist is offered for a take ${offeredListen}; a Free sing take and an exercise take are added from their menus: "${said}"; the ${now?.kind} playlist now holds ${items.map((i) => i.kind + ' ' + i.id).join(', ')}`);
     }
   }
 
