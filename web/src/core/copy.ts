@@ -71,6 +71,47 @@ export const copy = {
     // draft words (6 Dec, Big build 6, Part 6)
     fixOn: 'What to fix, after a take: on',
     fixOff: 'What to fix, after a take: off',
+    // draft words (13 Dec, Build 15, Part 8): the profile page
+    coaches: 'Your coaches',
+    progress: 'Your progress',
+    plan: 'Plan and billing',
+    settings: 'Settings',
+    closestVoice: 'Closest voice type',
+    username: '@{name}',
+    // moved to Help's "Good to know": it does not change what the singer does on the profile
+    // Robert's words (13 Dec), as short lines for Help's "Good to know"
+    voiceGuide: 'Range alone is a guide.',
+    voiceReal: 'A real classification also depends on two things.',
+    voiceSits: 'Where your voice sits comfortably.',
+    voiceSounds: 'How your voice sounds.',
+  },
+  // draft words (13 Dec, Build 15, Part 8): Your coaches. A coach is only ever a real person.
+  coaches: {
+    since: 'Coaching you since {date}',
+    start: 'Start',
+    message: 'Message',
+    unread: '{n} new',
+    sent: "Takes you've sent",
+    sentTo: 'Sent to {names}',
+    sending: 'Sending to {names}',
+    notes: 'Notes from your coach',
+    add: 'Add a coach',
+    email: "Your coach's email",
+    ask: 'Ask',
+    asked: 'Asked {name}.',
+    waiting: 'Asked {name}. Waiting for their yes.',
+    invite: '{name} wants to coach you.',
+    yes: 'Yes',
+    no: 'No',
+    signIn: 'Sign in to add a coach.',
+    signInButton: 'Sign in',
+    notEmail: 'That is not an email address.',
+    notSent: 'Not sent. Check your connection and try again.',
+    noCoach: 'That coach is not here.',
+    write: 'Write a message',
+    send: 'Send',
+    you: 'You',
+    back: 'Your coaches',
   },
   // draft words (4 Dec, Big build 3): programs; their names, lines and goals are in core/programs
   program: {
@@ -176,7 +217,7 @@ export const copy = {
     kept: 'The plan stays as it is.',
     range: 'About a month on. Retest your range?',
     rangeGo: 'Retest my range',
-    months: 'Month by month',
+    months: 'Your progress',
     none: 'Nothing yet. Check back after your first week.',
     unreached: 'Account not reached: this phone only.',
     pct: '{v}%',
@@ -202,7 +243,7 @@ export const copy = {
   /* month by month (Big build 4, Part 3; draft words). Only what has enough
      data; like with like */
   month: {
-    title: 'Month by month',
+    title: 'Your progress',
     more: 'More',
     line: 'Month against month. Same exercise, same level.',
     pitch: 'Pitch accuracy',
@@ -324,7 +365,6 @@ export const copy = {
   },
   // draft words (9 Dec, Big build 10, Part 4): billing, test mode only. Names and prices are placeholders: Robert to decide.
   billing: {
-    go: 'Plan (test)',
     title: 'Plan',
     back: 'Profile',
     testMode: 'Test mode. No real money.',
@@ -521,7 +561,7 @@ export const copy = {
   // draft words (3 Dec): the rest of the set-up
   setup: {
     title: 'Your set-up',
-    back: 'Profile',
+    back: 'Back',
     skip: 'Skip',
     goals: 'What do you want to work on?',
     voice: 'Your voice type',
@@ -559,7 +599,7 @@ export const copy = {
   },
   look: {
     title: 'Look',
-    back: 'Profile',
+    back: 'Back',
     dark: 'Dark',
     light: 'Light',
     phone: 'Same as my phone',
@@ -567,7 +607,7 @@ export const copy = {
   },
   account: {
     title: 'Account',
-    back: 'Profile',
+    back: 'Back',
     email: 'Email',
     password: 'Password',
     signIn: 'Sign in',

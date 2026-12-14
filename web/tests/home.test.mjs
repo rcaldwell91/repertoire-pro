@@ -295,7 +295,7 @@ try {
   if (want('home-moved')) {
     await fresh(RANGE + DONE);
     const moved = { '/train/coach': '/home/session', '/train/routines': '/home/sessions', '/train/week': '/home/week', '/train/programs': '/profile/programs', '/train/program': '/profile/program',
-      '/train/months': '/profile/progress', '/coach': '/profile', '/profile/levels': '/profile/xp' };
+      '/train/months': '/profile/progress', '/coach': '/profile/coaches', '/profile/levels': '/profile/xp' };
     const got = {};
     for (const [from, to] of Object.entries(moved)) {
       await go(from, `location.hash !== '#${from}' || !!document.querySelector('main h1')`);

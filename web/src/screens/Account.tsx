@@ -122,7 +122,7 @@ export function Account({ start = 'sign-in' }: { start?: 'sign-in' | 'new' } = {
 
   return (
     <>
-      <BackButton label={copy.account.back} onBack={() => back('/profile')} />
+      <BackButton label={copy.account.back} onBack={() => back('/profile/settings')} />
       <h1>{copy.account.title}</h1>
       {me ? (
         <>

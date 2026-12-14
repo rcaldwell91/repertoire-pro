@@ -29,6 +29,12 @@ export function clearTestResults(url, key, token, since) {
     '--data', JSON.stringify({ since })], { encoding: 'utf8' });
   const code = Number(out.slice(out.lastIndexOf('\n') + 1));
   const body = out.slice(0, out.lastIndexOf('\n'));
+  /* the XP those results earned goes with them (14 Dec: XP is kept on the account since Build 15), the same way:
+     the test account's own rows, the last six hours only (clear_my_test_xp) */
+  try {
+    execFileSync('curl', ['-sS', '-X', 'POST', url + '/rest/v1/rpc/clear_my_test_xp', '-H', 'apikey: ' + key, '-H', 'authorization: Bearer ' + token, '-H', 'content-type: application/json',
+      '--data', JSON.stringify({ since })], { encoding: 'utf8' });
+  } catch { /* the results' own line below says how the clean-up went */ }
   if (code === 200) return { removed: Number(body), line: `cleaned up: ${Number(body)} test result(s) from this run` };
   return { removed: -1, line: `NOT CLEANED: this run's test results stay; the clean-up function is not in the database yet (held, ${code})` };
 }

@@ -1,5 +1,8 @@
 -- XP kept on the account (Robert, 13 Dec, Build 15, Part 9).
--- NOT APPLIED YET (13 Dec): the dry run (2026-12-13-xp.dryrun.sql) comes first.
+-- APPLIED 14 Dec 2026 (about 03:25 UTC) on the live project, after Robert's "Try again". The dry run ran first and rolled back
+-- (17 of 17 counts as predicted; the table and both functions were absent afterwards); read back after applying: row rules on,
+-- one rule (xp_read: a singer reads their own rows), signed-in accounts may only read, both functions run as the owner and
+-- can't be run signed out, 0 rows.
 -- One row per singer, day and item: each item counts once a day. The phone sends what it earned through add_xp,
 -- which keeps the better go; sent twice, it is still counted once. Nobody writes the table directly.
 -- Who can do what:

@@ -21,6 +21,8 @@ import { WeekWrapUp } from '../screens/Weeks';
 import { MonthByMonth } from '../screens/Months';
 import { KindTakes } from '../screens/Library';
 import { LibraryPage, PlaylistPage, type Kind } from '../screens/LibraryHome';
+import { Settings } from '../screens/Settings';
+import { CoachTalk, YourCoaches } from '../screens/Coaches';
 import { TrainPage } from '../screens/TrainPage';
 import { TrainCategory } from '../screens/TrainCategory';
 import { TrainRoutines } from '../screens/TrainRoutines';
@@ -43,7 +45,7 @@ import { Help } from '../screens/Help';
 import { Hello } from '../screens/Hello';
 import { Assistant } from '../ui/Assistant';
 import { AvatarButton } from '../ui/Avatar';
-import { CAT_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LIB_SEND_ROUTE, LINE_ROUTE, PLAYLIST_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, isTabRoot, tabOf, type Route } from './router';
+import { CAT_ROUTE, COACH_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LIB_SEND_ROUTE, LINE_ROUTE, PLAYLIST_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, isTabRoot, tabOf, type Route } from './router';
 import { LevelCheckPage } from '../screens/Levels';
 import { XpPage } from '../screens/XpPage';
 import { CoachMe } from '../screens/CoachMe';
@@ -58,6 +60,8 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/library': () => <LibraryPage />,
   '/library/takes': () => <LibraryPage start="takes" />,
   '/profile': () => <ProfilePage />,
+  '/profile/settings': () => <Settings />,
+  '/profile/coaches': () => <YourCoaches />,
   '/profile/sound-check': () => <SoundCheck />,
   '/profile/account': () => <Account />,
   '/profile/look': () => <Look />,
@@ -101,6 +105,8 @@ function screenFor(route: Route): ReactNode {
   if (takes) return <ExerciseTakes id={takes[1]} />;
   const libSend = LIB_SEND_ROUTE.exec(route);
   if (libSend) return <SendTake id="" takeId={libSend[1]} from="library" />;
+  const coach = COACH_ROUTE.exec(route);
+  if (coach) return <CoachTalk id={coach[1]} />;
   const playlist = PLAYLIST_ROUTE.exec(route);
   if (playlist) return <PlaylistPage id={playlist[1]} />;
   const kind = KIND_ROUTE.exec(route);
