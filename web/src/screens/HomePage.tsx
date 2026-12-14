@@ -24,7 +24,7 @@ import { usePerformance } from '../data/performance';
    to the start's questions and the tour (screens/Start, ui/Tour), with no trip back here.
    Everyone else, top to bottom: the level card with the XP bar and the streak; Today's session with one big Start
    (the program's day when in a program, else built by Canta) and "Change today's session" under it; then, only
-   when they apply (a performance ahead takes over Today's session until its date: Build 16): a gold card per real coach, "Pick up where you left off", and the week's wrap-up. */
+   when they apply (a performance ahead takes over Today's session until its date: Build 16): a blue card per real coach, "Pick up where you left off", and the week's wrap-up. */
 export function HomePage() {
   const me = useUser();
   /* the account's range can arrive after Home opens (signed in on a new phone): look again when it does, and

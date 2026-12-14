@@ -1,5 +1,6 @@
 import { CircleUser } from 'lucide-react';
-import { useSyncExternalStore } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
+import { onUnread, refreshUnread, unreadTotal } from '../data/coach';
 import { keptPicture, onPicture } from '../data/picture';
 import { copy } from '../core/copy';
 import type { User } from '../data/auth';
@@ -28,11 +29,18 @@ export function Avatar(props: { size?: number }) {
   );
 }
 
-/* In the top corner of each tab screen: tap it for the profile page. */
+/* In the top corner of each tab screen: tap it for the profile page. A small blue dot on it when a coach has
+   written something not read yet (Build 16, Part 7). */
 export function AvatarButton() {
+  const unread = useSyncExternalStore(onUnread, unreadTotal);
+  useEffect(() => {
+    void refreshUnread();
+  }, []);
   return (
-    <button type="button" className="avatar-btn" id="go-profile" aria-label={copy.pages.profile} onClick={() => navigate('/profile', 'screen')}>
+    <button type="button" className="avatar-btn" id="go-profile" aria-label={unread > 0 ? copy.pages.profile + ', ' + copy.coaches.newMessages : copy.pages.profile}
+      data-unread={unread > 0 ? '1' : '0'} onClick={() => navigate('/profile', 'screen')}>
       <Avatar />
+      {unread > 0 && <span className="avatar-dot" aria-hidden="true" />}
     </button>
   );
 }

@@ -247,6 +247,8 @@ class Page {
         Promise.resolve(this.faker?.({ url: p.request.url, method: p.request.method, headers: p.request.headers, body })).then((r) => {
           /* { pass: true, url? }: let it through to the real server, its address changed if given (Big build 8) */
           if (r?.pass) return void this.c.send('Fetch.continueRequest', { requestId: p.requestId, ...(r.url ? { url: r.url } : {}) });
+          /* { fail: true }: this one request gets no answer, as with no signal (Build 16) */
+          if (r?.fail) return void this.c.send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'InternetDisconnected' });
           void this.c.send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: r?.status ?? 200, responseHeaders: cors,
             body: Buffer.from(JSON.stringify(r?.body ?? {})).toString('base64') });
         });

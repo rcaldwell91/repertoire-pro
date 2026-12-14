@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { startPicture } from './data/picture';
+import { startCoach } from './data/coach';
 import { createRoot } from 'react-dom/client';
 import { Conductor } from './audio/conductor/conductor';
 import { WebEngine } from './audio/engine-web/web-engine';
@@ -54,6 +55,7 @@ void startAuth().finally(() => {
   void resumeSplits();
   startTakeSync();
   startPicture();
+  startCoach();
   startRatingSync();
   startRunSync();
   startResultSync();

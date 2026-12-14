@@ -263,16 +263,21 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 
 | Action | Mark | Where it is now | Note |
 |---|---|---|---|
-| See your coaches and their assignments | built (Build 15) | your picture › Your coaches (a gold card per coach; also a gold card on Home while something is still to do) | the Coach tab is gone (`profile:coaches-card`, `home:home-coach`) |
-| Start an assignment | built (Build 15) | the coach's gold card › Start | opens the exercise (`profile:coaches-card`) |
-| Tick an assignment off | missing | | the old app can; the new screens have no place for it yet (needs design) |
+| See your coaches and their assignments | built (Build 15) | your picture › Your coaches (a blue card per coach, was gold; also a blue card on Home while something is still to do or a message is unread) | the Coach tab is gone (`profile:coaches-card`, `home:home-coach`) |
+| Start an assignment | built (Build 15) | the coach's blue card › Start | opens the exercise (`profile:coaches-card`) |
+| Tick an assignment off | built (Build 16) | Home's coach card, or Your coaches: tap its box | "1 of 3 done"; on the account (assignments.done_at); with no signal it waits on the phone (`coachside:coach-ticks`, `coach-tick-no-signal`) |
+| An assignment ticked by itself | built (Build 16) | by itself | finishing that exercise in the app ticks it (`coachside:coach-auto-tick`) |
+| A tick with no signal | built (Build 16) | by itself | it waits on this phone, still shown ticked, and goes when the signal comes back (`coachside:coach-tick-no-signal`) |
+| See a new message from a coach | built (Build 16) | one line on Home's coach card, and a blue dot on your picture | `coachside:coach-new-message` |
 | Message a coach | built (Build 15) | your picture › Your coaches › Message | only the singer and that coach read them (`profile:coach-message`, `message-no-signal`) |
-| Change or delete a message | missing | | a sent message can't be changed or removed (the database refuses); a design call |
+| Change or delete a message | built (Build 16), preview only | long-press your own message › Edit or Delete | a labelled preview: the database script (`scripts/db/2026-12-14-coach-student.sql`) waits on Robert's tap; nothing is changed until it is applied (`coachside:message-edit`, `message-delete`) |
 | Read a coach's notes | built (Build 15) | your picture › Your coaches › Notes from your coach | the notes a coach wrote with an assignment (`profile:coaches-card`) |
 | See the takes you sent | built (Build 15) | your picture › Your coaches › Takes you've sent | `yourtakes:lib-send-any` |
-| Add a coach, answer an invite | built (Build 15) | your picture › Your coaches › Add a coach | by the coach's email; a coach's invite is answered Yes or No (`profile:coach-add`) |
+| Add a coach, answer an invite | built (Build 15) | your picture › Your coaches › Add a coach (its own screen since Build 16) | by the coach's email; a coach's invite is answered Yes or No on Your coaches (`profile:coach-add`) |
+| Add a coach by their code | built (Build 16) | your picture › Your coaches › Add a coach › Your coach's code | the code the old app shows each coach; links at once (`coachside:add-coach`) |
 | A message written and not sent | built (Build 15) | by itself | still there after leaving, closing the app, or the phone sleeping (`profile:message-leave`) |
-| Leave a coach | missing | | no way to end the link from the new screens (needs design) |
+| Pause a coach | built (Build 16), preview only | a coach's page › Pause, its own confirm | a labelled preview until the database script is applied (`coachside:coach-pause`) |
+| Leave a coach | built (Build 16), preview only | a coach's page › Stop working together, its own confirm | a labelled preview until the database script is applied; takes already sent stay with the coach (`coachside:coach-stop`) |
 | Who else | — | | the coach: the singer's results, the takes sent to them, and their messages |
 
 ## Help requests to a person

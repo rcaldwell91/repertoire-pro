@@ -45,11 +45,18 @@ export function onResults(fn: () => void): () => void {
   };
 }
 const told = () => listeners.forEach((f) => f());
-/* each result as it is saved (XP reads it: data/xp registers here; no import cycle) */
-let afterSave: (row: ResultRow) => void = () => {};
+/* each result as it is saved (XP and a coach's ticks read it: data/xp and data/coach register here; no import cycle) */
+const afterSaves = new Set<(row: ResultRow) => void>();
 export function readSavedBy(f: (row: ResultRow) => void): void {
-  afterSave = f;
+  afterSaves.add(f);
 }
+const afterSave = (row: ResultRow) => afterSaves.forEach((f) => {
+  try {
+    f(row);
+  } catch {
+    /* one reader failing never stops the others */
+  }
+});
 
 function write(all: KeptResult[]): void {
   try {

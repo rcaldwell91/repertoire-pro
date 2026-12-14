@@ -24,7 +24,7 @@ import { KindTakes } from '../screens/Library';
 import { LibraryPage, type Kind } from '../screens/LibraryHome';
 import { PlaylistPage, PlaylistRun } from '../screens/Playlist';
 import { Settings } from '../screens/Settings';
-import { CoachTalk, YourCoaches } from '../screens/Coaches';
+import { AddCoach, CoachAct, CoachTalk, YourCoaches } from '../screens/Coaches';
 import { TrainPage } from '../screens/TrainPage';
 import { TrainCategory } from '../screens/TrainCategory';
 import { TakeFullNote } from '../ui/TakeFullNote';
@@ -48,7 +48,7 @@ import { Help } from '../screens/Help';
 import { Hello } from '../screens/Hello';
 import { Assistant } from '../ui/Assistant';
 import { AvatarButton } from '../ui/Avatar';
-import { CAT_ROUTE, COACH_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, PART_EDIT_ROUTE, PART_PRACTICE_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LIB_SEND_ROUTE, LINE_ROUTE, PLAYLIST_ROUTE, PLAYLIST_PLAY_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, isTabRoot, tabOf, type Route } from './router';
+import { CAT_ROUTE, COACH_ACT_ROUTE, COACH_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, PART_EDIT_ROUTE, PART_PRACTICE_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LIB_SEND_ROUTE, LINE_ROUTE, PLAYLIST_ROUTE, PLAYLIST_PLAY_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, isTabRoot, tabOf, type Route } from './router';
 import { LevelCheckPage } from '../screens/Levels';
 import { XpPage } from '../screens/XpPage';
 import { CoachMe } from '../screens/CoachMe';
@@ -65,6 +65,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/profile': () => <ProfilePage />,
   '/profile/settings': () => <Settings />,
   '/profile/coaches': () => <YourCoaches />,
+  '/profile/coaches/add': () => <AddCoach />,
   '/profile/sound-check': () => <SoundCheck />,
   '/profile/account': () => <Account />,
   '/profile/look': () => <Look />,
@@ -109,6 +110,8 @@ function screenFor(route: Route): ReactNode {
   if (takes) return <ExerciseTakes id={takes[1]} />;
   const libSend = LIB_SEND_ROUTE.exec(route);
   if (libSend) return <SendTake id="" takeId={libSend[1]} from="library" />;
+  const act = COACH_ACT_ROUTE.exec(route);
+  if (act) return <CoachAct key={route} id={act[1]} act={act[2] as 'pause' | 'stop'} />;
   const coach = COACH_ROUTE.exec(route);
   if (coach) return <CoachTalk id={coach[1]} />;
   const run = PLAYLIST_PLAY_ROUTE.exec(route);

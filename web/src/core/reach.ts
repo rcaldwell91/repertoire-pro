@@ -209,7 +209,16 @@ export const REACH: readonly Reach[] = [
   { thing: 'Your coaches', action: 'Message a coach', who: 'in', taps: [PROFILE, '#go-coaches', '.coach-card [data-go="coach-message"]', '#talk-text', { type: 'A walk, not sent' }], see: '#talk-send' },
   { thing: 'Your coaches', action: 'Read a coach\'s notes', own: 'profile:coaches-card', why: 'shows only once a coach has written a note' },
   { thing: 'Your coaches', action: 'See the takes you sent', own: 'yourtakes:lib-send-any', why: 'shows only once a take has been sent' },
-  { thing: 'Your coaches', action: 'Add a coach, answer an invite', who: 'in', taps: [PROFILE, '#go-coaches', '#coach-email', { type: 'someone@example.com' }], see: '#coach-ask' },
+  { thing: 'Your coaches', action: 'Add a coach, answer an invite', who: 'in', taps: [PROFILE, '#go-coaches', '#go-add-coach', '#coach-email', { type: 'someone@example.com' }], see: '#coach-connect' },
+  /* Build 16, Part 7 */
+  { thing: 'Your coaches', action: 'Tick an assignment off', own: 'coachside:coach-ticks', why: 'shows only while a coach has given something this week' },
+  { thing: 'Your coaches', action: 'An assignment ticked by itself', self: 'coachside:coach-auto-tick', why: 'finishing that exercise ticks it' },
+  { thing: 'Your coaches', action: 'A tick with no signal', self: 'coachside:coach-tick-no-signal', why: 'it waits on the phone and goes when it can' },
+  { thing: 'Your coaches', action: 'See a new message from a coach', own: 'coachside:coach-new-message', why: 'shows only once a coach has written something not read yet' },
+  { thing: 'Your coaches', action: 'Add a coach by their code', who: 'in', taps: [PROFILE, '#go-coaches', '#go-add-coach', '#coach-code', { type: 'AB12CD' }], see: '#coach-connect' },
+  { thing: 'Your coaches', action: 'Pause a coach', own: 'coachside:coach-pause', why: 'on a coach\'s page, so only for a singer with a coach' },
+  { thing: 'Your coaches', action: 'Leave a coach', own: 'coachside:coach-stop', why: 'on a coach\'s page, so only for a singer with a coach' },
+  { thing: 'Your coaches', action: 'Change or delete a message', own: 'coachside:message-edit', why: 'only on a message the singer sent to their coach' },
   { thing: 'Your coaches', action: 'A message written and not sent', self: 'profile:message-leave', why: 'kept by itself' },
 
   /* Help requests to a person */

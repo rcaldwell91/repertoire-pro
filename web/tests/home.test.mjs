@@ -15,7 +15,7 @@
    - home-sessions: the ready-made sessions live under "Change today's session", the daily warm-up first
    - home-pickup: a Level-up test left partway and the start left partway each have their row; with neither, no card
    - home-moved: every address that moved lands on its new one
-   - home-coach (online, the account's answers given here): a gold card per real coach who gave something still to
+   - home-coach (online, the account's answers given here): a blue card per real coach who gave something still to
      do: "From your coach", who, what, and Start, which opens the exercise; nothing for a coach with nothing to do
    - home-no-signal (online): signed in with no signal, Home still shows Today's session and the start still moves on
    - no-page-errors
@@ -322,13 +322,14 @@ try {
       let work = [
         { id: 11, coach_id: 'c1', title: 'Lip trills, slow', app_ex_id: 'liptrill', cadence: 'daily', done_at: null, created_at: '2026-12-10T10:00:00Z' },
         { id: 12, coach_id: 'c1', title: 'Record verse one', app_ex_id: null, cadence: 'once', done_at: null, created_at: '2026-12-09T10:00:00Z' },
-        { id: 13, coach_id: 'c1', title: 'Old one', app_ex_id: 'mum', cadence: 'once', done_at: '2026-12-08T10:00:00Z', created_at: '2026-12-07T10:00:00Z' },
+        { id: 13, coach_id: 'c1', title: 'Old one', app_ex_id: 'mum', cadence: 'once', done_at: new Date(Date.now() - 10 * 864e5).toISOString(), created_at: '2026-12-01T10:00:00Z' },
       ];
       await page.fake('*supabase.co/rest/v1/*', (r) => {
         if (r.method !== 'GET') return { pass: true };
         if (r.url.includes('/coach_students')) return { status: 200, body: [{ coach_id: 'c1', created_at: '2026-11-01T00:00:00Z' }] };
         if (r.url.includes('/profiles') && r.url.includes('display_name')) return { status: 200, body: [{ id: 'c1', display_name: 'Dana Coach' }] };
         if (r.url.includes('/assignments')) return { status: 200, body: work };
+        if (r.url.includes('/messages')) return { status: 200, body: [] };
         return { pass: true };
       });
       await go('/home', `!!document.querySelector('#home-session')`);
@@ -346,7 +347,7 @@ try {
       const none = !(await has('.coach-card'));
       await page.fake(null);
       check('home-coach', shown && c?.n === 1 && c.label === copy.home.fromCoach && c.who === 'Dana Coach' && c.face === 'DC' && JSON.stringify(c.work) === JSON.stringify(['Lip trills, slow', 'Record verse one'])
-        && c.start === copy.home.start && c.gold === 'rgb(245, 176, 65)' && c.faceColour === 'rgb(245, 176, 65)' && c.after === 'home-session' && opened && none,
+        && c.start === copy.home.start && c.gold === 'rgb(77, 163, 255)' && c.faceColour === 'rgb(77, 163, 255)' && c.after === 'home-session' && opened && none,
         `a coach with two things still to do: ${JSON.stringify(c)}; Start opened the exercise ${opened}; with everything done, no card ${none}`);
     }
 

@@ -70,6 +70,8 @@ export const ROUTES = [
   '/profile/group',
   /* the profile's own pages (Build 15, Part 8) */
   '/profile/settings', '/profile/coaches',
+  /* adding a coach, its own screen (Build 16, Part 7) */
+  '/profile/coaches/add',
 ] as const;
 export type Route = string;
 export const SONG_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)$/;
@@ -143,10 +145,15 @@ export const COACH_ROUTE = /^\/profile\/coach\/([A-Za-z0-9-]+)$/;
 export function coachRoute(id: string): Route {
   return '/profile/coach/' + id;
 }
+/** Pause, or Stop working together: each its own confirm screen (Build 16, Part 7) */
+export const COACH_ACT_ROUTE = /^\/profile\/coach\/([A-Za-z0-9-]+)\/(pause|stop)$/;
+export function coachActRoute(id: string, act: 'pause' | 'stop'): Route {
+  return '/profile/coach/' + id + '/' + act;
+}
 
 export function isRoute(r: string): boolean {
   return (ROUTES as readonly string[]).includes(r) || SONG_ROUTE.test(r) || SEND_ROUTE.test(r) || EX_ROUTE.test(r) || EX_TAKES_ROUTE.test(r) || ROUTINE_ROUTE.test(r) ||
-    PLAYLIST_ROUTE.test(r) || PLAYLIST_PLAY_ROUTE.test(r) || LIB_SEND_ROUTE.test(r) || COACH_ROUTE.test(r) || CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || PART_EDIT_ROUTE.test(r) || PART_PRACTICE_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r) || LEVEL_ROUTE.test(r);
+    PLAYLIST_ROUTE.test(r) || PLAYLIST_PLAY_ROUTE.test(r) || LIB_SEND_ROUTE.test(r) || COACH_ROUTE.test(r) || COACH_ACT_ROUTE.test(r) || CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || PART_EDIT_ROUTE.test(r) || PART_PRACTICE_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r) || LEVEL_ROUTE.test(r);
 }
 
 export function exRoute(id: string): Route {

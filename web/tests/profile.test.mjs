@@ -13,7 +13,7 @@
    With RP_ONLINE=1, signed in as the test singer (whose coach is the test coach):
    - profile-signed-in: the name and username from the account; the plan only while a plan is being previewed;
      Plan and billing for a test account; no Team for an account with no role
-   - coaches-card (the account's assignments answered here): a gold card for the coach: who, "Coaching you since",
+   - coaches-card (the account's assignments answered here): a blue card for the coach: who, "Coaching you since",
      what is still to do, Start (opens the exercise) and Message; their notes under "Notes from your coach"
    - coach-message: Message opens the messages with that coach; sent with two quick taps, one message reaches the
      coach; the coach's reply shows as new on the card, then on the page, and is marked read; nobody else can read them
@@ -289,7 +289,7 @@ try {
       const work = [
         { id: 21, coach_id: C.user.id, title: 'Lip trills, slow', note: 'Keep the air steady.', app_ex_id: 'liptrill', cadence: 'daily', done_at: null, created_at: '2026-12-10T10:00:00Z' },
         { id: 22, coach_id: C.user.id, title: 'Record verse one', note: '', app_ex_id: null, cadence: 'once', done_at: null, created_at: '2026-12-09T10:00:00Z' },
-        { id: 23, coach_id: C.user.id, title: 'Sirens', note: 'Lighter at the top.', app_ex_id: 'siren', cadence: 'once', done_at: '2026-12-08T10:00:00Z', created_at: '2026-12-07T10:00:00Z' },
+        { id: 23, coach_id: C.user.id, title: 'Sirens', note: 'Lighter at the top.', app_ex_id: 'siren', cadence: 'once', done_at: new Date(Date.now() - 2 * 864e5).toISOString(), created_at: '2026-12-07T10:00:00Z' },
       ];
       await page.fake('*supabase.co/rest/v1/assignments*', (r) => (r.method === 'GET' ? { status: 200, body: work } : { pass: true }));
       await go('/profile/coaches', `!!document.querySelector('.coach-card')`, 15000);
@@ -297,7 +297,7 @@ try {
       const since = rest('GET', `/rest/v1/coach_students?select=created_at&student_id=eq.${S.user.id}&coach_id=eq.${C.user.id}`, S.access_token).json?.[0]?.created_at;
       const c = await page.eval(`(() => { const el = document.querySelector('.coach-card'); const cs = getComputedStyle(el);
         return { n: document.querySelectorAll('.coach-card').length, who: el.querySelector('.coach-who strong')?.textContent, face: el.querySelector('.coach-face')?.textContent, since: el.querySelector('.coach-since')?.textContent,
-          work: [...el.querySelectorAll('.coach-work li')].map((x) => x.textContent), start: el.querySelector('[data-go="coach-start"]')?.textContent ?? null, message: el.querySelector('[data-go="coach-message"]')?.textContent ?? null,
+          work: [...el.querySelectorAll('.coach-work li')].map((x) => x.textContent), done: el.querySelector('.coach-done')?.textContent, start: el.querySelector('[data-go="coach-start"]')?.textContent ?? null, message: el.querySelector('[data-go="coach-message"]')?.textContent ?? null,
           gold: cs.borderTopColor, faceColour: getComputedStyle(el.querySelector('.coach-face')).backgroundColor, startColour: getComputedStyle(el.querySelector('[data-go="coach-start"]')).backgroundColor,
           notes: [...document.querySelectorAll('#coach-notes .coach-note')].map((n) => n.innerText.replace(/\\s+/g, ' ').trim()), heads: [...document.querySelectorAll('main h2')].map((h) => h.textContent) }; })()`);
       const day = since ? new Date(since).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null;
@@ -305,11 +305,11 @@ try {
       await page.tap('.coach-card [data-go="coach-start"]');
       const opened = await page.waitFor(`location.hash === '#/train/ex/liptrill'`, 5000);
       await page.fake(null);
-      check('coaches-card', c.n === 1 && c.who === 'Test Coach' && c.face === 'TC' && !!day && c.since === fill(copy.coaches.since, { date: day }) && JSON.stringify(c.work) === JSON.stringify(['Lip trills, slow', 'Record verse one'])
-        && c.start === copy.coaches.start && c.message?.startsWith(copy.coaches.message) && c.gold === 'rgb(245, 176, 65)' && c.faceColour === 'rgb(245, 176, 65)' && c.startColour === 'rgb(245, 176, 65)'
+      check('coaches-card', c.n === 1 && c.who === 'Test Coach' && c.face === 'TC' && !!day && c.since === fill(copy.coaches.since, { date: day }) && JSON.stringify(c.work) === JSON.stringify(['Lip trills, slow', 'Record verse one', 'Sirens']) && c.done === fill(copy.coaches.doneOf, { done: 1, all: 3 })
+        && c.start === copy.coaches.start && c.message?.startsWith(copy.coaches.message) && c.gold === 'rgb(77, 163, 255)' && c.faceColour === 'rgb(77, 163, 255)' && c.startColour === 'rgb(77, 163, 255)'
         && c.notes.length === 2 && c.notes[0].includes('Lip trills, slow') && c.notes[0].includes('Keep the air steady.') && c.notes[1].includes('Lighter at the top.')
         && c.heads.includes(copy.coaches.notes) && c.heads.includes(copy.coaches.add) && opened,
-        `one gold card (${c.gold}): "${c.who}" (${c.face}), "${c.since}", to do: ${c.work.join(', ')}; "${c.start}" opened the exercise ${opened}; "${c.message}"; notes: ${c.notes.join(' | ')}; headings ${c.heads.join(', ')}`);
+        `one blue card (${c.gold}): "${c.who}" (${c.face}), "${c.since}", this week: ${c.work.join(', ')} ("${c.done}"); "${c.start}" opened the exercise ${opened}; "${c.message}"; notes: ${c.notes.join(' | ')}; headings ${c.heads.join(', ')}`);
     }
 
     if (want('coach-message')) {
@@ -349,9 +349,9 @@ try {
       /* nobody else: an outsider, and someone signed out, read none of them */
       const outsider = between(O.access_token).length, anon = between(null).length;
       check('coach-message', there && title && offEmpty === true && shown && cleared && atCoach.length === 1 && sent.status === 201 && isNew && newSays === fill(copy.coaches.unread, { n: 1 }) && got
-        && sides.mineRight < sides.theirsLeft + 40 && sides.theirsGold === 'rgb(245, 176, 65)' && read && stillNew === '0' && outsider === 0 && anon === 0,
+        && sides.mineRight < sides.theirsLeft + 40 && sides.theirsGold === 'rgb(77, 163, 255)' && read && stillNew === '0' && outsider === 0 && anon === 0,
         `Message opens the page ${there}, titled with the coach ${title}; Send waits for words ${offEmpty}; sent with two quick taps: shown ${shown}, the box emptied ${cleared}, the coach has ${atCoach.length}; ` +
-        `the coach's reply (${sent.status}): "${newSays}" on the card ${isNew}, on the page ${got} (gold, on the left: ${JSON.stringify(sides)}), marked read ${read}, then no longer new (${stillNew}); ` +
+        `the coach's reply (${sent.status}): "${newSays}" on the card ${isNew}, on the page ${got} (blue, on the left: ${JSON.stringify(sides)}), marked read ${read}, then no longer new (${stillNew}); ` +
         `an outsider reads ${outsider}, signed out ${anon}`);
     }
 
@@ -408,13 +408,14 @@ try {
 
     if (want('coach-add')) {
       const rpc = [];
-      await go('/profile/coaches', `!!document.querySelector('#coach-email')`, 15000);
+      /* Build 16, Part 7: Add a coach is its own screen (the email way here; the code way in the coachside suite) */
+      await go('/profile/coaches/add', `!!document.querySelector('#coach-email')`, 15000);
       const ask = async (v, twice) => {
         await page.eval(`(() => { const t = document.querySelector('#coach-email'); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(t, ${JSON.stringify(v)}); t.dispatchEvent(new Event('input', { bubbles: true })); })()`);
         await sleep(150);
-        await page.eval(`(() => { const b = document.querySelector('#coach-ask'); b.click(); ${twice ? 'b.click();' : ''} })()`);
+        await page.eval(`(() => { const b = document.querySelector('#coach-connect'); b.click(); ${twice ? 'b.click();' : ''} })()`);
       };
-      const offEmpty = await page.eval(`document.querySelector('#coach-ask').disabled`);
+      const offEmpty = await page.eval(`document.querySelector('#coach-connect').disabled`);
       /* one set of answers for this whole check: first every call is counted and let through to the real server;
          then (real = false) the asking and the invite are answered here, so no request is left on the test accounts */
       const asks = [], answers = [];
@@ -441,8 +442,9 @@ try {
       real = false;
       await ask('dana@example.com', true);
       const asked = await page.waitFor(`document.querySelector('#coach-said')?.textContent === ${JSON.stringify(fill(copy.coaches.asked, { name: 'Dana Coach' }))}`, 8000);
-      const waits = await page.waitFor(`document.querySelector('.coach-waiting')?.textContent === ${JSON.stringify(fill(copy.coaches.waiting, { name: 'Dana Coach' }))}`, 8000);
       const boxEmpty = (await page.eval(`document.querySelector('#coach-email').value`)) === '';
+      await go('/profile/coaches', `!!document.querySelector('#go-add-coach')`, 15000);
+      const waits = await page.waitFor(`document.querySelector('.coach-waiting')?.textContent === ${JSON.stringify(fill(copy.coaches.waiting, { name: 'Dana Coach' }))}`, 8000);
       /* a coach's invite: answered Yes, once */
       waiting = [{ id: 'inv-1', coach_id: 'c8', from_coach: true, status: 'pending', created_at: '2026-12-13T11:00:00Z' }];
       await go('/profile/coaches', `!!document.querySelector('.coach-invite')`, 15000);
