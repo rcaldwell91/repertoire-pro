@@ -78,3 +78,145 @@ PART 10. WALK IT AND CHECK IT
 - Update web/docs/actions.md and web/docs/lines.md.
 
 REPORT: "Skipped, waiting on Robert", "Missing, needs design", "Not checked", "What I checked myself" with proof for each part, what moved and where, the counts, then "My choices", one line each.
+
+# Round 2 (14 Dec)
+
+Robert decided all of this from mockups. Copied word for word from his Build 16 prompt of 14 Dec. Where this and anything above disagree (coaches gold above, blue here), this is the later instruction and wins.
+
+STANDING SCREEN TESTS (every screen, from now on; add them to the rulebook)
+1. Design each screen around what this person needs at this exact moment. Every screen traces to a moment in a real person's day.
+2. The line test (Build 14): a line stays only if it changes what this person does next, here, now.
+3. One main action: one big button; everything else quieter.
+4. Show it only when it matters.
+5. One message at a time: only the strongest notice shows, as one line. Never stacked boxes.
+6. Who could actually know this? No choice the person can't answer at that moment; use a sensible default.
+7. The price test: anything that costs money shows its plan and price on the choice itself. Locks read like "Plan B · $19.99/mo", not just a lock icon. Prices: Plan A $9.99, Plan B $19.99, Plan C $29.99 a month.
+8. The keyboard test: every box a person types into stays visible above the phone keyboard at 390 wide.
+9. The least-experienced person: someone who has never seen the app knows at once what's going on and what to do.
+10. Speed: a screen loads only its own data; no blank screen while loading (show what the phone already knows, or a clear loading state); anything waiting on the server has a time limit, then "Not sent" with Try again.
+11. Typing with AI: one box and one Send. A quiet "Write it for me" under it where Canta can help. Canta's draft appears in that same box with one line, "Written by Canta. Read it, then send.", and Undo.
+
+PART 1. FIXES
+1. Home must never show a blank screen. Today, signed in with no range on the phone, Home shows only its title for several seconds before "Find your range" appears. Show the right card at once.
+2. The profile shows the person's name (not only initials and username) and the streak, as decided in Build 15.
+3. The ready-made sessions ("More sessions") come off entirely. Robert said they go; they are now under Change today's session. Remove them there too, and their routes redirect to Home.
+4. Sing's Recent shows the songs last played or practiced, not last added.
+5. Train rows drop the difficulty-range line ("Beginner to Advanced"). A row shows the name, a Quiet mark if quiet, and Start, or the level it opens at.
+6. Robert's own account (username lyonxdewitt) shows "Not measured yet" for range and Level 1. Check, read only, whether that account has a range or level saved anywhere (old app tables included). Report what you find. Change nothing.
+7. XP and level now follow the paid-data rule: when someone stops paying, they're hidden with the rest of the paid data, deleted after 30 days, and back if they pay within 30 days. Use the existing stopping-paid-data path. Dry run first.
+8. In a program, Start asks how much time and how the voice feels too, and Canta trims that day's program to fit.
+9. The practice-date clean-up from Build 15 still waits on Robert. Leave it, and list it again.
+
+PART 2. PRICES ON LOCKS
+Every lock (Practice a part of a song, Prepare for a performance, practice playlists, leveling on the free plan, anything else locked by plan) shows the plan and price, as in test 7. Locks still only show while locks are on; check this with locks previewed on.
+
+PART 3. PRACTICE A PART OF A SONG, BY SECTIONS
+Robert's intent: practice one named part of a song over and over until it sits, then the next one, and send that part's takes to a coach. It stays a separate feature from Learn a song.
+- A song gets a switch at the top: Whole song | Parts. Whole song is Learn a song as it is.
+- Parts lists the song's sections in order (e.g. Verse 1, Chorus, Verse 2, Bridge, Final chorus), each with its times, its number of takes, and Practice. A part gets a green check when it's nailed: its best take scores 80% or better, or the singer taps it done.
+- Finding the sections: try to suggest them from the audio (repeated sections like the chorus are the easiest to find). Measure it on the test songs and report how close it gets. Whatever it finds, the singer can always add, remove, move and rename parts themselves. "Edit parts" shows the song strip with a box for every part; drag a box's edges to get it exact; tap a box to rename it to anything (Bridge 1, Verse 2, or their own words). If nothing is suggested, the singer marks the parts themselves.
+- Practicing a part is the Learn a song screen for that one part. From top to bottom:
+  - the song strip with the part boxed (drag its edges to adjust)
+  - the note map with the singer's line, as in Learn a song
+  - the three sliders: Song's voice, Music, Your voice
+  - a big "Sing the [part name]" button
+  - "Your takes", with the count and best score
+  The part loops until the singer stops. Key change and the singer's lyrics are behind "...". Your takes opens that part's takes, with play, and "Send your best to your coach" (only with a coach).
+- Plan B and up, with its lock and price on Free and Plan A.
+
+PART 4. PREPARE FOR A PERFORMANCE (Plan C)
+- In Change today's session: Prepare for a performance. One screen: "When is it?" (a date, showing how many days away), "Your set, in order" (songs from Library, drag to reorder, "Add a song from your Library"), and "Build my plan", built by Canta.
+- Until the date, it takes over Today's session on Home, with a countdown line ("Performance in 12 days") and that day's work ("Work the bridge of Song one", time and contents).
+- The plan, roughly:
+  - learn each song part by part
+  - then the hard parts, then whole songs
+  - the last 5 days: the whole set in order, every day
+  - the day before: a light run
+  - show day: warm-up only
+  Canta adjusts it each day from the scores, spending more time on parts that are missing. Start still asks time and voice.
+- After the date, Today's session goes back to the program or Canta.
+- Locked with plan and price on Plans A and B.
+
+PART 5. PLAYLISTS
+- One Playlists feature in Library that can mix anything: warm-ups, exercises, song parts, whole songs and takes. "Play all" runs straight through, one item after the next.
+- By plan:
+  - Songs to listen to: every plan.
+  - Takes playlists: Plan A and up. They can be sent to a coach whole.
+  - Practice playlists, the singer's own routines (for example "Car warm-up", "Home workout"): Plan B and up.
+  Locks with plan and price.
+- Drag to reorder inside a playlist. Search on Songs, Takes and each playlist once a list has more than 8 items. Playlists stay on the phone, like songs.
+
+PART 6. SMALL ITEMS
+1. Takes: Hide in a take's menu. A "Hidden (n)" row sits at the bottom of Takes, where hidden takes can be shown again.
+2. Your picture: tap it on the profile for Take a photo, Choose a photo, or Remove picture. Keep it on the account (dry run first).
+3. A lesson's More menu: "Mark not done".
+4. A song's chosen Before take: "Clear Before".
+5. Programs page: Current and Past sections, "Start again" on past ones, Delete on a plan Canta built.
+6. Settings › Canta: "Change my plan by itself" or "Ask me first", changeable any time, including mid-program.
+7. Your progress › Past weeks: every past weekly wrap-up and check-in.
+8. Help › Your questions: Withdraw on anything the singer asked. Staff get Close on their side.
+9. Team › a stopped account: "Let back in" (owner and admins only).
+
+PART 7. COACHES, THE STUDENT'S SIDE (real where the database already supports it)
+- Real coaches are blue everywhere (was gold). Canta stays purple. Keep the colors in one place.
+- Home's coach card:
+  - Each assignment ticks itself when it's done in the app. The singer can tap to tick ones done outside the app.
+  - It shows "1 of 3 done".
+  - A new message from the coach shows as one line on the card, and as a small blue dot on the picture in the corner.
+- A coach's note on a sent take shows under the take, with Reply.
+- Add a coach is its own screen: the coach's code, or their email, and Connect.
+- Each coach's page has two buttons at the bottom:
+  - Pause: keeps everything, and stops new assignments and messages until resumed.
+  - Stop working together.
+  Each has its own confirm, one thing per screen.
+- Long-press your own message to Edit or Delete it.
+- Where the database has no place for something here (coach notes on takes, pause, pairing codes, editing messages), add it with a dry run first, and only if it's small and fully finished in this build. Otherwise build the screen in preview mode (Part 8 rules) and list it under "Preview only, needs workflow".
+
+PART 8. COACHES, THE COACH'S SIDE (a preview for the pitch)
+Robert hasn't walked the coach workflow end to end yet. Build these screens as a working preview on sample data, so Robert can show Ja Ronn on Friday how the coach side will look and feel. Rules:
+- Every screen shows a small "Sample data" tag.
+- Who sees it: the test coach account, plus "Preview the coach side" in Settings for the owner and test accounts only.
+- Nothing in it changes real data, and nothing is sent to anyone.
+- Taps and switches all work. Sending or saving shows the result on screen, then resets.
+- Sample students have made-up, real-sounding names, never "Student one": Maya Ortiz (Level 6, Alto), Devon Brooks, Tasha Reed, Luis Medina, plus two more of your choosing. Give them believable weeks of scores, takes and assignments, and use real exercise, warm-up and lesson names from the app.
+Screens:
+1. Your students: a list with each student's picture or initials, name, and one line on what matters (e.g. "Sent a take · 2h ago" with a "1 new" badge; "3 of 3 done this week"; "Level 9 · up 2 this month"; "No practice in 5 days" with "Check in"). An add-a-student button top right.
+2. A student's page: name, level and voice type on top, then a switch: Overview | Takes (with a count of new takes) | Work | Stats.
+   - Overview:
+     - One big "New takes to hear" button with the count. It becomes "Assign" when there are none.
+     - Message and Assign as quieter buttons.
+     - Two cards: "3 of 5 · Done this week" and "79% · Average score this week".
+     - Canta's read in plain words, for example "Scores are up: 79% this week, 72% last week" and "Exercises slipped: 72%, was 75%".
+     - "This week's work" as a drop-down at the bottom.
+   - Takes: "First take vs latest" at the top (the same song part, first and latest, with both scores). Then every take, newest first, grouped by This week and Earlier, with unheard ones marked. Tap a take to play it and add a note.
+   - Work:
+     - This week's checklist: each item, done or not, and which days it was done.
+     - Assign more.
+     - Past weeks, each with its done count.
+     - Your private notes ("Only you see these").
+   - Stats:
+     - One chart that switches between Score, Work done and Practice days, week by week.
+     - A table of scores by warm-ups, exercises and lessons per week.
+     - Range and level gained since starting.
+     - Earnings from this student (this month, and since starting) last, at the bottom.
+3. Assign:
+   - A switch: Warm-ups | Exercises | Lessons | Song parts, using the same groups as Train and Learn.
+   - Open a group and tick all that apply. Picks carry across categories, with a running count at the bottom ("5 picked across all") and Review.
+   - Review lists every item. Each item gets its days: "Every day" by default, or tap the days (M T W T F S S).
+   - Then an optional link or video (e.g. a YouTube link), and an optional note with "Write it for me", and Send.
+   - Also "Build it with Canta": Canta suggests a week from the student's scores, which the coach edits.
+4. Notes at three levels: on any take (the student sees it), on each week (the student sees it), and private notes about the student (only the coach sees them).
+Not in this build: multi-week programs from a coach, courses, coach payments, and live sessions. List them under "Missing, needs design".
+
+PART 9. CHECK IT
+- Every new screen and flow gets its checks, the interruption checks (leave partway, phone sleeps, no signal, come back later, tap twice), and broken builds the checks catch.
+- Run every browser suite. The reach check: every action in web/docs/actions.md is still reachable; add the new ones.
+- Run the 11 screen tests on every screen in the app, not just the new ones. Take before and after pictures at 390 by 844 and save them under web/docs/screens/. List every screen that failed a test, and what you changed.
+- Live walk at phone size:
+  - Signed out as a new person.
+  - Signed in as the test account previewing Plan B, then Plan C: Practice a part (Parts, Edit parts, a part with its note map, sliders and Sing), Prepare for a performance, playlists of each kind, the small items, and the student's coach screens.
+  - Then the coach-side preview from Settings › Preview the coach side: every screen and switch, a full assign with days, a note on a take.
+  Fix anything broken, blank, too wide, or failing a test.
+- Update web/docs/actions.md and web/docs/lines.md, and what Canta knows (the new features, where they are, that coaches are blue, and that the coach side is a preview).
+
+REPORT: "Skipped, waiting on Robert", "Missing, needs design", "Preview only, needs workflow", "Not checked", "What I checked myself" with proof for each part, the section-finding measurement, Robert's range check (Part 1, item 6), the screen-test results with where the pictures are, the counts, then "My choices", one line each.

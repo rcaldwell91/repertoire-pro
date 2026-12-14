@@ -29,6 +29,20 @@ This is the single source for the rebuild. Copy it into the repo as web/RULEBOOK
 
 - **Never stop to wait for Robert** (Robert, 11 Dec, Build 13). If a tool or step needs his approval, his account or an answer, skip that step, finish everything else, and list it in the report with the fewest steps to unblock it. Never end on a question to him. (Build 12 stopped at a database test that needed a tap. That must not happen again.)
 
+- **The 11 screen tests, on every screen, from now on** (Robert, 14 Dec, Build 16; word for word in web/docs/screens.md under "Round 2 (14 Dec)"):
+  1. Design each screen around what this person needs at this exact moment. Every screen traces to a moment in a real person's day.
+  2. The line test (Build 14): a line stays only if it changes what this person does next, here, now.
+  3. One main action: one big button; everything else quieter.
+  4. Show it only when it matters.
+  5. One message at a time: only the strongest notice shows, as one line. Never stacked boxes.
+  6. Who could actually know this? No choice the person can't answer at that moment; use a sensible default.
+  7. The price test: anything that costs money shows its plan and price on the choice itself. Locks read like "Plan B · $19.99/mo", not just a lock icon. Prices: Plan A $9.99, Plan B $19.99, Plan C $29.99 a month.
+  8. The keyboard test: every box a person types into stays visible above the phone keyboard at 390 wide.
+  9. The least-experienced person: someone who has never seen the app knows at once what's going on and what to do.
+  10. Speed: a screen loads only its own data; no blank screen while loading (show what the phone already knows, or a clear loading state); anything waiting on the server has a time limit, then "Not sent" with Try again.
+  11. Typing with AI: one box and one Send. A quiet "Write it for me" under it where Canta can help. Canta's draft appears in that same box with one line, "Written by Canta. Read it, then send.", and Undo.
+- **Real coaches are blue** (Robert, 14 Dec, Build 16; this replaces Build 15's gold). Canta stays purple. Both colors live in one place.
+
 ## 1b. Design decisions (Robert, approved 3 Oct)
 
 - **Font:** Quicksand everywhere. Body text no lighter than 500.
