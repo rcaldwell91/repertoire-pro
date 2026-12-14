@@ -116,6 +116,12 @@ export function Team() {
               {copy.team.stop}
             </button>
           )}
+          {/* a stopped account (Build 16, Part 6): Let back in, for whoever can stop one */}
+          {tools.includes('remove_users') && looked?.stopped === true && (
+            <button type="button" className="btn" id="team-let-in" onClick={() => void act('admin_stop', { p_email: email, p_stop: false }, copy.team.saved)}>
+              {copy.team.letIn}
+            </button>
+          )}
           {tools.includes('close_accounts') && !sure && (
             <button type="button" className="btn btn-quiet btn-danger" id="team-close" onClick={() => setSure(true)}>
               {copy.team.close}

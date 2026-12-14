@@ -12,6 +12,7 @@ import { myRole } from '../data/roles';
 import { useUser } from '../shell/hooks';
 import { back, exRoute, navigate, type Route } from '../shell/router';
 import { Avatar } from '../ui/Avatar';
+import { PictureMenu } from '../ui/PictureMenu';
 import { BackButton } from '../ui/BackButton';
 import { LevelCard } from '../ui/LevelCard';
 import { Streak } from '../ui/Streak';
@@ -62,7 +63,7 @@ export function ProfilePage() {
       <BackButton label={copy.tabs.home} onBack={() => back('/home')} />
       <h1 className="visually-hidden">{copy.pages.profile}</h1>
       <div className="profile-head" id="profile-head">
-        <Avatar size={72} />
+        {me ? <PictureMenu /> : <Avatar size={72} />}
         <div className="profile-who">
           {me?.name && <p className="profile-name" id="profile-name" data-user="name">{me.name}</p>}
           {/* Robert, 14 Dec (Build 16): the profile shows the person's name. A name that is only the email's first part

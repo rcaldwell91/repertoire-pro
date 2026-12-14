@@ -57,6 +57,17 @@ export const copy = {
     library: 'Library',
   },
   profile: {
+    canta: 'Canta',
+    cantaAuto: 'Change my plan by itself',
+    cantaAsk: 'Ask me first',
+    /* your picture (Build 16, Part 6; draft) */
+    picture: 'Your picture',
+    takePhoto: 'Take a photo',
+    choosePhoto: 'Choose a photo',
+    removePhoto: 'Remove picture',
+    pictureFailed: 'Not sent.',
+    pictureBad: "That photo couldn't be used. Try another.",
+    tryAgain: 'Try again',
     soundCheck: 'Sound check',
     account: 'Account',
     look: 'Look',
@@ -116,6 +127,15 @@ export const copy = {
   },
   // draft words (4 Dec, Big build 3): programs; their names, lines and goals are in core/programs
   program: {
+    /* the Programs page, Current and Past (Build 16, Part 6; draft) */
+    current: 'Current',
+    past: 'Past',
+    startAgain: 'Start again',
+    endedOn: 'Ended {date}',
+    endsOther: 'This ends {name}.',
+    deleted: 'A deleted plan',
+    deletePlan: 'Delete',
+    deleteSure: 'Delete this plan?',
     pick: 'Pick a program',
     pickLine: 'A plan for each day, or your way.',
     door: 'Programs',
@@ -189,6 +209,8 @@ export const copy = {
     later: 'Not now',
     heading: 'Your week',
     title: 'Week {n}',
+    pastWeeks: 'Past weeks',
+    loading: 'Loading…',
     dates: '{from} to {to}',
     wins: 'Your wins',
     exLevel: '{name}, {level}',
@@ -299,6 +321,7 @@ export const copy = {
   },
   // draft words (4 Dec): the Learn tab; the lessons' own words are in core/lessons
   learn: {
+    notDone: 'Mark not done',
     line: 'What singers learn, a few minutes each.',
     areas: {
       ear: { name: 'Ear', line: 'Hearing notes before you sing them.' },
@@ -551,6 +574,7 @@ export const copy = {
   // draft words (3 Dec): roles
   team: {
     title: 'Team',
+    letIn: 'Let back in',
     back: 'Profile',
     none: 'Nothing here for your account.',
     nobody: 'No name',
@@ -929,6 +953,10 @@ export const copy = {
   library: {
     // draft words (3 Dec)
     hearFx: 'Hear with effects',
+    /* Build 16, Part 6 (draft) */
+    hide: 'Hide',
+    hiddenRow: 'Hidden ({n})',
+    show: 'Show',
     takesLine: 'Everything you have kept, by kind.',
     kinds: { free: 'Free sing', learn: 'Learn a song', train: 'Exercises', speak: 'Speak it, then sing it' },
     none: 'Nothing kept yet',
@@ -1021,6 +1049,7 @@ export const copy = {
     /* the Before take (Robert's song feature, approved 16 Nov) */
     before: 'Before',
     makeBefore: 'Make this my Before',
+    clearBefore: 'Clear Before',
     compare: 'Next to your Before',
     compareTitle: 'Next to your Before',
     hearing: 'You hear:',
@@ -2345,6 +2374,10 @@ export const copy = {
     perMinute: 'Calls per person per minute',
     saveLimits: 'Save limits',
     requests: 'Help requests',
+    closeRequest: 'Close',
+    withdraw: 'Withdraw',
+    withdrawFailed: 'Not sent. Try again.',
+    closed: 'Closed.',
     requestsNone: 'No open help requests.',
     askedPerson: 'Asked for a person',
     aiCouldNot: "Canta couldn't answer",

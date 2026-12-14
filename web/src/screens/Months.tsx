@@ -12,7 +12,8 @@ import {
 } from '../core/weeks';
 import { byOf, keptRatings, myRows, pullRatings, rangesFound, type Mine } from '../data/weeks';
 import { useUser } from '../shell/hooks';
-import { back } from '../shell/router';
+import { back, navigate } from '../shell/router';
+import { ChevronRight } from 'lucide-react';
 import { BackButton } from '../ui/BackButton';
 import { exName } from './Weeks';
 
@@ -77,7 +78,8 @@ export function MonthByMonth() {
     };
   }, [months, me]);
   const rows: Row[] = useMemo(() => mine?.rows ?? [], [mine]);
-  if (!mine) return <section className="months" id="months"><BackButton label={copy.pages.profile} onBack={() => back('/profile')} /></section>;
+  /* never a blank screen while the account answers (Build 16, screen test 10) */
+  if (!mine) return <section className="months" id="months"><BackButton label={copy.pages.profile} onBack={() => back('/profile')} /><h1>{copy.month.title}</h1><p className="hint" id="months-loading">{copy.week.loading}</p></section>;
 
   const pitch = pitchByMonth(rows, byOf, months);
   const range = rangeByMonth(rangesFound(rows), months);
@@ -104,6 +106,10 @@ export function MonthByMonth() {
       <BackButton label={copy.pages.profile} onBack={() => back('/profile')} />
       <h1>{copy.month.title}</h1>
       <NotKept />
+      <button type="button" className="btn btn-quiet btn-row" id="go-past-weeks" onClick={() => navigate('/profile/progress/weeks', 'screen')}>
+        <span>{copy.week.pastWeeks}</span>
+        <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
+      </button>
       {mine.from === 'unreached' && <p className="hint" id="months-unreached">{copy.month.unreached}</p>}
 
       <Metric id="m-pitch" title={copy.month.pitch} months={most(pitch)} need={need}>

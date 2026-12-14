@@ -18,7 +18,7 @@ import { SendTake } from '../screens/SendTake';
 import { SoundCheck } from '../screens/SoundCheck';
 import { LearnArea, LearnPage, LessonScreen } from '../screens/Learn';
 import { ProgramPick, ProgramProgress } from '../screens/Programs';
-import { WeekWrapUp } from '../screens/Weeks';
+import { PastWeeks, WeekWrapUp } from '../screens/Weeks';
 import { MonthByMonth } from '../screens/Months';
 import { KindTakes } from '../screens/Library';
 import { LibraryPage, type Kind } from '../screens/LibraryHome';
@@ -87,6 +87,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/profile/program': () => <ProgramProgress />,
   '/home/week': () => <WeekWrapUp />,
   '/profile/progress': () => <MonthByMonth />,
+  '/profile/progress/weeks': () => <PastWeeks />,
   '/profile/help': () => <Help />,
   '/profile/xp': () => <XpPage />,
   '/home/session': () => <CoachMe />,

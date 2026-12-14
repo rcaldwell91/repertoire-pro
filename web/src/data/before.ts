@@ -1,3 +1,4 @@
+import { NO_BEFORE } from '../core/practise';
 import { supabase } from './auth';
 
 /* "Your first take is your Before" (Robert's song feature, approved 16
@@ -71,7 +72,8 @@ export async function chosenBefore(title: string): Promise<string | null> {
     const { data, error } = await supabase.from('song_befores').select('take_id').eq('student_id', id).eq('song_title', title).maybeSingle();
     if (error) return here;
     const there = (data?.take_id as string | undefined) ?? null;
-    if (there) {
+    /* 'none' is a cleared Before (Build 16, Part 6): the account's, as any other choice */
+    if (there !== null) {
       if (there !== here) keepLocal(title, there);
       return there;
     }
@@ -81,6 +83,10 @@ export async function chosenBefore(title: string): Promise<string | null> {
     return here;
   }
 }
+
+/** Clear the song's Before (Build 16, Part 6): no take is its Before (not even the first) until one is made
+    again. Kept like a choice, on the phone and the account; no take is changed. */
+export const clearBefore = (title: string) => chooseBefore(title, NO_BEFORE);
 
 /** Choose this take as the song's Before: on the phone now, on the account
     if signed in. Says where it got to. */

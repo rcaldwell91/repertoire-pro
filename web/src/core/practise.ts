@@ -195,8 +195,11 @@ export function passScores(passes: readonly Sung[], s: Stretch,
 
 /** The Before of a song's takes: the one the singer chose, if it is still
     there, else the first one saved. Null with no takes. */
+/** a song's Before, cleared (Build 16, Part 6): kept as this, in place of a take's id */
+export const NO_BEFORE = 'none';
 export function beforeOf<T extends { id: string; created: number }>(takes: readonly T[], chosen: string | null): T | null {
-  if (!takes.length) return null;
+  /* 'none': the singer cleared it (Build 16, Part 6): no Before until one is made again */
+  if (!takes.length || chosen === NO_BEFORE) return null;
   const picked = chosen ? takes.find((t) => t.id === chosen) : undefined;
   if (picked) return picked;
   return takes.reduce((a, b) => (b.created < a.created ? b : a));

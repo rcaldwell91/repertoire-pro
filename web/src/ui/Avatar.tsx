@@ -1,4 +1,6 @@
 import { CircleUser } from 'lucide-react';
+import { useSyncExternalStore } from 'react';
+import { keptPicture, onPicture } from '../data/picture';
 import { copy } from '../core/copy';
 import type { User } from '../data/auth';
 import { useUser } from '../shell/hooks';
@@ -12,15 +14,16 @@ export function initials(u: Pick<User, 'name' | 'username' | 'email'> | null): s
   return two.toUpperCase();
 }
 
-/* Your picture, or your initials (Robert, 13 Dec, Build 15): no picture can be added yet, so it is the initials; a
-   plain person when no one is signed in. */
+/* Your picture, or your initials (Robert, 13 Dec, Build 15); a plain person when no one is signed in. Build 16,
+   Part 6: a picture taken or chosen on the profile shows instead of the initials. */
 export function Avatar(props: { size?: number }) {
   const me = useUser();
   const s = props.size ?? 40;
   const letters = initials(me);
+  const pic = useSyncExternalStore(onPicture, keptPicture);
   return (
-    <span className="avatar" style={{ width: s, height: s, fontSize: Math.round(s * 0.4) }} data-signed={me ? 'in' : 'out'} data-user="">
-      {letters ? letters : <CircleUser size={Math.round(s * 0.7)} strokeWidth={2} aria-hidden="true" />}
+    <span className="avatar" style={{ width: s, height: s, fontSize: Math.round(s * 0.4) }} data-signed={me ? 'in' : 'out'} data-user="" data-picture={me && pic ? 'yes' : 'no'}>
+      {me && pic ? <img src={pic} alt={copy.profile.picture} width={s} height={s} /> : letters ? letters : <CircleUser size={Math.round(s * 0.7)} strokeWidth={2} aria-hidden="true" />}
     </span>
   );
 }

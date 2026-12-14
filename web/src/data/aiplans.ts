@@ -40,17 +40,51 @@ function keep(all: Made[]): void {
 /* every plan this phone keeps is known to the app at once, so a run of one opens */
 kept().forEach((m) => addMadeProgram(m.program));
 
+/* a plan deleted on this phone (Build 16, Part 6): hidden on the account (hidden_at; nothing is deleted), and left
+   out here at once, even before the account has it */
+const HIDDEN = () => 'rp.aiplans.hidden.' + (user()?.id ?? 'out');
+function hiddenHere(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(HIDDEN()) || '[]');
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
 /** this account's plans, newest first, as this phone knows them */
-export const myMade = (): Made[] => kept().filter((m) => m.by === user()?.id);
+export const myMade = (): Made[] => kept().filter((m) => m.by === user()?.id && !hiddenHere().includes(m.program.id));
+
+/** Delete a plan Canta built: out of the list now; hidden on the account (sent again later if it can't be now) */
+export async function hidePlan(programId: string): Promise<boolean> {
+  try {
+    localStorage.setItem(HIDDEN(), JSON.stringify([...new Set([...hiddenHere(), programId])]));
+  } catch {
+    /* not kept on this phone: the account still hides it */
+  }
+  programsChanged();
+  return sendHidden();
+}
+async function sendHidden(): Promise<boolean> {
+  const me = user()?.id;
+  const ids = hiddenHere().filter((p) => p.startsWith('ai-')).map((p) => p.slice(3));
+  if (!me || !ids.length) return !ids.length;
+  try {
+    const r = await supabase.from('ai_plans').update({ hidden_at: new Date().toISOString() }).eq('student_id', me).in('id', ids).is('hidden_at', null).select('id');
+    return !r.error;
+  } catch {
+    return false;
+  }
+}
 
 /** this account's plans from the account (kept on the phone too) */
 export async function pullMade(): Promise<Made[]> {
   const me = user()?.id;
   if (!me) return [];
-  const { data, error } = await supabase.from('ai_plans').select('id,plan,research,version').eq('student_id', me).order('created_at', { ascending: false }).limit(6);
+  void sendHidden();
+  const { data, error } = await supabase.from('ai_plans').select('id,plan,research,version').eq('student_id', me).is('hidden_at', null).order('created_at', { ascending: false }).limit(6);
   if (error || !data) return myMade();
   const got: Made[] = (data as Array<{ id: string; plan: { program: Program; coach?: string }; research: Made['research']; version: number }>)
-    .filter((r) => r.plan?.program?.id === 'ai-' + r.id)
+    .filter((r) => r.plan?.program?.id === 'ai-' + r.id && !hiddenHere().includes('ai-' + r.id))
     .map((r) => ({ program: r.plan.program, coach: r.plan.coach ?? '', research: r.research ?? [], by: me, version: r.version }));
   got.forEach((m) => addMadeProgram(m.program));
   keep([...got, ...kept().filter((m) => m.by !== me)]);

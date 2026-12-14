@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { copy } from '../core/copy';
 import { lessonById } from '../core/lessons';
 import { KNOW } from '../core/know';
-import { askAi, askPerson, myHelpRequests, type AiError, type HelpRequest } from '../data/ai';
+import { askAi, askPerson, myHelpRequests, withdrawHelp, type AiError, type HelpRequest } from '../data/ai';
 import { useUser } from '../shell/hooks';
 import { back, lessonRoute, navigate } from '../shell/router';
 import { setTour } from '../data/start';
@@ -37,6 +37,12 @@ export function Help() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [mine, setMine] = useState<HelpRequest[] | null>(null);
+  const [failed, setFailed] = useState<string | null>(null);
+  const withdraw = async (id: string) => {
+    const ok = await withdrawHelp(id);
+    setFailed(ok ? null : id);
+    if (ok) setMine((m) => m && m.map((h) => (h.id === id ? { ...h, status: 'closed' as const } : h)));
+  };
 
   useEffect(() => {
     let live = true;
@@ -115,9 +121,16 @@ export function Help() {
               <p className="line" data-user="question">{h.question}</p>
               {h.reply ? (
                 <p className="line help-reply"><span className="hint">{copy.ai.reply} </span><span data-user="reply">{h.reply}</span></p>
+              ) : h.status === 'closed' ? (
+                <p className="hint help-closed">{copy.ai.closed}</p>
               ) : (
                 <p className="hint">{copy.ai.waiting}</p>
               )}
+              {/* Withdraw (Build 16, Part 6): only on a question still waiting */}
+              {h.status === 'open' && (
+                <button type="button" className="btn btn-quiet help-withdraw" onClick={() => void withdraw(h.id)}>{copy.ai.withdraw}</button>
+              )}
+              {failed === h.id && <p className="line problem" role="status">{copy.ai.withdrawFailed}</p>}
             </div>
           ))}
         </section>

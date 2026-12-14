@@ -77,6 +77,7 @@ export const REACH: readonly Reach[] = [
   { thing: 'Takes', action: 'Delete, with Undo', taps: [...TAKES, '#folder-free', take('rc-free') + ' .take-more', '.take-delete', '.take-delete-yes'], see: '#library-undo', after: ['#library-undo'] },
   { thing: 'Takes', action: 'Deleted with no signal', self: 'songlist:take-delete-later', why: 'the account\'s copy goes by itself once the phone is back' },
   { thing: 'Takes', action: 'Download', taps: [...TAKES, '#folder-free', take('rc-free') + ' .take-more'], see: '.take-download' },
+  { thing: 'Takes', action: 'Hide', taps: [...TAKES, '#folder-free', take('rc-free') + ' .take-more'], see: '.take-hide' },
   { thing: 'Takes', action: 'Send to a coach', own: 'yourtakes:lib-send-any', why: 'shows only for a singer with a coach, on a take of their own on the account' },
   { thing: 'Takes', action: 'Add to a playlist', taps: [...TAKES, '#folder-free', take('rc-free') + ' .take-more'], see: '.take-playlist' },
   { thing: 'Takes', action: 'Share in a duo or family', own: 'billing:group-page', why: 'only for a singer in a duo or family' },
@@ -85,6 +86,7 @@ export const REACH: readonly Reach[] = [
 
   /* Befores */
   { thing: 'Befores', action: 'Make, choose another, compare', taps: [...TAKES, '#folder-learn', take('rc-s2') + ' .take-more'], see: '.take-make-before' },
+  { thing: 'Befores', action: 'Clear the choice', taps: [...TAKES, '#folder-learn', take('rc-s1') + ' .take-more'], see: '.take-clear-before' },
   { thing: 'Befores', action: 'On another phone', self: 'songlines:before-new-phone', why: 'the choice is on the account' },
 
   /* Scores and results */
@@ -114,14 +116,19 @@ export const REACH: readonly Reach[] = [
   { thing: 'Programs and Canta\'s plans', action: 'Started with no signal', self: 'tracking:run-later', why: 'reaches the account by itself' },
   { thing: 'Programs and Canta\'s plans', action: 'Change the plan (Canta, 1 to 5 a day by plan)', who: 'in', taps: ['#assistant-open'], see: '#assistant-text' },
   { thing: 'Programs and Canta\'s plans', action: 'End', own: 'programs:end-program', why: 'shows only while a program is under way' },
+  { thing: 'Programs and Canta\'s plans', action: 'Change "by itself / asks first" after starting', taps: [...SETTINGS], see: '#canta-ask' },
+  { thing: 'Programs and Canta\'s plans', action: 'Past programs', own: 'small:programs-past', why: 'Past shows only once a program has ended' },
+  { thing: 'Programs and Canta\'s plans', action: 'Delete a plan built by Canta', own: 'small:plan-delete', why: 'shows only once Canta has built a plan for a signed-in singer' },
   { thing: 'Programs and Canta\'s plans', action: 'Download', own: 'billing:plan-ended', why: 'the card shows only after a plan has ended' },
 
   /* Daily check-ins */
   { thing: 'Daily check-ins', action: 'Make', own: 'programs:checkin-one-screen', why: 'offered only once a program\'s day is done' },
   { thing: 'Daily check-ins', action: 'Saved with no signal', self: 'tracking:checkin-later', why: 'sent by itself once the phone is back' },
+  { thing: 'Daily check-ins', action: 'See past ones', taps: [PROFILE, '#go-progress'], see: '#go-past-weeks' },
 
   /* Weekly wrap-ups */
   { thing: 'Weekly wrap-ups', action: 'Rate a week, rate again', own: 'weeks:wrapup-card', why: 'Home shows "Your week is ready" only after a week with practice' },
+  { thing: 'Weekly wrap-ups', action: 'Past weeks', taps: [PROFILE, '#go-progress'], see: '#go-past-weeks' },
 
   /* Reminders */
   { thing: 'Reminders', action: 'Turn on, change times, turn off', who: 'in', taps: [...SETUP], see: '#reminder-0' },
@@ -145,6 +152,7 @@ export const REACH: readonly Reach[] = [
   { thing: 'The account', action: 'Change name, username', who: 'in', taps: [...ACCOUNT], see: '#save-names' },
   { thing: 'The account', action: 'Sign out', who: 'in', taps: [...ACCOUNT], see: '#sign-out' },
   { thing: 'The account', action: 'Delete', who: 'in', taps: [...ACCOUNT, '#go-delete-account'], see: '#del-start' },
+  { thing: 'The account', action: 'Change picture', who: 'in', taps: [PROFILE, '#picture-open'], see: '#picture-choose' },
 
   /* The plan and the trial */
   { thing: 'The plan and the trial (billing off)', action: 'Subscribe, trial, pause, discount, cancel', who: 'in', taps: [PROFILE, '#go-billing'], see: '#billing-preview' },
@@ -180,6 +188,7 @@ export const REACH: readonly Reach[] = [
   /* Lessons */
   { thing: 'Lessons', action: 'Find (topics)', taps: ['#tab-learn'], see: '#area-ear' },
   { thing: 'Lessons', action: 'Open, do its quick check', taps: ['#tab-learn', '#area-care', '.ex-row'], see: '#lesson-body' },
+  { thing: 'Lessons', action: 'Undo "Done"', own: 'small:lesson-not-done', why: 'the More menu shows only on a lesson that is done' },
 
   /* Speak it, then sing it */
   { thing: 'Speak it, then sing it', action: 'Make, hear, delete', taps: [...LIBRARY, song('rc-a') + ' .lib-learn', '#open-speak'], see: '#speak-record' },
@@ -205,4 +214,6 @@ export const REACH: readonly Reach[] = [
 
   /* Help requests to a person */
   { thing: 'Help requests to a person', action: 'Ask, see the answer', who: 'in', taps: [PROFILE, '#go-help', '#help-question', { type: 'A walk, not sent' }], see: '#help-send' },
+  { thing: 'Help requests to a person', action: 'Withdraw', own: 'small:withdraw', why: 'shows only on a question still waiting' },
+  { thing: 'Help requests to a person', action: 'Close (staff)', own: 'small:staff-close', why: 'staff only; no test account is staff' },
 ];

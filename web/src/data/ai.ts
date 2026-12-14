@@ -56,6 +56,16 @@ export async function myHelpRequests(): Promise<HelpRequest[] | null> {
   return error ? null : (data as HelpRequest[]);
 }
 
+/** Withdraw (Build 16, Part 6): the singer's own open question is closed; nothing is deleted */
+export async function withdrawHelp(id: string): Promise<boolean> {
+  try {
+    const { error } = await supabase.rpc('withdraw_help', { p_id: id });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
 /** ask a person straight away (no AI): kept for the owner and admins with "help users" */
 export async function askPerson(question: string): Promise<boolean> {
   const q = question.trim().slice(0, 1000);

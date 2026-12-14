@@ -7,7 +7,8 @@ import { exercise } from '../core/exercises';
 import { programById } from '../core/programs';
 import { dayOf } from '../core/streak';
 import { addDays, daysBetween, hardWeek, wrapUpOffered, rangeRetestDue, showedUpIn, weekSpan, weeksDone, winsOf, wrapUpDue, type Rating, type Span, type Win } from '../core/weeks';
-import { changeRun, pullRun, type Run } from '../data/programs';
+import { changeRun, keptCheckins, pullCheckins, pullRun, type Run } from '../data/programs';
+import type { Checkin } from '../core/programs';
 import { keptRange } from '../data/range';
 import { keptResults } from '../data/results';
 import {
@@ -265,6 +266,77 @@ export function WeekWrapUp() {
         </div>
       )}
       <button type="button" className="btn btn-quiet btn-link" id="go-months" onClick={() => navigate('/profile/progress', 'screen')}>{copy.week.months}</button>
+    </section>
+  );
+}
+
+/* Your progress > Past weeks (Build 16, Part 6): every week that has ended, newest first, each with what its
+   wrap-up showed (wins, days practiced, the singer's own rating and note) and that week's check-ins. */
+export function PastWeeks() {
+  const scoresHidden = useScoresHidden();
+  const run = useRun();
+  const me = useUser();
+  const [today] = useState(() => dayOf(Date.now()));
+  const [mine, setMine] = useState<Mine | null>(null);
+  const [ratings, setRatings] = useState<Rating[]>(keptRatings);
+  const [checks, setChecks] = useState<Checkin[]>(keptCheckins);
+  const [runKnown, setRunKnown] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void pullRun().finally(() => live && setRunKnown(true));
+    void myRows(addDays(today, -400)).then((m) => live && setMine(m));
+    void pullRatings().then((r) => live && setRatings(r));
+    void pullCheckins().then((c) => live && setChecks(c));
+    return () => {
+      live = false;
+    };
+  }, [today, me]);
+  const rows = useMemo(() => mine?.rows ?? [], [mine]);
+  const head = (
+    <>
+      <BackButton label={copy.month.title} onBack={() => back('/profile/progress')} />
+      <h1>{copy.week.pastWeeks}</h1>
+    </>
+  );
+  if (scoresHidden) return <section id="past-weeks">{head}<NotKept /></section>;
+  if (!mine || !runKnown) return <section id="past-weeks">{head}<p className="hint" id="past-weeks-loading">{copy.week.loading}</p></section>;
+  const anchor = anchorDay(run, rows);
+  const n = anchor ? weeksDone(anchor, today) : 0;
+  const weeks = anchor ? Array.from({ length: n }, (_, i) => weekSpan(anchor, n - i)) : [];
+  return (
+    <section id="past-weeks">
+      {head}
+      {mine.from === 'unreached' && <p className="hint" id="past-weeks-unreached">{copy.week.unreached}</p>}
+      {!weeks.length && <p id="past-weeks-none">{copy.week.none}</p>}
+      {weeks.map((w) => {
+        const wins = winsOf(rows, w, byOf);
+        const planned = plannedIn(run, w);
+        const s = showedUpIn(rows, w, planned, isExercise);
+        const r = ratings.find((x) => x.week === w.from);
+        const cs = checks.filter((c) => c.day >= w.from && c.day <= w.to).sort((a, b) => a.day.localeCompare(b.day));
+        return (
+          <details key={w.from} className="card past-week" data-week={w.n} data-from={w.from}>
+            <summary>
+              <strong>{fill(copy.week.title, { n: w.n })}</strong>
+              <span className="hint"> {fill(copy.week.dates, { from: shortDay(w.from), to: shortDay(w.to) })}</span>
+            </summary>
+            <p className="past-week-days">{fill(copy.week.days, { n: s.practiced, of: planned ?? 7 })}</p>
+            {wins.length > 0 && <ul className="wins">{wins.map((x) => <WinRow key={x.id + ':' + x.level} w={x} />)}</ul>}
+            {r && <p className="past-week-rating">{fill(copy.month.feelV, { c: r.comfort, f: r.confidence })}</p>}
+            {r?.note && <p className="hint past-week-note" data-user="">{r.note}</p>}
+            {cs.length > 0 && (
+              <ul className="past-week-checkins">
+                {cs.map((c) => (
+                  <li key={c.day} data-day={c.day}>
+                    {[shortDay(c.day), copy.checkin[c.felt], copy.checkin[c.throat]].join(' · ')}
+                    {c.note && <span className="hint" data-user="">{[' ', c.note].join('· ')}</span>}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </details>
+        );
+      })}
     </section>
   );
 }

@@ -1,11 +1,12 @@
 /* Goal: change how the app is set for you: your account, set-up, the look, the Sound check and two switches. */
 import { ChevronRight } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { copy } from '../core/copy';
 import { editsContent, type MyRole } from '../core/roles';
 import { loadPlan, usePlan } from '../data/billing';
 import { myRole } from '../data/roles';
 import { setTips, tipsOn } from '../data/setup';
+import { cantaAdjust, onProgram, setCantaAdjust } from '../data/programs';
 import { back, navigate, type Route } from '../shell/router';
 import { fixLineOn, setFixLineOn } from '../shell/settings';
 import { BackButton } from '../ui/BackButton';
@@ -55,6 +56,7 @@ export function Settings() {
           <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
         </button>
       )}
+      <CantaSetting />
       {/* the walkthrough's tips stay reachable here (Robert, 3 Dec) */}
       <button type="button" className="btn btn-quiet btn-row" id="tips" role="switch" aria-checked={tips}
         onClick={() => {
@@ -72,5 +74,22 @@ export function Settings() {
         <span>{fix ? copy.profile.fixOn : copy.profile.fixOff}</span>
       </button>
     </>
+  );
+}
+
+/* Settings > Canta (Build 16, Part 6): how Canta changes the singer's plan, changeable any time, mid-program too */
+function CantaSetting() {
+  const a = useSyncExternalStore(onProgram, cantaAdjust);
+  return (
+    <fieldset className="card" id="canta-setting">
+      <legend>{copy.profile.canta}</legend>
+      <div className="lesson-options" role="radiogroup" aria-label={copy.profile.canta}>
+        {(['auto', 'ask'] as const).map((x) => (
+          <button key={x} type="button" className="choice" role="radio" id={'canta-' + x} aria-checked={a === x} onClick={() => void setCantaAdjust(x)}>
+            <span>{x === 'auto' ? copy.profile.cantaAuto : copy.profile.cantaAsk}</span>
+          </button>
+        ))}
+      </div>
+    </fieldset>
   );
 }

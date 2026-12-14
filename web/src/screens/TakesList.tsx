@@ -6,7 +6,7 @@ import { copy, fill } from '../core/copy';
 import { clock } from '../core/time';
 import { deleteTake, lastSent, takeName, takeUrl, undoDelete, UNDO_MS, type StoredTake } from '../data/takes';
 import { TakeRename } from '../ui/TakeRename';
-import { chooseBefore } from '../data/before';
+import { chooseBefore, clearBefore } from '../data/before';
 import { beforeOf } from '../core/practise';
 import { useChosenBefore, useTakes, useUser } from '../shell/hooks';
 import { navigate, sendRoute } from '../shell/router';
@@ -129,7 +129,12 @@ export function TakesList(props: { songId: string | null; title?: string; playin
                     {copy.takes.compare}
                   </button>
                 )}
-                {before && before.id !== t.id && props.title && (
+                {before?.id === t.id && props.title && (
+                  <button type="button" className="btn btn-quiet take-clear-before" onClick={() => { setMenu(null); void clearBefore(props.title as string); }}>
+                    {copy.takes.clearBefore}
+                  </button>
+                )}
+                {befores && takes && chosen !== undefined && before?.id !== t.id && props.title && (
                   <button type="button" className="btn btn-quiet take-make-before" onClick={() => { setMenu(null); void chooseBefore(props.title as string, t.id); }}>
                     {copy.takes.makeBefore}
                   </button>

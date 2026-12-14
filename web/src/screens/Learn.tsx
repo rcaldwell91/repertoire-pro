@@ -1,13 +1,14 @@
 /* Goal: learn one thing a singer needs to know, then check it. */
 import { LevelCard } from '../ui/LevelCard';
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import type { ComponentType, ReactNode, SyntheticEvent } from 'react';
-import { AudioLines, BookOpen, Brain, Ear, HeartPulse, Lock, MicVocal } from 'lucide-react';
+import { AudioLines, BookOpen, Brain, Ear, HeartPulse, Lock, MicVocal, MoreHorizontal } from 'lucide-react';
 import { copy, fill } from '../core/copy';
 import { AREAS, lessonById, lessonResultId, lessonsIn, type AreaId, type Block, type Lesson } from '../core/lessons';
 import { listenRound, type ListenQuestion } from '../core/learn-games';
 import { inOrder } from '../core/traingroups';
-import { keptResults, saveResult } from '../data/results';
+import { saveResult } from '../data/results';
+import { lessonDone, markNotDone, onLessonDone } from '../data/lessondone';
 import { checkFor, lessonLabelOf, lessonOpen, lessonOpensAt, type SingerLevel } from '../core/levels';
 import { LOCKS_ON } from '../core/settings';
 import { checkLessonHeard, checkNow, useSingerLevel, levelShort } from '../data/levels';
@@ -32,9 +33,8 @@ function words(t: string): ReactNode[] {
   return t.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((s, i) => (s.startsWith('**') ? <strong key={i}>{s.slice(2, -2)}</strong> : s));
 }
 
-function done(id: string, me: string | null): boolean {
-  return keptResults().some((r) => r.app_ex_id === lessonResultId(id) && (r.by ?? null) === me);
-}
+/* done: a quick-check result by this account, after any "Mark not done" (Build 16, Part 6) */
+const done = (id: string, me: string | null): boolean => lessonDone(id, me);
 
 /* each topic's simple picture */
 const AREA_PICTURE: Record<AreaId, ComponentType<{ size?: number; strokeWidth?: number }>> = {
@@ -229,6 +229,7 @@ function Check(props: { lesson: Lesson }) {
 export function LessonScreen(props: { id: string }) {
   const l = lessonById(props.id);
   const singer = useSingerLevel();
+  const isDone = useSyncExternalStore(onLessonDone, () => lessonDone(props.id));
   if (!l) {
     return (
       <>
@@ -242,7 +243,11 @@ export function LessonScreen(props: { id: string }) {
   return (
     <article className="lesson" id={'lesson-page-' + l.id}>
       <BackButton label={area.name} onBack={() => back(learnAreaRoute(area.id))} />
-      <h1>{l.title}</h1>
+      <div className="lesson-title">
+        <h1>{l.title}</h1>
+        {/* a lesson's More menu (Build 16, Part 6): Mark not done, when it is done */}
+        {isDone && <LessonMore id={l.id} />}
+      </div>
       {/* the line check (Build 14): only an Ear lesson's line is the task ("Two notes. Which was higher?"); the others sum up what follows */}
       {l.area === 'ear' && <p className="hint" id="lesson-line">{l.line}</p>}
       {/* no "Draft for review" tag on lessons (Robert, 10 Dec, Build 13) */}
@@ -282,5 +287,22 @@ export function LessonScreen(props: { id: string }) {
       )}
       </>}
     </article>
+  );
+}
+
+function LessonMore(props: { id: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <span className="lesson-more">
+      <button type="button" className="round" id="lesson-more" aria-label={copy.takes.more} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <MoreHorizontal size={22} aria-hidden="true" />
+      </button>
+      {open && (
+        <span className="take-menu" id="lesson-menu">
+          <button type="button" className="btn btn-quiet" id="lesson-not-done" onClick={() => { setOpen(false); markNotDone(props.id); }}>{copy.learn.notDone}</button>
+          <button type="button" className="btn btn-quiet" id="lesson-menu-close" onClick={() => setOpen(false)}>{copy.library.done}</button>
+        </span>
+      )}
+    </span>
   );
 }

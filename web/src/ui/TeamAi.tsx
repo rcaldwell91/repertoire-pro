@@ -186,6 +186,11 @@ export function HelpRequests() {
     setSaid({ ...said, [id]: r.ok ? copy.team.saved : r.why || copy.team.offline });
     if (r.ok) void load();
   };
+  const close = async (id: string) => {
+    const r = await adminCall('close_help', { p_id: id });
+    setSaid({ ...said, [id]: r.ok ? copy.team.saved : r.why || copy.team.offline });
+    if (r.ok) void load();
+  };
   return (
     <section id="team-help">
       <h2>{copy.ai.requests}</h2>
@@ -199,6 +204,8 @@ export function HelpRequests() {
             <textarea className="input" rows={3} maxLength={2000} value={text[h.id] ?? ''} onChange={(e) => setText({ ...text, [h.id]: e.target.value })} />
           </label>
           <button type="button" className="btn btn-quiet help-send" disabled={!(text[h.id] ?? '').trim()} onClick={() => void send(h.id)}>{copy.ai.sendReply}</button>
+          {/* Close (Build 16, Part 6): staff end a request without a reply; nothing is deleted */}
+          <button type="button" className="btn btn-quiet help-close" onClick={() => void close(h.id)}>{copy.ai.closeRequest}</button>
           {said[h.id] && <p className="line" role="status">{said[h.id]}</p>}
         </div>
       ))}

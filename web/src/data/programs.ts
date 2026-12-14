@@ -34,6 +34,8 @@ const CHECK_KEY = () => 'rp.checkins.' + who();
 const TICK_KEY = () => 'rp.ticks.' + who();
 /** a run ended on this phone whose end hasn't reached the account yet */
 const ENDED_KEY = () => 'rp.program.ended.' + who();
+/** past runs this phone has seen end (Build 16, Part 6): the Programs page's Past, with the account's */
+const PAST_KEY = () => 'rp.program.past.' + who();
 
 function readLocal<T>(key: string, fallback: T): T {
   try {
@@ -90,6 +92,9 @@ export async function startRun(program: string, adjust: Run['adjust']): Promise<
   const me = user()?.id;
   let saved: Run = run;
   let where: 'online' | 'phone' = 'phone';
+  /* the one under way ends now: it goes into Past (Build 16, Part 6), signed in or out */
+  const ending = keptRun();
+  if (ending) writeLocal(PAST_KEY(), [{ ...ending, unsent: undefined, ended_at: new Date().toISOString() }, ...readLocal<Run[]>(PAST_KEY(), [])].slice(0, 20));
   if (me) {
     const was = keptRun();
     if (was?.id) await supabase.from('program_runs').update({ ended_at: new Date().toISOString() }).eq('id', was.id);
@@ -115,6 +120,7 @@ export async function changeRun(patch: Partial<Pick<Run, 'moves' | 'baseline' | 
   /* a run not on the account yet stays marked to send (Build 13) */
   const next: Run = { ...r, ...patch, unsent: !!user() && (!!r.id || !!r.unsent) };
   if (next.ended_at) {
+    writeLocal(PAST_KEY(), [{ ...next, unsent: undefined }, ...readLocal<Run[]>(PAST_KEY(), [])].slice(0, 20));
     writeLocal(RUN_KEY(), null);
     if (next.unsent) writeLocal(ENDED_KEY(), { id: r.id, ended_at: next.ended_at });
   } else writeLocal(RUN_KEY(), next);
@@ -292,4 +298,39 @@ export async function markDay(plan: DayPlan, name: string): Promise<'online' | '
   const where = await saveResult({ kind: 'practice', label: name, app_ex_id: PROGRAM_DAY_ID, score: plan.day, out_of: plan.of });
   told();
   return where;
+}
+
+/* ---------------- past programs (Build 16, Part 6) ---------------- */
+
+const sameRun = (a: Run, b: Run) => (a.id && b.id ? a.id === b.id : a.program === b.program && a.started_on === b.started_on);
+/** programs that ended, newest first: as this phone knows them now */
+export function keptPast(): Run[] {
+  return readLocal<Run[]>(PAST_KEY(), []).filter((r) => !!r.ended_at);
+}
+/** programs that ended: the account's (signed in), with any this phone ended that the account doesn't have yet */
+export async function pullPast(): Promise<Run[]> {
+  const phone = keptPast();
+  const me = user()?.id;
+  if (!me) return phone;
+  const { data, error } = await supabase.from('program_runs').select('id,program,started_on,adjust,moves,baseline,ended_at')
+    .eq('student_id', me).not('ended_at', 'is', null).order('ended_at', { ascending: false }).limit(20);
+  if (error || !data) return phone;
+  const all = [...(data as Run[]), ...phone.filter((r) => !(data as Run[]).some((d) => sameRun(d, r)))]
+    .sort((a, b) => (b.ended_at ?? '').localeCompare(a.ended_at ?? ''));
+  writeLocal(PAST_KEY(), all.slice(0, 20));
+  return all;
+}
+
+/* ---------------- Settings > Canta (Build 16, Part 6) ---------------- */
+
+const ADJUST_KEY = () => 'rp.canta.adjust.' + who();
+/** "Change my plan by itself" or "Ask me first": the program under way's, else the singer's last pick (none yet: null) */
+export function cantaAdjust(): Run['adjust'] | null {
+  return keptRun()?.adjust ?? readLocal<Run['adjust'] | null>(ADJUST_KEY(), null);
+}
+/** changeable any time, mid-program too: the program under way takes it at once (sent to the account like any change) */
+export async function setCantaAdjust(a: Run['adjust']): Promise<void> {
+  writeLocal(ADJUST_KEY(), a);
+  told();
+  if (keptRun()) await changeRun({ adjust: a });
 }

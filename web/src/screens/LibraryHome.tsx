@@ -11,7 +11,9 @@ import { addPlaylist, removePlaylist, renamePlaylist, undoRemovePlaylist } from 
 import { PLAYLIST_UNDO_MS } from '../core/playlists';
 import { holdPicked, moveSong, onList, removeSong, renameSong, undoRemove, UNDO_MS, type Song } from '../data/songs';
 import { allPairs, onPairs } from '../data/speak';
-import { onTakes, takesOfKind, type TakeKind } from '../data/takes';
+import { onTakes, takeName, takesOfKind, type TakeKind } from '../data/takes';
+import { hiddenTakes, onHidden, showTake } from '../data/hiddentakes';
+import { when } from './TakesList';
 import { useSongs, useUser } from '../shell/hooks';
 import { back, kindRoute, navigate, partRoute, playlistRoute, songRoute } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
@@ -155,12 +157,18 @@ function countOf(n: number): string {
 }
 function TakesSide() {
   const scoresHidden = useScoresHidden();
-  const [n, setN] = useState<Partial<Record<Kind, number>>>({});
+  const songs = useSongs();
+  const [lists, setLists] = useState<Partial<Record<Kind, Array<{ id: string; name: string; at: number }>>>>({});
+  const [hidden, setHidden] = useState(hiddenTakes);
+  const [open, setOpen] = useState(false);
+  useEffect(() => onHidden(() => setHidden(hiddenTakes())), []);
   useEffect(() => {
     let live = true;
     const load = () => {
-      for (const k of ['free', 'learn', 'train'] as const) void takesOfKind(k).then((ts) => live && setN((was) => ({ ...was, [k]: ts.length })), () => undefined);
-      void allPairs().then((ps) => live && setN((was) => ({ ...was, speak: ps.length })));
+      for (const k of ['free', 'learn', 'train'] as const) {
+        void takesOfKind(k).then((ts) => live && setLists((was) => ({ ...was, [k]: ts.map((t) => ({ id: t.id, name: takeName(t), at: t.created })) })), () => undefined);
+      }
+      void allPairs().then((ps) => live && setLists((was) => ({ ...was, speak: ps.map((p) => ({ id: 'pair:' + p.songId, name: p.songId, at: Math.max(p.spoken?.made ?? 0, p.sung?.made ?? 0) })) })));
     };
     load();
     const offT = onTakes(load), offP = onPairs(load);
@@ -171,19 +179,44 @@ function TakesSide() {
     };
   }, []);
   if (scoresHidden) return <NotKept />;
+  /* hidden ones (Build 16, Part 6): out of their folder's count, and listed at the bottom to show again */
+  const hiddenRows = KINDS.flatMap((k) => (lists[k] ?? []).filter((x) => hidden.has(x.id)).map((x) => ({ ...x, kind: k })))
+    .map((x) => (x.kind === 'speak' ? { ...x, name: (songs || []).find((s) => s.id === x.name)?.title ?? copy.library.kinds.speak } : x))
+    .sort((a, b) => b.at - a.at);
   return (
-    <div className="doors" id="library-folders">
-      {KINDS.map((k) => {
-        const Icon = ICON[k];
-        return (
-          <button key={k} type="button" className="door folder" data-kind={TINT[k]} data-folder={k} id={'folder-' + k} onClick={() => navigate(kindRoute(k), 'screen')}>
-            <Icon size={30} strokeWidth={2} aria-hidden="true" />
-            <strong>{copy.library.kinds[k]}</strong>
-            <span className="chip folder-count">{n[k] == null ? '' : countOf(n[k] ?? 0)}</span>
-          </button>
-        );
-      })}
-    </div>
+    <>
+      <div className="doors" id="library-folders">
+        {KINDS.map((k) => {
+          const Icon = ICON[k];
+          const n = lists[k]?.filter((x) => !hidden.has(x.id)).length;
+          return (
+            <button key={k} type="button" className="door folder" data-kind={TINT[k]} data-folder={k} id={'folder-' + k} onClick={() => navigate(kindRoute(k), 'screen')}>
+              <Icon size={30} strokeWidth={2} aria-hidden="true" />
+              <strong>{copy.library.kinds[k]}</strong>
+              <span className="chip folder-count">{n == null ? '' : countOf(n)}</span>
+            </button>
+          );
+        })}
+      </div>
+      {hiddenRows.length > 0 && (
+        <button type="button" className="btn btn-quiet btn-row" id="takes-hidden" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {fill(copy.library.hiddenRow, { n: hiddenRows.length })}
+        </button>
+      )}
+      {open && hiddenRows.length > 0 && (
+        <ul className="takes hidden-takes" id="takes-hidden-list">
+          {hiddenRows.map((x) => (
+            <li key={x.id} className="lib-row" data-take={x.id}>
+              <span className="lib-name">
+                {x.name}
+                <span className="sub">{copy.library.kinds[x.kind]}{x.at ? ' · ' + when(x.at) : ''}</span>
+              </span>
+              <button type="button" className="btn btn-quiet take-show" onClick={() => showTake(x.id)}>{copy.library.show}</button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 

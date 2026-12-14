@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { copy, fill } from '../core/copy';
 import { buildSession, FEELS, MINUTES, type CoachStep, type Feel, type Minutes } from '../core/coach';
 import { EXERCISES, measures } from '../core/exercises';
-import { LESSONS, lessonResultId } from '../core/lessons';
+import { LESSONS } from '../core/lessons';
+import { lessonDone } from '../data/lessondone';
 import { JUDGED, NEVER_LOCKED_EX, lessonOpen } from '../core/levels';
 import { dayOf } from '../core/streak';
 import { easesAfter, planFor, programById, dayIndex } from '../core/programs';
@@ -61,8 +62,8 @@ export function CoachMe() {
     const pool = EXERCISES.filter((e) => measures(e) === 'pitch' && !NEVER_LOCKED_EX.has(e.id) && ([1, 2, 3] as const).some((d) => ctx.open(e.id, d)))
       .map((e) => e.id).sort((a, b) => Number(!JUDGED[a]) - Number(!JUDGED[b]));
     const recent = keptResults().filter((r) => (r.by ?? null) === me).slice(0, 100);
-    const done = new Set(keptResults().filter((r) => r.app_ex_id.startsWith('lesson-')).map((r) => r.app_ex_id));
-    const lesson = LESSONS.find((l) => l.area !== 'care' && l.scored && lessonOpen(l, singer.level, singer.kept) && !done.has(lessonResultId(l.id)))?.id ?? null;
+    /* a lesson marked not done (Build 16, Part 6) can be picked again */
+    const lesson = LESSONS.find((l) => l.area !== 'care' && l.scored && lessonOpen(l, singer.level, singer.kept) && !lessonDone(l.id, me))?.id ?? null;
     const hasSong = !!songs && songs.some((s) => (s.voice && s.music) || (s.voice30 && s.music30));
     const queue = buildSession({ mins, feel, range: rangeNow(), open: ctx.open, lessonOpen: ctx.lessonOpen, program, pool, recent,
       easedYesterday: easesAfter(checkinBefore(today, keptCheckins())), lesson, hasSong });

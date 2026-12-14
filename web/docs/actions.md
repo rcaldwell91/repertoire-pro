@@ -12,7 +12,7 @@ tap at the end. Its list is `src/core/reach.ts`, held to this file both ways by 
 does by itself has nothing to tap; its row names the check that proves it. What moved is listed at the end.
 
 Marks: **there** (it works today) · **built tonight** (Build 13, with its check) · **built (Build 14)** ·
-**built (Build 15)** · **missing** (not built; the reason, and it is listed for Robert in REPORTS/latest.md) ·
+**built (Build 15)** · **built (Build 16)** · **missing** (not built; the reason, and it is listed for Robert in REPORTS/latest.md) ·
 **not wanted** (left out on purpose; whose decision).
 
 Roles: singer, test account (a singer, plus clean-up and the plan previews), owner, admin (by power), content designer.
@@ -51,7 +51,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Rename | built (Build 14) | Sing › Library › Takes › a folder › the take's More › Rename | Build 15: the name holds on every phone; another account can't change it; with no signal it goes up later (`songlist:take-rename`, `take-rename-everywhere`; database rule in `scripts/db/2026-12-13-take-rename.sql`) |
 | Delete, with Undo | there | the take's More › Delete, then Undo | 6 seconds of Undo |
 | Deleted with no signal | built tonight | by itself | the account's copy goes once the phone is back, and the next sync never brings it back (`songlist:take-delete-later`) |
-| Hide, archive | missing | | design call |
+| Hide | built (Build 16) | the take's More › Hide; Sing › Library › Takes › Hidden (n) › Show | kept on this phone for each account, like playlists (my choice); nothing is deleted (`small:hide-take`) |
 | Download | there | the take's More › Download | one at a time; all at once on the plan-ended card, with progress and Stop (`billing:plan-ended-stop`) |
 | Send to a coach | built (Build 15) | the take's More › Send to a coach, for a singer with a coach | any take now, Free sing and exercise takes too (Build 13 listed that as missing) (`yourtakes:lib-send`, `lib-send-any`) |
 | Add to a playlist | built (Build 15) | the take's More › Add to playlist | `singlib:playlist-add-take` |
@@ -65,7 +65,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Action | Mark | Where it is now | Note |
 |---|---|---|---|
 | Make, choose another, compare | there | Sing › Library › Takes › Learn a song › a take's More › Make this my Before, Next to your Before | the first take is the Before until another is chosen (`yourtakes:lib-make-before`, `lib-compare`) |
-| Clear the choice | missing | | deleting the chosen take falls back to the first; a "clear" is a design call |
+| Clear the choice | built (Build 16) | the Before's More › Clear Before (Library, and the song's own takes) | then no take is the Before, not even the first, until one is made again; kept on the account like a choice (`small:clear-before`) |
 | On another phone | there | by itself | on the account (`songlines:before-new-phone`) |
 
 ## Scores and results
@@ -112,10 +112,10 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Start a preset or a plan built by Canta | there | Home › Change today's session › Programs (also your picture › Programs) | 15, 30 and 60 days (`home:home-program`, `programs:start-saved`) |
 | Started with no signal | built tonight | by itself | reaches the account once the phone is back (`tracking:run-later`) |
 | Change the plan (Canta, 1 to 5 a day by plan) | there | Ask Canta, signed in | by asking; asking a question is not a change |
-| Change "by itself / asks first" after starting | missing | | design call |
+| Change "by itself / asks first" after starting | built (Build 16) | your picture › Settings › Canta | any time, mid-program too; the program under way takes it at once (`small:canta-setting`) |
 | End | there | Programs, while one is under way: End this program | asks first; no Undo (`programs:end-program`) |
-| Past programs | missing | | not listed anywhere (design call) |
-| Delete a plan built by Canta | missing | | none; only the newest is shown |
+| Past programs | built (Build 16) | your picture › Programs › Past, with Start again | asks first when another is under way (`small:programs-past`) |
+| Delete a plan built by Canta | built (Build 16) | your picture › Programs › the plan's Delete | asked first; hidden on the account, never deleted; not offered on the plan under way (`small:plan-delete`; database: `scripts/db/2026-12-14-small-items.sql`) |
 | Download | there | the plan-ended card on Home | the run; Canta's plans are not in it (missing) (`billing:plan-ended`) |
 | Who else | — | | nobody, a coach included |
 
@@ -126,7 +126,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Make | there | Home, once a program's day is done | optional, with Skip (`programs:checkin-one-screen`) |
 | Saved with no signal | built tonight | by itself | sent once the phone is back, never twice for a day (`tracking:checkin-later`) |
 | Edit, delete | not wanted | | Robert, Big build 3: a check-in can't be changed |
-| See past ones | missing | | design call |
+| See past ones | built (Build 16) | your picture › Your progress › Past weeks | each week's check-ins under it (`small:past-weeks`) |
 | Who else | — | | nobody |
 
 ## Weekly wrap-ups
@@ -135,7 +135,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 |---|---|---|---|
 | Rate a week, rate again | there | Home › "Your week is ready" (it was on Train) | shows after a week with practice (`weeks:wrapup-card`, `rate-saved`) |
 | Re-rated with no signal, a week already on the account | missing | | the newer rating stays on the phone; rare; listed |
-| Past weeks | missing | | only the latest; Your progress covers trends |
+| Past weeks | built (Build 16) | your picture › Your progress › Past weeks | every week that ended, newest first: days practiced, wins, the rating and note, the check-ins (`small:past-weeks`) |
 | Who else | — | | nobody |
 
 ## Reminders
@@ -172,10 +172,10 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Change password | built tonight | your picture › Settings › Account | signed in (`songlist:change-password`); with "Email me a link" it is also the way back in after a forgotten password |
 | Change name, username | built (Build 14) | your picture › Settings › Account | on the account and the profile coaches see (`songlist:change-names`) |
 | Change email | missing | | needs the email sender (Resend), not set up yet |
-| Change picture | missing | | initials only; a picture needs design and somewhere to keep it (listed) |
+| Change picture | built (Build 16) | your picture › tap the picture: Take a photo, Choose a photo, Remove picture | kept on the account (only its owner can change it), so it shows on every phone; no signal: "Not sent." with Try again (`small:picture`, `picture-offline`; database: `scripts/db/2026-12-14-small-items.sql`) |
 | Sign out | there | your picture › Settings › Account | |
 | Delete | there | your picture › Settings › Account › Delete my account | asks first; can't be undone (said) |
-| Who else | — | | the owner can stop or close an account (your picture › Team, owner and admins only); the Team screen can't let a stopped account back in (missing, listed) |
+| Who else | — | | the owner can stop or close an account (your picture › Team, owner and admins only); Team › look up a stopped account › Let back in, for whoever can stop accounts (Build 16, `small:let-back-in`) |
 
 ## The plan and the trial (billing off)
 
@@ -235,7 +235,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 |---|---|---|---|
 | Find (topics) | built (Build 15) | Learn: six topic cards, each with "x of y done" | `learn:topic-cards`, `topic-count` |
 | Open, do its quick check | there | Learn › a topic › the lesson | Voice care stays open on every plan |
-| Undo "Done" | missing | | a lesson stays done; a design call |
+| Undo "Done" | built (Build 16) | the lesson's More › Mark not done | its results are kept; a new check after it counts done again (`small:lesson-not-done`) |
 
 ## Speak it, then sing it
 
@@ -280,8 +280,8 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Action | Mark | Where it is now | Note |
 |---|---|---|---|
 | Ask, see the answer | there | your picture › Help | signed in |
-| Withdraw | missing | | listed |
-| Close (staff) | missing | | the status exists, nothing sets it; listed |
+| Withdraw | built (Build 16) | your picture › Help › Your questions › Withdraw | on a question still waiting; closed on the account, nothing deleted (`small:withdraw`) |
+| Close (staff) | built (Build 16) | Team › a request › Close | the owner, or an admin with "help users"; logged (`small:staff-close`) |
 
 ## What moved in Build 15, and where it lives now
 

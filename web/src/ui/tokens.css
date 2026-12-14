@@ -979,3 +979,12 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
 .playlist-adding .lib-row .lib-name { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 #playlist-run .row-actions { display: flex; gap: 8px; justify-content: center; margin-top: 12px; }
 .drag-row > .lib-row { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0; border: 0; background: none; }
+
+/* your picture (Build 16, Part 6): the photo fills the round; on the profile it opens Take, Choose, Remove */
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.picture-menu { display: grid; gap: 8px; justify-items: start; }
+.avatar-edit { position: static; width: 76px; height: 76px; }
+.picture-choices { flex-direction: column; align-items: stretch; }
+.lesson-title { display: flex; align-items: flex-start; gap: 8px; }
+.lesson-title h1 { flex: 1 1 auto; min-width: 0; }
+.lesson-more { display: grid; justify-items: end; gap: 6px; }

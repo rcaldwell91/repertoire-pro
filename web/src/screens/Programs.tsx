@@ -7,14 +7,14 @@ import { keyName } from '../core/notemap';
 import { checkpoints, dayIndex, goalProgress, planFor, programById, PROGRAMS, type Scored } from '../core/programs';
 import type { Program } from '../core/program-rules';
 import { dayOf } from '../core/streak';
-import { endRun, keptRun, onProgram, pullRun, startRun, type Run } from '../data/programs';
+import { cantaAdjust, endRun, keptPast, keptRun, onProgram, pullPast, pullRun, startRun, type Run } from '../data/programs';
 import { keptRange } from '../data/range';
 import { myResults } from '../data/results';
 import { back, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 import { DayOneAtMark } from '../ui/DayOne';
 import { isAiProgram } from '../core/aiplan';
-import { makePlan, myMade, pullMade, type Made } from '../data/aiplans';
+import { hidePlan, makePlan, myMade, pullMade, type Made } from '../data/aiplans';
 import { LockedNote, LockPrice, useLocked } from '../ui/Locked';
 import type { AiError } from '../data/ai';
 import { useUser } from '../shell/hooks';
@@ -115,7 +115,8 @@ export function ProgramPick() {
     };
   }, [me]);
   const [chosen, setChosen] = useState<string | null>(null);
-  const [adjust, setAdjust] = useState<Run['adjust'] | null>(null);
+  /* the singer's pick in Settings > Canta, if they made one (Build 16); else none, and Start waits for one */
+  const [adjust, setAdjust] = useState<Run['adjust'] | null>(cantaAdjust);
   const [said, setSaid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const p = programById(chosen);
@@ -137,6 +138,7 @@ export function ProgramPick() {
     <section className="program-pick" id="program-pick">
       <BackButton label={copy.pages.profile} onBack={() => back('/profile')} />
       <h1>{copy.program.pick}</h1>
+      {run && on && <h2 className="section-head" id="programs-current">{copy.program.current}</h2>}
       {run && on && (
         <div className="card" id="program-on">
           <p>{fill(copy.program.onIt, { name: on.name, n: Math.min(dayIndex(run.started_on) + 1, on.days) })}</p>
@@ -151,6 +153,7 @@ export function ProgramPick() {
           <p data-user={isAiProgram(x.id) ? 'ai' : undefined}>{x.line}</p>
           <p className="hint">{fill(copy.program.days, { n: x.days })}</p>
           <GoalList p={x} />
+          {isAiProgram(x.id) && run?.program !== x.id && <DeletePlan id={x.id} onGone={() => { setMade(null); if (chosen === x.id) setChosen(null); }} />}
           <button type="button" className={chosen === x.id ? 'btn' : 'btn btn-quiet'} id={isAiProgram(x.id) ? 'choose-made' : 'choose-' + x.id} aria-pressed={chosen === x.id}
             onClick={() => setChosen(x.id)}>
             {chosen === x.id ? copy.program.chosen : copy.program.choose}
@@ -185,6 +188,73 @@ export function ProgramPick() {
         </fieldset>
       )}
       {said && <p className="hint" role="status" id="program-said">{said}</p>}
+      <PastPrograms run={run} />
+    </section>
+  );
+}
+
+/* Delete on a plan Canta built (Build 16, Part 6): asked first; the plan is hidden, never deleted */
+function DeletePlan(props: { id: string; onGone: () => void }) {
+  const [sure, setSure] = useState(false);
+  if (!sure) return <button type="button" className="btn btn-quiet btn-link" id="made-delete" onClick={() => setSure(true)}>{copy.program.deletePlan}</button>;
+  return (
+    <div className="take-menu take-sure" id="made-delete-sure" role="group" aria-label={copy.program.deleteSure}>
+      <span className="take-sure-q">{copy.program.deleteSure}</span>
+      <button type="button" className="btn btn-quiet" id="made-delete-no" onClick={() => setSure(false)}>{copy.library.no}</button>
+      <button type="button" className="btn btn-quiet btn-danger" id="made-delete-yes" onClick={() => { void hidePlan(props.id); props.onGone(); }}>{copy.library.yes}</button>
+    </div>
+  );
+}
+
+/* Past (Build 16, Part 6): each program that ended, newest first, with Start again (a plan Canta built that was
+   deleted can't be started again, so it has none). Starting again while another is under way says it ends that one. */
+function PastPrograms(props: { run: Run | null }) {
+  const [past, setPast] = useState<Run[]>(keptPast);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const load = () => void pullPast().then((p) => live && setPast(p));
+    load();
+    const off = onProgram(() => setPast(keptPast()));
+    return () => {
+      live = false;
+      off();
+    };
+  }, [props.run?.id, props.run?.started_on]);
+  const rows = past.filter((r) => !!programById(r.program) || isAiProgram(r.program));
+  if (!rows.length) return null;
+  const on = props.run ? programById(props.run.program) : null;
+  async function again(r: Run) {
+    setBusy(true);
+    await startRun(r.program, r.adjust);
+    setBusy(false);
+    setCantaToday(false);
+    navigate('/home', 'screen');
+  }
+  return (
+    <section id="programs-past">
+      <h2 className="section-head">{copy.program.past}</h2>
+      {rows.map((r) => {
+        const p = programById(r.program);
+        const key = (r.id ?? '') + r.program + r.started_on;
+        return (
+          <div key={key} className="card past-program" data-program={r.program}>
+            <p><strong data-user={isAiProgram(r.program) ? 'ai' : undefined}>{p?.name ?? copy.program.deleted}</strong></p>
+            <p className="hint">{fill(copy.program.endedOn, { date: new Date(r.ended_at ?? '').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) })}</p>
+            {p && asking !== key && (
+              <button type="button" className="btn btn-quiet past-again" disabled={busy} onClick={() => (on ? setAsking(key) : void again(r))}>{copy.program.startAgain}</button>
+            )}
+            {p && asking === key && on && (
+              <div className="take-menu take-sure past-again-sure" role="group">
+                <span className="take-sure-q">{fill(copy.program.endsOther, { name: on.name })}</span>
+                <button type="button" className="btn btn-quiet past-again-no" onClick={() => setAsking(null)}>{copy.library.no}</button>
+                <button type="button" className="btn btn-quiet past-again-yes" disabled={busy} onClick={() => void again(r)}>{copy.program.startAgain}</button>
+              </div>
+            )}
+          </div>
+        );
+      })}
     </section>
   );
 }

@@ -9,11 +9,12 @@ import { beforeOf } from '../core/practise';
 import { wav } from '../core/resample';
 import { gainOf } from '../core/song';
 import { clock } from '../core/time';
-import { chosenBefore, chooseBefore, onBefore } from '../data/before';
+import { chosenBefore, chooseBefore, clearBefore, onBefore } from '../data/before';
 import { keepLevel, listSongs, onSongs, type Song } from '../data/songs';
 import { allPairs, dropPair, onPairs, type Pair, type Said } from '../data/speak';
 import { deleteTake, myCoaches, onTakes, takeName, takesOfKind, takeUrl, undoDelete, UNDO_MS, type StoredTake } from '../data/takes';
 import { TakeRename } from '../ui/TakeRename';
+import { hiddenTakes, hideTake, onHidden } from '../data/hiddentakes';
 import { useConductor, useSnapshot } from '../shell/conductor-context';
 import { localStore } from '../shell/env';
 import { handOff } from '../shell/handoff';
@@ -49,6 +50,9 @@ export function KindTakes(props: { kind: Kind }) {
   const playing = c.active() && snap.owner === owner;
   const [heard, setHeard] = useState<string | null>(null);
   const [q, setQ] = useState('');
+  /* hidden ones stay out of the folder (Build 16, Part 6); Show brings them back from Takes' "Hidden (n)" */
+  const [hidden, setHidden] = useState(hiddenTakes);
+  useEffect(() => onHidden(() => setHidden(hiddenTakes())), []);
   /* Send to a coach is offered only to a singer who has one (signed in, linked, reachable) */
   const [hasCoach, setHasCoach] = useState(false);
   useEffect(() => {
@@ -247,11 +251,11 @@ export function KindTakes(props: { kind: Kind }) {
     setUndo(id);
   }
 
-  const list = kind === 'speak' ? pairs : takes;
+  const list = kind === 'speak' ? pairs && pairs.filter((p) => !hidden.has('pair:' + p.songId)) : takes && takes.filter((t) => !hidden.has(t.id));
   const title = copy.library.kinds[kind];
   /* search once there are more than 8 (Build 16, Part 5): by name or song */
-  const shownTakes = matching(takes ?? [], q, (t) => takeName(t) + ' ' + t.songTitle);
-  const shownPairs = matching(pairs ?? [], q, (p) => songs.get(p.songId)?.title ?? '');
+  const shownTakes = matching((takes ?? []).filter((t) => !hidden.has(t.id)), q, (t) => takeName(t) + ' ' + t.songTitle);
+  const shownPairs = matching((pairs ?? []).filter((p) => !hidden.has('pair:' + p.songId)), q, (p) => songs.get(p.songId)?.title ?? '');
   return (
     <>
       <BackButton label={copy.pages.library} onBack={() => back('/library/takes')} />
@@ -374,7 +378,12 @@ export function KindTakes(props: { kind: Kind }) {
             {copy.takes.compare}
           </button>
         )}
-        {t && before && before.id !== t.id && (
+        {t && before?.id === t.id && (
+          <button type="button" className="btn btn-quiet take-clear-before" onClick={() => { setMenu(null); void clearBefore(t.songTitle); }}>
+            {copy.takes.clearBefore}
+          </button>
+        )}
+        {t && kind === 'learn' && chosen.has(t.songTitle) && before?.id !== t.id && (
           <button type="button" className="btn btn-quiet take-make-before" onClick={() => { setMenu(null); void chooseBefore(t.songTitle, t.id); }}>
             {copy.takes.makeBefore}
           </button>
@@ -392,6 +401,9 @@ export function KindTakes(props: { kind: Kind }) {
             {copy.download.button}
           </button>
         )}
+        <button type="button" className="btn btn-quiet take-hide" onClick={() => { setMenu(null); stopIf(id); hideTake(id); }}>
+          {copy.library.hide}
+        </button>
         <button type="button" className="btn btn-quiet take-delete" onClick={() => { setMenu(null); setSure(id); }}>
           {copy.takes.delete}
         </button>

@@ -55,7 +55,7 @@ export const ROUTES = [
   /* the weekly wrap-up (Big build 4) */
   '/home/week',
   /* month by month (Big build 4) */
-  '/profile/progress',
+  '/profile/progress', '/profile/progress/weeks',
   /* Help: the AI answers first (Big build 5) */
   '/profile/help',
   /* singer levels (Big build 8, Part 3) */
