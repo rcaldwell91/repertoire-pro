@@ -6,6 +6,7 @@
    - list-remove-undo: a removed song goes at once, and Undo brings it back
    - list-remove-gone: a removed song, once Undo has run out, is gone from the phone (after a reload too)
    - add-clean-name: a picked file named like "YTDown.com YouTube Media Jolene 009 128k (1).mp3" is offered as "Jolene"
+   - library-add (Build 15): Library's + picks a song file and opens Add a song with its cleaned name
    - resume-first30: a song whose first 30 seconds arrived, then the app was closed: on reopening it carries on by
      itself with the same job and finishes, with no new upload
    - resume-gone: the same, but the separator no longer has the job: it starts again from the beginning by itself
@@ -169,6 +170,19 @@ try {
     await page.waitFor(`!!document.querySelector('#song-title')`, 5000);
     const offered = await page.eval(`document.querySelector('#song-title')?.value`);
     check('add-clean-name', offered === 'Jolene', `the name offered: "${offered}"`);
+  }
+
+  if (want('library-add')) {
+    /* Build 15: Library's + adds a song too: the same picker, the same next step */
+    const dir = mkdtempSync(join(tmpdir(), 'rp-libadd-'));
+    const f = join(dir, 'YTDown.com YouTube Media Jolene 009 128k (1).mp3');
+    writeFileSync(f, Buffer.alloc(64));
+    await go('/library', `!!document.querySelector('#library-add')`);
+    const label = await page.eval(`document.querySelector('#library-add').getAttribute('aria-label')`);
+    await page.setFiles('#library-pick-song', [f]);
+    const there = await page.waitFor(`location.hash === '#/sing/learn/add' && !!document.querySelector('#song-title')`, 5000);
+    const offered = await page.eval(`document.querySelector('#song-title')?.value`);
+    check('library-add', label === copy.library.addSong && there && offered === 'Jolene', `Library's + ("${label}"): a picked file opens Add a song ${there} with the name offered: "${offered}"`);
   }
 
   /* ---- Part 5: a take that belongs to someone else on this phone ---- */
@@ -648,7 +662,7 @@ try {
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
 } catch (e) {
   /* a check that never ran is a failed check, never a silent pass */
-  const ALL = ['list-rename', 'list-reorder', 'list-remove-undo', 'list-remove-gone', 'add-clean-name', 'resume-first30', 'resume-gone', 'split-stop', 'finish-shown', 'takes-own', 'take-delete-later', 'setup-own', 'change-password', 'change-names', 'take-rename', 'take-rename-everywhere', 'ownerless-hidden', 'signout-reminders', 'no-page-errors'];
+  const ALL = ['list-rename', 'list-reorder', 'list-remove-undo', 'list-remove-gone', 'add-clean-name', 'library-add', 'resume-first30', 'resume-gone', 'split-stop', 'finish-shown', 'takes-own', 'take-delete-later', 'setup-own', 'change-password', 'change-names', 'take-rename', 'take-rename-everywhere', 'ownerless-hidden', 'signout-reminders', 'no-page-errors'];
   for (const n of ALL) if (want(n) && !results.some((r) => r.name === n)) check(n, false, 'the test stopped: ' + e.message);
   check('setup', false, e.message);
 } finally {

@@ -138,13 +138,20 @@ export async function addSong(file: File, title: string): Promise<Song> {
   return song;
 }
 
-export async function updateSong(id: string, patch: Partial<Song>): Promise<Song | undefined> {
-  const now = await getSong(id);
-  if (!now) return undefined;
-  const next = { ...now, ...patch } as Song;
-  await tx('readwrite', (s) => s.put(next));
-  changed();
-  return next;
+/* One change at a time (Build 15): each reads the song and writes it back, so two at once (Remove tapped twice, then
+   Undo straight away) could put an older copy back over a newer one. They run in the order they were asked for. */
+let changing: Promise<unknown> = Promise.resolve();
+export function updateSong(id: string, patch: Partial<Song>): Promise<Song | undefined> {
+  const run = changing.then(async () => {
+    const now = await getSong(id);
+    if (!now) return undefined;
+    const next = { ...now, ...patch } as Song;
+    await tx('readwrite', (s) => s.put(next));
+    changed();
+    return next;
+  });
+  changing = run.catch(() => undefined);
+  return run;
 }
 
 /** Keep a song's level, measured the first time it played. Quietly: the

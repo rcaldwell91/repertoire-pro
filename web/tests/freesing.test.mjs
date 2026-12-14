@@ -294,8 +294,8 @@ try {
     const goal = await text('main .sub');
     await page.tap('.back');
     const back = await page.waitFor(`location.hash === '#/sing'`, 5000);
-    check('free-door', there && back && doors.includes(copy.sing.freeSing) && !doors.includes('Pitch Tracker') && !doors.includes('Free Sing') && soon.join() === copy.sing.karaoke,
-      `Sing shows ${doors.join(', ')} (still to come: ${soon.join(', ')}); "${copy.sing.freeSing}" opens Free sing ${there} ("${goal}"); back to Sing ${back}`);
+    check('free-door', there && back && doors[0] === copy.sing.freeSing && !doors.includes('Pitch Tracker') && !doors.includes('Free Sing') && soon.length === 0,
+      `Sing shows ${doors.join(', ')} (nothing "coming soon": ${soon.length}); "${copy.sing.freeSing}" opens Free sing ${there} ("${goal}"); back to Sing ${back}`);
   }
 
   await openFree();

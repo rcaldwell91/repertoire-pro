@@ -25,6 +25,8 @@ export const MOVED: Readonly<Record<string, string>> = {
   '/train/program': '/profile/program',
   '/train/months': '/profile/progress',
   '/profile/welcome': '/home/start',
+  /* Train's warm-ups are three groups now (Build 15, Part 5): the old one list opens Train, on Warm-ups */
+  '/train/cat/warmup': '/train',
 };
 
 /* Every screen's address. A song's screen carries the song's id. */
@@ -84,6 +86,16 @@ export const KIND_ROUTE = /^\/library\/takes\/(free|learn|train|speak)$/;
 export function kindRoute(kind: string): Route {
   return '/library/takes/' + kind;
 }
+/** one playlist (Build 15, Part 7) */
+export const PLAYLIST_ROUTE = /^\/library\/playlist\/([A-Za-z0-9-]+)$/;
+export function playlistRoute(id: string): Route {
+  return '/library/playlist/' + id;
+}
+/** sending any kept take to a coach, from Library (Build 15, Part 7: Free sing and exercise takes too) */
+export const LIB_SEND_ROUTE = /^\/library\/send\/([A-Za-z0-9-]+)$/;
+export function libSendRoute(takeId: string): Route {
+  return '/library/send/' + takeId;
+}
 /** sending a song's take to a coach */
 export const SEND_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)\/send(?:\/([A-Za-z0-9-]+))?$/;
 
@@ -111,7 +123,7 @@ export function levelRoute(n: number): Route {
 
 export function isRoute(r: string): boolean {
   return (ROUTES as readonly string[]).includes(r) || SONG_ROUTE.test(r) || SEND_ROUTE.test(r) || EX_ROUTE.test(r) || EX_TAKES_ROUTE.test(r) || ROUTINE_ROUTE.test(r) ||
-    CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r) || LEVEL_ROUTE.test(r);
+    PLAYLIST_ROUTE.test(r) || LIB_SEND_ROUTE.test(r) || CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r) || LEVEL_ROUTE.test(r);
 }
 
 export function exRoute(id: string): Route {

@@ -63,10 +63,12 @@ try {
       const t = await body();
       if (/routine/i.test(t)) bad.push(r);
     }
-    /* the lesson's own line, and Train's link */
-    await go('/train', `!!document.querySelector('#more-routines')`);
-    const link = await page.eval(`document.querySelector('#more-routines')?.textContent ?? null`);
-    check('no-routine-word', bad.length === 0 && link === copy.train.routines && link === 'More sessions', `Train's link says "${link}"; screens that say routine: ${bad.join(', ') || 'none'}`);
+    /* the way to them says "Sessions" (Build 15: "More sessions" left Train; they sit under Change today's session) */
+    await go('/home/change', `!!document.querySelector('#change-sessions')`);
+    const link = await page.eval(`document.querySelector('#change-sessions strong')?.textContent ?? document.querySelector('#change-sessions')?.textContent ?? null`);
+    await go('/train', `!!document.querySelector('#train-switch')`);
+    const onTrain = await page.eval(`!!document.querySelector('#more-routines')`);
+    check('no-routine-word', bad.length === 0 && link === copy.home.sessions && link === 'Sessions' && !onTrain, `the way to them says "${link}"; "More sessions" still on Train ${onTrain}; screens that say routine: ${bad.join(', ') || 'none'}`);
   }
 
   if (want('canta-bubble')) {

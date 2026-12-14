@@ -19,7 +19,8 @@ import { LearnArea, LearnPage, LessonScreen } from '../screens/Learn';
 import { ProgramPick, ProgramProgress } from '../screens/Programs';
 import { WeekWrapUp } from '../screens/Weeks';
 import { MonthByMonth } from '../screens/Months';
-import { KindTakes, LibraryPage, TakeFolders, type Kind } from '../screens/Library';
+import { KindTakes } from '../screens/Library';
+import { LibraryPage, PlaylistPage, type Kind } from '../screens/LibraryHome';
 import { TrainPage } from '../screens/TrainPage';
 import { TrainCategory } from '../screens/TrainCategory';
 import { TrainRoutines } from '../screens/TrainRoutines';
@@ -42,7 +43,7 @@ import { Help } from '../screens/Help';
 import { Hello } from '../screens/Hello';
 import { Assistant } from '../ui/Assistant';
 import { AvatarButton } from '../ui/Avatar';
-import { CAT_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LINE_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, isTabRoot, tabOf, type Route } from './router';
+import { CAT_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LIB_SEND_ROUTE, LINE_ROUTE, PLAYLIST_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, isTabRoot, tabOf, type Route } from './router';
 import { LevelCheckPage } from '../screens/Levels';
 import { XpPage } from '../screens/XpPage';
 import { CoachMe } from '../screens/CoachMe';
@@ -55,7 +56,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/sing': () => <SingPage />,
   '/learn': () => <LearnPage />,
   '/library': () => <LibraryPage />,
-  '/library/takes': () => <TakeFolders />,
+  '/library/takes': () => <LibraryPage start="takes" />,
   '/profile': () => <ProfilePage />,
   '/profile/sound-check': () => <SoundCheck />,
   '/profile/account': () => <Account />,
@@ -98,6 +99,10 @@ function screenFor(route: Route): ReactNode {
   if (ex) return <ExerciseScreen id={ex[1]} />;
   const takes = EX_TAKES_ROUTE.exec(route);
   if (takes) return <ExerciseTakes id={takes[1]} />;
+  const libSend = LIB_SEND_ROUTE.exec(route);
+  if (libSend) return <SendTake id="" takeId={libSend[1]} from="library" />;
+  const playlist = PLAYLIST_ROUTE.exec(route);
+  if (playlist) return <PlaylistPage id={playlist[1]} />;
   const kind = KIND_ROUTE.exec(route);
   if (kind) return <KindTakes kind={kind[1] as Kind} />;
   const partOf = PART_ROUTE.exec(route);

@@ -1,7 +1,7 @@
 /* Goal: send one take to one of your coaches. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { copy } from '../core/copy';
-import { myCoaches, saveTake, sendTake, takesFor, type Coach, type StoredTake } from '../data/takes';
+import { myCoaches, saveTake, sendTake, takesFor, takesOfKind, type Coach, type StoredTake } from '../data/takes';
 import { useConductor } from '../shell/conductor-context';
 import { useSingerLine, useSong } from '../shell/hooks';
 import { review, toStored } from '../shell/take-review';
@@ -12,8 +12,10 @@ import { BackButton } from '../ui/BackButton';
    RULEBOOK 1c): the take just made (sending keeps it, as Save does), or one
    already kept (its recording is already online: nothing is uploaded
    again). Only the coaches picked can hear it. */
-export function SendTake(props: { id: string; takeId?: string }) {
+export function SendTake(props: { id: string; takeId?: string; from?: 'library' }) {
   const c = useConductor();
+  /* from Library (Build 15): any kept take, of any kind; Back and Send return there */
+  const home = props.from === 'library' ? '/library/takes' : songRoute(props.id);
   const song = useSong(props.id);
   const singer = useSingerLine(props.id);
   const rv = props.takeId ? null : review(c.take('song:' + props.id), singer?.m ?? null, singer?.hop ?? 0.05, false);
@@ -21,11 +23,13 @@ export function SendTake(props: { id: string; takeId?: string }) {
   useEffect(() => {
     if (!props.takeId) return;
     let live = true;
-    void takesFor(null).then((all) => live && setKept(all.find((t) => t.id === props.takeId) ?? null));
+    /* from Library, a take of any kind: Free sing's and an exercise's too */
+    const all = props.from === 'library' ? Promise.all((['free', 'learn', 'train'] as const).map((k) => takesOfKind(k))).then((x) => x.flat()) : takesFor(null);
+    void all.then((ts) => live && setKept(ts.find((t) => t.id === props.takeId) ?? null), () => live && setKept(null));
     return () => {
       live = false;
     };
-  }, [props.takeId]);
+  }, [props.takeId, props.from]);
   const hasTake = props.takeId ? !!kept : !!rv;
   const [coaches, setCoaches] = useState<Coach[] | null | 'offline' | undefined>(undefined);
   const [chosen, setChosen] = useState<string[]>([]);
@@ -38,16 +42,18 @@ export function SendTake(props: { id: string; takeId?: string }) {
     };
   }, []);
 
+  const sending = useRef(false);
   async function send() {
-    if (!Array.isArray(coaches)) return;
+    if (!Array.isArray(coaches) || sending.current) return;
     const to = coaches.filter((x) => chosen.includes(x.id));
     if (!to.length) return;
+    sending.current = true;
     if (kept) await sendTake(kept.id, to);
     else if (rv && song) {
       await saveTake(toStored(rv, props.id, song.title), to);
       c.dropTake();
     } else return;
-    back(songRoute(props.id));
+    back(home);
   }
 
   let body;
@@ -87,7 +93,7 @@ export function SendTake(props: { id: string; takeId?: string }) {
 
   return (
     <>
-      <BackButton label={copy.send.back} onBack={() => back(songRoute(props.id))} />
+      <BackButton label={copy.send.back} onBack={() => back(home)} />
       <h1>{copy.send.title}</h1>
       {body}
     </>

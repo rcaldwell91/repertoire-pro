@@ -1,9 +1,8 @@
 /* Goal: find any take you kept, by kind, and hear it. */
-import { NotKept, useScoresHidden } from '../ui/NotKept';
 import { downloadTake } from '../data/download';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
-import { AudioLines, Dumbbell, FolderOpen, MessageSquareText, MoreHorizontal, Music, Play } from 'lucide-react';
+import { MoreHorizontal, Play } from 'lucide-react';
 import { copy, fill } from '../core/copy';
 import { fxFrom, fxNow, FX_KEY } from '../core/effects';
 import { beforeOf } from '../core/practise';
@@ -13,107 +12,27 @@ import { clock } from '../core/time';
 import { chosenBefore, chooseBefore, onBefore } from '../data/before';
 import { keepLevel, listSongs, onSongs, type Song } from '../data/songs';
 import { allPairs, dropPair, onPairs, type Pair, type Said } from '../data/speak';
-import { deleteTake, onTakes, takeName, takesOfKind, takeUrl, undoDelete, UNDO_MS, type StoredTake, type TakeKind } from '../data/takes';
+import { deleteTake, myCoaches, onTakes, takeName, takesOfKind, takeUrl, undoDelete, UNDO_MS, type StoredTake } from '../data/takes';
 import { TakeRename } from '../ui/TakeRename';
 import { useConductor, useSnapshot } from '../shell/conductor-context';
 import { localStore } from '../shell/env';
 import { handOff } from '../shell/handoff';
 import { useUser } from '../shell/hooks';
 import { pianoStep } from '../shell/piano-step';
-import { back, kindRoute, navigate, sendRoute, songRoute } from '../shell/router';
+import { back, libSendRoute, navigate, sendRoute, songRoute } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
+import { useLongPress } from '../ui/longpress';
+import { PlaylistPick } from '../ui/PlaylistPick';
+import type { Kind } from './LibraryHome';
 import { when, where } from './TakesList';
 
-/* Library (Robert, 2 Dec): "Your takes", a second way in to every take the
-   singer has kept, one folder per kind. The takes stay where they are kept
-   (Free sing, a song's page, an exercise's takes, Speak it, then sing it);
-   nothing is moved, and who can read or write them is as before: a take is
-   on this phone and in the singer's own place online, a Speak it, then sing
-   it pair on this phone only. Each is heard the way it is heard where it is
-   kept, and offers the same choices: Sing over (Free sing), Next to your
-   Before, Make this my Before and Send to a coach (a song's); and Delete,
-   asked first. Practise a line keeps no recordings, so it has no folder. */
-
-export type Kind = TakeKind | 'speak';
-export const KINDS: readonly Kind[] = ['free', 'learn', 'train', 'speak'];
-const ICON = { free: AudioLines, learn: Music, train: Dumbbell, speak: MessageSquareText } as const;
-/* the colour each kind has elsewhere: Free sing's, a song's; none for the rest */
-const TINT: Record<Kind, string | undefined> = { free: 'pitch', learn: 'songs', train: undefined, speak: 'songs' };
-
-function countOf(n: number): string {
-  return n === 0 ? copy.library.none : n === 1 ? copy.library.one : fill(copy.library.many, { n });
-}
-
-/** how many of each kind are kept, kept up to date */
-function useCounts(): Partial<Record<Kind, number>> {
-  const [n, setN] = useState<Partial<Record<Kind, number>>>({});
-  useEffect(() => {
-    let live = true;
-    const load = () => {
-      for (const k of ['free', 'learn', 'train'] as const) void takesOfKind(k).then((ts) => live && setN((was) => ({ ...was, [k]: ts.length })), () => undefined);
-      void allPairs().then((ps) => live && setN((was) => ({ ...was, speak: ps.length })));
-    };
-    load();
-    const offT = onTakes(load), offP = onPairs(load);
-    return () => {
-      live = false;
-      offT();
-      offP();
-    };
-  }, []);
-  return n;
-}
-
-/** The Library tab: for now, its one folder */
-export function LibraryPage() {
-  const n = useCounts();
-  const all = KINDS.reduce((s, k) => s + (n[k] ?? 0), 0);
-  return (
-    <>
-      {/* no longer a tab (Build 15): reached from Sing and the profile, so it has a way back */}
-      <BackButton label={copy.sing.title} onBack={() => back('/sing')} />
-      <h1>{copy.pages.library}</h1>
-      <div className="doors">
-        <button type="button" className="door" id="library-takes" onClick={() => navigate('/library/takes', 'screen')}>
-          <FolderOpen size={30} strokeWidth={2} aria-hidden="true" />
-          <strong>{copy.library.takes}</strong>
-          <span className="chip" id="library-takes-count">{countOf(all)}</span>
-        </button>
-      </div>
-    </>
-  );
-}
-
-/** "Your takes": a folder for each kind */
-export function TakeFolders() {
-  const scoresHidden = useScoresHidden();
-  const n = useCounts();
-  if (scoresHidden) return (
-    <>
-      <BackButton label={copy.pages.library} onBack={() => back('/library')} />
-      <h1>{copy.library.takes}</h1>
-      <NotKept />
-    </>
-  );
-  return (
-    <>
-      <BackButton label={copy.pages.library} onBack={() => back('/library')} />
-      <h1>{copy.library.takes}</h1>
-      <div className="doors">
-        {KINDS.map((k) => {
-          const Icon = ICON[k];
-          return (
-            <button key={k} type="button" className="door folder" data-kind={TINT[k]} data-folder={k} id={'folder-' + k} onClick={() => navigate(kindRoute(k), 'screen')}>
-              <Icon size={30} strokeWidth={2} aria-hidden="true" />
-              <strong>{copy.library.kinds[k]}</strong>
-              <span className="chip folder-count">{n[k] == null ? '' : countOf(n[k] ?? 0)}</span>
-            </button>
-          );
-        })}
-      </div>
-    </>
-  );
-}
+/* One kind's takes in Library (Robert, 2 Dec; Build 15, Part 7: under Library's Takes). The takes stay where they
+   are kept (Free sing, a song's page, an exercise's takes, Speak it, then sing it); nothing is moved, and who can
+   read or write them is as before: a take is on this phone and in the singer's own place online, a Speak it, then
+   sing it pair on this phone only. Each is heard the way it is heard where it is kept, and offers the same choices:
+   Sing over (Free sing), Next to your Before, Make this my Before; and Delete, asked first. A long press, or the
+   More button, opens a take's menu: Rename, Add to playlist, Send to a coach (any kind of take, only when the
+   singer has a coach), and the rest. Practise a line keeps no recordings, so it has no folder. */
 
 /* a Speak it, then sing it pair as something to hear: its two recordings */
 const saidUrl = (s: Said) => URL.createObjectURL(new Blob([wav([s.samples], s.rate)], { type: 'audio/wav' }));
@@ -127,6 +46,16 @@ export function KindTakes(props: { kind: Kind }) {
   const owner = 'library:' + kind;
   const playing = c.active() && snap.owner === owner;
   const [heard, setHeard] = useState<string | null>(null);
+  /* Send to a coach is offered only to a singer who has one (signed in, linked, reachable) */
+  const [hasCoach, setHasCoach] = useState(false);
+  useEffect(() => {
+    if (!me) return;
+    let live = true;
+    myCoaches().then((cs) => live && setHasCoach(!!cs?.length), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [me]);
 
   /* what is kept: takes, or (Speak it, then sing it) pairs */
   const [takes, setTakes] = useState<StoredTake[] | null>(null);
@@ -275,11 +204,19 @@ export function KindTakes(props: { kind: Kind }) {
   const [menu, setMenu] = useState<string | null>(null);
   /* a take's name being changed in its row (Robert, 11 Dec) */
   const [renaming, setRenaming] = useState<string | null>(null);
+  /* a take being added to a playlist, in its row (Build 15) */
+  const [listing, setListing] = useState<string | null>(null);
   /* a take that couldn't be downloaded (3 Dec): said on its own row */
   const [dlFail, setDlFail] = useState<string | null>(null);
   const [sure, setSure] = useState<string | null>(null);
   const [undo, setUndo] = useState<string | null>(null);
   const [gone, setGone] = useState(false);
+  const press = useLongPress((id) => {
+    setSure(null);
+    setRenaming(null);
+    setListing(null);
+    setMenu(id);
+  });
   useEffect(() => {
     if (!undo && !gone) return;
     const t = setTimeout(() => {
@@ -311,7 +248,7 @@ export function KindTakes(props: { kind: Kind }) {
   const title = copy.library.kinds[kind];
   return (
     <>
-      <BackButton label={copy.library.takes} onBack={() => back('/library/takes')} />
+      <BackButton label={copy.pages.library} onBack={() => back('/library/takes')} />
       <h1>{title}</h1>
       <div className="undo-line" role="status" id="library-status">
         {undo && (
@@ -336,7 +273,7 @@ export function KindTakes(props: { kind: Kind }) {
             const parts = p.spoken && p.sung ? fill(copy.library.speakParts, { spoken: clock(p.spoken.seconds), sung: clock(p.sung.seconds) })
               : p.spoken ? fill(copy.library.spokenOnly, { spoken: clock(p.spoken.seconds) }) : fill(copy.library.sungOnly, { sung: clock(p.sung?.seconds ?? 0) });
             return (
-              <li key={id} className="take-row" data-take={id} data-playing={playing && heard === id}>
+              <li key={id} className="take-row" data-take={id} data-playing={playing && heard === id} {...press(id)}>
                 <button type="button" className="take-hear" aria-label={copy.library.hearBoth} onClick={(e) => hearPair(e, p)}>
                   <Play size={20} aria-hidden="true" />
                   <span>
@@ -357,7 +294,7 @@ export function KindTakes(props: { kind: Kind }) {
                 ? fill(copy.takes.rowSongUnscored, { song: takeName(t), date: when(t.created), length: clock(t.seconds) })
                 : fill(copy.takes.rowSong, { song: takeName(t), date: when(t.created), length: clock(t.seconds), pct: t.rightPct });
             return (
-              <li key={t.id} className="take-row" data-take={t.id} data-playing={playing && heard === t.id} data-before={before?.id === t.id}>
+              <li key={t.id} className="take-row" data-take={t.id} data-playing={playing && heard === t.id} data-before={before?.id === t.id} {...press(t.id)}>
                 <button type="button" className="take-hear" aria-label={copy.takes.hear} disabled={!urls.has(t.id)} onClick={(e) => hearTake(e, t)}>
                   <Play size={20} aria-hidden="true" />
                   <span>
@@ -372,7 +309,8 @@ export function KindTakes(props: { kind: Kind }) {
                     {copy.free.singOver}
                   </button>
                 )}
-                {renaming === t.id ? <TakeRename take={t} onDone={() => setRenaming(null)} /> : rowMenu(t.id, t)}
+                {renaming === t.id ? <TakeRename take={t} onDone={() => setRenaming(null)} />
+                  : listing === t.id ? <PlaylistPick item={{ kind: 'take', id: t.id }} onDone={() => setListing(null)} /> : rowMenu(t.id, t)}
                 {dlFail === t.id && <span className="line problem take-dl-failed" role="status">{copy.download.failed}</span>}
               </li>
             );
@@ -402,6 +340,26 @@ export function KindTakes(props: { kind: Kind }) {
     const song = t ? songs.get(t.songId) : undefined;
     return (
       <span className="take-menu">
+        {t && (
+          <button type="button" className="btn btn-quiet take-rename-go" onClick={() => { setMenu(null); setRenaming(t.id); }}>
+            {copy.takes.rename}
+          </button>
+        )}
+        {t && (
+          <button type="button" className="btn btn-quiet take-playlist" onClick={() => { setMenu(null); setListing(t.id); }}>
+            {copy.library.addTo}
+          </button>
+        )}
+        {/* any kept take, of any kind, to a coach: only for a singer who has one (Build 15) */}
+        {t && hasCoach && (
+          <button type="button" className="btn btn-quiet take-send" onClick={() => {
+            setMenu(null);
+            stopIf(t.id);
+            navigate(kind === 'learn' && song ? sendRoute(t.songId, t.id) : libSendRoute(t.id), 'screen');
+          }}>
+            {copy.takes.send}
+          </button>
+        )}
         {t && before && before.id !== t.id && song && (
           <button type="button" className="btn btn-quiet take-compare"
             onClick={() => { setMenu(null); stopIf(t.id); handOff({ kind: 'compare', takeId: t.id }); navigate(songRoute(t.songId), 'screen'); }}>
@@ -413,19 +371,9 @@ export function KindTakes(props: { kind: Kind }) {
             {copy.takes.makeBefore}
           </button>
         )}
-        {t && kind === 'learn' && song && (
-          <button type="button" className="btn btn-quiet take-send" onClick={() => { setMenu(null); stopIf(t.id); navigate(sendRoute(t.songId, t.id), 'screen'); }}>
-            {copy.takes.send}
-          </button>
-        )}
         {t && kind !== 'free' && (
           <button type="button" className="btn btn-quiet take-fx" disabled={!urls.has(t.id)} onClick={(ev) => { setMenu(null); hearWithFx(ev, t); }}>
             {copy.library.hearFx}
-          </button>
-        )}
-        {t && (
-          <button type="button" className="btn btn-quiet take-rename-go" onClick={() => { setMenu(null); setRenaming(t.id); }}>
-            {copy.takes.rename}
           </button>
         )}
         {t && (
@@ -439,6 +387,7 @@ export function KindTakes(props: { kind: Kind }) {
         <button type="button" className="btn btn-quiet take-delete" onClick={() => { setMenu(null); setSure(id); }}>
           {copy.takes.delete}
         </button>
+        <button type="button" className="btn btn-quiet take-menu-close" onClick={() => setMenu(null)}>{copy.library.done}</button>
       </span>
     );
   }

@@ -264,6 +264,7 @@ export const copy = {
       practice: { name: 'Practicing and performing', line: 'Making it stick, and singing for people.' },
     },
     lessons: '{n} lessons',
+    doneOf: '{n} of {of} done',
     done: '✓ Done',
     check: 'Quick check',
     of: 'Question {n} of {all}',
@@ -292,7 +293,6 @@ export const copy = {
   // draft words (3 Dec): Practise a part of a song
   part: {
     title: 'Practice a part',
-    door: 'Loop one part, slower or in your key.',
     back: 'Practice a part',
     backSing: 'Sing',
     none: 'Split a song in Learn a song first.',
@@ -610,12 +610,8 @@ export const copy = {
   sing: {
     title: 'Sing',
     learnSong: 'Learn a song',
-    learnSongLine: 'Hear the voice, then sing it.',
     /* Free sing (Robert, 1 Dec): the old app's Pitch Tracker, one door */
     freeSing: 'Free sing',
-    freeSingLine: "Sing anything. See if you're on it.",
-    karaoke: 'Karaoke',
-    soon: 'Coming soon',
   },
   songs: {
     title: 'Learn a song',
@@ -820,7 +816,6 @@ export const copy = {
   library: {
     // draft words (3 Dec)
     hearFx: 'Hear with effects',
-    takes: 'Your takes',
     takesLine: 'Everything you have kept, by kind.',
     kinds: { free: 'Free sing', learn: 'Learn a song', train: 'Exercises', speak: 'Speak it, then sing it' },
     none: 'Nothing kept yet',
@@ -839,6 +834,32 @@ export const copy = {
     yes: 'Delete',
     no: 'Keep it',
     gone: 'Deleted.',
+    // draft words (Robert, 13 Dec, Build 15, Part 7): Library's switch, playlists and the song rows
+    songs: 'Songs',
+    takesTab: 'Takes',
+    playlists: 'Playlists',
+    recent: 'Recent',
+    learn: 'Learn',
+    play: 'Play',
+    stop: 'Stop',
+    more: 'More',
+    addSong: 'Add a song',
+    addPlaylist: 'New playlist',
+    newPlaylist: 'New playlist',
+    playlistName: 'Name',
+    add: 'Add',
+    cancel: 'Cancel',
+    done: 'Done',
+    rename: 'Rename',
+    addTo: 'Add to playlist',
+    addedTo: 'Added to {name}.',
+    notKept: "This phone wouldn't keep it.",
+    removeFrom: 'Remove from playlist',
+    deletePlaylist: 'Delete playlist',
+    playlistDeleted: 'Playlist deleted.',
+    noPlaylists: 'No playlists yet.',
+    emptyPlaylist: 'Add songs and takes from their menus.',
+    noPlaylist: 'That playlist is not here.',
   },
   speak: {
     open: 'Speak it, then sing it',
@@ -994,6 +1015,11 @@ export const copy = {
     tagLine: '{level}',
     tagLineQuiet: '{level} · Quiet',
     categories: 'Exercises',
+    /* Train's switch and its warm-up groups (Robert, 13 Dec, Build 15). The three group names are placeholders, kept here only. */
+    warmups: 'Warm-ups',
+    exercises: 'Exercises',
+    warmGroups: { body: 'Body', lips: 'Lips and tongue', hum: 'Hum and slide' },
+    quietOnly: 'Quiet only',
     pickOne: 'Pick an exercise.',
     routinesLine: 'Each step waits for your Start.',
     soundSheet: 'Sound settings',
