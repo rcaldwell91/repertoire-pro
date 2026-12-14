@@ -489,6 +489,7 @@ try {
       await go('/sing', `!!document.querySelector('#door-part')`);
       await sleep(800);
       const shown = await has(page, '#door-part');
+      const lock = await has(page, '#door-part .door-lock');
       await page.tap('#door-part');
       await page.waitFor(`!!document.querySelector('#part-locked')`, 4000);
       const line = await text(page, '#part-locked');
@@ -497,11 +498,12 @@ try {
       mine = plan({ billing_on: true, can_open: false, access: 'planB', plan: 'planB', status: 'active' });
       await go('/sing', `!!document.querySelector('#door-part')`);
       await sleep(800);
+      const lockB = await has(page, '#door-part .door-lock');
       await page.tap('#door-part');
       await sleep(800);
       const opened = await page.eval(`location.hash`);
-      check('locked-visible', shown && !!line && line.startsWith(fill(copy.billing.lockedOn, { plan: PLANS.planB.name })) && plans && /#\/sing$/.test(stayed) && /\/sing\/part/.test(opened),
-        `the door shows ${shown}; tapping says "${line}", plans offered ${plans}, stays on ${stayed}; on Plan B it opens ${opened}`);
+      check('locked-visible', shown && lock && !lockB && !!line && line.startsWith(fill(copy.billing.lockedOn, { plan: PLANS.planB.name })) && plans && /#\/sing$/.test(stayed) && /\/sing\/part/.test(opened),
+        `the door shows ${shown}, with a lock ${lock} (none on Plan B ${!lockB}); tapping says "${line}", plans offered ${plans}, stays on ${stayed}; on Plan B it opens ${opened}`);
     });
   }
 } catch (e) {

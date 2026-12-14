@@ -38,7 +38,7 @@ if (!PARTS.every((p) => existsSync(`${PREFIX}-${p}.mp3`))) {
 }
 
 const ALL = ['lib-door', 'lib-folders', 'lib-kinds', 'lib-still-there', 'lib-hear', 'lib-choices', 'lib-sing-over', 'lib-compare', 'lib-make-before',
-  'lib-send', 'lib-delete', 'lib-delete-pair', 'lib-empty', 'lib-private', 'pages-360', 'pages-words', 'no-page-errors'];
+  'lib-send', 'lib-delete', 'lib-delete-pair', 'lib-empty', 'lib-private', 'lib-send-any', 'pages-360', 'pages-words', 'no-page-errors'];
 const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok });
@@ -168,11 +168,11 @@ try {
   }
   /* an empty Library first */
   if (want('lib-empty')) {
-    await go('/library', `!!document.querySelector('#library-takes')`);
+    await go('/library', `!!document.querySelector('#library-switch-takes')`);
     await sleep(500);
-    const count = await text('#library-takes-count');
-    await page.tap('#library-takes');
+    await page.tap('#library-switch-takes');
     await page.waitFor(`document.querySelectorAll('.folder').length === 4`, 5000);
+    await page.waitFor(`[...document.querySelectorAll('.folder .folder-count')].every((x) => x.textContent)`, 5000);
     await sleep(400);
     const counts = await page.eval(`[...document.querySelectorAll('.folder .folder-count')].map((x) => x.textContent)`);
     const inside = [];
@@ -181,10 +181,10 @@ try {
       await page.waitFor(`!!document.querySelector('#library-empty')`, 5000);
       inside.push(await text('#library-empty'));
       await page.tap('.back');
-      await page.waitFor(`location.hash === '#/library/takes'`, 5000);
+      await page.waitFor(`document.querySelectorAll('.folder').length === 4`, 5000);
     }
-    check('lib-empty', count === copy.library.none && counts.every((c) => c === copy.library.none) && inside.every((x) => x === copy.library.empty),
-      `nothing kept: "${copy.library.takes}" says "${count}", each folder "${counts.join('", "')}", and inside each: "${copy.library.empty}"`);
+    check('lib-empty', counts.length === 4 && counts.every((c) => c === copy.library.none) && inside.every((x) => x === copy.library.empty),
+      `nothing kept: each folder under Library's "${copy.library.takesTab}" says "${counts.join('", "')}", and inside each: "${copy.library.empty}"`);
   }
 
   await go('/sing', `!!document.querySelector('#door-learn')`);
@@ -194,15 +194,18 @@ try {
     /* reached by tapping: Library, on Sing (it left the bottom bar in Build 15), then the folder */
     await go('/sing', `!!document.querySelector('#door-learn')`);
     await page.tap('#door-library');
-    const atLib = await page.waitFor(`location.hash === '#/library' && !!document.querySelector('#library-takes')`, 5000);
-    await page.waitFor(`document.querySelector('#library-takes-count')?.textContent === ${JSON.stringify(fill(copy.library.many, { n: 5 }))}`, 5000);
-    const door = await text('#library-takes');
-    await page.tap('#library-takes');
-    const open = await page.waitFor(`location.hash === '#/library/takes' && document.querySelectorAll('.folder').length === 4`, 5000);
+    const atLib = await page.waitFor(`location.hash === '#/library' && !!document.querySelector('#library-switch-takes')`, 5000);
+    await page.tap('#library-switch-takes');
+    const open = await page.waitFor(`document.querySelectorAll('.folder').length === 4`, 5000);
+    await page.waitFor(`[...document.querySelectorAll('.folder .folder-count')].every((x) => x.textContent)`, 5000);
+    const kept = await page.eval(`[...document.querySelectorAll('.folder .folder-count')].map((x) => x.textContent)`);
+    /* a folder, and Back: Library's Takes again */
+    await page.tap('#folder-learn');
+    await page.waitFor(`location.hash === '#/library/takes/learn'`, 5000);
     await page.tap('.back');
-    const back = await page.waitFor(`location.hash === '#/library'`, 5000);
-    check('lib-door', atLib && open && back && door.includes(copy.library.takes) && door.includes(fill(copy.library.many, { n: 5 })),
-      `the Library tab shows "${door}"; tapped, its folders open ${open}; Back goes back to Library ${back}`);
+    const back = await page.waitFor(`document.querySelector('#library')?.dataset.side === 'takes' && document.querySelectorAll('.folder').length === 4`, 5000);
+    check('lib-door', atLib && open && back && kept.join() === [copy.library.one, fill(copy.library.many, { n: 2 }), copy.library.one, copy.library.one].join(),
+      `Library, on Sing, opens ${atLib}; its "${copy.library.takesTab}" shows a folder for each kind (${kept.join(', ')}) ${open}; Back from a folder goes back to them ${back}`);
   }
 
   if (want('lib-folders')) {
@@ -213,7 +216,7 @@ try {
       ['train', copy.library.kinds.train, copy.library.one], ['speak', copy.library.kinds.speak, copy.library.one]];
     const ok = f.length === 4 && want4.every(([k, name, n], i) => f[i].k === k && f[i].name === name && f[i].n === n && f[i].h >= 44);
     const noLine = !f.some((x) => /practise/i.test(x.name));
-    check('lib-folders', ok && noLine, `"${copy.library.takes}" holds ${f.map((x) => `${x.name} (${x.n})`).join(', ')}; no Practise a line folder (it keeps no recordings) ${noLine}`);
+    check('lib-folders', ok && noLine, `"${copy.library.takesTab}" holds ${f.map((x) => `${x.name} (${x.n})`).join(', ')}; no Practise a line folder (it keeps no recordings) ${noLine}`);
   }
 
   if (want('lib-kinds')) {
@@ -312,8 +315,10 @@ try {
     const D = copy.download.button, FX = copy.library.hearFx;
     /* Build 14: every take can be renamed (a Speak it pair is not a take) */
     const R = T.rename;
-    const ok = singOver === copy.free.singOver && m.free.join() === [R, D, T.delete].join() && m.songB.join() === [T.compare, T.makeBefore, T.send, FX, R, D, T.delete].join() &&
-      m.songA.join() === [T.send, FX, R, D, T.delete].join() && m.ex.join() === [FX, R, D, T.delete].join() && m.pair.join() === T.delete;
+    /* Build 15: Rename, Add to playlist and Send to a coach come first, for every kind of take (the test singer has a coach); Done closes the menu */
+    const P = copy.library.addTo, X = copy.library.done;
+    const ok = singOver === copy.free.singOver && m.free.join() === [R, P, T.send, D, T.delete, X].join() && m.songB.join() === [R, P, T.send, T.compare, T.makeBefore, FX, D, T.delete, X].join() &&
+      m.songA.join() === [R, P, T.send, FX, D, T.delete, X].join() && m.ex.join() === [R, P, T.send, FX, D, T.delete, X].join() && m.pair.join() === [T.delete, X].join();
     check('lib-choices', ok, `Free sing's take: "${singOver}" on its row, its menu ${m.free.join(', ')}; a song's take: ${m.songB.join(', ')}; ` +
       `the song's Before: ${m.songA.join(', ')}; an exercise's take: ${m.ex.join(', ')}; Speak it, then sing it: ${m.pair.join(', ')}`);
   }
@@ -473,9 +478,40 @@ try {
       `${files.filter((s) => s < 400).length} recordings; signed out: ${anon.length} rows (${anonRes.status}), ${anonFiles.filter((s) => s < 400).length} recordings`);
   }
 
+  if (want('lib-send-any')) {
+    /* Build 15: any kept take goes to a coach from Library, an exercise's too (before, only a song's could).
+       Only the coach picked can hear it; two quick taps on Send send it once. */
+    const tok = rest('POST', '/auth/v1/token?grant_type=password', null, { email: EMAIL, password: password(EMAIL) }).json;
+    const coach = rest('POST', '/auth/v1/token?grant_type=password', null, { email: COACH_EMAIL, password: password(COACH_EMAIL) }).json;
+    const coachSees = () => (rest('GET', `/rest/v1/takes?select=id,title,kind,audio_path&student_id=eq.${tok.user.id}&coach_id=eq.${coach.user.id}`, coach.access_token).json ?? []);
+    const before = coachSees().length;
+    await openKind('train');
+    await menuOf(SEED.ex.id);
+    await page.tap(`.take-row[data-take="${SEED.ex.id}"] .take-send`);
+    const there = await page.waitFor(`location.hash === '#/library/send/${SEED.ex.id}' && !!document.querySelector('.coach-pick input')`, 10000);
+    const goOff = await page.eval(`document.querySelector('#send-go')?.disabled`);
+    await page.tap('.coach-pick input');
+    await page.eval(`(() => { const b = document.querySelector('#send-go'); b.click(); b.click(); })()`);
+    const back = await page.waitFor(`location.hash === '#/library/takes/train'`, 8000);
+    const marked = await page.waitFor(`document.querySelector('.take-row[data-take="${SEED.ex.id}"]')?.innerText.includes('Sent to Test Coach')`, 30000);
+    let seen = [];
+    for (let i = 0; i < 20; i++) {
+      seen = coachSees();
+      if (seen.length > before) break;
+      await sleep(500);
+    }
+    const opens = seen.length ? rest('POST', `/storage/v1/object/sign/takes/${seen[0].audio_path}`, coach.access_token, { expiresIn: 60 }).status : 0;
+    /* unknown take: said plainly, with the way back */
+    await go('/library/send/not-a-take', `document.body.innerText.includes(${JSON.stringify(copy.send.noTake)})`);
+    const none = await page.eval(`document.body.innerText.includes(${JSON.stringify(copy.send.noTake)})`);
+    check('lib-send-any', there && goOff === true && back && marked && seen.length === before + 1 && opens === 200 && none,
+      `an exercise take's "${copy.takes.send}" opens the coach picker ${there} (Send waits for a choice ${goOff}); sent with two quick taps: back in Library ${back}, marked "Sent to Test Coach" ${marked}; ` +
+      `the coach now sees ${seen.length - before} new take and can open it (${opens}); a take that isn't there says "${copy.send.noTake}" ${none}`);
+  }
+
   if (want('pages-360', 'pages-words')) {
     const out = [], stray = [];
-    const views = [['/library', '#library-takes', null], ['/library/takes', '.folder', null], ['/library/takes/learn', '.take-row', 'menu'],
+    const views = [['/library', '#library-switch-takes', null], ['/library/takes', '.folder', null], ['/library/takes/learn', '.take-row', 'menu'],
       ['/library/takes/train', '.take-row', 'sure'], ['/library/takes/free', '#library-empty', null]];
     for (const [w, h] of [[390, 844], [360, 740]]) {
       await page.c.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true });
