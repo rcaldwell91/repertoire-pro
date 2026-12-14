@@ -16,7 +16,7 @@ import { useSongs, useUser } from '../shell/hooks';
 import { back, kindRoute, navigate, partRoute, playlistRoute, songRoute } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 import { useHear } from '../ui/hear';
-import { LockedNote, useLocked } from '../ui/Locked';
+import { LockedNote, LockPrice, useLocked } from '../ui/Locked';
 import { useLongPress } from '../ui/longpress';
 import { NameField } from '../ui/NameField';
 import { NotKept, useScoresHidden } from '../ui/NotKept';
@@ -121,7 +121,7 @@ function SongsSide() {
                     <button type="button" className="btn btn-quiet song-playlist" onClick={() => setDoing({ id: s.id, what: 'playlist' })}>{copy.library.addTo}</button>
                     {/* a plan feature above the singer's plan stays here; a tap says which plan has it (only with the locks on) */}
                     <button type="button" className="btn btn-quiet song-part" data-locked={partLocked ? '1' : undefined}
-                      onClick={() => (partLocked ? setDoing({ id: s.id, what: 'locked' }) : navigate(partRoute(s.id), 'screen'))}>{copy.part.title}</button>
+                      onClick={() => (partLocked ? setDoing({ id: s.id, what: 'locked' }) : navigate(partRoute(s.id), 'screen'))}>{copy.part.title}<LockPrice feature="practicePart" /></button>
                     {doing?.id === s.id && doing.what === 'locked' && <LockedNote feature="practicePart" id="part-locked" />}
                     <button type="button" className="btn btn-quiet btn-danger song-remove" onClick={() => remove(s.id)}>{copy.songs.remove}</button>
                     <button type="button" className="btn btn-quiet song-menu-close" onClick={() => setMenu(null)}>{copy.library.done}</button>

@@ -15,7 +15,7 @@ import { BackButton } from '../ui/BackButton';
 import { DayOneAtMark } from '../ui/DayOne';
 import { isAiProgram } from '../core/aiplan';
 import { makePlan, myMade, pullMade, type Made } from '../data/aiplans';
-import { LockedNote, useLocked } from '../ui/Locked';
+import { LockedNote, LockPrice, useLocked } from '../ui/Locked';
 import type { AiError } from '../data/ai';
 import { useUser } from '../shell/hooks';
 
@@ -93,6 +93,7 @@ function MakePlan(props: { onMade: (m: Made) => void; onPreset: (p: Program) => 
           {tried && <LockedNote feature="aiPlan" id="make-locked" />}
           <button type="button" className="btn btn-quiet" id="make-go" disabled={!!step} onClick={() => void go()}>
             {step === 'making' ? copy.ai.making : step === 'checking' ? copy.ai.checking : copy.ai.make}
+            <LockPrice feature="aiPlan" />
           </button>
         </>
       )}
@@ -153,6 +154,7 @@ export function ProgramPick() {
           <button type="button" className={chosen === x.id ? 'btn' : 'btn btn-quiet'} id={isAiProgram(x.id) ? 'choose-made' : 'choose-' + x.id} aria-pressed={chosen === x.id}
             onClick={() => setChosen(x.id)}>
             {chosen === x.id ? copy.program.chosen : copy.program.choose}
+            {!isAiProgram(x.id) && <LockPrice feature="presetPrograms" />}
           </button>
         </div>
       ))}

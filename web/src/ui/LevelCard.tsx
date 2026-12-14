@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react';
+import { LockPrice, levelingPlan } from './Locked';
 import type { ReactNode } from 'react';
 import { copy, fill } from '../core/copy';
 import type { SingerLevel } from '../core/levels';
@@ -21,7 +21,7 @@ export function LevelCard(props: { where: 'home' | 'train' | 'learn' | 'profile'
     <div className="card level-card" id="level-card" data-where={props.where} data-level={level} data-full={bar.full ? '1' : '0'} data-have={bar.have} data-need={bar.need ?? ''}>
       <div className="level-card-top">
         {props.where === 'profile' ? <LevelTag n={level} id="level-card-name" /> : <strong className="level-card-name" id="level-card-name">{levelShort(level)}</strong>}
-        {bar.locked && <Lock size={18} strokeWidth={2} aria-hidden="true" />}
+        {bar.locked && <LockPrice plan={levelingPlan()} id="level-lock-price" />}
       </div>
       {bar.need != null && (
         <div className="xp-bar" id="xp-bar" role="progressbar" aria-label={copy.xp.bar} aria-valuemin={0} aria-valuemax={bar.need} aria-valuenow={bar.have}>

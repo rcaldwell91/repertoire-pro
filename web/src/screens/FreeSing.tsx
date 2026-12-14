@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
 import { copy, fill } from '../core/copy';
 import { givesNow, usePlan } from '../data/billing';
+import { planWith } from '../core/billing';
+import { LockPrice } from '../ui/Locked';
 import { clock } from '../core/time';
 import { keyName } from '../core/notemap';
 import { closeness, cleanName, freeName, inView, readout, Follow, FREE_KEY, type Readout } from '../core/freesing';
@@ -338,7 +340,7 @@ export function FreeSing() {
                 {hearingThis ? copy.take.stop : copy.take.hear}
               </button>
               {!noTakes && <button type="button" className="btn" id="free-keep" onClick={() => setNaming(freeName(new Date()))}>{copy.free.keep}</button>}
-              {noTakes && <p className="hint" id="free-limit">{copy.billing.limitFreeSing}</p>}
+              {noTakes && <p className="hint" id="free-limit">{copy.billing.limitFreeSing} <LockPrice plan={planWith('singOver')} id="free-limit-price" /></p>}
               <button type="button" className="btn btn-quiet" id="free-throw" onClick={throwAway}>{copy.free.throwAway}</button>
             </div>
           ) : (

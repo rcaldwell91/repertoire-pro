@@ -463,6 +463,8 @@ export const copy = {
     notOnline: 'That take is on this phone only.',
     saleEnds: 'Your half price ends {day}.',
     lockedOn: 'On {plan}.',
+    /* every lock shows its plan and price (Robert, 14 Dec, Build 16: the price test) */
+    planPrice: '{plan} · ${price}/mo',
     seePlans: 'See plans',
     offerLine: 'Want more? See what each plan gives.',
     salePlaces: '{n} of {limit} sale places taken.',

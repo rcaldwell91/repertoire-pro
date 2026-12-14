@@ -198,7 +198,7 @@ try {
       await sleep(600);
       await go('/home/session', `!!document.querySelector('#coach-mins') || !!document.querySelector('#coach-limit')`);
       const freed = await has(page, '#coach-mins');
-      check('preview-limits', on === fill(copy.billing.previewOn, { plan: copy.billing.previewFree }) && !!list && list.includes(fill(copy.billing.sumAi, { n: 2 })) && !!week && week.startsWith(copy.billing.thisWeek.split('{')[0]) && week.split(',').length === 6 && noTakes && limit === copy.billing.limitCoach && none && freed,
+      check('preview-limits', on === fill(copy.billing.previewOn, { plan: copy.billing.previewFree }) && !!list && list.includes(fill(copy.billing.sumAi, { n: 2 })) && !!week && week.startsWith(copy.billing.thisWeek.split('{')[0]) && week.split(',').length === 6 && noTakes && limit === copy.billing.limitCoach + ' ' + fill(copy.billing.planPrice, { plan: PLANS.planA.name, price: PLANS.planA.month.toFixed(2) }) /* the plan and price on the line (Build 16) */ && none && freed,
         `switch says "${on}"; this week "${week}"; the list says "${list}"; Free sing without saved takes ${noTakes}; Coach me says "${limit}"; Plan A starts again ${freed}`);
       await page.eval(`localStorage.removeItem('rp.billing.preview')`);
       await clearPhone(page);
@@ -489,7 +489,7 @@ try {
       await go('/sing', `!!document.querySelector('#door-part')`);
       await sleep(800);
       const shown = await has(page, '#door-part');
-      const lock = await has(page, '#door-part .door-lock');
+      const lock = await has(page, '#door-part .lock-price');
       await page.tap('#door-part');
       await page.waitFor(`!!document.querySelector('#part-locked')`, 4000);
       const line = await text(page, '#part-locked');
@@ -498,11 +498,11 @@ try {
       mine = plan({ billing_on: true, can_open: false, access: 'planB', plan: 'planB', status: 'active' });
       await go('/sing', `!!document.querySelector('#door-part')`);
       await sleep(800);
-      const lockB = await has(page, '#door-part .door-lock');
+      const lockB = await has(page, '#door-part .lock-price');
       await page.tap('#door-part');
       await sleep(800);
       const opened = await page.eval(`location.hash`);
-      check('locked-visible', shown && lock && !lockB && !!line && line.startsWith(fill(copy.billing.lockedOn, { plan: PLANS.planB.name })) && plans && /#\/sing$/.test(stayed) && /\/sing\/part/.test(opened),
+      check('locked-visible', shown && lock && !lockB && !!line && line.startsWith(fill(copy.billing.lockedOn, { plan: fill(copy.billing.planPrice, { plan: PLANS.planB.name, price: PLANS.planB.month.toFixed(2) }) })) && plans && /#\/sing$/.test(stayed) && /\/sing\/part/.test(opened),
         `the door shows ${shown}, with a lock ${lock} (none on Plan B ${!lockB}); tapping says "${line}", plans offered ${plans}, stays on ${stayed}; on Plan B it opens ${opened}`);
     });
   }

@@ -10,6 +10,8 @@ import { easesAfter, planFor, programById, dayIndex } from '../core/programs';
 import { askAi } from '../data/ai';
 import { coachBegan, coachBlocked, coachNow, setCoachNow, type CoachNow } from '../data/coachme';
 import { usePlan } from '../data/billing';
+import { planWith } from '../core/billing';
+import { LockPrice } from '../ui/Locked';
 import { openCtx, useSingerLevel } from '../data/levels';
 import { earn } from '../data/xp';
 import { checkinBefore, keptCheckins, keptRun } from '../data/programs';
@@ -93,7 +95,7 @@ export function CoachMe() {
     <section className="coach-me" id="coach-me">
       <BackButton label={copy.tabs.home} onBack={() => back('/home')} />
       <h1>{copy.coachMe.title}</h1>
-      {!now && coachBlocked(me) && <p className="line" id="coach-limit">{copy.billing.limitCoach}</p>}
+      {!now && coachBlocked(me) && <p className="line" id="coach-limit">{copy.billing.limitCoach} <LockPrice plan={planWith('coachMeEveryDay')} id="coach-limit-price" /></p>}
       {!now && !mins && !coachBlocked(me) && (
         <div className="choices" role="radiogroup" id="coach-mins" aria-label={copy.coachMe.time}>
           <p className="line">{copy.coachMe.time}</p>

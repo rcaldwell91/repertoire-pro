@@ -1,13 +1,13 @@
 /* Goal: pick how to sing today. */
 import { recentSongs } from '../data/songused';
-import { AudioLines, Disc3, Lock, Music, Repeat } from 'lucide-react';
+import { AudioLines, Disc3, Music, Repeat } from 'lucide-react';
 import { useState } from 'react';
 import { copy } from '../core/copy';
 import { onList } from '../data/songs';
 import { useSongs } from '../shell/hooks';
 import { navigate } from '../shell/router';
 import { useHear } from '../ui/hear';
-import { LockedNote, useLocked } from '../ui/Locked';
+import { LockedNote, LockPrice, useLocked } from '../ui/Locked';
 import { SongRow } from './LibraryHome';
 
 /* Sing (Robert, 13 Dec, Build 15, Part 7): four buttons, Free sing, Learn a song, Practice a part of a song,
@@ -40,7 +40,7 @@ export function SingPage() {
           <Repeat size={30} strokeWidth={2} aria-hidden="true" />
           <strong>{copy.part.title}</strong>
           {/* above the singer's plan: a lock (Robert, 13 Dec); the tap says which plan has it */}
-          {partLocked && <Lock size={18} className="door-lock" aria-hidden="true" />}
+          <LockPrice feature="practicePart" id="door-part-price" />
         </button>
         <button type="button" className="door" data-kind="songs" id="door-library" onClick={() => navigate('/library', 'screen')}>
           <Disc3 size={30} strokeWidth={2} aria-hidden="true" />

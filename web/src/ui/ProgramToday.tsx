@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { openCtx, useSingerLevel } from '../data/levels';
 import { givesNow, usePlan } from '../data/billing';
+import { planWith } from '../core/billing';
+import { LockPrice } from './Locked';
 import { copy, fill } from '../core/copy';
 import type { Level, RoutineStep } from '../core/exercises';
 import { lessonById } from '../core/lessons';
@@ -186,7 +188,7 @@ export function ProgramToday(props: { run: Run; label?: string; foot?: ReactNode
       <section className="card routine" id="today" data-from="program">
         <p className="ex-label">{label}</p>
         <h2 id="today-name">{p.name}</h2>
-        <p id="program-limit">{fill(copy.billing.limitProgram, { n: cap })}</p>
+        <p id="program-limit">{fill(copy.billing.limitProgram, { n: cap })} <LockPrice plan={planWith('presetPrograms')} id="program-limit-price" /></p>
         <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/profile/program', 'screen')}>{copy.program.progress}</button>
         {props.foot}
       </section>

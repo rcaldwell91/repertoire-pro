@@ -1552,9 +1552,9 @@ const MUTATIONS = [
   { test: 'billing', online: true, what: 'the half-price ending is told at any time', file: 'src/data/billing.ts',
     from: "  if (!p?.sale?.tell) return null;", to: "  if (!p?.sale) return null;", checks: ['sale-ending'] },
   { test: 'billing', online: true, what: 'a locked door shows no lock', file: 'src/screens/SingPage.tsx',
-    from: "          {partLocked && <Lock size={18} className=\"door-lock\" aria-hidden=\"true\" />}", to: "          {false && <Lock size={18} className=\"door-lock\" aria-hidden=\"true\" />}", checks: ['locked-visible'] },
+    from: '<LockPrice feature="practicePart" id="door-part-price" />', to: '', checks: ['locked-visible'] },
   { test: 'billing', online: true, what: 'every plan sees a lock on Practice a part', file: 'src/screens/SingPage.tsx',
-    from: "          {partLocked && <Lock size={18} className=\"door-lock\" aria-hidden=\"true\" />}", to: "          {<Lock size={18} className=\"door-lock\" aria-hidden=\"true\" />}", checks: ['locked-visible'] },
+    from: '<LockPrice feature="practicePart" id="door-part-price" />', to: '<LockPrice plan="planB" id="door-part-price" />', checks: ['locked-visible'] },
   { test: 'billing', online: true, what: 'a locked door opens anyway', file: 'src/screens/SingPage.tsx',
     from: "onClick={() => (partLocked ? setTried(true) : navigate('/sing/part', 'screen'))}", to: "onClick={() => navigate('/sing/part', 'screen')}", checks: ['locked-visible'] },
   { test: 'levels', what: 'a placement check uses the ordinary level check', file: 'src/screens/Levels.tsx',
@@ -1746,6 +1746,20 @@ const MUTATIONS = [
     from: "TABS.map((t) =>", to: "TABS.filter((t) => t !== 'sing').map((t) =>", checks: ['songs.open', 'takes.find', 'playlists.make'] },
   { test: 'reach', online: true, what: 'Settings has no Account row', file: 'src/screens/Settings.tsx',
     from: "  [copy.profile.account, '/profile/account'],\n", to: '', checks: ['the-account.sign-out', 'the-account.delete'] },
+  /* Build 16, Part 2: every lock shows its plan and price */
+  { test: 'prices', online: true, what: 'a lock shows only its plan, no price', file: 'src/ui/Locked.tsx',
+    from: "fill(copy.billing.planPrice, { plan: PLANS[plan].name, price: PLANS[plan].month.toFixed(2) })", to: "PLANS[plan].name",
+    checks: ['price-sing-door', 'price-library', 'price-level', 'price-programs', 'price-weekly'] },
+  { test: 'prices', online: true, what: 'Practice a part on Sing is a bare lock again', file: 'src/screens/SingPage.tsx',
+    from: '<LockPrice feature="practicePart" id="door-part-price" />', to: '{partLocked && <Lock size={18} className="door-lock" aria-hidden="true" />}',
+    and: { file: 'src/screens/SingPage.tsx', from: "import { AudioLines, Disc3, Music, Repeat } from 'lucide-react';", to: "import { AudioLines, Disc3, Lock, Music, Repeat } from 'lucide-react';" },
+    checks: ['price-sing-door', 'price-words'] },
+  { test: 'prices', online: true, what: 'the level card is a bare lock again on the free plan', file: 'src/ui/LevelCard.tsx',
+    from: '<LockPrice plan={levelingPlan()} id="level-lock-price" />', to: '<span data-x=""><svg className="lucide-lock" /></span>', checks: ['price-level', 'price-words'] },
+  { test: 'prices', online: true, what: 'a plan the singer already has still shows its lock', file: 'src/ui/Locked.tsx',
+    from: "  const plan = props.plan !== undefined ? props.plan : props.feature ? lockedNow(props.feature) : null;", to: "  const plan = props.plan !== undefined ? props.plan : props.feature ? (lockedNow(props.feature) ?? planWith(props.feature)) : null;", checks: ['price-plan-b'] },
+  { test: 'prices', online: true, what: 'the weekly session line has no price', file: 'src/screens/CoachMe.tsx',
+    from: " <LockPrice plan={planWith('coachMeEveryDay')} id=\"coach-limit-price\" />", to: "", checks: ['price-weekly'] },
 ];
 
 function edit(dir, { file, from, to }) {
@@ -1787,7 +1801,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',
