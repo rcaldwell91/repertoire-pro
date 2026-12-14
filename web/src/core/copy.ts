@@ -994,6 +994,11 @@ export const copy = {
     tagLine: '{level}',
     tagLineQuiet: '{level} · Quiet',
     categories: 'Exercises',
+    /* Train's switch and its warm-up groups (Robert, 13 Dec, Build 15). The three group names are placeholders, kept here only. */
+    warmups: 'Warm-ups',
+    exercises: 'Exercises',
+    warmGroups: { body: 'Body', lips: 'Lips and tongue', hum: 'Hum and slide' },
+    quietOnly: 'Quiet only',
     pickOne: 'Pick an exercise.',
     routinesLine: 'Each step waits for your Start.',
     soundSheet: 'Sound settings',

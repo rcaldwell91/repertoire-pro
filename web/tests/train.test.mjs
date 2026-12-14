@@ -37,7 +37,7 @@ if (!existsSync(SOURCE)) {
   process.exit(1);
 }
 
-const ALL = ['train-tab', 'today', 'tab-bar', 'category', 'routines-page', 'preview', 'articulation', 'syllables', 'sound-sheet', 'more-about', 'titles', 'count-in-sound', 'start-only', 'narrow-controls', 'lead-pause', 'lead-line', 'lead-levels', 'levels', 'last-hold', 'one-zoom', 'short-piano', 'singing-screen',
+const ALL = ['train-tab', 'quiet-only', 'tab-bar', 'category', 'routines-page', 'preview', 'articulation', 'syllables', 'sound-sheet', 'more-about', 'titles', 'count-in-sound', 'start-only', 'narrow-controls', 'lead-pause', 'lead-line', 'lead-levels', 'levels', 'last-hold', 'one-zoom', 'short-piano', 'singing-screen',
   'ladder-sung', 'ladder-wrong', 'any-octave', 'hold', 'timed', 'cycle', 'guided', 'range-check', 'range-used', 'mic-refused', 'close', 'routine',
   'pause-resume', 'ex-take', 'ex-takes-page', 'restart', 'pause-gear', 'pause-others',
   'content', 'interval', 'interval-view', 'interval-level', 'match', 'hold-note', 'long-soft', 'bay-results',
@@ -45,8 +45,12 @@ const ALL = ['train-tab', 'today', 'tab-bar', 'category', 'routines-page', 'prev
   'next-moves-on', 'no-silent-taps', 'menu-everywhere', 'menu-leave', 'rounds-sung', 'stop-early', 'match-wait', 'match-window', 'match-blind', 'hold-map', 'match-tone',
   'hiss-best', 'vfe-goal', 'cycle-grow', 'range-was', 'routine-review', 'interval-cue', 'on-notes', 'note-timing', 'rest-note', 'trill-advanced', 'new-four', 'row-tags', 'progress-phone', 'progress-online', 'level-online', 'ex-take-offline', 'ex-take-online', 'tension-online', 'vibrato', 'vibrato-again', 'vibrato-online', 'ex-draft-kept', 'ex-draft-save', 'ex-draft-throw', 'result-version', 'lib-fx-any', 'wireless-note', 'no-page-errors'];
 /* the old app's groups, and how many exercises each has (CHECKLIST 5) */
-const GROUPS = { warmup: 14, breath: 6, tone: 13, agility: 12, range: 6, words: 7, pitch: 7 }; /* pitch: 5, and the two harmony drafts (Big build 8, Part 9) */
-const COLOURS = { warmup: 'warmup', breath: 'breath', tone: 'tone', agility: 'pitch', range: 'pitch', words: 'words', pitch: 'pitch' };
+/* Train's groups (Build 15, Part 5): three warm-up groups, then the six skill groups, in Robert's order */
+const GROUPS = { body: 3, lips: 6, hum: 5, breath: 6, tone: 13, pitch: 7, range: 6, agility: 12, words: 7 }; /* pitch: 5, and the two harmony drafts (Big build 8, Part 9) */
+const COLOURS = { body: 'warmup', lips: 'warmup', hum: 'warmup', breath: 'breath', tone: 'tone', pitch: 'pitch', range: 'pitch', agility: 'pitch', words: 'words' };
+const WARM = ['body', 'lips', 'hum'];
+const SKILLS = ['breath', 'tone', 'pitch', 'range', 'agility', 'words'];
+const groupTitle = (id) => copy.train.warmGroups[id] ?? copy.cats[id];
 /** the count-in beep: the one short sound the app makes itself */
 const isBeep = (x) => Math.abs(x.seconds - 0.08) < 0.01;
 const results = [];
@@ -250,13 +254,19 @@ async function countThenNow(ms = 8000) {
 }
 
 try {
-  /* 1. Train (Robert, 24 Oct): the warm-up card with Start and one line to
-        the other routines, then the five groups as cards in their colours.
-        Nothing else. */
-  if (want('train-tab', 'today', 'tab-bar')) {
+  /* 1. Train (Robert, 13 Dec, Build 15, Part 5): your level, the switch Warm-ups | Exercises (Warm-ups first),
+        "Quiet only", then the groups as cards in their colours. Nothing from a program, Canta or a coach. */
+  if (want('train-tab', 'quiet-only', 'tab-bar')) {
     await go('/train');
+    await page.eval(`sessionStorage.removeItem('rp.train.side'); localStorage.removeItem('rp.train.quiet')`);
     await page.goto(URL_APP + '?load=' + ++loads + '#/train');
-    await page.waitFor(`!!document.querySelector('#today')`, 8000);
+    await page.waitFor(`!!document.querySelector('#train-switch')`, 8000);
+    const cardsNow = () => page.eval(`[...document.querySelectorAll('.cat-card')].map((c) => c.id.replace('cat-', ''))`);
+    const first = await page.eval(`({ side: document.querySelector('#cat-cards')?.dataset.side, picked: document.querySelector('#train-switch [aria-selected=true]')?.textContent,
+      switch: [...document.querySelectorAll('#train-switch [role=tab]')].map((b) => b.textContent), names: [...document.querySelectorAll('.cat-card strong')].map((e) => e.textContent) })`);
+    const warmCards = await cardsNow();
+    await page.tap('#train-switch-ex');
+    await page.waitFor(`document.querySelector('#cat-cards')?.dataset.side === 'ex'`, 3000);
     const t = await page.eval(`(() => {
       const cards = [...document.querySelectorAll('.cat-card')];
       const col = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -264,12 +274,10 @@ try {
       const main = document.querySelector('main');
       return {
         order: [...main.children].map((el) => el.id || el.tagName.toLowerCase()),
-        label: document.querySelector('#today .ex-label')?.textContent,
-        name: document.querySelector('#today-name')?.textContent,
-        length: document.querySelector('#today-length')?.textContent,
-        start: document.querySelector('#today #today-start')?.textContent,
-        more: document.querySelector('#today #more-routines')?.textContent,
+        /* what left Train (today's card, More sessions, Programs, the wrap-up, the program's day) */
+        gone: ['#today', '#more-routines', '#go-programs', '#wrapup-ready', '#program-day', '#go-coach'].filter((q) => document.querySelector(q)),
         cats: cards.map((c) => c.id.replace('cat-', '')),
+        names: cards.map((c) => c.querySelector('strong').textContent),
         colours: cards.map((c) => getComputedStyle(c.querySelector('svg')).color === rgb(col('--' + c.dataset.colour)) ? c.dataset.colour : 'wrong'),
         shades: cards.map((c) => getComputedStyle(c.querySelector('svg')).color),
         pictures: cards.filter((c) => c.querySelector('svg')).length,
@@ -291,36 +299,71 @@ try {
         tabs: !!document.querySelector('.tabs') };
     })()`);
     if (want('train-tab')) {
-      /* one colour means one thing: five colours for seven groups, Range and Pitch sharing Agility's blue (blue is pitch) and no other two alike */
-      const [warm, breath, tone, agility, range, words, pitch] = t.shades;
-      const distinct = new Set([warm, breath, tone, agility, words]).size === 5 && range === agility && pitch === agility;
-      check('train-tab', JSON.stringify(t.order) === JSON.stringify(['go-profile', 'h1', 'level-card', 'today', 'go-programs', 'cat-cards'] /* the Programs door (Big build 3, Part 3) */) && t.label === copy.train.today && t.name === copy.routineNames.daily &&
-        /* a first visit: the tension check not yet done, so it opens the daily warm-up */
-        t.length === fill(copy.train.minsSteps, { mins: minsOf('daily', false), n: 9 }) && t.start === copy.train.start && t.more === copy.train.routines &&
-        JSON.stringify(t.cats) === JSON.stringify(Object.keys(GROUPS)) && JSON.stringify(t.colours) === JSON.stringify(Object.values(COLOURS)) &&
-        distinct && t.pictures === 7 && t.agility === 'run' && t.rows === 0 && t.tabs,
-        `on the page: ${t.order.join(', ')}; "${t.label}": "${t.name}", "${t.length}", "${t.start}", "${t.more}"; cards ${t.cats.join(', ')} in ${t.colours.join(', ')} (five colours, Range and Pitch as Agility ${distinct}), ${t.pictures} with a picture, ` +
-        `Agility's a ${t.agility}; exercise rows on it: ${t.rows}`);
+      /* one colour means one thing: Pitch, Range and Agility share blue (blue is pitch) and no other two alike */
+      const [breath, tone, pitch, range, agility, words] = t.shades;
+      const distinct = new Set([breath, tone, agility, words]).size === 4 && range === agility && pitch === agility;
+      /* the side is kept for this visit (Back from a group returns to it); a new visit opens on Warm-ups */
+      await page.tap('#cat-tone');
+      await page.waitFor(`!!document.querySelector('#ex-mum')`, 5000);
+      await page.tap('.back');
+      await page.waitFor(`!!document.querySelector('#train-switch')`, 5000);
+      const keptSide = await page.eval(`document.querySelector('#cat-cards')?.dataset.side`);
+      await page.eval(`sessionStorage.clear()`);
+      await page.goto(URL_APP + '?load=' + ++loads + '#/train');
+      await page.waitFor(`!!document.querySelector('#train-switch')`, 8000);
+      const newVisit = await page.eval(`document.querySelector('#cat-cards')?.dataset.side`);
+      /* the old one list of warm-ups: its address opens Train, on Warm-ups */
+      await page.goto(URL_APP + '?load=' + ++loads + '#/train/cat/warmup');
+      const moved = await page.waitFor(`location.hash === '#/train' && document.querySelector('#cat-cards')?.dataset.side === 'warm'`, 5000);
+      check('train-tab', JSON.stringify(t.order) === JSON.stringify(['go-profile', 'h1', 'level-card', 'train-switch', 'quiet-only-row', 'cat-cards']) && t.gone.length === 0 &&
+        first.side === 'warm' && first.picked === copy.train.warmups && JSON.stringify(first.switch) === JSON.stringify([copy.train.warmups, copy.train.exercises]) &&
+        JSON.stringify(warmCards) === JSON.stringify(WARM) && JSON.stringify(first.names) === JSON.stringify(WARM.map(groupTitle)) &&
+        JSON.stringify(t.cats) === JSON.stringify(SKILLS) && JSON.stringify(t.names) === JSON.stringify(SKILLS.map(groupTitle)) &&
+        JSON.stringify(t.colours) === JSON.stringify(SKILLS.map((k) => COLOURS[k])) &&
+        distinct && t.pictures === 6 && t.agility === 'run' && t.rows === 0 && t.tabs && keptSide === 'ex' && newVisit === 'warm' && moved,
+        `on the page: ${t.order.join(', ')}; still on Train that left it: ${t.gone.join(', ') || 'nothing'}; opens on "${first.picked}" with ${warmCards.join(', ')}; ` +
+        `Exercises: ${t.cats.join(', ')} in ${t.colours.join(', ')} (Pitch and Range as Agility ${distinct}), ${t.pictures} with a picture, Agility's a ${t.agility}; exercise rows on it: ${t.rows}; ` +
+        `after a group and Back still on ${keptSide}; a new visit opens on ${newVisit}; the old warm-up list's address lands on Warm-ups ${moved}`);
     }
-    /* Today follows its one source: the singer's own plan, kept on the phone, then the daily warm-up */
-    if (want('today')) {
-      await page.tap('#today-start');
-      const daily = await page.waitFor(`location.hash === '#/train/routine/daily/0'`, 5000);
-      await page.eval(`localStorage.setItem('rp.plan', 'cooldown')`);
+    /* "Quiet only" (Robert, 13 Dec): only the groups, and in a group only the rows, that work at hum volume; kept on the phone */
+    if (want('quiet-only')) {
       await page.goto(URL_APP + '?load=' + ++loads + '#/train');
-      await page.waitFor(`document.querySelector('#today-name')?.textContent === ${JSON.stringify(copy.routineNames.cooldown)}`, 5000);
-      const own = await page.eval(`({ name: document.querySelector('#today-name').textContent, length: document.querySelector('#today-length').textContent,
-        from: document.querySelector('#today').dataset.from })`);
-      await page.tap('#today-start');
-      const cool = await page.waitFor(`location.hash === '#/train/routine/cooldown/0'`, 5000);
-      await page.eval(`localStorage.removeItem('rp.plan')`);
+      await page.waitFor(`!!document.querySelector('#quiet-only')`, 8000);
+      const label = await page.eval(`document.querySelector('#quiet-only-row span')?.textContent`);
+      await page.tap('#quiet-only');
+      await page.waitFor(`document.querySelector('#quiet-only')?.checked === true`, 3000);
+      const warmQuiet = await cardsNow();
+      await page.tap('#train-switch-ex');
+      await sleep(200);
+      const exQuiet = await cardsNow();
+      const rowsOf = async (id) => {
+        await page.goto(URL_APP + '?load=' + ++loads + '#/train/cat/' + id);
+        await page.waitFor(`!!document.querySelector('.cat-page')`, 5000);
+        await sleep(200);
+        return page.eval(`[...document.querySelectorAll('.ex-row')].map((r) => ({ id: r.id.replace(/^ex-/, ''), quiet: r.dataset.quiet === '1', tag: r.querySelector('.ex-tags')?.textContent ?? '' }))`);
+      };
+      const toneQuiet = await rowsOf('tone');
+      const on = await page.eval(`document.querySelector('#quiet-only')?.checked`);
+      /* switched off inside the group: every row again, the quiet ones still marked */
+      await page.tap('#quiet-only');
+      await page.waitFor(`document.querySelector('#quiet-only')?.checked === false`, 3000);
+      const toneAll = await page.eval(`[...document.querySelectorAll('.ex-row')].map((r) => ({ id: r.id.replace(/^ex-/, ''), quiet: r.dataset.quiet === '1', tag: r.querySelector('.ex-tags')?.textContent ?? '' }))`);
+      const breathAll = await rowsOf('breath');
+      const marked = (list) => list.every((r) => r.quiet === /Quiet$/.test(r.tag));
+      const by = (list, id) => list.find((r) => r.id === id);
+      check('quiet-only', label === copy.train.quietOnly && warmQuiet.length > 0 && warmQuiet.every((k) => WARM.includes(k)) && exQuiet.length > 0 && exQuiet.every((k) => SKILLS.includes(k)) &&
+        on === true && toneQuiet.length > 0 && toneQuiet.every((r) => r.quiet) && toneQuiet.length < toneAll.length && toneAll.length === GROUPS.tone && marked(toneAll) && marked(breathAll) &&
+        /* the quiet session's exercises count as quiet, marked so or not: Steady hiss and the Farinelli breath are in it */
+        by(breathAll, 'hiss')?.quiet && by(breathAll, 'farinelli')?.quiet && by(toneAll, 'mum')?.quiet,
+        `"${label}"; on: warm-up groups ${warmQuiet.join(', ')}, exercise groups ${exQuiet.join(', ')}; Tone shows ${toneQuiet.length} of ${toneAll.length}, all quiet ${toneQuiet.every((r) => r.quiet)}, ` +
+        `still on inside the group ${on}; off again ${toneAll.length} rows; every quiet row says Quiet ${marked(toneAll) && marked(breathAll)}; Steady hiss quiet ${by(breathAll, 'hiss')?.quiet}`);
+      await page.eval(`localStorage.removeItem('rp.train.quiet')`);
       await page.goto(URL_APP + '?load=' + ++loads + '#/train');
-      const back = await page.waitFor(`document.querySelector('#today-name')?.textContent === ${JSON.stringify(copy.routineNames.daily)}`, 5000);
-      check('today', daily && own.name === copy.routineNames.cooldown && own.length === fill(copy.train.minsSteps, { mins: minsOf('cooldown'), n: 3 }) && own.from === 'own' && cool && back,
-        `Start opened the daily warm-up ${daily}; with their own plan kept: "${own.name}", "${own.length}", from ${own.from}, Start opened it ${cool}; ` +
-        `with none, the daily warm-up again ${back}`);
+      await page.waitFor(`!!document.querySelector('#train-switch')`, 8000);
     }
     if (want('tab-bar')) {
+      if (!(await page.eval(`!!document.querySelector('#cat-tone')`))) await page.tap('#train-switch-ex');
+      await page.waitFor(`!!document.querySelector('#cat-tone')`, 3000);
       await page.tap('#cat-tone');
       await page.waitFor(`!!document.querySelector('#ex-mum')`, 5000);
       const onList = await page.eval(`!!document.querySelector('.tabs')`);
@@ -329,7 +372,7 @@ try {
       /* on an exercise too, since 13 Nov (Robert: anywhere in one tap) */
       const shown = await page.eval(`!!document.querySelector('.tabs')`);
       await page.tap('.back');
-      await page.waitFor(`!!document.querySelector('#today')`, 5000);
+      await page.waitFor(`!!document.querySelector('#train-switch')`, 5000);
       const back = await page.eval(`!!document.querySelector('.tabs')`);
       check('tab-bar', t.tabs && onList && shown && back, `on Train ${t.tabs}; on a group's list ${onList}; on an exercise ${shown}; back on Train ${back}`);
     }
@@ -347,22 +390,26 @@ try {
         const rgb = (c) => { const d = document.createElement('div'); d.style.color = c; document.body.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v; };
         const page = document.querySelector('.cat-page');
         return { title: page.querySelector('h1').textContent, coloured: getComputedStyle(page.querySelector('h1')).color === rgb(col('--' + page.dataset.colour)),
-          rows: [...page.querySelectorAll('.ex-row')].map((r) => r.querySelector('.ex-tags').textContent), range: document.querySelector('#range-value')?.textContent ?? null };
+          rows: [...page.querySelectorAll('.ex-row')].map((r) => r.querySelector('.ex-tags').textContent), range: document.querySelector('#range-value')?.textContent ?? null,
+          /* each row has Start; for a singer with every level (the test's), no "Level N" and no lock */
+          starts: [...page.querySelectorAll('.ex-row .ex-go')].filter((b) => b.textContent === ${JSON.stringify(copy.train.start)}).length, levels: page.querySelectorAll('.ex-row .ex-level').length,
+          side: page.dataset.side, quietSwitch: !!page.querySelector('#quiet-only') };
       })()`);
     }
     const mum = seen.tone.rows[0];
-    const ok = Object.entries(GROUPS).every(([id, n]) => seen[id].title === copy.cats[id] && seen[id].coloured && seen[id].rows.length === n) &&
+    const ok = Object.entries(GROUPS).every(([id, n]) => seen[id].title === groupTitle(id) && seen[id].coloured && seen[id].rows.length === n && seen[id].starts === n && seen[id].levels === 0 &&
+        seen[id].side === (WARM.includes(id) ? 'warm' : 'ex') && seen[id].quietSwitch) &&
       mum === fill(copy.train.tagLineQuiet, { level: ownSpan(1, 1, 3) }) && seen.range.range === fill(copy.train.rangeIs, { lo: 'G♯3', hi: 'F4' }).replace('G♯3', keyNameOf(RANGE.lo)).replace('F4', keyNameOf(RANGE.hi));
-    check('category', ok, Object.entries(seen).map(([id, v]) => `${v.title} (${v.coloured ? 'in its colour' : 'wrong colour'}): ${v.rows.length} rows`).join('; ') +
+    check('category', ok, Object.entries(seen).map(([id, v]) => `${v.title} (${v.coloured ? 'in its colour' : 'wrong colour'}): ${v.rows.length} rows, ${v.starts} with Start`).join('; ') +
       `; Mum's row "${mum}"; the range check's row "${seen.range.range}" (want ${keyNameOf(RANGE.lo)} to ${keyNameOf(RANGE.hi)}); titles ${Object.values(seen).map((v) => v.title).join(', ')}`);
   }
 
   /* 1c. More routines: one line on the warm-up card opens the other routines; a routine opens its first step paused */
   if (want('routines-page')) {
-    await page.goto(URL_APP + '?load=' + ++loads + '#/train');
-    await page.waitFor(`!!document.querySelector('#more-routines')`, 5000);
-    await page.tap('#more-routines');
+    /* the sessions left Train (Build 15): Home, Change today's session, Sessions */
+    await page.goto(URL_APP + '?load=' + ++loads + '#/home/sessions');
     await page.waitFor(`!!document.querySelector('#more-routines-list')`, 5000);
+    await sleep(200);
     const rows = await page.eval(`[...document.querySelectorAll('#more-routines-list .btn-row')].map((r) => r.id.replace('routine-', ''))`);
     const title = await text('main h1');
     await page.tap('#routine-cooldown');
@@ -1076,7 +1123,7 @@ try {
       await p.addInitScript(ANDROID);
       await p.addInitScript(PROBE);
       await p.goto(URL_APP + '#/train');
-      await p.waitFor(`!!document.querySelector('#today')`, 8000);
+      await p.waitFor(`!!document.querySelector('#train-switch')`, 8000);
       await p.eval(`localStorage.setItem('rp.range', ${JSON.stringify(JSON.stringify({ ...RANGE, at: '2026-10-23T00:00:00Z', by: 'test' }))})`);
       await p.goto(URL_APP + '?again=1#/train/ex/mum');
       await p.waitFor(`!!document.querySelector('#ex-start')`, 8000);
@@ -1215,9 +1262,13 @@ try {
   /* 3 Nov: Cheek puffs (and Straw, Chew and hum, the tension check): the line shown, not scored */
   if (want('line-only')) {
     await go('/train');
-    await page.goto(URL_APP + '?load=' + ++loads + '#/train/cat/warmup');
-    await page.waitFor(`!!document.querySelector('#ex-cheekpuffs')`, 5000);
-    const rows = await page.eval(`Object.fromEntries(['straw', 'cheekpuffs', 'chewhum', 'tensioncheck'].map((id) => [id, document.querySelector('#ex-' + id + ' .ex-tags')?.textContent]))`);
+    /* the four live in the three warm-up groups now (Build 15, Part 5) */
+    const rows = {};
+    for (const [g, ids] of [['hum', ['straw', 'chewhum']], ['lips', ['cheekpuffs']], ['body', ['tensioncheck']]]) {
+      await page.goto(URL_APP + '?load=' + ++loads + '#/train/cat/' + g);
+      await page.waitFor(`!!document.querySelector('#ex-${ids[0]}')`, 5000);
+      Object.assign(rows, await page.eval(`Object.fromEntries(${JSON.stringify(ids)}.map((id) => [id, document.querySelector('#ex-' + id + ' .ex-tags')?.textContent]))`));
+    }
     /* Chew and hum: the line shown, not scored (Robert, 3 Nov) */
     await openEx('chewhum');
     const round = await page.eval(`JSON.parse(document.querySelector('#ex-start').dataset.round)`);
@@ -1999,7 +2050,7 @@ try {
     const quick = await quietNow();
     await sleep(1500);
     const still = await quietNow();
-    const where = await page.eval(`({ hash: location.hash, list: !!document.querySelector('#today'), result: !!document.querySelector('#ex-result') })`);
+    const where = await page.eval(`({ hash: location.hash, list: !!document.querySelector('#train-switch'), result: !!document.querySelector('#ex-result') })`);
     const kept = await page.eval(`JSON.parse(localStorage.getItem('rp.results') || '[]').filter((r) => r.app_ex_id === 'mum')`);
     check('menu-leave', playingBefore && quick && still && where.hash === '#/train' && where.list && !where.result && kept.length === 1 && kept[0].out_of > 0 &&
       kept[0].out_of < notes.length,
@@ -2271,14 +2322,14 @@ try {
     const straw = await page.eval(`JSON.parse(document.querySelector('#ex-start').dataset.round).slice(0, 5).map((x) => x[0])`);
     await page.eval(`localStorage.removeItem('rp.tension'); sessionStorage.clear()`);
     /* every length the card ever shows, from the first frame: never a stand-in first (24 Nov: 8 exercises, then 9) */
-    await page.addInitScript(`window.__lens = []; new MutationObserver(() => { const v = document.getElementById('today-length')?.textContent;
+    await page.addInitScript(`window.__lens = []; new MutationObserver(() => { const v = document.querySelector('#routine-daily .hint')?.textContent;
       if (v && window.__lens[window.__lens.length - 1] !== v) window.__lens.push(v); }).observe(document, { subtree: true, childList: true, characterData: true });`);
-    await page.goto(URL_APP + '?load=' + ++loads + '#/train');
-    await page.waitFor(`!!document.querySelector('#today-start')`, 5000);
+    await page.goto(URL_APP + '?load=' + ++loads + '#/home/sessions');
+    await page.waitFor(`!!document.querySelector('#routine-daily')`, 5000);
     await new Promise((r) => setTimeout(r, 1500));
     const lens = await page.eval(`window.__lens`);
     const card = lens.join(' then ');
-    await page.tap('#today-start');
+    await page.tap('#routine-daily');
     await page.waitFor(`!!document.querySelector('#ex-start')`, 5000);
     const s0 = await text('#ex-name');
     /* the check finished: its record kept; the next step is still Steady hiss */
@@ -2448,7 +2499,7 @@ try {
   if (want('trill-advanced')) {
     await go('/train');
     await page.eval(`localStorage.removeItem('rp.level.tonguetrill')`);
-    await page.goto(URL_APP + '?load=' + ++loads + '#/train/cat/warmup');
+    await page.goto(URL_APP + '?load=' + ++loads + '#/train/cat/lips');
     await page.waitFor(`document.querySelectorAll('.ex-row').length > 0`, 5000);
     const row = await page.eval(`document.querySelector('#ex-tonguetrill .ex-tags')?.textContent`);
     await openEx('tonguetrill');
@@ -2690,9 +2741,10 @@ try {
       await page.waitFor(`document.querySelectorAll('.ex-row').length > 0`, 5000);
       return page.eval(`[...document.querySelectorAll('.ex-row')].map((r) => ({ id: r.id.replace(/^ex-/, ''), tags: r.querySelector('.ex-tags').textContent }))`);
     };
-    const warm = await rows('warmup'), agil = await rows('agility'), rng = await rows('range');
+    /* Resting note leads "Hum and slide" (Build 15, Part 5: the warm-ups in three groups, in Robert's order) */
+    const warm = await rows('hum'), agil = await rows('agility'), rng = await rows('range');
     const at = (list, id) => list.findIndex((r) => r.id === id);
-    const placed = at(warm, 'restnote') === at(warm, 'tensioncheck') + 1 && at(agil, 'threerun') === at(agil, 'run5') - 1 &&
+    const placed = at(warm, 'restnote') === 0 && at(agil, 'threerun') === at(agil, 'run5') - 1 &&
       at(agil, 'bends') === at(agil, 'turns') + 1 && at(rng, 'bwoop') === at(rng, 'descend') + 1;
     const tags = { restnote: warm[at(warm, 'restnote')]?.tags, threerun: agil[at(agil, 'threerun')]?.tags, bends: agil[at(agil, 'bends')]?.tags,
       bwoop: rng[at(rng, 'bwoop')]?.tags };

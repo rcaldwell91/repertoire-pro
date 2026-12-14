@@ -25,6 +25,8 @@ export const MOVED: Readonly<Record<string, string>> = {
   '/train/program': '/profile/program',
   '/train/months': '/profile/progress',
   '/profile/welcome': '/home/start',
+  /* Train's warm-ups are three groups now (Build 15, Part 5): the old one list opens Train, on Warm-ups */
+  '/train/cat/warmup': '/train',
 };
 
 /* Every screen's address. A song's screen carries the song's id. */

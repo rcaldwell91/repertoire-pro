@@ -892,3 +892,38 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .coach-work { margin: 0 0 12px; padding-left: 20px; }
 .btn.btn-coach { background: var(--coach); color: var(--on-coach); }
 .canta-label { color: var(--canta); }
+
+/* Build 15, Part 5: the two-way switch (Train's Warm-ups | Exercises; Library's Songs | Takes | Playlists) */
+.seg { display: flex; gap: 4px; margin: 14px 0 6px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+.seg-btn { appearance: none; font: inherit; font-weight: 700; flex: 1 1 0; min-width: 0; min-height: var(--tap); padding: 6px 10px; border: 0; border-radius: 999px; background: var(--card); color: var(--muted); cursor: pointer; }
+.seg-btn[aria-selected='true'] { background: var(--brand); color: #fff; }
+/* a group's row: its words on the left; on the right "Level N" (with a lock where levels are locked) and Start */
+.ex-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
+.ex-go { display: inline-block; padding: 7px 14px; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 700; font-size: 0.95rem; }
+.ex-level { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
+.cat-card[data-colour='learn'] { border-left-color: var(--accent); }
+.cat-card[data-colour='learn'] svg { color: var(--accent); }
+.cat-card .ex-tags { margin-top: -6px; }
+/* Library, Sing's Recent and a playlist (Build 15, Part 7): a row is play, the name, "Learn", and More; its menu opens under it */
+.lib-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lib-head .round { width: var(--tap); height: var(--tap); flex: none; }
+.lib-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.lib-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); touch-action: pan-y; -webkit-touch-callout: none; user-select: none; }
+.lib-row[data-playing='true'] { border-color: var(--accent); }
+.lib-row .round { width: var(--tap); height: var(--tap); flex: none; }
+.lib-play svg { color: var(--songs); }
+.lib-name { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.lib-name .sub { display: block; color: var(--muted); font-size: 0.85rem; }
+.lib-learn { flex: none; min-width: 0; }
+.lib-open { appearance: none; font: inherit; flex: 1 1 0; min-width: 0; min-height: var(--tap); display: flex; align-items: center; gap: 12px; text-align: left; border: 0; background: transparent; color: var(--ink); cursor: pointer; overflow-wrap: anywhere; }
+.lib-open svg { color: var(--songs); flex: none; }
+.lib-menu { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; justify-content: flex-end; user-select: auto; }
+.lib-menu .btn { min-width: 0; }
+.lib-menu .name-field, .take-row .name-field, .playlist-pick .name-field { flex: 1 1 100%; margin-bottom: 0; }
+.playlist-pick { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; justify-content: flex-end; align-items: center; }
+.playlist-pick .btn { min-width: 0; }
+.playlist-pick .line { min-height: 0; margin: 0; flex: 1 1 auto; }
+#sing-recent { margin-top: 20px; }
+.take-row { touch-action: pan-y; -webkit-touch-callout: none; }
+.door[data-locked] { position: relative; }
+.door .door-lock { position: absolute; top: 14px; right: 14px; color: var(--muted); }
