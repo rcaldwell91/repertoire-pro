@@ -88,15 +88,15 @@ try {
 
   if (want('coach-tab-gone')) {
     /* Build 15 (Robert, 13 Dec): the Coach tab is gone, and "coaches are coming" with it. Its old address lands on
-       the profile, and takes the old one's place in the history: Back goes to where the singer was, not round again */
+       Your coaches (Part 8), and takes the old one's place in the history: Back goes to where the singer was, not round again */
     await go('/home', `!!document.querySelector('main h1')`);
     const tab = await page.eval(`!!document.querySelector('#tab-coach')`);
     await page.eval(`location.hash = '/coach'`);
-    const landed = await page.waitFor(`location.hash === '#/profile' && document.querySelector('main h1')?.textContent === ${JSON.stringify(copy.pages.profile)}`, 4000);
+    const landed = await page.waitFor(`location.hash === '#/profile/coaches' && document.querySelector('main h1')?.textContent === ${JSON.stringify(copy.profile.coaches)}`, 4000);
     const said = await page.eval(`document.body.innerText.includes('Coaches are coming')`);
     await page.back();
     const backTo = await page.waitFor(`location.hash === '#/home'`, 3000);
-    check('coach-tab-gone', !tab && landed && !said && backTo, `a Coach tab: ${tab}; the old address lands on the profile: ${landed}; "Coaches are coming" said: ${said}; Back from there goes Home: ${backTo}`);
+    check('coach-tab-gone', !tab && landed && !said && backTo, `a Coach tab: ${tab}; the old address lands on Your coaches: ${landed}; "Coaches are coming" said: ${said}; Back from there goes Home: ${backTo}`);
   }
 
   if (want('goal-line')) {

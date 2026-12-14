@@ -9,7 +9,7 @@ import { initials } from './Avatar';
 export function CoachFace(props: { name: string; size?: number }) {
   const s = props.size ?? 40;
   return (
-    <span className="avatar coach-face" style={{ width: s, height: s, fontSize: Math.round(s * 0.4) }} aria-hidden="true">
+    <span className="avatar coach-face" style={{ width: s, height: s, fontSize: Math.round(s * 0.4) }} aria-hidden="true" data-user="">
       {initials({ name: props.name, username: null, email: null } as never)}
     </span>
   );

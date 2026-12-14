@@ -29,9 +29,10 @@ describe('names and words (Build 15, Part 2)', () => {
     expect(copy.xp.take).toBe('Take your Level-up test');
   });
   it('"coach" in the app\'s words only ever means a real person', () => {
-    /* each line that says coach, read: a person who teaches (sending a take, your coaches, "not a coach") */
+    /* each line that says coach, read: a person who teaches (sending a take, your coaches, "not a coach", and Your
+       coaches' own words: "Coaching you since", "wants to coach you", "That coach is not here.") */
     const said = ALL.filter((s) => /coach/i.test(s));
-    expect(said.every((s) => /a coach|your coach|coaches|^Coach$/i.test(s))).toBe(true);
+    expect(said.filter((s) => !/a coach|your coach|coaches|^Coach$|^Coaching you since|wants to coach you|^That coach is not here/i.test(s))).toEqual([]);
   });
   it("the renamed exercises, in Robert's words; every other name kept", () => {
     expect([name('rangecheck'), name('harm3'), name('harm5'), name('gee'), name('hum'), name('tensioncheck'), name('restnote'), name('matchtone')])

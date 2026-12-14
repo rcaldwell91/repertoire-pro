@@ -15,7 +15,7 @@ export function Look() {
   const now = useTheme();
   return (
     <>
-      <BackButton label={copy.look.back} onBack={() => back('/profile')} />
+      <BackButton label={copy.look.back} onBack={() => back('/profile/settings')} />
       <h1>{copy.look.title}</h1>
       <div className="choices" role="radiogroup" aria-label={copy.look.label}>
         {CHOICES.map(([c, label]) => (

@@ -139,7 +139,7 @@ try {
       const line = await text(page, '#billing-test');
       const buttons = await page.eval(`[...document.querySelectorAll('[id^="buy-"]')].map((b) => b.textContent.trim())`);
       const wantBtns = ['planA', 'planB', 'planC'].flatMap((p) => ['month', 'year'].map((i) => fill(i === 'year' ? copy.billing.year : copy.billing.month, { plan: PLANS[p].name, price: '$' + PLANS[p][i] })));
-      check('billing-testers', shown && opened && label?.includes(copy.billing.go) && line === copy.billing.testMode && JSON.stringify(buttons) === JSON.stringify(wantBtns),
+      check('billing-testers', shown && opened && label?.includes(copy.profile.plan) && line === copy.billing.testMode && JSON.stringify(buttons) === JSON.stringify(wantBtns),
         `entry "${label}"; the screen says "${line}"; buttons ${JSON.stringify(buttons)}`);
     }
     if (want('no-limits-off')) {
@@ -357,7 +357,7 @@ try {
       group = null;
       groupShares = [];
       sent.length = 0;
-      await go('/profile', `!!document.querySelector('#go-group')`);
+      await go('/profile/settings', `!!document.querySelector('#go-group')`);
       await page.tap('#go-group');
       await page.waitFor(`!!document.querySelector('#make-duo')`, 6000);
       await page.tap('#make-duo');

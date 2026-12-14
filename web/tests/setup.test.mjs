@@ -113,7 +113,7 @@ try {
     check('lesson-lines', ear === LESSONS.find((l) => l.id === 'echo').line && !other.line && !other.lines.includes(reg.line) && !area.includes(voice.line),
       `Echo a note: "${ear}"; Registers shows its line ${other.line || other.lines.includes(reg.line)}; the voice area shows its line ${area.includes(voice.line)}`);
   }
-  await go('/profile', `!!document.querySelector('#tips')`);
+  await go('/profile/settings', `!!document.querySelector('#tips')`);
   const reached = await page.eval(`fetch(${JSON.stringify(SUPABASE_URL)} + '/auth/v1/health').then(() => true, () => false)`);
   check('offline-proved', reached === false, reached ? 'the sign-in service answered: stopping before anything is sent' : '');
   if (reached) throw new Error('not offline');
@@ -188,12 +188,12 @@ try {
   const oldRead = await page.eval(`['high', 'loud', 'steady', 'runs'].map((g) => document.querySelector('#goal-' + g).checked)`);
   check('goals-old-picks', oldRead.join() === 'true,true,true,true', `old picks whistle, scream, air, vibrato show as ${oldRead.join(', ')}`);
   /* tips off in Profile: the ring goes */
-  await go('/profile', `!!document.querySelector('#tips')`);
+  await go('/profile/settings', `!!document.querySelector('#tips')`);
   check('profile-has-setup', await page.eval(`!!document.querySelector('#go-setup')`));
   await page.tap('#tips');
   await go('/profile/setup', `!!document.querySelector('#setup-goals')`);
   check('tips-off-no-ring', (await ringed()).length === 0, JSON.stringify(await ringed()));
-  await go('/profile', `!!document.querySelector('#tips')`);
+  await go('/profile/settings', `!!document.querySelector('#tips')`);
   await page.tap('#tips');
   await go('/profile/setup', `!!document.querySelector('#setup-goals')`);
   check('tips-back-on', (await ringed()).length === 1);

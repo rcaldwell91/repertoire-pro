@@ -501,12 +501,20 @@ try {
       await sleep(500);
     }
     const opens = seen.length ? rest('POST', `/storage/v1/object/sign/takes/${seen[0].audio_path}`, coach.access_token, { expiresIn: 60 }).status : 0;
+    /* Build 15, Part 8: it is listed under "Takes you've sent" on Your coaches, with who it went to; the row opens
+       that kind's takes in Library */
+    await go('/profile/coaches', `!!document.querySelector('#coach-sent [data-take="${SEED.ex.id}"]')`, 15000);
+    const listed = await page.eval(`(() => { const r = document.querySelector('#coach-sent [data-take="${SEED.ex.id}"]'); return r ? { head: document.querySelector('#coach-sent h2')?.textContent, says: r.innerText.replace(/\s+/g, ' ').trim(),
+      n: document.querySelectorAll('#coach-sent [data-take]').length } : null; })()`);
+    if (listed) await page.tap(`#coach-sent [data-take="${SEED.ex.id}"] .lib-open`);
+    const toKind = await page.waitFor(`location.hash === '#/library/takes/train'`, 5000);
     /* unknown take: said plainly, with the way back */
     await go('/library/send/not-a-take', `document.body.innerText.includes(${JSON.stringify(copy.send.noTake)})`);
     const none = await page.eval(`document.body.innerText.includes(${JSON.stringify(copy.send.noTake)})`);
-    check('lib-send-any', there && goOff === true && back && marked && seen.length === before + 1 && opens === 200 && none,
+    check('lib-send-any', there && goOff === true && back && marked && seen.length === before + 1 && opens === 200 && none
+      && listed?.head === copy.coaches.sent && listed.says.includes(fill(copy.coaches.sentTo, { names: 'Test Coach' })) && toKind,
       `an exercise take's "${copy.takes.send}" opens the coach picker ${there} (Send waits for a choice ${goOff}); sent with two quick taps: back in Library ${back}, marked "Sent to Test Coach" ${marked}; ` +
-      `the coach now sees ${seen.length - before} new take and can open it (${opens}); a take that isn't there says "${copy.send.noTake}" ${none}`);
+      `the coach now sees ${seen.length - before} new take and can open it (${opens}); a take that isn't there says "${copy.send.noTake}" ${none}; Your coaches lists it under "${listed?.head}": "${listed?.says}" (${listed?.n} sent), and the row opens its takes ${toKind}`);
   }
 
   if (want('pages-360', 'pages-words')) {

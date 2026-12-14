@@ -50,7 +50,7 @@ export function GroupPage() {
 
   return (
     <>
-      <BackButton label={copy.billing.title} onBack={() => back('/profile')} />
+      <BackButton label={copy.profile.settings} onBack={() => back('/profile/settings')} />
       <h1>{copy.billing.groupTitle}</h1>
       {g === null && (
         <div className="card" id="group-none">

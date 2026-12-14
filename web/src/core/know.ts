@@ -26,4 +26,6 @@ export const KNOW: readonly Know[] = [
   { where: copy.free.title, lines: [copy.free.long, copy.free.effectsDry] },
   { where: copy.soundCheck.title, lines: [`${copy.soundCheck.crashed} ${copy.soundCheck.crashedNot}`] },
   { where: copy.tabs.home, lines: [copy.streak.rest] },
+  /* the closest voice type on the profile is from the range alone (Build 15, Part 8) */
+  { where: copy.train.range, lines: [copy.profile.voiceGuide, copy.profile.voiceReal, copy.profile.voiceSits, copy.profile.voiceSounds] },
 ];

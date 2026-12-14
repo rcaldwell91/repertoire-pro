@@ -102,7 +102,7 @@ try {
     !(await page.eval(`!!document.querySelector('#del-start')`)));
 
   /* Part 9: no Team entry unless the server says owner or admin (signed out here) */
-  await go('/profile', `!!document.querySelector('#tips')`);
+  await go('/profile', `!!document.querySelector('#go-settings')`);
   await sleep(800);
   check('team-hidden', !(await page.eval(`!!document.querySelector('#go-team')`)));
   if (ONLINE) {
@@ -132,7 +132,7 @@ try {
     check('delete-says-what', list.length === 9 && list[0] === copy.del.account && list[1] === fill(copy.del.takes, { n: 0 }) && also.every((x) => list.includes(x)) && list.at(-1) === copy.del.phone, JSON.stringify(list));
     check('delete-offers-download', (await page.eval(`document.querySelector('#del-download')?.textContent`)) === copy.del.download);
     /* the outsider has no role: no Team, and the screen offers nothing */
-    await go('/profile', `!!document.querySelector('#tips')`);
+    await go('/profile', `!!document.querySelector('#go-settings')`);
     await sleep(1500);
     const entry = await page.eval(`!!document.querySelector('#go-team')`);
     await go('/profile/team', `!!document.querySelector('h1')`);

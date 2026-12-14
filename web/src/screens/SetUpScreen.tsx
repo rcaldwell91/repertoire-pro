@@ -55,7 +55,7 @@ export function SetUpScreen() {
 
   return (
     <>
-      <BackButton label={copy.setup.back} onBack={() => back('/profile')} />
+      <BackButton label={copy.setup.back} onBack={() => back('/profile/settings')} />
       <h1>{copy.setup.title}</h1>
 
       <section {...box('goals')}>
@@ -148,7 +148,7 @@ export function SetUpScreen() {
 
       <button type="button" className="btn" id="setup-done" onClick={() => {
         change({ ...s, done: true });
-        back('/profile');
+        back('/profile/settings');
       }}>{copy.setup.done}</button>
       <p className="line" role="status" id="setup-saved">{where === 'online' ? copy.setup.savedOnline : where === 'phone' ? copy.setup.savedPhone : ''}</p>
     </>

@@ -13,7 +13,7 @@ export const TABS = ['home', 'train', 'learn', 'sing'] as const;
 export type Tab = (typeof TABS)[number];
 /** an address that moved: where it lives now. Old links, and anything kept by a phone, land in the new place. */
 export const MOVED: Readonly<Record<string, string>> = {
-  '/coach': '/profile',
+  '/coach': '/profile/coaches',
   /* the levels list became "How XP works" (Build 15, Part 9) */
   '/profile/levels': '/profile/xp',
   /* Home follows the plan (Build 15, Part 4): Today's session, its change page, the sessions and the week's wrap-up
@@ -67,6 +67,8 @@ export const ROUTES = [
   '/profile/billing',
   '/profile/billing/cancel',
   '/profile/group',
+  /* the profile's own pages (Build 15, Part 8) */
+  '/profile/settings', '/profile/coaches',
 ] as const;
 export type Route = string;
 export const SONG_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)$/;
@@ -121,9 +123,15 @@ export function levelRoute(n: number): Route {
   return '/profile/level/' + n;
 }
 
+/** messages with one of your coaches (Build 15, Part 8) */
+export const COACH_ROUTE = /^\/profile\/coach\/([A-Za-z0-9-]+)$/;
+export function coachRoute(id: string): Route {
+  return '/profile/coach/' + id;
+}
+
 export function isRoute(r: string): boolean {
   return (ROUTES as readonly string[]).includes(r) || SONG_ROUTE.test(r) || SEND_ROUTE.test(r) || EX_ROUTE.test(r) || EX_TAKES_ROUTE.test(r) || ROUTINE_ROUTE.test(r) ||
-    PLAYLIST_ROUTE.test(r) || LIB_SEND_ROUTE.test(r) || CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r) || LEVEL_ROUTE.test(r);
+    PLAYLIST_ROUTE.test(r) || LIB_SEND_ROUTE.test(r) || COACH_ROUTE.test(r) || CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r) || LEVEL_ROUTE.test(r);
 }
 
 export function exRoute(id: string): Route {

@@ -110,7 +110,7 @@ export function SoundCheck() {
   const S = copy.soundCheck;
   return (
     <>
-      <BackButton label={S.back} onBack={() => back('/profile')} />
+      <BackButton label={S.back} onBack={() => back('/profile/settings')} />
       <h1>{S.title}</h1>
       <WirelessNote />
       <button type="button" className="btn" id="sound-check-go" onClick={press}>

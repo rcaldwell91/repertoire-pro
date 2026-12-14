@@ -70,8 +70,14 @@ async function openProfile(page) {
   await page.tap('#go-profile');
   return page.waitFor(`${H1} === ${JSON.stringify(copy.pages.profile)}`);
 }
-async function openSoundCheck(page) {
+/* the Sound check sits under Settings, a row down from the profile (Build 15, Part 8) */
+async function openSettings(page) {
   await openProfile(page);
+  await page.tap('#go-settings');
+  return page.waitFor(`${H1} === ${JSON.stringify(copy.profile.settings)}`);
+}
+async function openSoundCheck(page) {
+  await openSettings(page);
   await page.tap(sel.entry);
   return page.waitFor(`${H1} === ${JSON.stringify(copy.soundCheck.title)}`);
 }
@@ -113,9 +119,7 @@ try {
     }
     await page.tap('#door-library');
     await page.waitFor(`${H1} === ${JSON.stringify(copy.pages.library)}`, 2000);
-    await openProfile(page);
-    await page.tap(sel.entry);
-    await page.waitFor(`${H1} === ${JSON.stringify(copy.soundCheck.title)}`);
+    await openSoundCheck(page);
     await sleep(1500);
     const p = await page.eval(`(() => { const P = window.__probe; return { contexts: P.contexts, started: P.started, gum: P.gum }; })()`);
     check('nothing-before-start', p.contexts === 0 && p.started === 0 && p.gum === 0,
@@ -183,11 +187,11 @@ try {
     }
     await openSoundCheck(page);
     await page.back();
-    const phoneBack = await page.waitFor(`${H1} === ${JSON.stringify(copy.pages.profile)}`, 2000);
+    const phoneBack = await page.waitFor(`${H1} === ${JSON.stringify(copy.profile.settings)}`, 2000);
     await page.tap(sel.entry);
     await page.waitFor(`${H1} === ${JSON.stringify(copy.soundCheck.title)}`);
     await page.tap(sel.backBtn);
-    const screenBack = await page.waitFor(`${H1} === ${JSON.stringify(copy.pages.profile)}`, 2000);
+    const screenBack = await page.waitFor(`${H1} === ${JSON.stringify(copy.profile.settings)}`, 2000);
     check('back', ok === order.length && phoneBack && screenBack,
       `phone back through tabs ${ok} of ${order.length}; from Sound check by phone back ${phoneBack}, by its own back ${screenBack}`);
   }
@@ -272,21 +276,21 @@ try {
   }
 
   if (want('back-while-running')) {
-    await fresh(env, '#/profile');
+    await fresh(env, '#/profile/settings');
     await page.tap(sel.entry);
     await page.waitFor(`${H1} === ${JSON.stringify(copy.soundCheck.title)}`);
     await startListening(page);
     await page.back();
     const q = await quietWithin(page);
-    const where = await page.waitFor(`${H1} === ${JSON.stringify(copy.pages.profile)}`, 2000);
-    check('back-while-running', quietOk(q) && where, `${quietSays(q)}; on Profile ${where}`);
+    const where = await page.waitFor(`${H1} === ${JSON.stringify(copy.profile.settings)}`, 2000);
+    check('back-while-running', quietOk(q) && where, `${quietSays(q)}; on Settings ${where}`);
   }
 
   if (want('contrast')) {
     const screens = [];
     for (const theme of THEMES) {
       await page.eval(`localStorage.setItem('rp.theme', '${theme}')`);
-      for (const hash of ['#/home', '#/train', '#/train/cat/words', '#/train/ex/mum', '#/sing', '#/sing/learn', '#/profile', '#/profile/account', '#/profile/look',
+      for (const hash of ['#/home', '#/train', '#/train/cat/words', '#/train/ex/mum', '#/sing', '#/sing/learn', '#/profile', '#/profile/settings', '#/profile/coaches', '#/profile/account', '#/profile/look',
         '#/profile/sound-check']) {
         await fresh(env, hash);
         screens.push([theme + ' ' + hash, await page.eval(CONTRAST)]);
@@ -308,7 +312,7 @@ try {
   if (want('words')) {
     const strays = [];
     for (const hash of ['#/home', '#/train', '#/train/cat/tone', '#/train/cat/range', '#/train/cat/words', '#/home/sessions', '#/train/ex/mum', '#/train/ex/vowels', '#/sing', '#/learn',
-      '#/library', '#/profile', '#/profile/sound-check', '#/profile/account', '#/profile/look', '#/sing/learn', '#/sing/learn/add']) {
+      '#/library', '#/profile', '#/profile/settings', '#/profile/coaches', '#/profile/sound-check', '#/profile/account', '#/profile/look', '#/sing/learn', '#/sing/learn/add']) {
       await fresh(env, hash);
       for (const l of await strayWords(page)) strays.push(hash + ': ' + l);
     }

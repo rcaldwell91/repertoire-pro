@@ -145,8 +145,8 @@ try {
     check('fix-none-right', r.fix == null && /\d+ of \d+/.test(r.score), `${r.score}; line ${r.line}`);
   }
   if (want('fix-setting-off')) {
-    /* turned off in Profile, by its own switch */
-    await page.goto(URL_APP + '?load=' + ++loads + '#/profile');
+    /* turned off in Settings, by its own switch */
+    await page.goto(URL_APP + '?load=' + ++loads + '#/profile/settings');
     await page.waitFor(`!!document.querySelector('#fix-setting')`, 8000);
     const before = await page.eval(`document.querySelector('#fix-setting').textContent`);
     if (before === copy.profile.fixOn) await page.tap('#fix-setting');
