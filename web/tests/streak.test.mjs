@@ -49,7 +49,11 @@ const TOKEN = sess.access_token, ME = sess.user.id;
 const accountDays = () => {
   const r = rest('GET', `/rest/v1/results?select=created_at&student_id=eq.${ME}&limit=5000`, TOKEN).json ?? [];
   const t = rest('GET', `/rest/v1/takes?select=created_at&student_id=eq.${ME}&limit=5000`, TOKEN).json ?? [];
-  return [...r, ...t].map((x) => dayOf(x.created_at));
+  /* and the days kept as dates only (Build 13: a free singer's practice), which the app counts too (14 Dec: without
+     them the check expected a shorter streak than the app rightly showed) */
+  const d = rest('POST', '/rest/v1/rpc/my_practice_days', TOKEN, {}).json;
+  const dates = Array.isArray(d) ? d.map((x) => String(x).slice(0, 10)) : [];
+  return [...[...r, ...t].map((x) => dayOf(x.created_at)), ...dates];
 };
 const ago = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d.toISOString(); };
 const phone = (rows) => JSON.stringify(rows.map(([n, by]) => ({ kind: 'practice', label: 'Mum', app_ex_id: 'mum', created_at: ago(n), online: false, ...(by ? { by } : {}) })));
@@ -89,6 +93,9 @@ try {
     const midnight = new Date(); midnight.setHours(0, 0, 0, 0);
     const since = new Date(Math.max(midnight.getTime(), Date.now() - 6 * 3600e3 + 60e3)).toISOString();
     rest('POST', '/rest/v1/rpc/clear_my_test_results', TOKEN, { since });
+    /* the dates kept on the account (Build 13) go too: the test account's own, today and yesterday
+       (clear_my_test_practice_days, 14 Dec; until it is in the database, today may stay a practice day, and this says so) */
+    const datesCleared = rest('POST', '/rest/v1/rpc/clear_my_test_practice_days', TOKEN, {}).status === 200;
     const today = dayOf(Date.now());
     const empty = !accountDays().includes(today);
     const before = await streakNow();
@@ -104,7 +111,8 @@ try {
     const nowDays = accountDays();
     const after = await streakNow();
     check('streak-lesson-day', saved && empty && nowDays.includes(today) && after === said(streakDays(new Set(nowDays), today)) && after !== before,
-      `today had no practice: ${empty} (emptied since ${since.slice(11, 16)} UTC${empty ? '' : '; results older than six hours today can\'t be emptied, so this proves less'}); ` +
+      `today had no practice: ${empty} (emptied since ${since.slice(11, 16)} UTC; the dates kept on the account ${datesCleared ? 'cleared' : 'NOT cleared: the clean-up for them is not in the database yet'}` +
+      `${empty ? '' : '; results older than six hours today can\'t be emptied, so this proves less'}); ` +
       `the streak before the lesson "${before}", after its check was saved to the account (${saved}) "${after}"`);
   }
 
