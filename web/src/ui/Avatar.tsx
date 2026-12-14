@@ -19,7 +19,7 @@ export function Avatar(props: { size?: number }) {
   const s = props.size ?? 40;
   const letters = initials(me);
   return (
-    <span className="avatar" style={{ width: s, height: s, fontSize: Math.round(s * 0.4) }} data-signed={me ? 'in' : 'out'}>
+    <span className="avatar" style={{ width: s, height: s, fontSize: Math.round(s * 0.4) }} data-signed={me ? 'in' : 'out'} data-user="">
       {letters ? letters : <CircleUser size={Math.round(s * 0.7)} strokeWidth={2} aria-hidden="true" />}
     </span>
   );

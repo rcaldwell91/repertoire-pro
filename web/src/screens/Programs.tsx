@@ -188,7 +188,8 @@ export function ProgramPick() {
 }
 
 const shown = (v: number | null, by: 'pct' | 'seconds' | 'top') =>
-  v == null ? copy.program.notYet : by === 'top' ? keyName(v) : fill(by === 'pct' ? copy.program.pct : copy.program.secs, { v });
+  /* a top note is the singer's own (their range), not the app's words */
+  v == null ? copy.program.notYet : by === 'top' ? <span data-user="">{keyName(v)}</span> : fill(by === 'pct' ? copy.program.pct : copy.program.secs, { v });
 
 /** the date a 1-based day of a run falls on */
 function dateOf(run: Run, day: number): string {

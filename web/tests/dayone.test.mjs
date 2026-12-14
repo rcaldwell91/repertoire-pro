@@ -96,7 +96,7 @@ const wipeTakes = () => page.eval(`(async () => { const db = await new Promise((
   if (db.objectStoreNames.contains('takes')) await new Promise((ok) => { const t = db.transaction('takes', 'readwrite'); t.objectStore('takes').clear(); t.oncomplete = ok; }); db.close(); })()`);
 const words = [];
 const narrow = [];
-const known = async () => strayWords(page);
+const known = async () => { const w = await strayWords(page); if (w.length) console.log('  stray at ' + (await page.eval('location.hash')) + ': ' + w.join(' / ')); return w; };
 const at = (day, h = 10) => new Date(`${day}T${String(h).padStart(2, '0')}:00:00`).getTime();
 
 try {

@@ -149,7 +149,7 @@ try {
   await go('/home', `!!document.querySelector('#program-day')`);
   const card = await page.waitFor(`!!document.querySelector('#wrapup-ready')`, 8000);
   const cardText = await text('#wrapup-ready h2');
-  check('wrapup-card', card && cardText === fill(copy.week.ready, { n: 1 }) && (await page.eval(`!!document.querySelector('#wrapup-open') && !!document.querySelector('#wrapup-later')`)),
+  check('wrapup-card', card && cardText === copy.home.weekReady && (await page.eval(`!!document.querySelector('#wrapup-open') && !!document.querySelector('#wrapup-later')`)),
     `on Train after week 1: "${cardText}", with Open it and Not now`);
   words.push(...(await knownWords()));
 
