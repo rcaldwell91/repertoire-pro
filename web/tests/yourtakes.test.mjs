@@ -201,9 +201,10 @@ try {
     const kept = await page.eval(`[...document.querySelectorAll('.folder .folder-count')].map((x) => x.textContent)`);
     /* a folder, and Back: Library's Takes again */
     await page.tap('#folder-learn');
-    await page.waitFor(`location.hash === '#/library/takes/learn'`, 5000);
+    /* under load, wait for the folder's own rows before tapping Back */
+    await page.waitFor(`location.hash === '#/library/takes/learn' && document.querySelectorAll('.take-row').length === 2 && !!document.querySelector('.back')`, 10000);
     await page.tap('.back');
-    const back = await page.waitFor(`document.querySelector('#library')?.dataset.side === 'takes' && document.querySelectorAll('.folder').length === 4`, 5000);
+    const back = await page.waitFor(`document.querySelector('#library')?.dataset.side === 'takes' && document.querySelectorAll('.folder').length === 4`, 10000);
     check('lib-door', atLib && open && back && kept.join() === [copy.library.one, fill(copy.library.many, { n: 2 }), copy.library.one, copy.library.one].join(),
       `Library, on Sing, opens ${atLib}; its "${copy.library.takesTab}" shows a folder for each kind (${kept.join(', ')}) ${open}; Back from a folder goes back to them ${back}`);
   }
@@ -317,8 +318,10 @@ try {
     const R = T.rename;
     /* Build 15: Rename, Add to playlist and Send to a coach come first, for every kind of take (the test singer has a coach); Done closes the menu */
     const P = copy.library.addTo, X = copy.library.done;
-    const ok = singOver === copy.free.singOver && m.free.join() === [R, P, T.send, D, T.delete, X].join() && m.songB.join() === [R, P, T.send, T.compare, T.makeBefore, FX, D, T.delete, X].join() &&
-      m.songA.join() === [R, P, T.send, FX, D, T.delete, X].join() && m.ex.join() === [R, P, T.send, FX, D, T.delete, X].join() && m.pair.join() === [T.delete, X].join();
+    /* Build 16: every take can be hidden, and the song's Before can be cleared */
+    const H = copy.library.hide, C = T.clearBefore;
+    const ok = singOver === copy.free.singOver && m.free.join() === [R, P, T.send, D, H, T.delete, X].join() && m.songB.join() === [R, P, T.send, T.compare, T.makeBefore, FX, D, H, T.delete, X].join() &&
+      m.songA.join() === [R, P, T.send, C, FX, D, H, T.delete, X].join() && m.ex.join() === [R, P, T.send, FX, D, H, T.delete, X].join() && m.pair.join() === [H, T.delete, X].join();
     check('lib-choices', ok, `Free sing's take: "${singOver}" on its row, its menu ${m.free.join(', ')}; a song's take: ${m.songB.join(', ')}; ` +
       `the song's Before: ${m.songA.join(', ')}; an exercise's take: ${m.ex.join(', ')}; Speak it, then sing it: ${m.pair.join(', ')}`);
   }

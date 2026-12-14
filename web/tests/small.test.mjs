@@ -299,6 +299,8 @@ try {
     await page.waitFor(`!document.querySelector('#program-made')`, 4000);
     await sleep(800);
     const gone = !(await has('#program-made'));
+    /* on the account straight away, not only the next time the page opens */
+    const hidAtOnce = !!sent.find((x) => x.url.includes(id) && x.body?.hidden_at);
     await go('/profile/programs', `!!document.querySelector('#program-pick')`, 8000);
     await sleep(600);
     const goneAfter = !(await has('#program-made'));
@@ -312,8 +314,8 @@ try {
     await page.fake(null);
     await page.eval(`localStorage.clear()`);
     if (!ONLINE) await page.cutOff('*supabase.co*');
-    check('plan-delete', asked === copy.program.deleteSure && keptOnNo && gone && goneAfter && !!hid && notOnCurrent,
-      `asks "${asked}"; No keeps it ${keptOnNo}; Yes: gone ${gone}, still gone after a reload ${goneAfter}; hidden on the account (not deleted): ${hid ? JSON.stringify(hid.body) : 'no'}; not offered on the plan under way ${notOnCurrent}`);
+    check('plan-delete', asked === copy.program.deleteSure && keptOnNo && gone && goneAfter && !!hid && hidAtOnce && notOnCurrent,
+      `asks "${asked}"; No keeps it ${keptOnNo}; Yes: gone ${gone}, still gone after a reload ${goneAfter}; hidden on the account (not deleted) straight away ${hidAtOnce}: ${hid ? JSON.stringify(hid.body) : 'no'}; not offered on the plan under way ${notOnCurrent}`);
   }
 
   /* staff (faked server: no test account is the owner or an admin) */
