@@ -1884,6 +1884,27 @@ const MUTATIONS = [
     from: "{...(m.mine ? press(m.id) : {})}", to: '{...press(m.id)}', checks: ['message-edit'] },
   { test: 'coachside', what: 'Delete does not ask first', file: 'src/screens/Coaches.tsx',
     from: '                        setMenu(null);\n                        setSure(m.id);', to: '                        setMenu(null);\n                        void remove(m.id);', checks: ['message-delete'] },
+  /* Build 16, Part 8: the coach side, a preview on sample data (tests/coachpreview.test.mjs) */
+  { test: 'coachpreview', what: 'a coach-side screen has no "Sample data" tag', file: 'src/screens/CoachSide.tsx',
+    from: '  return <p className="sample-line"><span className="tag sample-tag" id="sample-tag">{S.sample}</span></p>;', to: '  return null;', checks: ['cp-tag'] },
+  { test: 'coachpreview', what: 'anyone can open the coach-side preview', file: 'src/core/coachsample.ts',
+    from: "  return role === 'owner' || (!!email && (TEST_ACCOUNTS as readonly string[]).includes(email.toLowerCase()));", to: '  return !!TEST_ACCOUNTS && (role !== undefined || email !== undefined);', checks: ['cp-who'] },
+  { test: 'coachpreview', what: 'a saved or sent result never resets', file: 'src/screens/CoachSide.tsx',
+    from: '      then.current?.();', to: '', checks: ['cp-note', 'cp-assign'] },
+  { test: 'coachpreview', what: "Canta's draft does not say Canta wrote it", file: 'src/screens/CoachSide.tsx',
+    from: '      {was === null ? (', to: '      {true ? (', checks: ['cp-note'] },
+  { test: 'coachpreview', what: "Undo does not give back the coach's own words", file: 'src/screens/CoachSide.tsx',
+    from: '            props.onChange(was);', to: "            props.onChange('');", checks: ['cp-note'] },
+  { test: 'coachpreview', what: 'picks are lost on changing category', file: 'src/screens/CoachSide.tsx',
+    from: '            setOpen(null);\n          }} options', to: '            setOpen(null);\n            setPicks([]);\n          }} options', checks: ['cp-assign'] },
+  { test: 'coachpreview', what: 'a picked item starts on Monday only, not Every day', file: 'src/screens/CoachSide.tsx',
+    from: ': [...ps, { ...i, days: null }]));', to: ': [...ps, { ...i, days: [0] }]));', checks: ['cp-assign'] },
+  { test: 'coachpreview', what: 'the big button stays New takes to hear with none new', file: 'src/screens/CoachSide.tsx',
+    from: '      {fresh > 0 ? (', to: '      {fresh >= 0 ? (', checks: ['cp-overview'] },
+  { test: 'coachpreview', what: "a student's tab is lost on coming back", file: 'src/screens/CoachSide.tsx',
+    from: '    swapRoute(csStudent(props.id, t));', to: '', checks: ['cp-tab-back'] },
+  { test: 'coachpreview', what: 'new takes are not marked', file: 'src/screens/CoachSide.tsx',
+    from: '                  {!t.heard && <span className="tag cs-new">{S.unheard}</span>}', to: '', checks: ['cp-takes'] },
 ];
 
 function edit(dir, { file, from, to }) {
@@ -1925,7 +1946,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

@@ -280,6 +280,28 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Leave a coach | built (Build 16), preview only | a coach's page › Stop working together, its own confirm | a labelled preview until the database script is applied; takes already sent stay with the coach (`coachside:coach-stop`) |
 | Who else | — | | the coach: the singer's results, the takes sent to them, and their messages |
 
+## The coach side (a preview on sample data, Build 16 Part 8)
+
+Robert, 14 Dec: "Build these screens as a working preview on sample data ... Nothing in it changes real data, and
+nothing is sent to anyone." Six made-up students. Only the owner and the test accounts (the test coach among them) see
+it. Every screen shows "Sample data"; anything saved or sent shows its result on screen, then resets. None of it is a
+real coach workflow yet: Robert has not walked it end to end.
+
+| Action | Mark | Where it is now | Note |
+|---|---|---|---|
+| Open the coach side | built (Build 16), preview only | your picture › Settings › Preview the coach side | owner and test accounts only; anyone else's address goes back to Settings (`coachpreview:cp-who`) |
+| See your students | built (Build 16), preview only | the coach side › Your students | one line each on what matters, "1 new", Check in (`coachpreview:cp-students`) |
+| Add a student | built (Build 16), preview only | Your students › the add button, top right | your code, or their email › Invite; shown, then reset (`coachpreview:cp-add`) |
+| A student's overview | built (Build 16), preview only | a student › Overview | New takes to hear, or Assign; done this week, average score, Canta's read, this week's work (`coachpreview:cp-overview`) |
+| Hear a student's takes | built (Build 16), preview only | a student › Takes | first take vs latest; This week, Earlier; new ones marked; Play (`coachpreview:cp-takes`) |
+| A note on a take | built (Build 16), preview only | a student › Takes › a take | Write it for me, Undo, Save; "What Maya sees" (`coachpreview:cp-note`) |
+| A note on the week, private notes | built (Build 16), preview only | a student › Work | the student sees the week's note; only you see private notes (`coachpreview:cp-work`) |
+| A student's stats | built (Build 16), preview only | a student › Stats | chart by Score, Work done, Practice days; a table by week; range and level gained; earnings last (`coachpreview:cp-stats`) |
+| Assign work | built (Build 16), preview only | a student › Assign | four categories, ticks carry across, Review with days, a link, a note, Send (`coachpreview:cp-assign`) |
+| Build a week with Canta | built (Build 16), preview only | Assign › Build it with Canta | the coach changes it before Review (`coachpreview:cp-canta-week`) |
+| Message a student, check in | built (Build 16), preview only | a student › Message; Your students › Check in | (`coachpreview:cp-message`) |
+| Multi-week programs from a coach, courses, coach payments, live sessions | missing | | not in this build (Robert, 14 Dec); listed under "Missing, needs design" |
+
 ## Help requests to a person
 
 | Action | Mark | Where it is now | Note |

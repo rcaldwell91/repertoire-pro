@@ -14,8 +14,10 @@ export const MAX_WORDS = 8;
     its root can't pull on your voice.") */
 export const MAX_HOW_WORDS = 14;
 /** lines Robert gave word for word, held to the 14 words of an exercise's own lines:
-    the one sentence of his Find your resting note result over eight (16 Nov) */
-export const HIS_WORDS = ['copy.train.restNone.0'];
+    the one sentence of his Find your resting note result over eight (16 Nov), and Canta's read on the coach side */
+export const HIS_WORDS = ['copy.train.restNone.0',
+  /* Canta's read on the coach side, in Robert's own example words (Build 16, Part 8: "Scores are up: 79% this week, 72% last week") */
+  'copy.coachSide.readUp', 'copy.coachSide.readDown'];
 export const isHow = (at: string) => /^copy\.ex\.\w+\.(how|goal|need)$/.test(at) || HIS_WORDS.includes(at);
 
 export function problems(lines: Array<{ at: string; text: string; prose?: boolean }>): string[] {
@@ -57,8 +59,8 @@ describe('copy-lint', () => {
     expect(problems([{ at: 'copy.train.x', text: long, prose: false }])).toHaveLength(1);
   });
 
-  it('only Robert\'s own result sentence for Find your resting note runs past eight words outside an exercise\'s own lines (16 Nov)', () => {
-    expect(HIS_WORDS).toEqual(['copy.train.restNone.0']);
+  it('only Robert\'s own words run past eight outside an exercise\'s own lines: his Find your resting note result (16 Nov) and Canta\'s read on the coach side (14 Dec)', () => {
+    expect(HIS_WORDS).toEqual(['copy.train.restNone.0', 'copy.coachSide.readUp', 'copy.coachSide.readDown']);
     expect(copy.train.restNone[0]).toBe("That slide didn't come to rest on a note.");
   });
 

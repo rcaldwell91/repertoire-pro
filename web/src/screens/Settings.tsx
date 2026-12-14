@@ -3,6 +3,8 @@ import { ChevronRight } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { copy } from '../core/copy';
 import { editsContent, type MyRole } from '../core/roles';
+import { canPreviewCoachSide } from '../core/coachsample';
+import { user } from '../data/auth';
 import { loadPlan, usePlan } from '../data/billing';
 import { myRole } from '../data/roles';
 import { setTips, tipsOn } from '../data/setup';
@@ -47,6 +49,13 @@ export function Settings() {
       {(plan?.can_open || plan?.group) && (
         <button type="button" className="btn btn-quiet btn-row" id="go-group" onClick={() => navigate('/profile/group', 'screen')}>
           <span>{copy.billing.groupGo}</span>
+          <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
+      {/* the coach side, a preview on sample data, for the owner and the test accounts (Build 16, Part 8) */}
+      {canPreviewCoachSide(user()?.email, role?.role) && (
+        <button type="button" className="btn btn-quiet btn-row" id="go-coach-side" onClick={() => navigate('/profile/coach-side', 'screen')}>
+          <span>{copy.coachSide.go}</span>
           <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
         </button>
       )}

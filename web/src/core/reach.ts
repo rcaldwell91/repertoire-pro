@@ -221,6 +221,19 @@ export const REACH: readonly Reach[] = [
   { thing: 'Your coaches', action: 'Change or delete a message', own: 'coachside:message-edit', why: 'only on a message the singer sent to their coach' },
   { thing: 'Your coaches', action: 'A message written and not sent', self: 'profile:message-leave', why: 'kept by itself' },
 
+  /* the coach side, a preview on sample data (Build 16, Part 8): the test singer is a test account, so it opens */
+  { thing: 'The coach side (a preview on sample data, Build 16 Part 8)', action: 'Open the coach side', who: 'in', taps: [...SETTINGS, '#go-coach-side'], see: '#cs-add' },
+  { thing: 'The coach side (a preview on sample data, Build 16 Part 8)', action: 'See your students', who: 'in', taps: [...SETTINGS, '#go-coach-side'], see: '.cs-row[data-student="maya"] .cs-open' },
+  { thing: 'The coach side (a preview on sample data, Build 16 Part 8)', action: 'Add a student', who: 'in', taps: [...SETTINGS, '#go-coach-side', '#cs-add'], see: '#cs-email' },
+  { thing: 'The coach side (a preview on sample data, Build 16 Part 8)', action: "A student's overview", who: 'in', taps: [...SETTINGS, '#go-coach-side', '.cs-row[data-student="maya"] .cs-open'], see: '#cs-to-hear' },
+  { thing: 'The coach side (a preview on sample data, Build 16 Part 8)', action: "Hear a student's takes", who: 'in', taps: [...SETTINGS, '#go-coach-side', '.cs-row[data-student="maya"] .cs-open', '#cs-tabs-takes'], see: '#cs-compare .cs-play' },
+  { thing: 'The coach side (a preview on sample data, Build 16 Part 8)', action: 'A note on a take', who: 'in', taps: [...SETTINGS, '#go-coach-side', '.cs-row[data-student="maya"] .cs-open', '#cs-tabs-takes', '.cs-take[data-take="m1"] .cs-open'], see: '#cs-take-note-write' },
+  { thing: 'The coach side (a preview on sample data, Build 16 Part 8)', action: 'A note on the week, private notes', who: 'in', taps: [...SETTINGS, '#go-coach-side', '.cs-row[data-student="maya"] .cs-open', '#cs-tabs-work'], see: '#cs-private' },
+  { thing: 'The coach side (a preview on sample data, Build 16 Part 8)', action: "A student's stats", who: 'in', taps: [...SETTINGS, '#go-coach-side', '.cs-row[data-student="maya"] .cs-open', '#cs-tabs-stats'], see: '#cs-chart-by-days' },
+  { thing: 'The coach side (a preview on sample data, Build 16 Part 8)', action: 'Assign work', who: 'in', taps: [...SETTINGS, '#go-coach-side', '.cs-row[data-student="maya"] .cs-open', '#cs-assign'], see: '#cs-assign-by-part' },
+  { thing: 'The coach side (a preview on sample data, Build 16 Part 8)', action: 'Build a week with Canta', who: 'in', taps: [...SETTINGS, '#go-coach-side', '.cs-row[data-student="maya"] .cs-open', '#cs-assign'], see: '#cs-build-canta' },
+  { thing: 'The coach side (a preview on sample data, Build 16 Part 8)', action: 'Message a student, check in', who: 'in', taps: [...SETTINGS, '#go-coach-side', '.cs-row[data-student="luis"] .cs-checkin'], see: '#cs-msg-send' },
+
   /* Help requests to a person */
   { thing: 'Help requests to a person', action: 'Ask, see the answer', who: 'in', taps: [PROFILE, '#go-help', '#help-question', { type: 'A walk, not sent' }], see: '#help-send' },
   { thing: 'Help requests to a person', action: 'Withdraw', own: 'small:withdraw', why: 'shows only on a question still waiting' },

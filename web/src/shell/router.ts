@@ -72,6 +72,8 @@ export const ROUTES = [
   '/profile/settings', '/profile/coaches',
   /* adding a coach, its own screen (Build 16, Part 7) */
   '/profile/coaches/add',
+  /* the coach side, a preview on sample data (Build 16, Part 8) */
+  '/profile/coach-side', '/profile/coach-side/add',
 ] as const;
 export type Route = string;
 export const SONG_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)$/;
@@ -147,13 +149,18 @@ export function coachRoute(id: string): Route {
 }
 /** Pause, or Stop working together: each its own confirm screen (Build 16, Part 7) */
 export const COACH_ACT_ROUTE = /^\/profile\/coach\/([A-Za-z0-9-]+)\/(pause|stop)$/;
+/** the coach-side preview (Build 16, Part 8): a student's page and its tab, a take, Assign, a message */
+export const CS_STUDENT = /^\/profile\/coach-side\/s\/([a-z]+)(?:\/(takes|work|stats))?$/;
+export const CS_TAKE = /^\/profile\/coach-side\/s\/([a-z]+)\/take\/([a-z0-9]+)$/;
+export const CS_ASSIGN = /^\/profile\/coach-side\/s\/([a-z]+)\/assign$/;
+export const CS_MESSAGE = /^\/profile\/coach-side\/s\/([a-z]+)\/message$/;
 export function coachActRoute(id: string, act: 'pause' | 'stop'): Route {
   return '/profile/coach/' + id + '/' + act;
 }
 
 export function isRoute(r: string): boolean {
   return (ROUTES as readonly string[]).includes(r) || SONG_ROUTE.test(r) || SEND_ROUTE.test(r) || EX_ROUTE.test(r) || EX_TAKES_ROUTE.test(r) || ROUTINE_ROUTE.test(r) ||
-    PLAYLIST_ROUTE.test(r) || PLAYLIST_PLAY_ROUTE.test(r) || LIB_SEND_ROUTE.test(r) || COACH_ROUTE.test(r) || COACH_ACT_ROUTE.test(r) || CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || PART_EDIT_ROUTE.test(r) || PART_PRACTICE_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r) || LEVEL_ROUTE.test(r);
+    PLAYLIST_ROUTE.test(r) || PLAYLIST_PLAY_ROUTE.test(r) || LIB_SEND_ROUTE.test(r) || COACH_ROUTE.test(r) || COACH_ACT_ROUTE.test(r) || CS_STUDENT.test(r) || CS_TAKE.test(r) || CS_ASSIGN.test(r) || CS_MESSAGE.test(r) || CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || PART_EDIT_ROUTE.test(r) || PART_PRACTICE_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r) || LEVEL_ROUTE.test(r);
 }
 
 export function exRoute(id: string): Route {
@@ -259,6 +266,11 @@ export function navigate(to: Route, why: 'tab' | 'screen'): void {
 
 /** One step back through the app's own screens, or to `fallback` if this is
     where the app was opened. */
+/** the address changes in place, with no new step in the history and no redraw: a switch inside one screen (the coach preview's tabs), so Back returns to it as left */
+export function swapRoute(to: Route): void {
+  if (isRoute(to)) history.replaceState(null, '', '#' + to);
+}
+
 export function back(fallback: Route): void {
   if (depth > 0) history.back();
   else navigate(fallback, 'screen');

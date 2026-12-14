@@ -399,7 +399,7 @@ try {
 }
 await env.close();
 server.close();
-const ALL = ['coach-blue', 'coach-ticks', 'coach-tick-no-signal', 'coach-auto-tick', 'coach-new-message', 'add-coach', 'coach-pause', 'coach-stop', 'message-edit', 'message-delete', 'pages-360', 'no-page-errors'];
+const ALL = ['coach-blue', 'coach-ticks', 'coach-ticks-quick', 'coach-tick-no-signal', 'coach-auto-tick', 'coach-new-message', 'add-coach', 'coach-pause', 'coach-stop', 'message-edit', 'message-delete', 'pages-360', 'no-page-errors'];
 const missing = ALL.filter((n) => want(n) && !results.some((r) => r.name === n));
 missing.forEach((n) => check(n, false, 'did not run'));
 const bad = results.filter((r) => !r.ok);
