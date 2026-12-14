@@ -999,7 +999,6 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
 .coach-new { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; background: none; border: 0; color: inherit; font: inherit; text-align: left; padding: 0; margin: 0 0 8px; cursor: pointer; }
 .coach-new-dot { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--coach); }
 .coach-new-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.avatar-btn { position: relative; }
 .avatar-dot { position: absolute; top: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--coach); border: 2px solid var(--bg); }
 .coach-leave { display: grid; gap: 8px; margin-top: 32px; }
 .coach-leave .btn, #coach-act .btn { min-height: 48px; }
