@@ -36,7 +36,8 @@ import { Tour } from '../ui/Tour';
 import { SetUpScreen } from '../screens/SetUpScreen';
 import { HomePage } from '../screens/HomePage';
 import { DeleteAccount } from '../screens/DeleteAccount';
-import { PartSongs, PractisePart } from '../screens/PractisePart';
+import { PartSongs } from '../screens/PractisePart';
+import { EditParts, PartPractice, PartsList, SongSwitch } from '../screens/SongParts';
 import { Billing } from '../screens/Billing';
 import { Team } from '../screens/Team';
 import type { AreaId } from '../core/lessons';
@@ -45,7 +46,7 @@ import { Help } from '../screens/Help';
 import { Hello } from '../screens/Hello';
 import { Assistant } from '../ui/Assistant';
 import { AvatarButton } from '../ui/Avatar';
-import { CAT_ROUTE, COACH_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LIB_SEND_ROUTE, LINE_ROUTE, PLAYLIST_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, isTabRoot, tabOf, type Route } from './router';
+import { CAT_ROUTE, COACH_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, PART_EDIT_ROUTE, PART_PRACTICE_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LIB_SEND_ROUTE, LINE_ROUTE, PLAYLIST_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, isTabRoot, tabOf, type Route } from './router';
 import { LevelCheckPage } from '../screens/Levels';
 import { XpPage } from '../screens/XpPage';
 import { CoachMe } from '../screens/CoachMe';
@@ -91,7 +92,7 @@ const SCREENS: Record<string, () => ReactNode> = {
 
 function screenFor(route: Route): ReactNode {
   const song = SONG_ROUTE.exec(route);
-  if (song) return <SongScreen id={song[1]} />;
+  if (song) return <SongScreen id={song[1]} top={<SongSwitch id={song[1]} side="whole" />} />;
   const line = LINE_ROUTE.exec(route);
   if (line) return <PractiseLine id={line[1]} />;
   const speak = SPEAK_ROUTE.exec(route);
@@ -111,7 +112,11 @@ function screenFor(route: Route): ReactNode {
   const kind = KIND_ROUTE.exec(route);
   if (kind) return <KindTakes kind={kind[1] as Kind} />;
   const partOf = PART_ROUTE.exec(route);
-  if (partOf) return <PractisePart id={partOf[1]} />;
+  if (partOf) return <PartsList id={partOf[1]} />;
+  const partEdit = PART_EDIT_ROUTE.exec(route);
+  if (partEdit) return <EditParts id={partEdit[1]} />;
+  const partPractice = PART_PRACTICE_ROUTE.exec(route);
+  if (partPractice) return <PartPractice id={partPractice[1]} part={partPractice[2]} />;
   const area = LEARN_AREA_ROUTE.exec(route);
   if (area) return <LearnArea id={area[1] as AreaId} />;
   const lesson = LESSON_ROUTE.exec(route);
@@ -128,7 +133,7 @@ function screenFor(route: Route): ReactNode {
 /* a song opened to learn or practice is a song used (Sing's Recent: Robert, 14 Dec, Build 16): by a tap, and on the
    screen the app opens on (a link, a reload) */
 function markIfSong(to: string): void {
-  const song = SONG_ROUTE.exec(to) ?? LINE_ROUTE.exec(to) ?? SPEAK_ROUTE.exec(to) ?? PART_ROUTE.exec(to);
+  const song = SONG_ROUTE.exec(to) ?? LINE_ROUTE.exec(to) ?? SPEAK_ROUTE.exec(to) ?? PART_ROUTE.exec(to) ?? PART_EDIT_ROUTE.exec(to) ?? PART_PRACTICE_ROUTE.exec(to);
   if (song) markSongUsed(song[1]);
 }
 

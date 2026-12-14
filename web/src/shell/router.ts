@@ -104,6 +104,15 @@ export const SEND_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)\/send(?:\/([A-Z
 
 /** Practise a part of a song (3 Dec): its own screen, apart from Learn a song */
 export const PART_ROUTE = /^\/sing\/part\/([A-Za-z0-9-]+)$/;
+/* a song's parts (Build 16): editing them, and practicing one */
+export const PART_EDIT_ROUTE = /^\/sing\/part\/([A-Za-z0-9-]+)\/edit$/;
+export const PART_PRACTICE_ROUTE = /^\/sing\/part\/([A-Za-z0-9-]+)\/p\/([A-Za-z0-9-]+)$/;
+export function partEditRoute(id: string): Route {
+  return '/sing/part/' + id + '/edit';
+}
+export function partPracticeRoute(id: string, part: string): Route {
+  return '/sing/part/' + id + '/p/' + part;
+}
 export function partRoute(id: string): Route {
   return '/sing/part/' + id;
 }
@@ -132,7 +141,7 @@ export function coachRoute(id: string): Route {
 
 export function isRoute(r: string): boolean {
   return (ROUTES as readonly string[]).includes(r) || SONG_ROUTE.test(r) || SEND_ROUTE.test(r) || EX_ROUTE.test(r) || EX_TAKES_ROUTE.test(r) || ROUTINE_ROUTE.test(r) ||
-    PLAYLIST_ROUTE.test(r) || LIB_SEND_ROUTE.test(r) || COACH_ROUTE.test(r) || CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r) || LEVEL_ROUTE.test(r);
+    PLAYLIST_ROUTE.test(r) || LIB_SEND_ROUTE.test(r) || COACH_ROUTE.test(r) || CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || PART_EDIT_ROUTE.test(r) || PART_PRACTICE_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r) || LEVEL_ROUTE.test(r);
 }
 
 export function exRoute(id: string): Route {

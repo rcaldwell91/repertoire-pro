@@ -1,6 +1,6 @@
 /* Goal: learn this song by singing it: hear the voice, sing along, sing over the music. */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { SyntheticEvent } from 'react';
+import type { ReactNode, SyntheticEvent } from 'react';
 import { Repeat, RotateCcw } from 'lucide-react';
 import { copy, fill } from '../core/copy';
 import { countBeat, gainOf, micLine, monitorOf, repeatPart, songLine, COUNT_BEATS, SONG_TOP } from '../core/song';
@@ -40,7 +40,7 @@ const ANY_OCTAVE = 'rp.anyOctave';
    asks and shows. Nothing plays until Start is tapped, and leaving the
    screen or hiding the app means silence and the mic closed (the shell
    tells the conductor). */
-export function SongScreen(props: { id: string }) {
+export function SongScreen(props: { id: string; top?: ReactNode }) {
   const c = useConductor();
   const snap = useSnapshot();
   const song = useSong(props.id);
@@ -405,6 +405,8 @@ export function SongScreen(props: { id: string }) {
     <>
       <BackButton label={copy.song.back} onBack={() => back('/sing/learn')} />
       <h1 data-user="title">{song.title}</h1>
+      {/* the switch at the top of a song: Whole song | Parts (Build 16) */}
+      {props.top}
       {/* the one line under the title (Robert, 23 Nov): what is happening, or
           the singer's line being read; nothing once ready; hidden while the
           song plays, its room kept so nothing moves under a finger; a

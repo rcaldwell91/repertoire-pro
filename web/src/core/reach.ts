@@ -65,7 +65,7 @@ export const REACH: readonly Reach[] = [
   { thing: 'Songs', action: 'Reorder', taps: [...LIBRARY, song('rc-b') + ' .lib-more'], see: '.song-up' },
   { thing: 'Songs', action: 'Delete, with Undo', taps: [...LIBRARY, song('rc-c') + ' .lib-more', '.song-remove'], see: '#song-undo', after: ['#song-undo'] },
   { thing: 'Songs', action: 'Move off the list', own: 'billing:song-list-cap', why: 'only where a plan limits the list' },
-  { thing: 'Songs', action: 'Practice a part of a song', taps: [...LIBRARY, song('rc-a') + ' .lib-more', '.song-part'], see: '#part-play' },
+  { thing: 'Songs', action: 'Practice a part of a song', taps: [...LIBRARY, song('rc-a') + ' .lib-more', '.song-part', '.parts-row .btn-small'], see: '#part-sing' },
   { thing: 'Songs', action: 'A split that stopped partway', self: 'songlist:resume-first30', why: 'it carries on by itself when the app opens' },
   { thing: 'Songs', action: 'Cancel a split under way', own: 'songlist:split-stop', why: 'Stop shows only while a song is splitting' },
 

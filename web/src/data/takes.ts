@@ -62,6 +62,8 @@ export interface StoredTake {
       account keeps it as the take's title, and nameDue marks a name this phone has not yet sent up */
   readonly name?: string;
   readonly nameDue?: true;
+  /** a take of one part of the song (Build 16, Practice a part): kept on this phone with the song's parts */
+  readonly part?: { readonly id: string; readonly name: string };
 }
 
 /** whose a take is: its own mark, or, for one sent before the mark was kept (before 11 Dec), the account its
