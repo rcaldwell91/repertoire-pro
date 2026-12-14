@@ -1862,6 +1862,8 @@ const MUTATIONS = [
     from: "supabase.from('assignments').update({ done_at: t.at })", to: "supabase.from('assignments').select('id').eq('id', t.id).limit(0).then((x) => x) && supabase.from('assignments').select('id')", checks: ['coach-ticks'] },
   { test: 'coachside', what: 'two quick taps tick twice', file: 'src/ui/CoachCards.tsx',
     from: '    if (busy.current.has(a.id)) return;       /* two quick taps tick once */', to: '', checks: ['coach-ticks'] },
+  { test: 'coachside', what: 'a tick made while another is sending is left waiting', file: 'src/data/coach.ts',
+    from: '    for (let t = nextTick(tried); t; t = nextTick(tried)) {', to: '    for (const t of waitingTicks()) {', checks: ['coach-ticks-quick'] },
   { test: 'coachside', what: 'a tick with no signal is lost', file: 'src/data/coach.ts',
     from: "        if (r.error) continue;", to: "        if (r.error) { keepTicks(waitingTicks().filter((x) => x.id !== t.id)); continue; }", checks: ['coach-tick-no-signal'] },
   { test: 'coachside', what: 'finishing the exercise never ticks it', file: 'src/data/coach.ts',
@@ -1879,7 +1881,7 @@ const MUTATIONS = [
   { test: 'coachside', what: 'Pause has no confirm of its own', file: 'src/screens/Coaches.tsx',
     from: "              else navigate(coachActRoute(props.id, 'pause'), 'screen');", to: "              else void pauseCoach(props.id, true);", checks: ['coach-pause'] },
   { test: 'coachside', what: "the coach's message can be edited", file: 'src/screens/Coaches.tsx',
-    from: '    if (list?.find((m) => m.id === id)?.mine) setMenu(id);', to: '    setMenu(id);', checks: ['message-edit'] },
+    from: "{...(m.mine ? press(m.id) : {})}", to: '{...press(m.id)}', checks: ['message-edit'] },
   { test: 'coachside', what: 'Delete does not ask first', file: 'src/screens/Coaches.tsx',
     from: '                        setMenu(null);\n                        setSure(m.id);', to: '                        setMenu(null);\n                        void remove(m.id);', checks: ['message-delete'] },
 ];

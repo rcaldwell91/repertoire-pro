@@ -112,18 +112,23 @@ export async function tickAssignment(id: string, done: boolean): Promise<'online
 }
 
 let sendingTicks: Promise<boolean> | null = null;
+const nextTick = (tried: ReadonlySet<string>) => waitingTicks().find((x) => !tried.has(x.id + '|' + x.at));
 /** send the ticks waiting on this phone; true when none are left waiting */
 export function sendTicks(): Promise<boolean> {
   if (sendingTicks) return sendingTicks;
   sendingTicks = (async () => {
     const me = user()?.id;
     if (!me) return false;
-    for (const t of waitingTicks()) {
+    /* a tick made while this one is sending is sent in the same go, not left waiting for the next */
+    const tried = new Set<string>();
+    for (let t = nextTick(tried); t; t = nextTick(tried)) {
+      tried.add(t.id + '|' + t.at);
       try {
         const r = await supabase.from('assignments').update({ done_at: t.at }).eq('id', t.id).eq('student_id', me).select('id');
         if (r.error) continue;
         /* sent, or not this singer's any more: either way it stops waiting */
-        keepTicks(waitingTicks().filter((x) => !(x.id === t.id && x.at === t.at)));
+        const sent = t;
+        keepTicks(waitingTicks().filter((x) => !(x.id === sent.id && x.at === sent.at)));
       } catch {
         /* no signal: it waits */
       }

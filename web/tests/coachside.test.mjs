@@ -3,6 +3,8 @@
    - coach-blue: a real coach is blue on Home's card (its edge, the coach's initials, Start); Canta stays purple
    - coach-ticks: Home's card says "1 of 3 done"; a tick shows at once and is sent once with two quick taps (done_at);
      untick sends it back (null); the count follows
+   - coach-ticks-quick: with a slow server, a tick and then an untick on another row a moment later are both sent,
+     each once, in the same go (neither is left waiting on the phone)
    - coach-tick-no-signal: a tick with no signal still shows ticked, and waits on the phone; after a reload (leave and
      come back) it is still ticked; when the signal comes back it is sent, once, and stops waiting
    - coach-auto-tick: finishing that exercise in the app (the Posture check) ticks its assignment by itself
@@ -95,6 +97,7 @@ const answer = (r) => {
   if (u.includes('/rest/v1/assignments')) {
     if (r.method === 'PATCH') {
       if (offline) return { fail: true };
+      if (slow && !r.slowDone) return new Promise((ok) => setTimeout(() => ok(answer({ ...r, slowDone: true })), slow));
       const id = (param(u, 'id') || '').replace('eq.', '');
       calls.push({ fn: 'tick', id, done_at: r.body?.done_at ?? null });
       work = work.map((a) => (a.id === id ? { ...a, done_at: r.body?.done_at ?? null } : a));
@@ -117,6 +120,7 @@ const answer = (r) => {
   }
   return { body: [] };
 };
+let slow = 0;
 const ticks = () => calls.filter((c) => c.fn === 'tick');
 const row = (id) => page.eval(`(() => { const li = document.querySelector('.coach-card li[data-assignment="${id}"]'); return li ? li.dataset.done : null; })()`);
 const count = () => text('.coach-card .coach-done');
@@ -127,7 +131,7 @@ try {
   await go('/home', `!!document.querySelector('h1')`);
   await fresh();
 
-  if (want('coach-blue') || want('coach-ticks')) {
+  if (want('coach-blue') || want('coach-ticks') || want('coach-ticks-quick')) {
     reset();
     await go('/home', `!!document.querySelector('.coach-card .coach-done')`, 12000);
     if (want('coach-blue')) {
@@ -137,7 +141,7 @@ try {
       await fits('Home, a coach card');
       check('coach-blue', c.edge === BLUE && c.face === BLUE && c.start === BLUE && c.box === BLUE && c.canta === '#b07cff', `edge ${c.edge}, initials ${c.face}, Start ${c.start}, tick box ${c.box}; Canta ${c.canta} (${PURPLE})`);
     }
-    if (want('coach-ticks')) {
+    if (want('coach-ticks') || want('coach-ticks-quick')) {
       const items = await page.eval(`[...document.querySelectorAll('.coach-card li[data-assignment]')].map((l) => l.dataset.assignment)`);
       const first = await count();
       await page.tap('.coach-card li[data-assignment="a2"] .coach-tick');
@@ -157,6 +161,16 @@ try {
       await sleep(600);
       const back = ticks().filter((t) => t.id === 'a2').map((t) => t.done_at === null);
       const end = await count();
+      /* a second tick made while the first is still on its way goes up in the same go, not left waiting on the phone */
+      slow = 700;
+      const before = ticks().length;
+      await page.tap('.coach-card li[data-assignment="a2"] .coach-tick');
+      await sleep(150);
+      await page.tap('.coach-card li[data-assignment="a1"] .coach-tick');
+      await sleep(2600);
+      slow = 0;
+      const pair = ticks().slice(before).map((t) => `${t.id}:${t.done_at ? 'done' : 'not'}`).sort();
+      check('coach-ticks-quick', JSON.stringify(pair) === JSON.stringify(['a1:not', 'a2:done']), `two ticks while the server is slow sent: ${pair.join(', ') || 'nothing'}`);
       check('coach-ticks', JSON.stringify(items) === JSON.stringify(['a1', 'a2', 'a3']) && first === fill(copy.coaches.doneOf, { done: 1, all: 3 }) && atOnce === '1'
         && after === fill(copy.coaches.doneOf, { done: 2, all: 3 }) && sentOne === 1 && a1Sent === 1 && JSON.stringify(back) === '[false,true]' && end === fill(copy.coaches.doneOf, { done: 2, all: 3 }),
         `this week's: ${items.join(', ')} (the one done 10 days ago is not shown); "${first}"; ticked at once ${atOnce}, then "${after}", sent ${sentOne}; two quick taps sent ${a1Sent}; untick sent ${JSON.stringify(back)}; "${end}"`);

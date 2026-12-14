@@ -251,9 +251,8 @@ function Talk(props: { me: string; id: string }) {
   const [shown, setShown] = useState<{ id: string; body: string | null } | null>(null);
   const [previewLine, setPreviewLine] = useState(false);
   const [paused, setPaused] = useState(false);
-  const press = useLongPress((id) => {
-    if (list?.find((m) => m.id === id)?.mine) setMenu(id);
-  });
+  /* only your own messages get the long press (below), so only they open this menu */
+  const press = useLongPress((id) => setMenu(id));
   useEffect(() => {
     if (!shown) return;
     const t = window.setTimeout(() => {
