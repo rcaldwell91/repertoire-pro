@@ -21,6 +21,8 @@
    - xp-account (RP_ONLINE=1, the real account, since the table went in on 14 Dec): a warm-up done signed in is kept
      on the account as one row for that day and item, 10 XP; done again, still one row; another account can't read
      it; on a phone without it, it comes down; the run's rows are removed through clear_my_test_xp
+   - xp-held (RP_ONLINE=1): previewing free after a plan, no XP shows and it is kept; back on a plan it shows; once the
+     account's copy is deleted, the phone's goes too
    - xp-free-locked (RP_ONLINE=1): previewing the free plan, the bar shows with a lock and one line, and nothing is earned
    Prints one line per check; exits 1 if any fails. ONLY=name,name runs some. */
 import { resolve } from 'node:path';
@@ -496,9 +498,53 @@ try {
     check('xp-free-locked', c.locked?.startsWith(copy.xp.locked) && c.bar && !c.go && earned.length === 0, `previewing the free plan: "${c.locked}", the bar shown ${c.bar}; XP earned from a warm-up: ${earned.length} items`);
   }
 
+  if (ONLINE && want('xp-held')) {
+    /* XP is paid data (Robert, 14 Dec, Build 16): while it is held (the plan ended: the free plan) none shows, and it is
+       kept; paying again shows it again; once the account's copy is deleted (30 days on), the phone's goes too */
+    await go('/profile/account', `!!document.querySelector('#email') || !!document.querySelector('#sign-out')`);
+    if (await page.eval(`!!document.querySelector('#email')`)) {
+      await page.tap('#email'); await page.type(EMAIL); await page.tap('#password'); await page.type(password(EMAIL)); await page.tap('#sign-in');
+      await page.waitFor(`!!document.querySelector('#sign-out')`, 15000);
+    }
+    const me = await page.eval(`(() => { const k = Object.keys(localStorage).find((x) => x.startsWith('sb-') && x.endsWith('-auth-token')); return JSON.parse(localStorage.getItem(k)).user.id; })()`);
+    const at = new Date().toISOString();
+    const day = await today();
+    const held = [{ day, item: 'warm:posture', xp: 10, at }, { day, item: 'lesson:onset', xp: 30, at }];
+    let account = held;
+    await page.fake('*supabase.co/rest/v1/*', (r) => {
+      if (r.url.includes('/rpc/add_xp')) return { status: 200, body: 0 };
+      if (r.url.includes('/xp_events')) return { status: 200, body: account };
+      if (r.url.includes('/rest/v1/results') && r.method === 'POST') return { status: 503, body: {} };
+      if (r.url.includes('/rest/v1/practice_days') && r.method === 'POST') return { status: 503, body: {} };
+      return { pass: true };
+    });
+    await page.eval(`localStorage.setItem('rp.xp.' + ${JSON.stringify(me)}, ${JSON.stringify(JSON.stringify(held.map((e) => ({ ...e, sent: true }))))})`);
+    const haveOn = async (plan) => {
+      await page.eval(`localStorage.setItem('rp.billing.preview', ${JSON.stringify(plan)})`);
+      await go('/profile', `!!document.querySelector('#level-card')`);
+      await page.waitFor(plan === 'free' ? `!!document.querySelector('#level-locked')` : `!document.querySelector('#level-locked') && !!document.querySelector('#go-billing')`, 8000);
+      await sleep(600);
+      return card();
+    };
+    const paid = await haveOn('planB');
+    const stopped = await haveOn('free');
+    const keptOnPhone = (await xp(me)).length;
+    const back = await haveOn('planB');
+    /* 30 days on: the account's copy was deleted (purge_paid_data); the next time the phone reads the account, its own goes */
+    account = [];
+    await page.eval(`localStorage.removeItem('rp.billing.preview')`);
+    await go('/home', `!!document.querySelector('#level-card')`);
+    const gone = await page.waitFor(`JSON.parse(localStorage.getItem('rp.xp.' + ${JSON.stringify(me)}) || '[]').length === 0`, 12000);
+    await page.fake(null);
+    await page.eval(`localStorage.removeItem('rp.xp.' + ${JSON.stringify(me)}); localStorage.removeItem('rp.results')`);
+    check('xp-held', paid?.have === 40 && stopped?.have === 0 && !!stopped?.locked && keptOnPhone === 2 && back?.have === 40 && gone,
+      `paying: ${paid?.have} XP shown; stopped (free): ${stopped?.have} shown ("${stopped?.numbers}"), ${keptOnPhone} kept on the phone; paying again: ${back?.have} shown; ` +
+      `after the account's copy is deleted, the phone's goes too ${gone}`);
+  }
+
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
 } catch (e) {
-  const ALL = ['xp-start-zero', 'xp-warmup', 'xp-lesson', 'xp-how', 'xp-tuned', 'xp-not-yet', 'xp-full', 'xp-pass', 'xp-miss', 'xp-leave', 'xp-session', ...(ONLINE ? ['xp-sent-later', 'xp-account', 'xp-free-locked'] : []), 'no-page-errors'];
+  const ALL = ['xp-start-zero', 'xp-warmup', 'xp-lesson', 'xp-how', 'xp-tuned', 'xp-not-yet', 'xp-full', 'xp-pass', 'xp-miss', 'xp-leave', 'xp-session', ...(ONLINE ? ['xp-sent-later', 'xp-account', 'xp-free-locked', 'xp-held'] : []), 'no-page-errors'];
   for (const n of ALL) if (want(n) && !results.some((r) => r.name === n)) check(n, false, 'the test stopped: ' + e.message);
 }
 await env.close();

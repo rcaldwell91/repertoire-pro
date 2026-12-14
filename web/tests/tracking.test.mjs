@@ -7,7 +7,7 @@
    - lost-answer: a result the account already has but the phone thinks
      wasn't sent (its answer was lost on the way) is sent again and the
      account still has it once.
-   - home-range-later (Build 14): the account's range arriving after Home opened brings Coach me back (it stayed on
+   - home-range-later (Build 14; Build 16: never blank, "Find your range" at once): the account's range arriving after Home opened brings Coach me back (it stayed on
      "Finish setting up")
    - checkin-later (Build 13, Part 5): a check-in saved with no signal reaches the account once the phone is back,
      once only (it used to stay on the phone for good)
@@ -91,15 +91,16 @@ try {
       return { pass: true };
     });
     await go('/home', `!!document.querySelector('main h1')`);
-    /* before the range comes, Home has loaded and offers nothing yet: not "Find your range" (the account has one, on its way), not Today's session (so the switch below is Home looking again) */
-    await sleep(1200);
-    const before = await page.eval(`!document.querySelector('#home-first') && !document.querySelector('#home-session') && !localStorage.getItem('rp.range')`);
+    /* Robert, 14 Dec (Build 16): Home is never blank. Before the range comes, "Find your range" shows at once (not
+       Today's session, so the switch below is Home looking again) */
+    await sleep(300);
+    const before = await page.eval(`!!document.querySelector('#home-find-range') && !document.querySelector('#home-session') && !localStorage.getItem('rp.range')`);
     const early = !(await page.eval(`!!localStorage.getItem('rp.range')`));
     const came = await page.waitFor(`!!localStorage.getItem('rp.range')`, 15000);
     const coach = came && (await page.waitFor(`!!document.querySelector('#go-coach') && !document.querySelector('#home-first')`, 3000));
     const seen = await page.eval(`({ range: localStorage.getItem('rp.range'), home: document.querySelector('main').innerText.replace(/\\n+/g, ' / ') })`);
     await page.fake(null);
-    check('home-range-later', before && came && coach, `with no range on the phone and the account's on its way, Home offered neither "Find your range" nor a session: ${before} (range still missing just after: ${early}); the range came: ${came}; Today's session shown once it came: ${coach}; then the phone's range ${seen.range}, Home says "${seen.home}"`);
+    check('home-range-later', before && came && coach, `with no range on the phone and the account's on its way, Home showed "Find your range" at once, and no session: ${before} (range still missing just after: ${early}); the range came: ${came}; Today's session shown once it came: ${coach}; then the phone's range ${seen.range}, Home says "${seen.home}"`);
   }
 
   if (want('unsent-sent')) {

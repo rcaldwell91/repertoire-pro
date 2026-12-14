@@ -6,6 +6,7 @@ import { gives, songListHasRoom } from '../core/billing';
 import { copy } from '../core/copy';
 import { NAME_MAX, present, type PlaylistItem } from '../core/playlists';
 import { accessNow, usePlan } from '../data/billing';
+import { markSongUsed } from '../data/songused';
 import { addPlaylist, playlistById, onPlaylists, removeFromPlaylist, removePlaylist, renamePlaylist, undoRemovePlaylist } from '../data/playlists';
 import { PLAYLIST_UNDO_MS } from '../core/playlists';
 import { holdPicked, moveSong, onList, removeSong, renameSong, undoRemove, UNDO_MS, type Song } from '../data/songs';
@@ -55,7 +56,11 @@ export function SongRow(props: { song: Song; playing: boolean; onPlay: (ev: Synt
   const s = props.song;
   return (
     <li className="lib-row" data-song={s.id} data-playing={props.playing} {...props.press}>
-      <button type="button" className="round lib-play" aria-label={props.playing ? copy.library.stop : copy.library.play} aria-pressed={props.playing} onClick={props.onPlay}>
+      <button type="button" className="round lib-play" aria-label={props.playing ? copy.library.stop : copy.library.play} aria-pressed={props.playing} onClick={(ev) => {
+        /* played from a list: a song used (Sing's Recent, Build 16) */
+        if (!props.playing) markSongUsed(s.id);
+        props.onPlay(ev);
+      }}>
         {props.playing ? <Square size={18} aria-hidden="true" /> : <Play size={20} aria-hidden="true" />}
       </button>
       <span className="lib-name"><strong data-user="title">{s.title}</strong></span>

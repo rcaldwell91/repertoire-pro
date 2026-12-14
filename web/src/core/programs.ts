@@ -331,3 +331,61 @@ export function goalProgress(g: Program['goals'][number], rows: readonly Scored[
 
 /** whether a goal has moved forward so far (a later measure better than the first) */
 export const goalMet = (x: GoalProgress) => x.start != null && x.now != null && x.now > x.start;
+
+/* ---------------- today's time and voice (Robert, 14 Dec, Build 16) ---------------- */
+
+/** how the voice feels today: the same four choices as Today's session (core/coach) */
+export type FeelToday = 'good' | 'okay' | 'tired' | 'sore';
+/** a lesson's minutes (lessons keep none of their own) */
+const LESSON_MINS = 3;
+/** a sore throat: no longer than this, as Today's session (core/coach) */
+const SORE_MINS = 10;
+/* the body warm-ups and the voice warm-ups are both warm-ups */
+const warm = (x: PlannedPart): boolean => x.role === 'warmup' || x.role === 'body';
+const partMins = (x: PlannedPart): number => (x.kind === 'lesson' ? LESSON_MINS : x.mins);
+export interface FitDay {
+  readonly parts: readonly PlannedPart[];
+  /** how many of the day's parts were left out to fit */
+  readonly left: number;
+  readonly mins: number;
+}
+/** In a program, Start asks how much time and how the voice feels, and the day is trimmed to fit (Robert, 14 Dec,
+    Build 16). In the day's own order; a warm-up always first; then what the day is for (its goal tests and focus),
+    the cool-down, then the rest while there is time. Tired: quiet exercises only, the focus a difficulty easier.
+    Sore: warm-ups, the cool-down and the lesson only, 10 minutes at most. Nothing is added that the day didn't hold. */
+export function fitDay(parts: readonly PlannedPart[], mins: number, feel: FeelToday, quiet: (id: string) => boolean): FitDay {
+  const budget = feel === 'sore' ? Math.min(mins, SORE_MINS) : mins;
+  const gentle = feel === 'tired' || feel === 'sore';
+  const allowed = parts.map((x, i) => ({ x, i })).filter(({ x }) => {
+    if (feel === 'sore') return warm(x) || x.role === 'cooldown' || x.kind === 'lesson';
+    if (feel === 'tired' && x.kind === 'ex' && x.role === 'focus') return quiet(x.id);
+    return true;
+  });
+  const rank = (x: PlannedPart, i: number): number => {
+    const first = (role: string) => allowed.find((a) => a.x.role === role)?.i === i;
+    if (warm(x) && allowed.find((a) => warm(a.x))?.i === i) return 0;
+    if (x.kind === 'ex' && x.role === 'focus') return x.test ? 1 : 2;
+    if (x.role === 'cooldown' && first('cooldown')) return 3;
+    if (warm(x)) return 4;
+    if (x.kind === 'song') return 5;
+    if (x.kind === 'lesson') return 6;
+    return 7;
+  };
+  const order = [...allowed].sort((a, b) => rank(a.x, a.i) - rank(b.x, b.i) || a.i - b.i);
+  const keep = new Set<number>();
+  let used = 0;
+  for (const { x, i } of order) {
+    const m = partMins(x);
+    /* the first warm-up always, whatever the time */
+    if (keep.size === 0 || used + m <= budget) {
+      keep.add(i);
+      used += m;
+    }
+  }
+  const kept = parts.flatMap((x, i): PlannedPart[] => {
+    if (!keep.has(i)) return [];
+    if (gentle && x.kind === 'ex' && x.role === 'focus') return [{ ...x, level: Math.max(1, x.level - 1) as Level }];
+    return [x];
+  });
+  return { parts: kept, left: parts.length - kept.length, mins: budget };
+}

@@ -74,6 +74,8 @@ export function readLevelCapFrom(f: () => boolean): void {
 }
 /** the free plan's placement for a level: Intermediate 1 from Intermediate up, else Beginner 1 */
 export const freePlacement = (n: SingerLevel): SingerLevel => (n >= 5 ? 5 : 1) as SingerLevel;
+/** paid data is held now (levels above the free placement, and XP, are hidden, not lost) */
+export const paidHeld = (): boolean => capFrom();
 export function singerLevel(): SingerLevel {
   const n = read(user()?.id ?? null).level;
   return capFrom() ? freePlacement(n) : n;

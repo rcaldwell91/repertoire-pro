@@ -153,6 +153,10 @@ try {
   const secs = await seed();
 
   if (want('sing-recent')) {
+    /* Recent is the songs last played or practiced, not the last added (Robert, 14 Dec, Build 16): B was played last,
+       then D, then A; C (added after A and B) was never played, so it is not recent */
+    const used = (o) => page.eval(`localStorage.setItem('rp.songs.used.out', ${JSON.stringify(JSON.stringify(o))})`);
+    await used({ 'lb-b': T0 - 10e3, 'lb-d': T0 - 20e3, 'lb-a': T0 - 30e3 });
     await go('/sing', `document.querySelectorAll('#sing-recent .lib-row').length > 0`);
     const head = await text('#sing-recent h2');
     const ids = await songIds('#sing-recent');
@@ -164,11 +168,19 @@ try {
     const on = await page.eval(`document.querySelector('#sing-recent .lib-row[data-song="lb-d"]').dataset.playing`);
     await page.tap('#sing-recent .lib-row[data-song="lb-d"] .lib-play');
     const quiet = await page.waitFor(S('live.size === 0'), 4000);
-    await page.tap('#sing-recent .lib-row[data-song="lb-c"] .lib-learn');
-    const learn = await page.waitFor(`location.hash === '#/sing/learn/song/lb-c'`, 5000);
-    check('sing-recent', head === copy.library.recent && ids.join() === 'lb-d,lb-c,lb-b' && rows.every((r) => r.play && r.learn === copy.library.learn && !r.more)
-      && played && Math.abs(st - secs) < 0.5 && on === 'true' && quiet && learn,
-      `"${head}": the last three added, newest first (${ids.join(', ')}), each with play and "${copy.library.learn}"; play sounds the song (${st?.toFixed?.(1)} s of ${secs.toFixed(1)}), again stops it ${quiet}; "${copy.library.learn}" opens it in Learn a song ${learn}`);
+    /* playing D moves it to the top */
+    await go('/sing', `document.querySelectorAll('#sing-recent .lib-row').length > 0`);
+    const afterPlay = await songIds('#sing-recent');
+    /* opening C to learn it (from the Library) makes it recent, at the top */
+    await page.tap('#sing-recent .lib-row[data-song="lb-a"] .lib-learn');
+    const learn = await page.waitFor(`location.hash === '#/sing/learn/song/lb-a'`, 5000);
+    await go('/sing/learn/song/lb-c', `!!document.querySelector('main')`);
+    await sleep(500);
+    await go('/sing', `document.querySelectorAll('#sing-recent .lib-row').length > 0`);
+    const afterLearn = await songIds('#sing-recent');
+    check('sing-recent', head === copy.library.recent && ids.join() === 'lb-b,lb-d,lb-a' && rows.every((r) => r.play && r.learn === copy.library.learn && !r.more)
+      && played && Math.abs(st - secs) < 0.5 && on === 'true' && quiet && afterPlay.join() === 'lb-d,lb-b,lb-a' && learn && afterLearn.join() === 'lb-c,lb-a,lb-d',
+      `"${head}": last played first (${ids.join(', ')}; want lb-b, lb-d, lb-a, and C never played is left out), each with play and "${copy.library.learn}"; play sounds the song (${st?.toFixed?.(1)} s of ${secs.toFixed(1)}), again stops it ${quiet}; after playing D: ${afterPlay.join(', ')}; "${copy.library.learn}" opens it in Learn a song ${learn}; after opening A then C to learn: ${afterLearn.join(', ')} (want lb-c, lb-a, lb-d)`);
   }
 
   if (want('lib-open')) {

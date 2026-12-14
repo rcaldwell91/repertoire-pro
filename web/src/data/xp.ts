@@ -4,7 +4,7 @@ import { dayOf } from '../core/streak';
 import { addEvent, barOf, mergeEvents, readXpSettings, XP_DEFAULT, xpFor, xpItem, xpKindOf, type XpDone, type XpEvent, type XpSettings } from '../core/xp';
 import { onUser, supabase, user } from './auth';
 import { givesNow, onPlan } from './billing';
-import { levelSince, missedToday, onLevel, singerLevel } from './levels';
+import { levelSince, missedToday, onLevel, paidHeld, singerLevel } from './levels';
 import type { ResultRow } from '../core/results';
 import { readSavedBy } from './results';
 
@@ -127,9 +127,12 @@ export async function pullXp(): Promise<void> {
     if (error || !data) return;
     const here = read(me);
     const theirs: Kept[] = (data as XpEvent[]).map((e) => ({ day: e.day, item: e.item, xp: e.xp, at: new Date(e.at).toISOString(), sent: true }));
-    const merged = mergeEvents(theirs, here).map((e) => {
+    /* a go already on the account that the account no longer has was removed there (paid data deleted 30 days after
+       paying stopped, or a test clean-up): it goes here too, so it never comes back */
+    const kept = here.filter((x) => !x.sent || theirs.some((t) => t.day === x.day && t.item === x.item));
+    const merged = mergeEvents(theirs, kept).map((e) => {
       const acct = theirs.find((x) => x.day === e.day && x.item === e.item);
-      const mine = here.find((x) => x.day === e.day && x.item === e.item);
+      const mine = kept.find((x) => x.day === e.day && x.item === e.item);
       /* when it was earned: this phone's own time if it has one (the bar counts from the level's start) */
       return { ...e, at: mine?.at ?? acct?.at ?? e.at, sent: !!acct && acct.xp >= e.xp };
     });
@@ -174,7 +177,9 @@ export interface Bar {
 }
 export function barNow(): Bar {
   const level = singerLevel();
-  const b = barOf(read(user()?.id ?? null), levelSince(), level, settings);
+  /* XP is paid data (Robert, 14 Dec, Build 16): while it is held (the plan ended, or the free plan), none shows; it is
+     kept, and back if they pay again within 30 days */
+  const b = barOf(paidHeld() ? [] : read(user()?.id ?? null), levelSince(), level, settings);
   return { level, ...b, wait: b.full && missedToday(), locked: !levels() };
 }
 export function useBar(): Bar {

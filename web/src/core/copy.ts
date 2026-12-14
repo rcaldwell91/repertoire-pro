@@ -31,7 +31,6 @@ export const copy = {
     cantaPick: 'Let Canta pick',
     useProgram: 'Use {name} today',
     programs: 'Programs',
-    sessions: 'Sessions',
     pickUp: 'Pick up where you left off',
     pickTest: 'Level-up test',
     pickSetup: 'Set-up',
@@ -78,6 +77,8 @@ export const copy = {
     settings: 'Settings',
     closestVoice: 'Closest voice type',
     username: '@{name}',
+    // draft words (14 Dec, Build 16): the name saved is only the email's first part, or none
+    addName: 'Add your name',
     // moved to Help's "Good to know": it does not change what the singer does on the profile
     // Robert's words (13 Dec), as short lines for Help's "Good to know"
     voiceGuide: 'Range alone is a guide.',
@@ -142,6 +143,9 @@ export const copy = {
     easedWeek: 'An easier week, after last week.',
     run: 'Start',
     runCool: 'Start the cool-down',
+    /* Build 16 (draft): in a program, Start asks time and voice, and Canta trims the day to fit */
+    fitted: 'Fit to {n} minutes by Canta.',
+    fitChange: 'Change time',
     songLine: 'Your hardest line: Practice a line',
     songPart: 'A longer section: Practice a part',
     songGo: 'Open it',
@@ -327,7 +331,6 @@ export const copy = {
     noCheck: 'Nothing to score here: just read.',
     missing: 'That lesson is not here.',
     toFree: 'Free sing',
-    toRoutines: 'More sessions',
     toLine: 'Learn a song',
     toPart: 'Practice a part',
   },
@@ -505,6 +508,8 @@ export const copy = {
     one: '1 day of practice',
     many: '{n} days of practice',
     rest: 'Missed a day? That counts as rest.',
+    // draft words (14 Dec, Build 16): the profile shows the streak even before there is one
+    none: 'Practice today to start a streak.',
   },
   // draft words (3 Dec): wireless headphones
   sound: {
@@ -1052,8 +1057,8 @@ export const copy = {
     mins: '{n} min',
     steps: '{n} exercises',
     minsSteps: 'About {mins} min · {n} exercises',
-    tagLine: '{level}',
-    tagLineQuiet: '{level} · Quiet',
+    // a Train row's only tag (Robert, 14 Dec, Build 16: rows drop the difficulty line)
+    quietMark: 'Quiet',
     categories: 'Exercises',
     /* Train's switch and its warm-up groups (Robert, 13 Dec, Build 15). The three group names are placeholders, kept here only. */
     warmups: 'Warm-ups',

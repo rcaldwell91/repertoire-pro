@@ -65,6 +65,11 @@ export function ProfilePage() {
         <Avatar size={72} />
         <div className="profile-who">
           {me?.name && <p className="profile-name" id="profile-name" data-user="name">{me.name}</p>}
+          {/* Robert, 14 Dec (Build 16): the profile shows the person's name. A name that is only the email's first part
+              (or none) is not one they chose: one quiet way to add it */}
+          {me && (!me.name || me.name === me.email.split('@')[0]) && (
+            <button type="button" className="btn btn-quiet" id="profile-add-name" onClick={() => navigate('/profile/account', 'screen')}>{copy.profile.addName}</button>
+          )}
           {me && access && <p className="tag" id="profile-plan">{access === 'free' ? copy.billing.previewFree : PLANS[access].name}</p>}
           {me?.username && <p className="hint" id="profile-username" data-user="username">{fill(copy.profile.username, { name: me.username })}</p>}
           {!me && <button type="button" className="btn" id="profile-sign-in" onClick={() => navigate('/profile/account', 'screen')}>{copy.account.signIn}</button>}
@@ -72,7 +77,7 @@ export function ProfilePage() {
       </div>
       {/* your level, its name, the XP bar with its numbers, and "How XP works" (Build 15, Part 9) */}
       <LevelCard where="profile" />
-      <Streak />
+      <Streak showNone />
       <section className="card" id="profile-range">
         <p className="ex-label">{copy.train.range}</p>
         {range ? (

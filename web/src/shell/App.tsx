@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { markSongUsed } from '../data/songused';
 import type { ReactNode } from 'react';
 import type { Conductor } from '../audio/conductor/conductor';
 import { Account } from '../screens/Account';
@@ -25,7 +26,6 @@ import { Settings } from '../screens/Settings';
 import { CoachTalk, YourCoaches } from '../screens/Coaches';
 import { TrainPage } from '../screens/TrainPage';
 import { TrainCategory } from '../screens/TrainCategory';
-import { TrainRoutines } from '../screens/TrainRoutines';
 import { TakeFullNote } from '../ui/TakeFullNote';
 import { ExerciseScreen } from '../screens/ExerciseScreen';
 import { ExerciseTakes } from '../screens/ExerciseTakes';
@@ -68,7 +68,6 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/sing/learn': () => <SongList />,
   '/sing/learn/add': () => <AddSong />,
   '/sing/free': () => <FreeSing />,
-  '/home/sessions': () => <TrainRoutines />,
   '/home/start': () => <Start />,
   '/home/change': () => <ChangeSession />,
   '/home/hello': () => <Hello />,
@@ -126,14 +125,23 @@ function screenFor(route: Route): ReactNode {
   return SCREENS[route]();
 }
 
+/* a song opened to learn or practice is a song used (Sing's Recent: Robert, 14 Dec, Build 16): by a tap, and on the
+   screen the app opens on (a link, a reload) */
+function markIfSong(to: string): void {
+  const song = SONG_ROUTE.exec(to) ?? LINE_ROUTE.exec(to) ?? SPEAK_ROUTE.exec(to) ?? PART_ROUTE.exec(to);
+  if (song) markSongUsed(song[1]);
+}
+
 export function App(props: { conductor: Conductor }) {
   const [route, setRoute] = useState<Route>(current);
 
+  useEffect(() => markIfSong(current()), []);
   useEffect(
     () =>
       onRoute((to, why) => {
         /* leaving a screen, by tab, by link or by Back: silence first */
         props.conductor.leave(why);
+        markIfSong(to);
         setRoute(to);
         window.scrollTo(0, 0);
       }),

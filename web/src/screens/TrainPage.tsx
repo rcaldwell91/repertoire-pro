@@ -1,12 +1,16 @@
 /* Goal: pick a group of warm-ups or exercises to sing on your own. */
 import { useEffect, useState } from 'react';
-import { Ear, Flame, MoveVertical, Music2, PersonStanding, Smile, Speech, Wind } from 'lucide-react';
+import { ChevronRight, Ear, Flame, MoveVertical, Music2, PersonStanding, Smile, Speech, Wind } from 'lucide-react';
 import type { ComponentType } from 'react';
-import { copy } from '../core/copy';
+import { copy, fill } from '../core/copy';
 import { groupsOn, isQuiet, type TrainGroupId, type TrainSide } from '../core/traingroups';
 import { pullSpots } from '../data/tension';
 import { setTrainSide, trainSide } from '../data/trainview';
-import { catRoute, navigate } from '../shell/router';
+import { DAILY, routineMins, routineSteps } from '../core/exercises';
+import { rangeNow } from '../data/range';
+import { tensionEverDone } from '../data/tension';
+import { beginRoutine } from '../shell/routine-session';
+import { catRoute, navigate, routineRoute } from '../shell/router';
 import { QuickRun } from '../ui/icons';
 import { LevelCard } from '../ui/LevelCard';
 import { QuietOnly, useQuietOnly } from '../ui/QuietOnly';
@@ -36,6 +40,8 @@ export function TrainPage() {
     setSide(s);
   };
   const groups = groupsOn(side).filter((g) => !quiet || g.items.some(isQuiet));
+  /* the daily warm-up's steps: it opens with the tension check for anyone who has never done it (Robert, 4 Nov) */
+  const daily = routineSteps(DAILY, tensionEverDone());
   return (
     <>
       <h1>{copy.tabs.train}</h1>
@@ -44,6 +50,20 @@ export function TrainPage() {
       <Seg id="train-switch" label={copy.tabs.train} value={side} onPick={pick}
         options={[{ id: 'warm', label: copy.train.warmups }, { id: 'ex', label: copy.train.exercises }]} />
       <QuietOnly />
+      {/* the daily warm-up, open to everyone on every plan (the ready-made sessions list came off: Robert, 14 Dec,
+          Build 16; this is where the daily warm-up lives now) */}
+      {side === 'warm' && !quiet && (
+        <button type="button" className="btn btn-quiet btn-row" id="train-daily" onClick={() => {
+          beginRoutine(DAILY);
+          navigate(routineRoute(DAILY, 0), 'screen');
+        }}>
+          <span>
+            <strong>{copy.routineNames.daily}</strong>
+            <span className="hint">{fill(copy.train.minsSteps, { mins: routineMins(daily, rangeNow(), false), n: daily.length })}</span>
+          </span>
+          <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
       <div className="cat-cards" id="cat-cards" data-side={side}>
         {groups.map((g) => {
           const Picture = PICTURE[g.id];

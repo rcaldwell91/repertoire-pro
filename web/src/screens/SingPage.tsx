@@ -1,4 +1,5 @@
 /* Goal: pick how to sing today. */
+import { recentSongs } from '../data/songused';
 import { AudioLines, Disc3, Lock, Music, Repeat } from 'lucide-react';
 import { useState } from 'react';
 import { copy } from '../core/copy';
@@ -10,7 +11,7 @@ import { LockedNote, useLocked } from '../ui/Locked';
 import { SongRow } from './LibraryHome';
 
 /* Sing (Robert, 13 Dec, Build 15, Part 7): four buttons, Free sing, Learn a song, Practice a part of a song,
-   Library. Under them, "Recent": the last songs added, each with play and "Learn" (opens it in Learn a song).
+   Library. Under them, "Recent": the songs last played or practiced (Build 16), each with play and "Learn" (opens it in Learn a song).
    Practice a line stays inside a song. */
 export const RECENT = 3;
 
@@ -20,7 +21,8 @@ export function SingPage() {
   const [tried, setTried] = useState(false);
   const songs = useSongs();
   const hear = useHear('sing:recent');
-  const recent = songs ? [...onList(songs)].sort((a, b) => b.created - a.created).slice(0, RECENT) : [];
+  /* the songs last played or practiced (Robert, 14 Dec, Build 16), not the last added */
+  const recent = songs ? recentSongs(onList(songs), RECENT) : [];
   return (
     <>
       <h1>{copy.sing.title}</h1>

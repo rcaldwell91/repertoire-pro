@@ -5,8 +5,11 @@ import { givesNow, usePlan } from '../data/billing';
 import { copy, fill } from '../core/copy';
 import type { Level, RoutineStep } from '../core/exercises';
 import { lessonById } from '../core/lessons';
-import { blockAt, dayIndex, goalMet, goalProgress, goodRun, moveUpDue, OFFERS_FROM, planFor, programById, type Checkin, type Felt,
-  type PlannedPart, type Scored, type Throat } from '../core/programs';
+import { blockAt, dayIndex, fitDay, goalMet, goalProgress, goodRun, moveUpDue, OFFERS_FROM, planFor, programById, type Checkin, type Felt,
+  type FeelToday, type PlannedPart, type Scored, type Throat } from '../core/programs';
+import { FEELS, MINUTES, type Minutes } from '../core/coach';
+import { EXERCISES } from '../core/exercises';
+import { isQuiet } from '../core/traingroups';
 import { dayOf } from '../core/streak';
 import { changeRun, checkinBefore, checkinDraft, dayMarked, keptCheckins, markDay, partDone, pullCheckins, saveCheckin, startRun, tickByHand,
   type Run } from '../data/programs';
@@ -28,6 +31,26 @@ import { lessonRoute, navigate, routineRoute } from '../shell/router';
 type ExPlanned = Extract<PlannedPart, { kind: 'ex' }>;
 const KEEP_KEY = (me: string) => 'rp.keepat.' + me;
 const SKIP_KEY = (me: string) => 'rp.checkin.skip.' + me;
+/* today's time and voice, asked at Start (Robert, 14 Dec, Build 16): kept for the day, so leaving and coming back
+   keeps the same trimmed day */
+const FIT_KEY = (me: string) => 'rp.program.fit.' + me;
+interface Fit {
+  readonly day: string;
+  readonly mins: Minutes;
+  readonly feel: FeelToday;
+}
+function readFit(me: string, today: string): Fit | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(FIT_KEY(me)) || 'null') as Fit | null;
+    return v && v.day === today && (MINUTES as readonly number[]).includes(v.mins) && (FEELS as readonly string[]).includes(v.feel) ? v : null;
+  } catch {
+    return null;
+  }
+}
+const quietEx = (id: string) => {
+  const e = EXERCISES.find((x) => x.id === id);
+  return !!e && isQuiet(e);
+};
 const readDay = (k: string) => {
   try {
     return localStorage.getItem(k);
@@ -120,7 +143,17 @@ export function ProgramToday(props: { run: Run; label?: string; foot?: ReactNode
     });
   }, [offer, run.adjust, run.moves]);
 
-  const parts = plan.parts;
+  /* Start asks how much time and how the voice feels; Canta trims the day to fit (Build 16) */
+  const [fit, setFit] = useState<Fit | null>(() => readFit(me, today));
+  const [asking, setAsking] = useState<Minutes | 'time' | null>(null);
+  /* whose it is is known a moment after the app opens */
+  const [fitFor, setFitFor] = useState(me);
+  if (fitFor !== me) {
+    setFitFor(me);
+    setFit(readFit(me, today));
+  }
+  const fitted = fit ? fitDay(plan.parts, fit.mins, fit.feel, quietEx) : null;
+  const parts = fitted ? fitted.parts : plan.parts;
   const done = parts.map(partDone);
   const allDone = done.every(Boolean);
   useEffect(() => {
@@ -162,6 +195,22 @@ export function ProgramToday(props: { run: Run; label?: string; foot?: ReactNode
 
   const before = parts.filter((x) => x.kind === 'ex' && x.role !== 'cooldown') as ExPlanned[];
   const cool = parts.filter((x) => x.kind === 'ex' && x.role === 'cooldown') as ExPlanned[];
+  const keepFit = (v: Fit | null) => {
+    try {
+      if (v) localStorage.setItem(FIT_KEY(me), JSON.stringify(v));
+      else localStorage.removeItem(FIT_KEY(me));
+    } catch {
+      /* nowhere to keep it: this visit only */
+    }
+    setFit(v);
+  };
+  const answered = (mins: Minutes, feel: FeelToday) => {
+    const v: Fit = { day: today, mins, feel };
+    keepFit(v);
+    setAsking(null);
+    const list = fitDay(plan.parts, mins, feel, quietEx).parts.filter((x) => x.kind === 'ex' && x.role !== 'cooldown') as ExPlanned[];
+    if (list.some((x) => !partDone(x))) runFrom(list, 'today');
+  };
   const runFrom = (list: ExPlanned[], key: 'today' | 'todaycool') => {
     beginPlanned(key, list.map((x) => ({ id: x.id as RoutineStep['id'], level: x.level })));
     const first = list.findIndex((x) => !partDone(x));
@@ -211,10 +260,35 @@ export function ProgramToday(props: { run: Run; label?: string; foot?: ReactNode
           </li>
         ))}
       </ol>
-      {!allDone && before.some((x) => !partDone(x)) && (
-        <button type="button" className="btn btn-start" id="today-start" onClick={() => runFrom(before, 'today')}>{copy.program.run}</button>
+      {fit && fitted && !allDone && (
+        <p className="hint canta-label" id="program-fit">
+          {fill(copy.program.fitted, { n: fitted.mins })}{' '}
+          <button type="button" className="btn btn-quiet btn-link" id="program-fit-change" onClick={() => {
+            keepFit(null);
+            setAsking('time');
+          }}>{copy.program.fitChange}</button>
+        </p>
       )}
-      {!allDone && !before.some((x) => !partDone(x)) && cool.some((x) => !partDone(x)) && (
+      {asking === 'time' && (
+        <div className="choices" role="radiogroup" id="coach-mins" aria-label={copy.coachMe.time}>
+          <p className="line">{copy.coachMe.time}</p>
+          {MINUTES.map((m) => (
+            <button key={m} type="button" className="choice" role="radio" aria-checked={false} data-mins={m} onClick={() => setAsking(m)}>{fill(copy.coachMe.mins, { n: m })}</button>
+          ))}
+        </div>
+      )}
+      {asking !== null && asking !== 'time' && (
+        <div className="choices" role="radiogroup" id="coach-feel" aria-label={copy.coachMe.feel}>
+          <p className="line">{copy.coachMe.feel}</p>
+          {FEELS.map((f) => (
+            <button key={f} type="button" className="choice" role="radio" aria-checked={false} data-feel={f} onClick={() => answered(asking, f)}>{copy.coachMe.feels[f]}</button>
+          ))}
+        </div>
+      )}
+      {!allDone && asking === null && before.some((x) => !partDone(x)) && (
+        <button type="button" className="btn btn-start" id="today-start" onClick={() => (fit ? runFrom(before, 'today') : setAsking('time'))}>{copy.program.run}</button>
+      )}
+      {!allDone && asking === null && !before.some((x) => !partDone(x)) && cool.some((x) => !partDone(x)) && (
         <button type="button" className="btn btn-start" id="today-cool" onClick={() => runFrom(cool, 'todaycool')}>{copy.program.runCool}</button>
       )}
       {allDone && (

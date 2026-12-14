@@ -163,12 +163,12 @@ export const REACH: readonly Reach[] = [
   /* Today's session */
   { thing: 'Today\'s session', action: 'Start, stop', taps: [...SESSION], see: '#coach-stop' },
   { thing: 'Today\'s session', action: 'Skip any step', taps: [...SESSION], see: '#coach-skip' },
-  { thing: 'Today\'s session', action: 'Change today\'s session', taps: ['#session-change'], see: '#change-sessions' },
+  { thing: 'Today\'s session', action: 'Change today\'s session', taps: ['#session-change'], see: '#change-programs' },
   { thing: 'Today\'s session', action: 'A session after the app is closed', self: 'wayout:coach-resume', why: 'it opens at the same step by itself' },
 
-  /* Daily warm-up and sessions */
-  { thing: 'Daily warm-up and sessions', action: 'Skip a step, before it starts or while it runs', taps: ['#session-change', '#change-sessions', '#routine-daily'], see: '#skip-step' },
-  { thing: 'Daily warm-up and sessions', action: 'End the session', taps: ['#session-change', '#change-sessions', '#routine-daily'], see: '#end-session' },
+  /* The daily warm-up (on Train's Warm-ups; the ready-made sessions came off, Build 16) */
+  { thing: 'Daily warm-up and sessions', action: 'Skip a step, before it starts or while it runs', taps: ['#tab-train', '#train-daily'], see: '#skip-step' },
+  { thing: 'Daily warm-up and sessions', action: 'End the session', taps: ['#tab-train', '#train-daily'], see: '#end-session' },
 
   /* Exercises and warm-ups */
   { thing: 'Exercises and warm-ups', action: 'Find (groups, Quiet only)', taps: ['#tab-train'], see: '#quiet-only' },

@@ -14,7 +14,8 @@ import { checkLessonHeard, checkNow, useSingerLevel, levelShort } from '../data/
 import { useConductor, useSnapshot } from '../shell/conductor-context';
 import { useUser } from '../shell/hooks';
 import { listenStep } from '../shell/learn-step';
-import { back, exRoute, learnAreaRoute, lessonRoute, levelRoute, navigate } from '../shell/router';
+import { back, exRoute, learnAreaRoute, lessonRoute, levelRoute, navigate, routineRoute } from '../shell/router';
+import type { RoutineId } from '../core/exercises';
 import { BackButton } from '../ui/BackButton';
 import { LevelTag } from '../ui/LevelTag';
 import { SoundTrouble } from '../ui/SoundTrouble';
@@ -116,7 +117,11 @@ function BlockView(props: { b: Block }) {
 /** where a "try it" button goes, and its words */
 function tryDoor(id: string): { to: string; label: string } {
   if (id === 'free') return { to: '/sing/free', label: copy.learn.toFree };
-  if (id.startsWith('routine:')) return { to: '/home/sessions', label: copy.learn.toRoutines };
+  /* a routine a lesson names starts itself (the ready-made sessions list came off: Robert, 14 Dec, Build 16) */
+  if (id.startsWith('routine:')) {
+    const k = id.slice(8) as RoutineId;
+    return { to: routineRoute(k, 0), label: copy.routineNames[k] };
+  }
   if (id === 'song:line') return { to: '/sing/learn', label: copy.learn.toLine };
   if (id === 'song:part') return { to: '/sing/part', label: copy.learn.toPart };
   return { to: exRoute(id), label: copy.ex[id as keyof typeof copy.ex].name };

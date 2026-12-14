@@ -4,6 +4,8 @@
      exercises yourself"; no more than 4 choices at once; "by itself or asks
      first" has no default, and Start waits for it; the run is kept on the
      account, from set-up as from Train.
+   - Start asks how much time and how the voice feels; Canta trims the day to fit; leaving keeps it; Change time asks
+     again (Build 16).
    - Today: the day counter, the focus, today's plan in the spec's order,
      each part "To do" until a result for it is saved today, then "Done";
      the goal lines never on the exercise screen. All of it done: the day is
@@ -22,16 +24,20 @@ import { launch, sleep } from './chrome.mjs';
 import { serve, resultsKeptOnPhone } from './harness.mjs';
 import { strayWords } from './checks.mjs';
 import { copy, fill } from '../src/core/copy.ts';
-import { FOUNDATIONS, PITCH_TOP, PROGRAMS, planFor } from '../src/core/programs.ts';
+import { FOUNDATIONS, PITCH_TOP, PROGRAMS, fitDay, planFor } from '../src/core/programs.ts';
 import { LESSONS } from '../src/core/lessons.ts';
 import { dayOf } from '../src/core/streak.ts';
 import { SUPABASE_KEY, SUPABASE_URL } from '../src/data/config.ts';
 import { clearTestResults, COACH_EMAIL, EMAIL, OUTSIDER_EMAIL, password } from './test-account.mjs';
+/* the exercise list imports the app's words without a file ending: loaded once the app's own loader is in */
+await import('../scripts/ai/ts-register.mjs');
+const { EXERCISES } = await import('../src/core/exercises.ts');
+const { isQuiet } = await import('../src/core/traingroups.ts');
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
-const ALL = ['pick-shows', 'pick-few-choices', 'adjust-no-default', 'start-saved', 'setup-door', 'today-card', 'goals-not-on-exercise', 'ticks', 'day-kept',
+const ALL = ['pick-shows', 'pick-few-choices', 'adjust-no-default', 'start-saved', 'setup-door', 'today-card', 'program-fit', 'goals-not-on-exercise', 'ticks', 'day-kept',
   'checkin-one-screen', 'checkin-saved', 'checkin-private', 'eased-after-sore', 'offer-ask', 'offer-auto', 'progress-like-with-like', 'end-program', 'pages-360',
   'pages-words', 'no-page-errors'];
 const results = [];
@@ -148,6 +154,32 @@ try {
     JSON.stringify(card.keys) === JSON.stringify(plan.parts.map((x) => x.key)) && card.todo.every((d) => d === 'false') && !card.checkin, JSON.stringify(card));
   words.push(...(await stray()));
   if (!(await fits())) narrow.push('today at 390');
+  /* Start asks how much time and how the voice feels, then Canta trims the day to fit (Robert, 14 Dec, Build 16) */
+  await page.tap('#today-start');
+  const askedTime = await page.waitFor(`!!document.querySelector('#today #coach-mins') && !document.querySelector('#today-start')`, 5000);
+  await page.tap('#coach-mins [data-mins="10"]');
+  const askedFeel = await page.waitFor(`!!document.querySelector('#today #coach-feel')`, 5000);
+  await page.tap('#coach-feel [data-feel="okay"]');
+  const ran10 = await page.waitFor(`location.hash.startsWith('#/train/routine/today/')`, 8000);
+  /* back on Home (left partway, as after a phone call): the same trimmed day, with its line */
+  await go('/home', `!!document.querySelector('#program-day')`);
+  const q = (id) => { const e = EXERCISES.find((x) => x.id === id); return !!e && isQuiet(e); };
+  const want10 = fitDay(plan.parts, 10, 'okay', q).parts.map((x) => x.key);
+  const short = await page.eval(`({ keys: [...document.querySelectorAll('.plan-part')].map((e) => e.dataset.key), line: document.querySelector('#program-fit')?.textContent ?? null,
+    start: !!document.querySelector('#today-start') })`);
+  /* Start again goes straight in (asked once a day); Change time asks again */
+  await page.tap('#program-fit-change');
+  const again = await page.waitFor(`!!document.querySelector('#today #coach-mins')`, 5000);
+  await page.tap('#coach-mins [data-mins="30"]');
+  await page.tap('#coach-feel [data-feel="good"]');
+  await page.waitFor(`location.hash.startsWith('#/train/routine/today/')`, 8000);
+  await go('/home', `!!document.querySelector('#program-day')`);
+  const want30 = fitDay(plan.parts, 30, 'good', q).parts.map((x) => x.key);
+  const full = await page.eval(`[...document.querySelectorAll('.plan-part')].map((e) => e.dataset.key)`);
+  check('program-fit', askedTime && askedFeel && ran10 && JSON.stringify(short.keys) === JSON.stringify(want10) && want10.length < plan.parts.length
+    && short.line?.startsWith(fill(copy.program.fitted, { n: 10 })) && short.start && again && JSON.stringify(full) === JSON.stringify(want30),
+    `Start asked the time ${askedTime}, then the voice ${askedFeel}, then opened the day ${ran10}; at 10 minutes, okay: ${short.keys.join(', ')} (want ${want10.join(', ')}), "${short.line}"; ` +
+    `Change time asked again ${again}; at 30 minutes, good: ${full.length} of ${plan.parts.length} parts`);
   /* Start opens the plan's first exercise: no goal line on it */
   await page.tap('#today-start');
   await page.waitFor(`location.hash.startsWith('#/train/routine/today/')`, 8000);

@@ -31,7 +31,7 @@ await page.c.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 84
 
 /* every screen, with a song and a playlist on this phone so their screens have something to show */
 const SCREENS = [
-  '/home', '/home/session', '/home/change', '/home/sessions', '/home/week', '/home/start', '/home/hello',
+  '/home', '/home/session', '/home/change', '/home/week', '/home/start', '/home/hello',
   '/train', '/train/cat/breath', '/train/cat/body', '/train/ex/mum', '/train/ex/mum/takes', '/train/ex/hiss', '/train/ex/range', '/train/routine/daily/0',
   '/learn', '/learn/ear', '/learn/care', '/learn/lesson/howsound', '/learn/lesson/intervals',
   '/sing', '/sing/free', '/sing/learn', '/sing/learn/add', '/sing/part', '/sing/part/shot-a',

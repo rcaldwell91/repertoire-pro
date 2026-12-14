@@ -257,24 +257,22 @@ try {
     await page.tap('#program-end-yes');
     const dropped = await page.waitFor(`location.hash === '#/home' && document.querySelector('#home-session')?.dataset.by === 'canta'`, 8000);
     check('home-program', landed && p.label === copy.home.session && p.day === fill(copy.program.dayOf, { n: 1, all: 30 }) && p.start && p.change && !p.canta
-      && JSON.stringify(rows) === JSON.stringify(['change-canta', 'change-programs', 'change-sessions']) && sub?.includes(fill(copy.program.dayOf, { n: 1, all: 30 })) && canta
-      && JSON.stringify(rows2) === JSON.stringify(['change-program', 'change-programs', 'change-sessions']) && useWords === fill(copy.home.useProgram, { name: 'Pitch and top range' }) && program && nextDay === 'program' && dropped,
+      && JSON.stringify(rows) === JSON.stringify(['change-canta', 'change-programs']) && sub?.includes(fill(copy.program.dayOf, { n: 1, all: 30 })) && canta
+      && JSON.stringify(rows2) === JSON.stringify(['change-program', 'change-programs']) && useWords === fill(copy.home.useProgram, { name: 'Pitch and top range' }) && program && nextDay === 'program' && dropped,
       `a program started lands on Home ${landed}: "${p.label}", "${p.day}", Start ${p.start}, the change link ${p.change}; the change page: ${rows.join(', ')} ("${sub}"); Let Canta pick: built by Canta ${canta}; `
       + `then ${rows2.join(', ')}, "${useWords}" brings the program back ${program}; the next day it is the "${nextDay}"'s day by itself; ended from its progress page: Home is Canta's again ${dropped}`);
   }
 
   if (want('home-sessions')) {
+    /* the ready-made sessions came off entirely (Robert, 14 Dec, Build 16): not on the change page, and their address
+       lands on Home */
     await fresh(RANGE + DONE);
-    await go('/home/change', `!!document.querySelector('#change-sessions')`);
+    await go('/home/change', `!!document.querySelector('#change-programs')`);
     const rows = await page.eval(`[...document.querySelectorAll('#change-session .btn-row')].map((b) => b.id)`);
-    await page.tap('#change-sessions');
-    await page.waitFor(`location.hash === '#/home/sessions' && !!document.querySelector('#more-routines-list')`, 5000);
-    const list = await page.eval(`[...document.querySelectorAll('#more-routines-list .btn-row')].map((b) => b.id)`);
-    const title = await page.eval(`document.querySelector('main h1')?.textContent`);
-    await page.tap('#routine-daily');
-    const opened = await page.waitFor(`location.hash === '#/train/routine/daily/0'`, 5000);
-    check('home-sessions', JSON.stringify(rows) === JSON.stringify(['change-programs', 'change-sessions']) && title === copy.home.sessions && list[0] === 'routine-daily' && list.includes('routine-quiet') && list.includes('routine-cooldown') && opened,
-      `not in a program, the change page: ${rows.join(', ')}; "${title}": ${list.join(', ')}; the daily warm-up opens at its first step ${opened}`);
+    await page.goto(URL_APP + '?load=' + ++loads + '#/home/sessions');
+    const home = await page.waitFor(`location.hash === '#/home' && !!document.querySelector('#home-session')`, 5000);
+    check('home-sessions', !rows.includes('change-sessions') && rows.includes('change-programs') && home,
+      `not in a program, the change page: ${rows.join(', ')}; the old sessions address lands on Home ${home}`);
   }
 
   if (want('home-pickup')) {
@@ -294,7 +292,7 @@ try {
 
   if (want('home-moved')) {
     await fresh(RANGE + DONE);
-    const moved = { '/train/coach': '/home/session', '/train/routines': '/home/sessions', '/train/week': '/home/week', '/train/programs': '/profile/programs', '/train/program': '/profile/program',
+    const moved = { '/train/coach': '/home/session', '/train/routines': '/home', '/home/sessions': '/home', '/train/week': '/home/week', '/train/programs': '/profile/programs', '/train/program': '/profile/program',
       '/train/months': '/profile/progress', '/coach': '/profile/coaches', '/profile/levels': '/profile/xp' };
     const got = {};
     for (const [from, to] of Object.entries(moved)) {

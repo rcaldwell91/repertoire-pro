@@ -27,18 +27,14 @@ export function HomePage() {
   const me = useUser();
   /* the account's range can arrive after Home opens (signed in on a new phone): look again when it does, and
      never call someone brand-new while their account is still being asked */
+  /* Home is never blank (Robert, 14 Dec, Build 16): with no range on this phone, "Find your range" shows at once;
+     if the account's range then arrives, Home turns into the normal Home */
   const [hasRange, setHasRange] = useState(() => keptRange() !== null);
-  const [pulledFor, setPulledFor] = useState<string | null>(null);
   useEffect(() => onRange(() => setHasRange(keptRange() !== null)), []);
   useEffect(() => {
     if (!me || keptRange() !== null) return;
-    let live = true;
-    void pullRange().finally(() => live && setPulledFor(me.id));
-    return () => {
-      live = false;
-    };
+    void pullRange();
   }, [me]);
-  const pulled = !me || pulledFor === me.id;
 
   /* the start's questions left partway (or never asked): picked up from here */
   const [asked, setAsked] = useState<{ who: string; exp: number | null | undefined } | null>(null);
@@ -62,17 +58,15 @@ export function HomePage() {
   const byCanta = !run || cantaToday();
 
   if (!hasRange) {
-    /* brand-new: only the one card (and, while a signed-in account's range is on its way, nothing) */
+    /* brand-new: only the one card */
     return (
       <>
         <h1>{copy.tabs.home}</h1>
-        {pulled && (
-          <section className="card home-first" id="home-first">
-            <h2>{copy.home.rangeTitle}</h2>
-            <p className="line">{copy.home.rangeLine}</p>
-            <button type="button" className="btn btn-start" id="home-find-range" onClick={() => navigate(exRoute('rangecheck'), 'screen')}>{copy.home.rangeGo}</button>
-          </section>
-        )}
+        <section className="card home-first" id="home-first">
+          <h2>{copy.home.rangeTitle}</h2>
+          <p className="line">{copy.home.rangeLine}</p>
+          <button type="button" className="btn btn-start" id="home-find-range" onClick={() => navigate(exRoute('rangecheck'), 'screen')}>{copy.home.rangeGo}</button>
+        </section>
       </>
     );
   }

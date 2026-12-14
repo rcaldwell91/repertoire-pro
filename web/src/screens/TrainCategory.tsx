@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Lock } from 'lucide-react';
 import { copy, fill } from '../core/copy';
-import { levelsOf, type Exercise } from '../core/exercises';
+import type { Exercise } from '../core/exercises';
 import { keyName } from '../core/notemap';
 import { inOrder, isQuiet, trainGroup } from '../core/traingroups';
 import { keptRange, onRange, pullRange } from '../data/range';
@@ -16,7 +16,7 @@ import { groupName } from './TrainPage';
 /* One group of warm-ups or exercises (Robert, 13 Dec, Build 15, Part 5): its name in its colour, then its items,
    each with Start: the ones the singer can do first; harder ones below, with "Level N" (the level that opens
    them), and a lock where levels are locked. A quiet one carries a small "Quiet" mark; "Quiet only" leaves
-   just those. Each row keeps its one plain line and its difficulty line (Build 9). In Range, "Find your range"
+   just those. Each row keeps its one plain line; the difficulty line came off (Build 16). In Range, "Find your range"
    shows your range, or "Not measured yet". */
 
 export function TrainCategory(props: { id: string }) {
@@ -42,10 +42,9 @@ export function TrainCategory(props: { id: string }) {
     if (e.engine.kind === 'range') {
       return <span className="ex-tags" id="range-value">{range ? fill(copy.train.rangeIs, { lo: keyName(range.lo), hi: keyName(range.hi) }) : copy.train.notMeasured}</span>;
     }
-    /* an exercise with levels inside it shows their span (Robert, 3 Nov), else its one level; and Quiet */
-    const lv = levelsOf(e);
-    const level = lv.length > 1 ? fill(copy.train.levelSpan, { from: copy.levels[lv[0].level], to: copy.levels[lv[lv.length - 1].level] }) : copy.levels[e.own];
-    return <span className="ex-tags">{fill(isQuiet(e) ? copy.train.tagLineQuiet : copy.train.tagLine, { level })}</span>;
+    /* a row is its name, its plain line, a Quiet mark if quiet, and Start or the level it opens at (Robert, 14 Dec,
+       Build 16: no difficulty line) */
+    return isQuiet(e) ? <span className="ex-tags ex-quiet">{copy.train.quietMark}</span> : null;
   };
   return (
     <section className="cat-page" id={'cat-' + group.id} data-colour={group.colour} data-side={group.side}>

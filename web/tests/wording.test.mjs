@@ -55,7 +55,7 @@ try {
   }
 
   if (want('no-routine-word')) {
-    const routes = ['/home', '/train', '/home/sessions', '/profile/programs', '/train/cat/warmup', '/train/ex/mum', '/learn', '/learn/lesson/heard', '/profile', '/profile/xp', '/home/session', '/coach'];
+    const routes = ['/home', '/train', '/home/change', '/profile/programs', '/train/cat/warmup', '/train/ex/mum', '/learn', '/learn/lesson/heard', '/profile', '/profile/xp', '/home/session', '/coach'];
     const bad = [];
     for (const r of routes) {
       await go(r, `!!document.querySelector('main h1') || !!document.querySelector('main button')`);
@@ -63,12 +63,12 @@ try {
       const t = await body();
       if (/routine/i.test(t)) bad.push(r);
     }
-    /* the way to them says "Sessions" (Build 15: "More sessions" left Train; they sit under Change today's session) */
-    await go('/home/change', `!!document.querySelector('#change-sessions')`);
-    const link = await page.eval(`document.querySelector('#change-sessions strong')?.textContent ?? document.querySelector('#change-sessions')?.textContent ?? null`);
+    /* the ready-made sessions came off entirely (Robert, 14 Dec, Build 16): no way to them on the change page or Train */
+    await go('/home/change', `!!document.querySelector('#change-programs')`);
+    const link = await page.eval(`!!document.querySelector('#change-sessions')`);
     await go('/train', `!!document.querySelector('#train-switch')`);
     const onTrain = await page.eval(`!!document.querySelector('#more-routines')`);
-    check('no-routine-word', bad.length === 0 && link === copy.home.sessions && link === 'Sessions' && !onTrain, `the way to them says "${link}"; "More sessions" still on Train ${onTrain}; screens that say routine: ${bad.join(', ') || 'none'}`);
+    check('no-routine-word', bad.length === 0 && !link && !onTrain, `a way to the sessions on the change page ${link}; "More sessions" on Train ${onTrain}; screens that say routine: ${bad.join(', ') || 'none'}`);
   }
 
   if (want('canta-bubble')) {

@@ -19,7 +19,9 @@ export const MOVED: Readonly<Record<string, string>> = {
   /* Home follows the plan (Build 15, Part 4): Today's session, its change page, the sessions and the week's wrap-up
      live under Home; programs and progress under the profile; the welcome steps became the start */
   '/train/coach': '/home/session',
-  '/train/routines': '/home/sessions',
+  /* the ready-made sessions came off (Robert, 14 Dec, Build 16): their addresses land on Home */
+  '/train/routines': '/home',
+  '/home/sessions': '/home',
   '/train/week': '/home/week',
   '/train/programs': '/profile/programs',
   '/train/program': '/profile/program',
@@ -38,7 +40,6 @@ export const ROUTES = [
   '/sing/learn', '/sing/learn/add',
   /* Free sing (Robert, 1 Dec) */
   '/sing/free',
-  '/home/sessions',
   /* Library's "Your takes" (Robert, 2 Dec) */
   '/library/takes',
   /* sign-up and set-up (Robert, 3 Dec) */

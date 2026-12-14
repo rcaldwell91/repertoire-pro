@@ -97,13 +97,14 @@ try {
     check('lock-screen', !start && line === 'Level 10 · Upper range' && !way, `Start shown ${start}; "${line}"; a button into a test ${way}`);
   }
   if (want('sessions-lock')) {
-    await go('/home/sessions', `!!document.querySelector('#routine-quiet')`);
-    const rows = await page.eval(`Object.fromEntries([...document.querySelectorAll('.btn-row[id^="routine-"]')].map((r) => [r.id.replace('routine-', ''), r.querySelector('.ex-locked')?.textContent ?? null]))`);
-    const want2 = { quiet: 'Level 2', cooldown: 'Level 3', intermediate: 'Level 7', advanced: 'Level 11' };
-    const ok = Object.entries(want2).every(([k, lv]) => rows[k] === lv);
-    await page.tap('#routine-quiet');
-    const opened = await page.waitFor(`location.hash === '#/profile/level/2' && !!document.querySelector('#level-check')`, 5000);
-    check('sessions-lock', ok && opened, `${JSON.stringify(rows)}; tapping Quiet opens Beginner 2's check ${opened}`);
+    /* the ready-made sessions came off (Robert, 14 Dec, Build 16); the daily warm-up, never locked, is a row on Train's
+       warm-ups: with the locks on, a Level 1 singer has it open, with no lock and no level */
+    await page.eval(`sessionStorage.setItem('rp.train.side', 'warm'); localStorage.removeItem('rp.train.quiet')`);
+    await go('/train', `!!document.querySelector('#train-daily')`);
+    const row = await page.eval(`({ lock: !!document.querySelector('#train-daily .ex-locked, #train-daily svg.lucide-lock'), level: document.querySelector('#train-daily .ex-level')?.textContent ?? null })`);
+    await page.tap('#train-daily');
+    const opened = await page.waitFor(`location.hash === '#/train/routine/daily/0' && !!document.querySelector('#ex-start')`, 5000);
+    check('sessions-lock', !row.lock && row.level === null && opened, `the daily warm-up's row: a lock ${row.lock}, a level ${row.level}; it opens its first step ${opened}`);
   }
   if (want('daily-open')) {
     /* the daily warm-up: every step plays for everyone, even a step from a higher level (step 5, Descending five-tone, opens at Intermediate 1) */
@@ -262,19 +263,17 @@ try {
     if (want('ladder-labels') || want('level-tag-plain')) {
       await to('/train/cat/tone', `!!document.querySelector('#ex-mum')`);
       const tone = await pg.eval(`Object.fromEntries([...document.querySelectorAll('.ex-row')].map((r) => [r.id.replace('ex-', ''), r.querySelector('.ex-level')?.textContent ?? null]))`);
-      await to('/home/sessions', `!!document.querySelector('#routine-quiet')`);
-      const rs = await pg.eval(`Object.fromEntries([...document.querySelectorAll('.btn-row[id^="routine-"]')].map((r) => [r.id.replace('routine-', ''), r.querySelector('.ex-level')?.textContent ?? null]))`);
       await to('/learn/lesson/major', `!!document.querySelector('#lesson-level')`);
       const lesson = await text2('#lesson-level');
       const ok = tone.mum === 'Level 2' && tone.gee === 'Level 2' && tone.noo === 'Level 5' && tone.nay === 'Level 10' && tone.mee === 'Level 6'
-        && rs.quiet === 'Level 2' && rs.cooldown === 'Level 3' && rs.intermediate === 'Level 7' && rs.advanced === 'Level 11' && lesson === 'Level 3 · ' + names[2];
+        && lesson === 'Level 3 · ' + names[2];
       /* the plain line, shown when the label is tapped, and put away when tapped again (Robert, 13 Dec) */
       await pg.tap('#lesson-level');
       const shown = await text2('#lesson-level-plain');
       await pg.tap('#lesson-level');
       const away = !(await pg.eval(`!!document.querySelector('#lesson-level-plain')`));
       check('level-tag-plain', shown === 'Move between notes in tune.' && away, `tapped: "${shown}"; tapped again, put away ${away}`);
-      check('ladder-labels', ok, `Mum ${tone.mum}, Noo ${tone.noo}, Bratty Nay ${tone.nay}; Quiet ${rs.quiet}, Cool-down ${rs.cooldown}, Intermediate ${rs.intermediate}, Advanced ${rs.advanced}; The major scale ${lesson}`);
+      check('ladder-labels', ok, `Mum ${tone.mum}, Noo ${tone.noo}, Bratty Nay ${tone.nay}; The major scale ${lesson}`);
     }
     if (want('nothing-locked-coach')) {
       await pg.eval(`localStorage.removeItem('rp.coach.now.out')`);

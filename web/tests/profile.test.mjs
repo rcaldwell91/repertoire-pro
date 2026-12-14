@@ -263,7 +263,10 @@ try {
       await sleep(600);
       const a = await page.eval(`({ name: document.querySelector('#profile-name')?.textContent ?? null, user: document.querySelector('#profile-username')?.textContent ?? null, plan: document.querySelector('#profile-plan')?.textContent ?? null,
         signIn: !!document.querySelector('#profile-sign-in'), billing: document.querySelector('#go-billing')?.textContent ?? null, team: !!document.querySelector('#go-team'),
-        rows: [...document.querySelectorAll('main > .btn-row')].map((b) => b.id), face: document.querySelector('#profile-head .avatar')?.textContent })`);
+        rows: [...document.querySelectorAll('main > .btn-row')].map((b) => b.id), face: document.querySelector('#profile-head .avatar')?.textContent,
+        streak: document.querySelector('#streak .streak-n, #streak-none')?.textContent ?? null, addName: !!document.querySelector('#profile-add-name') })`);
+      /* the streak shows on the profile (Robert, 14 Dec, Build 16): the days, or how to start one */
+      const streakOk = !!a.streak && (a.streak === copy.streak.none || /\d/.test(a.streak));
       /* previewing a plan (only the owner and the test accounts can): the plan is named */
       await page.eval(`localStorage.setItem('rp.billing.preview', 'planB')`);
       await go('/profile', `!!document.querySelector('#go-settings')`);
@@ -274,9 +277,10 @@ try {
       const free = await page.waitFor(`document.querySelector('#profile-plan')?.textContent === ${JSON.stringify(copy.billing.previewFree)}`, 8000);
       await page.eval(`localStorage.removeItem('rp.billing.preview')`);
       check('profile-signed-in', !!prof.display_name && a.name === prof.display_name && !!prof.username && a.user === '@' + prof.username && a.plan === null && !a.signIn && a.billing?.startsWith(copy.profile.plan) && !a.team
-        && JSON.stringify(a.rows) === JSON.stringify(['go-coaches', 'go-library', 'go-progress', 'go-programs', 'go-billing', 'go-settings', 'go-help']) && named && free,
+        && JSON.stringify(a.rows) === JSON.stringify(['go-coaches', 'go-library', 'go-progress', 'go-programs', 'go-billing', 'go-settings', 'go-help']) && named && free
+        && streakOk && a.addName === (prof.display_name === S.user.email.split('@')[0]),
         `name "${a.name}" (the account's: "${prof.display_name}"), username "${a.user}" (the account's: "${prof.username}"), picture "${a.face}"; with no plan being previewed, a plan shown: ${a.plan}; ` +
-        `previewing Plan B it says so ${named}, previewing free it says "${copy.billing.previewFree}" ${free}; rows ${a.rows.join(', ')}; Team for an account with no role ${a.team}`);
+        `previewing Plan B it says so ${named}, previewing free it says "${copy.billing.previewFree}" ${free}; streak "${a.streak}"; "${copy.profile.addName}" shown ${a.addName}; rows ${a.rows.join(', ')}; Team for an account with no role ${a.team}`);
     }
 
     if (want('coaches-card')) {
