@@ -18,6 +18,9 @@
    - xp-sent-later (RP_ONLINE=1, signed in as the test singer; the account's answers given here): earned with no
      signal, XP waits on the phone; back online each item is sent once, with the day and time it was earned; sent
      twice it is still marked once; another account on the phone has its own XP
+   - xp-account (RP_ONLINE=1, the real account, since the table went in on 14 Dec): a warm-up done signed in is kept
+     on the account as one row for that day and item, 10 XP; done again, still one row; another account can't read
+     it; on a phone without it, it comes down; the run's rows are removed through clear_my_test_xp
    - xp-free-locked (RP_ONLINE=1): previewing the free plan, the bar shows with a lock and one line, and nothing is earned
    Prints one line per check; exits 1 if any fails. ONLY=name,name runs some. */
 import { resolve } from 'node:path';
@@ -26,7 +29,9 @@ import { launch, sleep } from './chrome.mjs';
 import { serve } from './harness.mjs';
 import { copy, fill } from '../src/core/copy.ts';
 import { LESSONS } from '../src/core/lessons.ts';
-import { EMAIL, password } from './test-account.mjs';
+import { execFileSync } from 'node:child_process';
+import { SUPABASE_KEY, SUPABASE_URL } from '../src/data/config.ts';
+import { EMAIL, OUTSIDER_EMAIL, password } from './test-account.mjs';
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
@@ -397,6 +402,68 @@ try {
       + `on a phone without it, the account's came down: ${JSON.stringify(pulled.map((e) => [e.item, e.xp]))}; the signed-out XP on this phone: ${signedOutXp.length}`);
   }
 
+  if (ONLINE && want('xp-account')) {
+    /* the real account's table (scripts/db/2026-12-13-xp.sql, applied 14 Dec). Results and practice days are not
+       put on the account by this check; everything else goes to the real server. */
+    const rest = (method, path, token, body) => {
+      const args = ['-sS', '-X', method, SUPABASE_URL + path, '-H', 'apikey: ' + SUPABASE_KEY, '-H', 'authorization: Bearer ' + (token || SUPABASE_KEY), '-H', 'content-type: application/json', '-w', '\n%{http_code}'];
+      if (body) args.push('--data', JSON.stringify(body));
+      const out = execFileSync('curl', args, { encoding: 'utf8' });
+      const i = out.lastIndexOf('\n');
+      let json = null;
+      try { json = JSON.parse(out.slice(0, i)); } catch { /* not JSON */ }
+      return { status: Number(out.slice(i + 1)), json };
+    };
+    const T = new Date(Date.now() - 60e3).toISOString();
+    const S = rest('POST', '/auth/v1/token?grant_type=password', null, { email: EMAIL, password: password(EMAIL) }).json;
+    const O = rest('POST', '/auth/v1/token?grant_type=password', null, { email: OUTSIDER_EMAIL, password: password(OUTSIDER_EMAIL) }).json;
+    const day = await today();
+    const rows = (t) => { const r = rest('GET', `/rest/v1/xp_events?select=day,item,xp,at&student_id=eq.${S.user.id}&day=eq.${day}&item=eq.ex:posture`, t).json; return Array.isArray(r) ? r : null; };
+    /* a known start: nothing of today's from this account's earlier checks (their own, the last six hours) */
+    rest('POST', '/rest/v1/rpc/clear_my_test_xp', S.access_token, { since: new Date(Date.now() - 5.9 * 3600e3).toISOString() });
+    const before = rows(S.access_token)?.length;
+    await page.fake('*supabase.co/rest/v1/*', (r) => {
+      if (r.url.includes('/rest/v1/results') && r.method === 'POST') return { status: 503, body: { message: 'not kept by this check' } };
+      if (r.url.includes('/rest/v1/practice_days') && r.method === 'POST') return { status: 503, body: { message: 'not kept by this check' } };
+      return { pass: true };
+    });
+    await go('/profile/account', `!!document.querySelector('#email') || !!document.querySelector('#sign-out')`);
+    if (await page.eval(`!!document.querySelector('#email')`)) {
+      await page.tap('#email'); await page.type(EMAIL); await page.tap('#password'); await page.type(password(EMAIL)); await page.tap('#sign-in');
+      if (!(await page.waitFor(`!!document.querySelector('#sign-out')`, 15000))) throw new Error('could not sign in');
+    }
+    const me = S.user.id;
+    await page.eval(`localStorage.removeItem('rp.xp.' + ${JSON.stringify(me)}); localStorage.removeItem('rp.billing.preview')`);
+    const warmUp = async () => {
+      await go('/train/ex/posture', `!!document.querySelector('#ex-start')`);
+      await page.tap('#ex-start');
+      await sleep(1500);
+      await page.tap('#ex-done');
+      await sleep(1500);
+    };
+    await warmUp();
+    const sent = await page.waitFor(`(JSON.parse(localStorage.getItem('rp.xp.' + ${JSON.stringify(me)}) || '[]')[0] || {}).sent === true`, 12000);
+    const first = rows(S.access_token);
+    await warmUp();
+    await sleep(2500);
+    const again = rows(S.access_token);
+    const outsider = rows(O.access_token), anon = rows(null);
+    /* a phone without it: the account's comes down */
+    await page.eval(`localStorage.removeItem('rp.xp.' + ${JSON.stringify(me)})`);
+    await go('/home', `!!document.querySelector('#level-card')`);
+    const down = await page.waitFor(`JSON.parse(localStorage.getItem('rp.xp.' + ${JSON.stringify(me)}) || '[]').some((e) => e.item === 'ex:posture' && e.xp === 10)`, 12000);
+    await page.fake(null);
+    await page.eval(`localStorage.removeItem('rp.xp.' + ${JSON.stringify(me)}); localStorage.removeItem('rp.results')`);
+    const cleared = rest('POST', '/rest/v1/rpc/clear_my_test_xp', S.access_token, { since: T }).json;
+    const after = rows(S.access_token)?.length;
+    const notTheirs = rest('POST', '/rest/v1/rpc/add_xp', null, { p_day: day, p_item: 'ex:posture', p_xp: 10, p_at: new Date().toISOString() }).status;
+    check('xp-account', before === 0 && sent && first?.length === 1 && first[0].xp === 10 && first[0].day === day && again?.length === 1 && again[0].xp === 10 && (outsider?.length ?? 0) === 0 && (anon?.length ?? 0) === 0
+      && down && Number(cleared) >= 1 && after === 0 && notTheirs >= 400,
+      `a warm-up signed in: marked sent on the phone ${sent}; the account has ${first?.length} row (${JSON.stringify(first?.[0])}); done again: ${again?.length} row, ${again?.[0]?.xp} XP; ` +
+      `another account reads ${outsider?.length ?? 'refused'}, signed out ${anon?.length ?? 'refused'}; on a phone without it, it comes down ${down}; signed out, sending is refused (${notTheirs}); ` +
+      `cleaned up: ${cleared} row(s) removed (clear_my_test_xp), ${after} left`);
+  }
+
   if (ONLINE && want('xp-free-locked')) {
     /* signed in from the check above, or now */
     await go('/profile/account', `!!document.querySelector('#email') || !!document.querySelector('#sign-out')`);
@@ -431,7 +498,7 @@ try {
 
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
 } catch (e) {
-  const ALL = ['xp-start-zero', 'xp-warmup', 'xp-lesson', 'xp-how', 'xp-tuned', 'xp-not-yet', 'xp-full', 'xp-pass', 'xp-miss', 'xp-leave', 'xp-session', ...(ONLINE ? ['xp-sent-later', 'xp-free-locked'] : []), 'no-page-errors'];
+  const ALL = ['xp-start-zero', 'xp-warmup', 'xp-lesson', 'xp-how', 'xp-tuned', 'xp-not-yet', 'xp-full', 'xp-pass', 'xp-miss', 'xp-leave', 'xp-session', ...(ONLINE ? ['xp-sent-later', 'xp-account', 'xp-free-locked'] : []), 'no-page-errors'];
   for (const n of ALL) if (want(n) && !results.some((r) => r.name === n)) check(n, false, 'the test stopped: ' + e.message);
 }
 await env.close();

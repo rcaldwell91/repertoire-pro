@@ -504,7 +504,7 @@ try {
     /* Build 15, Part 8: it is listed under "Takes you've sent" on Your coaches, with who it went to; the row opens
        that kind's takes in Library */
     await go('/profile/coaches', `!!document.querySelector('#coach-sent [data-take="${SEED.ex.id}"]')`, 15000);
-    const listed = await page.eval(`(() => { const r = document.querySelector('#coach-sent [data-take="${SEED.ex.id}"]'); return r ? { head: document.querySelector('#coach-sent h2')?.textContent, says: r.innerText.replace(/\s+/g, ' ').trim(),
+    const listed = await page.eval(`(() => { const r = document.querySelector('#coach-sent [data-take="${SEED.ex.id}"]'); return r ? { head: document.querySelector('#coach-sent h2')?.textContent, says: [...r.querySelectorAll('span')].map((x) => x.textContent).join(' / '),
       n: document.querySelectorAll('#coach-sent [data-take]').length } : null; })()`);
     if (listed) await page.tap(`#coach-sent [data-take="${SEED.ex.id}"] .lib-open`);
     const toKind = await page.waitFor(`location.hash === '#/library/takes/train'`, 5000);
