@@ -66,7 +66,7 @@ export function ProfilePage() {
         <div className="profile-who">
           {me?.name && <p className="profile-name" id="profile-name" data-user="name">{me.name}</p>}
           {me && access && <p className="tag" id="profile-plan">{access === 'free' ? copy.billing.previewFree : PLANS[access].name}</p>}
-          {me?.username && <p className="hint" id="profile-username" data-user="username">{'@' + me.username}</p>}
+          {me?.username && <p className="hint" id="profile-username" data-user="username">{fill(copy.profile.username, { name: me.username })}</p>}
           {!me && <button type="button" className="btn" id="profile-sign-in" onClick={() => navigate('/profile/account', 'screen')}>{copy.account.signIn}</button>}
         </div>
       </div>

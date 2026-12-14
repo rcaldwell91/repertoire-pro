@@ -1671,7 +1671,7 @@ const MUTATIONS = [
   { test: 'profile', online: true, what: 'the profile names a plan when none is being previewed', file: 'src/screens/ProfilePage.tsx',
     from: "const access = plan ? accessNow() : null;", to: "const access = plan ? (accessNow() ?? 'planA') : null;", checks: ['profile-signed-in'] },
   { test: 'profile', online: true, what: 'the profile leaves out the username', file: 'src/screens/ProfilePage.tsx',
-    from: "{'@' + me.username}", to: "{''}", checks: ['profile-signed-in'] },
+    from: "{fill(copy.profile.username, { name: me.username })}", to: "{null}", checks: ['profile-signed-in'] },
   { test: 'profile', what: 'a Settings switch is not kept', file: 'src/screens/Settings.tsx',
     from: "          setTips(!tips);\n", to: '          void setTips;\n', checks: ['settings-page'] },
   { test: 'profile', what: "Look opened at its own address goes back to the profile, not Settings", file: 'src/screens/Look.tsx',

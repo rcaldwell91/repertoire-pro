@@ -77,6 +77,7 @@ export const copy = {
     plan: 'Plan and billing',
     settings: 'Settings',
     closestVoice: 'Closest voice type',
+    username: '@{name}',
     // moved to Help's "Good to know": it does not change what the singer does on the profile
     // Robert's words (13 Dec), as short lines for Help's "Good to know"
     voiceGuide: 'Range alone is a guide.',
