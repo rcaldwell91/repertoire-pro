@@ -68,15 +68,15 @@ const openSongMenu = async (id) => {
 };
 const menuWords = (sel) => page.eval(`[...document.querySelectorAll(${JSON.stringify(sel + ' button')})].map((b) => b.textContent)`);
 /* a press held for ms at the middle of an element (a finger held down), optionally sliding first */
-const press = async (selector, ms, slide = 0) => {
+const press = async (selector, ms, slide = 0, across = 0) => {
   const box = await page.eval(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null; el.scrollIntoView({ block: 'center' });
     const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
   if (!box) throw new Error('nothing to press: ' + selector);
   const at = { x: box.x, y: box.y, button: 'left', clickCount: 1 };
   await page.c.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at });
-  if (slide) await page.c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at, y: at.y + slide, buttons: 1 });
+  if (slide || across) await page.c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...at, x: at.x + across, y: at.y + slide, buttons: 1 });
   await sleep(ms);
-  await page.c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at, y: at.y + slide });
+  await page.c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at, x: at.x + across, y: at.y + slide });
   await sleep(200);
 };
 const typeName = async (sel, name) => {
@@ -226,8 +226,12 @@ try {
     await sleep(300);
     const onB = await page.eval(`[...document.querySelectorAll('.lib-row[data-playing="true"]')].map((r) => r.dataset.song).join()`);
     const one = await page.eval(S('live.size'));
+    /* tapped again while it plays: it stops, and stays stopped (it does not start over) */
+    const startsThen = await page.eval(S('starts.length'));
     await page.tap('.lib-row[data-song="lb-b"] .lib-play');
-    const quiet = await page.waitFor(S('live.size === 0'), 4000);
+    await page.waitFor(S('live.size === 0'), 4000);
+    await sleep(1500);
+    const quiet = (await page.eval(S('live.size'))) === 0 && (await page.eval(S('starts.length'))) === startsThen && (await page.eval(`document.querySelectorAll('.lib-row[data-playing="true"]').length`)) === 0;
     await page.tap('.lib-row[data-song="lb-b"] .lib-learn');
     const learn = await page.waitFor(`location.hash === '#/sing/learn/song/lb-b'`, 5000);
     check('song-row', rows.length === 4 && rows.every((r) => r.play === copy.library.play && r.learn === copy.library.learn && r.more === copy.library.more) && played && onA === 'lb-a'
@@ -252,7 +256,10 @@ try {
     await press('.lib-row[data-song="lb-b"] .lib-name', 80);
     const short = await has('.song-menu');
     await press('.lib-row[data-song="lb-b"] .lib-name', 700, 40);
-    const slid = await has('.song-menu');
+    const slidOff = await has('.song-menu');
+    /* and one that slides a little while still on the row (the finger never leaves it) */
+    await press('.lib-row[data-song="lb-b"] .lib-name', 700, 0, 24);
+    const slid = slidOff || (await has('.song-menu'));
     /* held: the menu, on the name and on the play button alike, and nothing else happens */
     await press('.lib-row[data-song="lb-b"] .lib-name', 700);
     const held = await has('.lib-row[data-song="lb-b"] .song-menu');
@@ -376,11 +383,26 @@ try {
     await libSide('songs');
     const before = (await songIds()).length;
     await openSongMenu('lb-d');
+    /* the phone's storage answers the first of the two taps slowly (as a busy phone does): its read of the song
+       comes back a second and a half late. Changes still land in the order they were asked for, so that late,
+       older copy can never go back over the Undo that follows. */
+    await page.eval(`(() => { const real = IDBDatabase.prototype.transaction; let slow = 1;
+      IDBDatabase.prototype.transaction = function (store, mode) {
+        const t = real.apply(this, arguments);
+        if (slow > 0 && store === 'songs' && (mode ?? 'readonly') === 'readonly') {
+          slow--;
+          let fn = null;
+          Object.defineProperty(t, 'oncomplete', { set(f) { fn = f; }, get() { return fn; } });
+          t.addEventListener('complete', (ev) => setTimeout(() => fn && fn.call(t, ev), 1500));
+          IDBDatabase.prototype.transaction = real;
+        }
+        return t;
+      }; })()`);
     await page.eval(`(() => { const b = document.querySelector('.lib-row[data-song="lb-d"] .song-remove'); b.click(); b.click(); })()`);
-    /* and Undo straight away, before the list has even redrawn: the song comes back and stays */
-    await page.waitFor(`!!document.querySelector('#song-undo')`, 3000);
+    /* and Undo as soon as it shows: the song comes back and stays */
+    await page.waitFor(`!!document.querySelector('#song-undo')`, 5000);
     await page.tap('#song-undo');
-    await sleep(600);
+    await sleep(2400);
     const backNow = (await songIds()).length;
     await openSongMenu('lb-d');
     await page.eval(`(() => { const b = document.querySelector('.lib-row[data-song="lb-d"] .song-remove'); b.click(); b.click(); })()`);
