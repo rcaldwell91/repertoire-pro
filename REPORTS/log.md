@@ -5547,6 +5547,7 @@ What I checked myself, with proof, part by part.
   - As the test account previewing Plan B (38 screens): every tab, both sides of Train and a group, an exercise started and closed, a lesson, Voice care, and Sing with Recent. Library: rename, Move up, Add to playlist, and Remove then Undo on a test song. Also the profile (Plan B, @rp_test, "F3 to G♯4 · Tenor"), How XP works, Your progress, Your coaches (the gold test-coach card), Settings and Help.
   - Result: nothing broken, blank or too wide, and no line failing the line rule. Nothing needed fixing.
 - **Clean-up:** 19 leftover test results and their XP removed through the app's own test clean-up. Read back: 0 results, 0 XP, 0 takes on rp-test. Two practice dates remain on rp-test (13 and 14 Dec); they wait on the new clean-up.
+- **Loudness:** 16 of 16 on the live commit (what you hear and what is sent, unchanged by this build).
 - **Unit tests:** 751 of 751. Style check: no errors (one old warning, unchanged).
 - **Live files:** 30 of 30 match commit efcd8c0.
 
