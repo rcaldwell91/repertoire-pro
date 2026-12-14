@@ -643,6 +643,7 @@ Sources: the audit doc names a source for each; it was not reachable from this s
 - ✓ A brand-new singer is asked their experience in the welcome steps (the database fills 2 for every new account, which used to hide the question), and the answer is kept — test: `account:welcome-asks-experience`, `unit:core/setup.test.ts:the database's 2 for a new account counts as not answered until the person answers`
 - ✓ After the range check, "Next" goes back to the welcome steps (or Train), never on to the next exercise in Range, which for a new singer was Advanced 4's Octave leaps — test: `account:range-next-welcome`, `unit:core/setup.test.ts:Next after the range check: on to the start while it is unfinished, otherwise Train; never the next exercise in Range`
 - ✓ A new singer who signs up through the screen can delete the account through the screen and can't sign in afterwards — test: `account:new-account-removed`
+- ✓ Build 15 (Robert, 13 Dec): every action in docs/actions.md is still reachable from the new screens: each one marked there or built is walked from Home by taps only (a tab, your picture, a button, a row), and its own control is there to tap at the end; what the app does by itself names the check that proves it; the list and the doc are held to each other both ways — test: `reach:listed`, `reach:not-proved`, `unit:core/reach.test.ts:has a walk, or a check of its own, for every action the doc marks there or built`
 
 ## Decided by Robert, 13 Oct
 

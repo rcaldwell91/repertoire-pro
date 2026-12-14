@@ -895,7 +895,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 
 /* Build 15, Part 5: the two-way switch (Train's Warm-ups | Exercises; Library's Songs | Takes | Playlists) */
 .seg { display: flex; gap: 4px; margin: 14px 0 6px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
-.seg-btn { appearance: none; font: inherit; font-weight: 700; flex: 1 1 0; min-width: 0; min-height: var(--tap); padding: 6px 10px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+.seg-btn { appearance: none; font: inherit; font-weight: 700; flex: 1 1 0; min-width: 0; min-height: var(--tap); padding: 6px 10px; border: 0; border-radius: 999px; background: var(--card); color: var(--muted); cursor: pointer; }
 .seg-btn[aria-selected='true'] { background: var(--brand); color: #fff; }
 /* a group's row: its words on the left; on the right "Level N" (with a lock where levels are locked) and Start */
 .ex-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }

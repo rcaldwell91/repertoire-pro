@@ -1,0 +1,208 @@
+/* Every action in docs/actions.md, and how a singer gets to it from the new screens (Robert, 13 Dec, Build 15:
+   "Every action in web/docs/actions.md must still be reachable after this build. Add a check that walks each one
+   from the new screens").
+
+   Each row of docs/actions.md marked there or built has one entry here, by its heading and its Action cell:
+   - taps + see: the walk. It starts on Home and only ever taps what is on the screen (the tab bar, your picture,
+     buttons, rows); `see` is the action's own control, which must be in view and tappable at the end.
+     tests/reach.test.mjs walks every one in the built app at phone size.
+   - self: nothing to tap, because the app does it by itself (a split carries on, a take comes down on another
+     phone); the check named proves it.
+   - own: the control shows only in a state this walk cannot make honestly (a plan that ended, a split under way,
+     a week that is ready); the check named makes that state and taps the control on the new screens.
+   src/core/reach.test.ts holds the list to the doc, both ways. */
+
+export type Step =
+  | string                                  /* tap this */
+  | { readonly press: string }              /* hold a finger on this (a long press) */
+  | { readonly type: string }               /* type into what has focus */
+  | { readonly wait: string };              /* wait until this is on the screen */
+
+export interface Reach {
+  readonly thing: string;
+  readonly action: string;
+  /** who walks: a singer signed out with songs and takes on the phone (the default), one signed in (the test
+      singer, whose coach is the test coach), or a new person who has only found their range */
+  readonly who?: 'out' | 'in' | 'new';
+  readonly taps?: readonly Step[];
+  readonly see?: string;
+  /** taps after the control was seen, to put the phone back as it was (Undo) */
+  readonly after?: readonly Step[];
+  readonly self?: string;
+  readonly own?: string;
+  /** with self or own: why there is no walk */
+  readonly why?: string;
+  /** nothing to tap, and no check proves it yet: said plainly, and listed in the report under "Not checked" */
+  readonly unproved?: string;
+}
+
+/* the ways in, from Home */
+const SING = '#tab-sing';
+const LIBRARY = [SING, '#door-library'] as const;
+const TAKES = [...LIBRARY, '#library-switch-takes'] as const;
+const PLAYLISTS = [...LIBRARY, '#library-switch-playlists'] as const;
+const PROFILE = '#go-profile';
+const SETTINGS = [PROFILE, '#go-settings'] as const;
+const ACCOUNT = [...SETTINGS, '#go-account'] as const;
+const SETUP = [...SETTINGS, '#go-setup'] as const;
+const PROGRAMS = ['#session-change', '#change-programs'] as const;
+const EXERCISE = ['#tab-train', '#train-switch-ex', '#cat-breath', '#ex-hiss'] as const;
+const SESSION = ['#go-coach', '#coach-mins .choice', '#coach-feel .choice'] as const;
+const song = (id: string) => `.lib-row[data-song="${id}"]`;
+const take = (id: string) => `.take-row[data-take="${id}"]`;
+
+/* the songs and takes the walk's phone holds (tests/reach.test.mjs puts them there, real voices) */
+export const REACH_SONGS = ['rc-a', 'rc-b', 'rc-c'] as const;
+export const REACH_TAKES = { free: 'rc-free', songFirst: 'rc-s1', songLater: 'rc-s2' } as const;
+
+export const REACH: readonly Reach[] = [
+  /* Songs */
+  { thing: 'Songs', action: 'Add', who: 'in', taps: [...LIBRARY], see: '#library-add' },
+  { thing: 'Songs', action: 'Name from the file', self: 'songlist:add-clean-name', why: 'the name is made when the song is added' },
+  { thing: 'Songs', action: 'Open', taps: [...LIBRARY, song('rc-a') + ' .lib-learn'], see: '#song-play' },
+  { thing: 'Songs', action: 'Play', taps: [...LIBRARY], see: song('rc-a') + ' .lib-play' },
+  { thing: 'Songs', action: 'Rename', taps: [...LIBRARY, { press: song('rc-a') + ' .lib-name' }, '.song-rename-go'], see: '#song-name-rc-a' },
+  { thing: 'Songs', action: 'Reorder', taps: [...LIBRARY, song('rc-b') + ' .lib-more'], see: '.song-up' },
+  { thing: 'Songs', action: 'Delete, with Undo', taps: [...LIBRARY, song('rc-c') + ' .lib-more', '.song-remove'], see: '#song-undo', after: ['#song-undo'] },
+  { thing: 'Songs', action: 'Move off the list', own: 'billing:song-list-cap', why: 'only where a plan limits the list' },
+  { thing: 'Songs', action: 'Practice a part of a song', taps: [...LIBRARY, song('rc-a') + ' .lib-more', '.song-part'], see: '#part-play' },
+  { thing: 'Songs', action: 'A split that stopped partway', self: 'songlist:resume-first30', why: 'it carries on by itself when the app opens' },
+  { thing: 'Songs', action: 'Cancel a split under way', own: 'songlist:split-stop', why: 'Stop shows only while a song is splitting' },
+
+  /* Takes */
+  { thing: 'Takes', action: 'Make', taps: [SING, '#door-free'], see: '#free-start' },
+  { thing: 'Takes', action: 'Find', taps: [...TAKES], see: '#folder-free' },
+  { thing: 'Takes', action: 'Open, hear', taps: [...TAKES, '#folder-free'], see: take('rc-free') + ' .take-hear' },
+  { thing: 'Takes', action: 'Rename', taps: [...TAKES, '#folder-free', take('rc-free') + ' .take-more', '.take-rename-go'], see: '#take-name-rc-free' },
+  { thing: 'Takes', action: 'Delete, with Undo', taps: [...TAKES, '#folder-free', take('rc-free') + ' .take-more', '.take-delete', '.take-delete-yes'], see: '#library-undo', after: ['#library-undo'] },
+  { thing: 'Takes', action: 'Deleted with no signal', self: 'songlist:take-delete-later', why: 'the account\'s copy goes by itself once the phone is back' },
+  { thing: 'Takes', action: 'Download', taps: [...TAKES, '#folder-free', take('rc-free') + ' .take-more'], see: '.take-download' },
+  { thing: 'Takes', action: 'Send to a coach', own: 'yourtakes:lib-send-any', why: 'shows only for a singer with a coach, on a take of their own on the account' },
+  { thing: 'Takes', action: 'Add to a playlist', taps: [...TAKES, '#folder-free', take('rc-free') + ' .take-more'], see: '.take-playlist' },
+  { thing: 'Takes', action: 'Share in a duo or family', own: 'billing:group-page', why: 'only for a singer in a duo or family' },
+  { thing: 'Takes', action: 'Another account on the same phone', self: 'songlist:takes-own', why: 'nothing to tap: another account\'s takes are not listed' },
+  { thing: 'Takes', action: 'On another phone', self: 'takes:take-new-phone', why: 'the account\'s takes come down by themselves' },
+
+  /* Befores */
+  { thing: 'Befores', action: 'Make, choose another, compare', taps: [...TAKES, '#folder-learn', take('rc-s2') + ' .take-more'], see: '.take-make-before' },
+  { thing: 'Befores', action: 'On another phone', self: 'songlines:before-new-phone', why: 'the choice is on the account' },
+
+  /* Scores and results */
+  { thing: 'Scores and results', action: 'Make', taps: [...EXERCISE], see: '#ex-start' },
+  { thing: 'Scores and results', action: 'Find', taps: [PROFILE, '#go-progress'], see: '#months' },
+  { thing: 'Scores and results', action: 'Hidden when a plan stops', self: 'billing:data-hidden', why: 'nothing to tap: the app hides them' },
+  { thing: 'Scores and results', action: 'Download', own: 'billing:plan-ended', why: 'the card shows only after a plan has ended' },
+  { thing: 'Scores and results', action: 'On another phone', self: 'train:vibrato-online', why: 'they come down by themselves' },
+
+  /* Levels and Level-up tests */
+  { thing: 'Levels and Level-up tests', action: 'See your level, and what each level needs', taps: [PROFILE, '#go-xp'], see: '#xp-need' },
+  { thing: 'Levels and Level-up tests', action: 'Take a Level-up test', own: 'xp:xp-pass', why: 'the button shows only when the bar is full' },
+  { thing: 'Levels and Level-up tests', action: 'Placement tests', who: 'new', taps: ['#go-start', '#start-next', '#exp-2'], see: '#welcome-place' },
+  { thing: 'Levels and Level-up tests', action: 'On another phone', unproved: 'worked out again from the account\'s results by itself; read in the code, no check of its own' },
+  { thing: 'Levels and Level-up tests', action: 'A test under way, app closed', self: 'wayout:check-resume', why: 'Home offers to carry on by itself' },
+
+  /* XP */
+  { thing: 'XP', action: 'Earn', self: 'xp:xp-warmup', why: 'earned by itself when a warm-up, exercise, lesson or session is done' },
+  { thing: 'XP', action: 'See the bar', taps: [], see: '#xp-bar' },
+  { thing: 'XP', action: 'See the numbers', taps: [PROFILE], see: '#xp-numbers' },
+  { thing: 'XP', action: 'How XP works', taps: [PROFILE, '#go-xp'], see: '#xp-earn' },
+  { thing: 'XP', action: 'Earned with no signal', self: 'xp:xp-sent-later', why: 'sent by itself once the phone is back' },
+  { thing: 'XP', action: 'On another phone', self: 'xp:xp-account', why: 'comes down by itself' },
+
+  /* Programs and Canta's plans */
+  { thing: 'Programs and Canta\'s plans', action: 'Start a preset or a plan built by Canta', taps: [...PROGRAMS], see: '#program-pick' },
+  { thing: 'Programs and Canta\'s plans', action: 'Started with no signal', self: 'tracking:run-later', why: 'reaches the account by itself' },
+  { thing: 'Programs and Canta\'s plans', action: 'Change the plan (Canta, 1 to 5 a day by plan)', who: 'in', taps: ['#assistant-open'], see: '#assistant-text' },
+  { thing: 'Programs and Canta\'s plans', action: 'End', own: 'programs:end-program', why: 'shows only while a program is under way' },
+  { thing: 'Programs and Canta\'s plans', action: 'Download', own: 'billing:plan-ended', why: 'the card shows only after a plan has ended' },
+
+  /* Daily check-ins */
+  { thing: 'Daily check-ins', action: 'Make', own: 'programs:checkin-one-screen', why: 'offered only once a program\'s day is done' },
+  { thing: 'Daily check-ins', action: 'Saved with no signal', self: 'tracking:checkin-later', why: 'sent by itself once the phone is back' },
+
+  /* Weekly wrap-ups */
+  { thing: 'Weekly wrap-ups', action: 'Rate a week, rate again', own: 'weeks:wrapup-card', why: 'Home shows "Your week is ready" only after a week with practice' },
+
+  /* Reminders */
+  { thing: 'Reminders', action: 'Turn on, change times, turn off', who: 'in', taps: [...SETUP], see: '#reminder-0' },
+  { thing: 'Reminders', action: 'Signing out', self: 'songlist:signout-reminders', why: 'this phone stops getting them by itself' },
+
+  /* Set-up answers */
+  { thing: 'Set-up answers', action: 'Answer, change, skip', taps: [...SETUP], see: '#setup-done' },
+  { thing: 'Set-up answers', action: 'Another account on the same phone', self: 'songlist:setup-own', why: 'nothing to tap: each account\'s answers are its own' },
+  { thing: 'Set-up answers', action: 'On another phone', unproved: 'the account\'s answers come down by themselves; read in the code, no check of its own' },
+  { thing: 'Set-up answers', action: 'The range, on another phone', self: 'tracking:home-range-later', why: 'it comes down by itself' },
+  { thing: 'Set-up answers', action: 'Measure the range again', taps: ['#tab-train', '#train-switch-ex', '#cat-range', '#ex-rangecheck'], see: '#ex-start' },
+
+  /* The tour */
+  { thing: 'The tour', action: 'Replay', taps: [PROFILE, '#go-help'], see: '#help-tour' },
+  { thing: 'The tour', action: 'Skip', own: 'home:tour', why: 'Skip shows only while the tour runs' },
+
+  /* The account */
+  { thing: 'The account', action: 'Make', taps: [PROFILE, '#profile-sign-in', '#go-make-account'], see: '#make-account' },
+  { thing: 'The account', action: 'Sign in', taps: [PROFILE, '#profile-sign-in'], see: '#sign-in' },
+  { thing: 'The account', action: 'Change password', who: 'in', taps: [...ACCOUNT, '#new-pass', { type: 'a new password 1' }], see: '#save-pass' },
+  { thing: 'The account', action: 'Change name, username', who: 'in', taps: [...ACCOUNT], see: '#save-names' },
+  { thing: 'The account', action: 'Sign out', who: 'in', taps: [...ACCOUNT], see: '#sign-out' },
+  { thing: 'The account', action: 'Delete', who: 'in', taps: [...ACCOUNT, '#go-delete-account'], see: '#del-start' },
+
+  /* The plan and the trial */
+  { thing: 'The plan and the trial (billing off)', action: 'Subscribe, trial, pause, discount, cancel', who: 'in', taps: [PROFILE, '#go-billing'], see: '#billing-preview' },
+  { thing: 'The plan and the trial (billing off)', action: 'Cancel', own: 'billing:cancel-screen', why: 'shows only for an account with a plan' },
+
+  /* Duo and family */
+  { thing: 'Duo and family (billing off)', action: 'Make, join, code', who: 'in', taps: [...SETTINGS, '#go-group'], see: '#make-duo' },
+  { thing: 'Duo and family (billing off)', action: 'Leave, end, remove someone', own: 'billing:group-asks', why: 'only for a singer in a duo or family' },
+  { thing: 'Duo and family (billing off)', action: 'Share an exercise or a take; take it back', own: 'billing:group-page', why: 'only for a singer in a duo or family' },
+
+  /* Canta */
+  { thing: 'Canta (the assistant, Help)', action: 'Ask', who: 'in', taps: ['#assistant-open', '#assistant-text', { type: 'What is Today\'s session?' }], see: '#assistant-send' },
+  { thing: 'Canta (the assistant, Help)', action: 'An answer that never comes', self: 'ai:assistant-no-answer', why: 'the singer is told by itself after the wait' },
+  { thing: 'Canta (the assistant, Help)', action: 'It only offered to open something', self: 'ai:assistant-offers', why: '"Open it" shows only after such an answer' },
+
+  /* Today's session */
+  { thing: 'Today\'s session', action: 'Start, stop', taps: [...SESSION], see: '#coach-stop' },
+  { thing: 'Today\'s session', action: 'Skip any step', taps: [...SESSION], see: '#coach-skip' },
+  { thing: 'Today\'s session', action: 'Change today\'s session', taps: ['#session-change'], see: '#change-sessions' },
+  { thing: 'Today\'s session', action: 'A session after the app is closed', self: 'wayout:coach-resume', why: 'it opens at the same step by itself' },
+
+  /* Daily warm-up and sessions */
+  { thing: 'Daily warm-up and sessions', action: 'Skip a step, before it starts or while it runs', taps: ['#session-change', '#change-sessions', '#routine-daily'], see: '#skip-step' },
+  { thing: 'Daily warm-up and sessions', action: 'End the session', taps: ['#session-change', '#change-sessions', '#routine-daily'], see: '#end-session' },
+
+  /* Exercises and warm-ups */
+  { thing: 'Exercises and warm-ups', action: 'Find (groups, Quiet only)', taps: ['#tab-train'], see: '#quiet-only' },
+  { thing: 'Exercises and warm-ups', action: 'Open a warm-up', taps: ['#tab-train', '#cat-body', '#ex-posture'], see: '#ex-start' },
+  { thing: 'Exercises and warm-ups', action: 'Stop at any moment', taps: [...EXERCISE, '#ex-start'], see: '#ex-close' },
+  { thing: 'Exercises and warm-ups', action: 'The app hidden part way', self: 'wayout:hidden-keeps', why: 'nothing to tap: the rounds sung give their result' },
+  { thing: 'Exercises and warm-ups', action: 'The breath hiss in a noisy room', self: 'unit:core/exercises.test.ts:the noise alone never starts the clock', why: 'nothing to tap' },
+
+  /* Lessons */
+  { thing: 'Lessons', action: 'Find (topics)', taps: ['#tab-learn'], see: '#area-ear' },
+  { thing: 'Lessons', action: 'Open, do its quick check', taps: ['#tab-learn', '#area-care', '.ex-row'], see: '#lesson-body' },
+
+  /* Speak it, then sing it */
+  { thing: 'Speak it, then sing it', action: 'Make, hear, delete', taps: [...LIBRARY, song('rc-a') + ' .lib-learn', '#open-speak'], see: '#speak-record' },
+  { thing: 'Speak it, then sing it', action: 'Another account on the same phone', self: 'songlist:ownerless-hidden', why: 'nothing to tap: each pair is kept for the account that made it' },
+
+  /* Playlists */
+  { thing: 'Playlists', action: 'Make', taps: [...PLAYLISTS, '#library-add'], see: '#playlist-name' },
+  { thing: 'Playlists', action: 'Open, play', taps: [...PLAYLISTS, '.lib-row[data-playlist] .lib-open'], see: '#playlist-items' },
+  { thing: 'Playlists', action: 'Rename', taps: [...PLAYLISTS, '.lib-row[data-playlist] .lib-more'], see: '.playlist-rename-go' },
+  { thing: 'Playlists', action: 'Delete, with Undo', taps: [...PLAYLISTS, '.lib-row[data-playlist] .lib-more', '.playlist-delete'], see: '#playlist-undo', after: ['#playlist-undo'] },
+  { thing: 'Playlists', action: 'Add a song or a take', taps: [...LIBRARY, song('rc-a') + ' .lib-more', '.song-playlist'], see: '.playlist-pick-one' },
+  { thing: 'Playlists', action: 'Take something out', taps: [...PLAYLISTS, '.lib-row[data-playlist] .lib-open'], see: '.lib-out' },
+  { thing: 'Playlists', action: 'Another account on the same phone', self: 'singlib:playlist-own', why: 'nothing to tap: each account\'s playlists are its own' },
+
+  /* Coaches */
+  { thing: 'Your coaches', action: 'See your coaches and their assignments', who: 'in', taps: [PROFILE, '#go-coaches'], see: '.coach-card' },
+  { thing: 'Your coaches', action: 'Start an assignment', own: 'profile:coaches-card', why: 'Start shows only while a coach\'s assignment is still to do' },
+  { thing: 'Your coaches', action: 'Message a coach', who: 'in', taps: [PROFILE, '#go-coaches', '.coach-card [data-go="coach-message"]', '#talk-text', { type: 'A walk, not sent' }], see: '#talk-send' },
+  { thing: 'Your coaches', action: 'Read a coach\'s notes', own: 'profile:coaches-card', why: 'shows only once a coach has written a note' },
+  { thing: 'Your coaches', action: 'See the takes you sent', own: 'yourtakes:lib-send-any', why: 'shows only once a take has been sent' },
+  { thing: 'Your coaches', action: 'Add a coach, answer an invite', who: 'in', taps: [PROFILE, '#go-coaches', '#coach-email', { type: 'someone@example.com' }], see: '#coach-ask' },
+  { thing: 'Your coaches', action: 'A message written and not sent', self: 'profile:message-leave', why: 'kept by itself' },
+
+  /* Help requests to a person */
+  { thing: 'Help requests to a person', action: 'Ask, see the answer', who: 'in', taps: [PROFILE, '#go-help', '#help-question', { type: 'A walk, not sent' }], see: '#help-send' },
+];

@@ -1,10 +1,17 @@
-# Every line on every screen (Build 14, Part 2: the line check)
+# Every line on every screen (the line check)
 
 Robert, 11 Dec (standing): "A line stays on a screen only if it changes what the singer does next on that screen. Anything else comes off the screen. If it's still worth knowing, it moves to Help or settings."
 
-Made from every line in `web/src/core/copy.ts` (all the app's words), each lesson's and area's line, and the exercise text, with the screens that show each one. Each line was decided against the rule: a first pass by a helper with the rule and the screens' code, then every proposed move, cut and design call read and decided by Claude (16 of them changed). Lines that stay are not reworded. Lines that move are on Help, in "Good to know", and in what the app's AI knows. "design" lines stay on screen and are marked for screen design. "not shown" lines are in the words file but no screen shows them.
+First made in Build 14, Part 2, from every line in `web/src/core/copy.ts` (all the app's words), each lesson's and area's line, and the exercise text, with the screens that show each one. Each line was decided against the rule: a first pass by a helper with the rule and the screens' code, then Claude's own read of every cut, move and design call.
 
-**Counts:** stays 1999 · goes 75 · moves 30 · not shown 21 · design 6 · 2131 in all
+**Build 15 (Robert, 13 Dec, the screen design):** "New lines in this build follow it too. Labels carry no extra words." This list now matches the new screens:
+- **126 new lines** (Home, the start and the tour, Train's switch and groups, Learn's cards, Sing and Library, playlists, the profile, Your coaches, XP). Each is a label, a button, a status or a problem with its next step, or Robert's own words from the mockups; its reason says which, and ends "(Build 15)". The voice-type guide is in Help only, as Robert asked.
+- **34 lines reworded** by Robert's names (Canta, Today's session, Level-up test, the eight exercise names, Your progress); each row says what it was.
+- **15 lines came off** (rows marked goes with a Build 15 reason): the Draft tags, the Coach tab's line, Sing's second lines and "Coming soon", "Your takes", "Plan (test)", "Opens at", and the three tabs that left the bar.
+- **18 lines are no longer shown anywhere** (rows marked not shown with a Build 15 reason): the old welcome, Home's "Finish setting up" card, "More sessions" and the old levels page. Their words are still in the words file, unused.
+- Screens are named as they are now (Train › Month by month is Profile › Your progress, and so on).
+
+**Counts:** stays 2092 · goes 90 · moves 30 · not shown 39 · design 4 · 2255 in all
 
 The moves, cuts and design calls come first; then every line that stays, by screen.
 
@@ -14,21 +21,21 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Learn | Scored by pitch, kept with your exercises. | moves | Help | background: how sing-it parts are scored and kept | learn.singLine |
 | Learn a song (song list) | Songs stay on the phone that added them. | moves | Help | fact: songs don't move between phones (owner's example) | songs.onPhone |
 | Learn a song › Speak it, then sing it | Kept on this phone. | moves | Help | fact: these takes stay on this phone | speak.kept |
-| Profile › Sound check | It won't be chosen again by itself. | moves | Help | how the app avoids that mic | soundCheck.crashedNot |
+| Settings › Sound check | It won't be chosen again by itself. | moves | Help | how the app avoids that mic | soundCheck.crashedNot |
 | Sing › Free sing | Your take is kept as you sang it. | moves | Help | background: takes are kept without effects | free.effectsDry |
 | Sing › Free sing | Takes keep up to 10 minutes. | moves | Help | limit: takes keep up to 10 minutes | free.long |
 | Sing › Practice a part | Lyrics typed by you. | moves | Help | fact: lyrics are only ones you type | part.lyricsYours |
-| Train › Month by month | Your longest, each month. | moves | Help | what the breath number is | month.breathLine |
-| Train › Month by month | Days a week, on average. | moves | Help | what days practiced shows | month.daysLine |
-| Train › Month by month | Your Learn check scores. | moves | Help | where ear/theory scores come from | month.learnLine |
-| Train › Month by month | Month against month. Same exercise, same level. | moves | Help | how months are compared | month.line |
-| Train › Month by month | Share of notes hit. | moves | Help | what pitch accuracy means | month.pitchLine |
-| Train › Month by month | Lowest and highest note, from your range tests. | moves | Help | where range numbers come from | month.rangeLine |
-| Train › Month by month | From Practice a line. | moves | Help | where song accuracy comes from | month.songLine |
-| Train › More sessions | Each step waits for your Start. | moves | Help | how sessions run | train.routinesLine |
-| Train › Programs | The app's AI builds one from your profile. | moves | Help | background: how the AI builds a plan | ai.makeLine |
-| Train › Programs | A plan, not a coach. | moves | Help | background: a program is a plan, not a coach | program.notCoach |
-| Train › Programs › Your progress | At the same level, start against now. | moves | Help | how progress is compared | program.likeWithLike |
+| Profile › Your progress | Your longest, each month. | moves | Help | what the breath number is | month.breathLine |
+| Profile › Your progress | Days a week, on average. | moves | Help | what days practiced shows | month.daysLine |
+| Profile › Your progress | Your Learn check scores. | moves | Help | where ear/theory scores come from | month.learnLine |
+| Profile › Your progress | Month against month. Same exercise, same level. | moves | Help | how months are compared | month.line |
+| Profile › Your progress | Share of notes hit. | moves | Help | what pitch accuracy means | month.pitchLine |
+| Profile › Your progress | Lowest and highest note, from your range tests. | moves | Help | where range numbers come from | month.rangeLine |
+| Profile › Your progress | From Practice a line. | moves | Help | where song accuracy comes from | month.songLine |
+| Home › Sessions | Each step waits for your Start. | moves | Help | how sessions run | train.routinesLine |
+| Profile › Programs | Canta builds one from your profile. | moves | Help | background: how the AI builds a plan; Build 15: was "The app's AI builds one from your profile." (Robert's names, 13 Dec) | ai.makeLine |
+| Profile › Programs | A plan, not a coach. | moves | Help | background: a program is a plan, not a coach | program.notCoach |
+| Profile › Programs › Your progress | At the same level, start against now. | moves | Help | how progress is compared | program.likeWithLike |
 | Train › category | Moving quickly and cleanly between notes. | moves | Help | what this category works on; heading says the rest | catLines.agility |
 | Train › category | Letting air out slowly and steadily. | moves | Help | what this category works on; heading says the rest | catLines.breath |
 | Train › category | Hearing a note and landing on it. | moves | Help | what this category works on; heading says the rest | catLines.pitch |
@@ -38,8 +45,8 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › category | Clear words while singing. | moves | Help | what this category works on; heading says the rest | catLines.words |
 | Train › exercise | 100 cents is a half step. | moves | Help | explains cents | train.centsAre |
 | Train › exercise | Typical, not a target. | moves | Help | background: typical is not a target | train.notTarget |
-| Train › today's program card | Easier today, after yesterday. | moves | Help | how the plan eases after a sore day | program.eased |
-| Train › today's program card | An easier week, after last week. | moves | Help | how the plan eases after a hard week | program.easedWeek |
+| Home › today's program card | Easier today, after yesterday. | moves | Help | how the plan eases after a sore day | program.eased |
+| Home › today's program card | An easier week, after last week. | moves | Help | how the plan eases after a hard week | program.easedWeek |
 | Hello (first screen) | Exercises, songs and lessons, at your level. | goes |  | nothing lost: the app shows its exercises, songs and lessons | hello.line2 |
 | Learn | What singers learn, a few minutes each. | goes |  | tagline under the heading | learn.line |
 | Learn a song › Speak it, then sing it | Spoken first, then sung. | goes |  | repeats the button 'Hear both, back to back' | speak.hearing |
@@ -115,9 +122,22 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › week wrap-up | Your week in one place, if you like. | goes |  | filler under the heading | week.readyLine |
 | Train › week wrap-up | The other {n} were rest days. | goes |  | restates the line above | week.rest |
 | Train › week wrap-up | The other one was a rest day. | goes |  | restates the line above | week.restOne |
-| Train › Month by month | Your own weekly ratings, out of 5. | design |  | "out of 5" is needed to read the ratings | month.feelLine |
-| Train › Programs | Draft for review | design |  | marks a program as a draft for review; you removed the lessons' draft tag on 10 Dec: say if these go too | program.draft |
-| Train › exercise | Draft, for {who} to review | design |  | marks an exercise as a draft for its reviewer (Ja Ronn); you removed the lessons' draft tag on 10 Dec: say if these go too | train.exDraft |
+| Train › Programs | Draft for review | goes |  | Build 15, Part 1: Robert removed the Draft tags from programs | program.draft |
+| Train › exercise | Draft, for {who} to review | goes |  | Build 15, Part 1: Robert removed the Draft tags from exercises | train.exDraft |
+| Coach tab | Coaches are coming. | goes |  | Build 15: the Coach tab is removed, and this line with it | coachTab.soon |
+| Library | Your takes | goes |  | Build 15: labels carry no extra words; Library's switch says Takes | library.takes |
+| Profile | Plan (test) | goes |  | Build 15: the profile row says Plan and billing | billing.go |
+| Profile › Singer levels / Profile | Singer level: {name} | goes |  | Build 15: the profile's level card says Level N · Name | singer.yours |
+| Sing | Loop one part, slower or in your key. | goes |  | Build 15: Sing's four buttons carry no second line; the name says it | part.door |
+| Sing | Sing anything. See if you're on it. | goes |  | Build 15: Sing's four buttons carry no second line; the name says it | sing.freeSingLine |
+| Sing | Karaoke | goes |  | Build 15: Sing has four buttons; nothing "coming soon" is shown | sing.karaoke |
+| Sing | Hear the voice, then sing it. | goes |  | Build 15: Sing's four buttons carry no second line; the name says it | sing.learnSongLine |
+| Sing | Coming soon | goes |  | Build 15: Sing has four buttons; nothing "coming soon" is shown | sing.soon |
+| Tab bar / back buttons | Coach | goes |  | Build 15: four tabs only; coaches never get a tab | tabs.coach |
+| Tab bar / back buttons | Library | goes |  | Build 15: Library left the bar; it opens from Sing and the profile | tabs.library |
+| Tab bar / back buttons | Profile | goes |  | Build 15: the profile opens from your picture | tabs.profile |
+| Train › exercise / Learn +2 more | Opens at {name}. | goes |  | Build 15: an item's level is a plain "Level N" label | singer.opens |
+| Profile › Your progress | Your own weekly ratings, out of 5. | design |  | "out of 5" is needed to read the ratings | month.feelLine |
 | Train › exercise | Typical: about 4.5 to 6.5 a second. | design |  | needed to read the vibrato speed | train.typicalSpeed |
 | Train › exercise | Typical: about 50 to 120 cents. | design |  | needed to read the vibrato width | train.typicalWidth |
 | locked-feature note / plan offer | Want more? See what each plan gives. | design |  | the only line on the plan offer; the button alone may not say why | billing.offerLine |
@@ -142,86 +162,188 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise | Watch for | not shown |  | no screen shows it (left in the words file) | train.watchFor |
 | Train › exercise | Why | not shown |  | no screen shows it (left in the words file) | train.why |
 | singing screens (aria) | Singing controls | not shown |  | no screen shows it (left in the words file) | song.controls |
-| Ask the app | Cancelled. Nothing changed. | stays |  | result of the tap | ai.cancelled |
-| Ask the app | Today's check-in is already saved. | stays |  | tells what to do or what happened | ai.checkinSaved |
-| Ask the app | Close | stays |  | button, label or value | ai.close |
-| Ask the app | Done. | stays |  | result of the tap | ai.done |
-| Ask the app | Send | stays |  | button, label or value | ai.go |
-| Ask the app | That exercise doesn't have that level. | stays |  | tells what to do or what happened | ai.noLevel |
-| Ask the app | No thanks | stays |  | button, label or value | ai.noThanks |
-| Ask the app | Couldn't find that in the app. | stays |  | error / why it failed, with fix | ai.notFound |
-| Ask the app | Ask the app | stays |  | button, label or value | ai.open |
-| Ask the app | Open it | stays |  | button, label or value | ai.openIt |
-| Ask the app | Type, or use your keyboard's mic. | stays |  | how to type or speak | ai.say |
-| Ask the app | Tap Start when you're ready. | stays |  | tells what to do or what happened | ai.tapStart |
-| Ask the app | Ask the app | stays |  | button, label or value | ai.title |
-| Ask the app | Turn off Any octave for {ex}. | stays |  | shows data the singer reads | ai.will.any_off |
-| Ask the app | Turn on Any octave for {ex}. | stays |  | shows data the singer reads | ai.will.any_on |
-| Ask the app | Add to today's check-in note: {text} | stays |  | shows data the singer reads | ai.will.checkin_note |
-| Ask the app | key {v} half steps | stays |  | shows data the singer reads | ai.will.key |
-| Ask the app | loop {from} to {to} | stays |  | shows data the singer reads | ai.will.loop |
-| Ask the app | Set {ex} to {level}. | stays |  | shows data the singer reads | ai.will.set_level |
-| Ask the app | Open {song} in Practice a part: {what}. | stays |  | shows data the singer reads | ai.will.set_part |
-| Ask the app | Change the look to {theme}. | stays |  | shows data the singer reads | ai.will.set_theme |
-| Ask the app | speed {v}% | stays |  | shows data the singer reads | ai.will.speed |
-| Coach tab | Coaches are coming. | stays |  | Robert asked for it (Build 9): the only line on a tab with nothing to do yet | coachTab.soon |
+| Home | Coach me | not shown |  | Build 15: Home's button says Start | coachMe.go |
+| Home | Answer them | not shown |  | Build 15: the questions follow the range in one flow | setup.askGo |
+| Home | Not now | not shown |  | Build 15: the questions follow the range in one flow | setup.askLater |
+| Home | Your goals and practice times. Skip any. | not shown |  | Build 15: the questions follow the range in one flow | setup.askLine |
+| Home | A few questions | not shown |  | Build 15: the questions follow the range in one flow; a start left partway is under Pick up where you left off | setup.askTitle |
+| Home | Finish setting up | not shown |  | Build 15: a start left partway is under Pick up where you left off | setup.finish |
+| Home | Carry on your {name} check | not shown |  | Build 15: Home's Pick up where you left off says Level-up test | singer.carryOn |
+| Learn | {n} lessons | not shown |  | Build 15: a topic card says "x of y done" | learn.lessons |
+| Profile › Singer levels | All levels | not shown |  | Build 15: How XP works lists every level | singer.allLevels |
+| Profile › Singer levels | Singer levels | not shown |  | Build 15: the levels page is How XP works | singer.title |
+| Train / Train › More sessions | More sessions | not shown |  | Build 15: "More sessions" is removed; Sessions are under Change today's session | train.routines |
+| Train › week wrap-up | Your week {n} wrap-up | not shown |  | Build 15: Home's card says "Your week is ready" | week.ready |
+| Welcome | A short check to find your level. | not shown |  | Build 15: the start offers the test by its level's name | singer.placeLine |
+| Welcome | You're set. Try your first exercise. | not shown |  | Build 15: the start ends on the tour, then Home | welcome.doneLine |
+| Welcome | Find my range | not shown |  | Build 15: Home's first card has Start | welcome.findRange |
+| Welcome | Go to Train | not shown |  | Build 15: the start ends on the tour, then Home | welcome.firstExercise |
+| Welcome | First, find your range. About a minute. | not shown |  | Build 15: Home's first card says "2 minutes. Then you start singing." | welcome.rangeLine |
+| Welcome | Welcome | not shown |  | Build 15: the welcome's steps are the start, after Find your range on Home | welcome.title |
+| Ask Canta | Cancelled. Nothing changed. | stays |  | result of the tap | ai.cancelled |
+| Ask Canta | Today's check-in is already saved. | stays |  | tells what to do or what happened | ai.checkinSaved |
+| Ask Canta | Close | stays |  | button, label or value | ai.close |
+| Ask Canta | Done. | stays |  | result of the tap | ai.done |
+| Ask Canta | Send | stays |  | button, label or value | ai.go |
+| Ask Canta | That exercise doesn't have that level. | stays |  | tells what to do or what happened | ai.noLevel |
+| Ask Canta | No thanks | stays |  | button, label or value | ai.noThanks |
+| Ask Canta | Couldn't find that in the app. | stays |  | error / why it failed, with fix | ai.notFound |
+| Ask Canta | Ask Canta | stays |  | button, label or value; Build 15: was "Ask the app" (Robert's names, 13 Dec) | ai.open |
+| Ask Canta | Open it | stays |  | button, label or value | ai.openIt |
+| Ask Canta | Type, or use your keyboard's mic. | stays |  | how to type or speak | ai.say |
+| Ask Canta | Tap Start when you're ready. | stays |  | tells what to do or what happened | ai.tapStart |
+| Ask Canta | Ask Canta | stays |  | button, label or value; Build 15: was "Ask the app" (Robert's names, 13 Dec) | ai.title |
+| Ask Canta | Turn off Any octave for {ex}. | stays |  | shows data the singer reads | ai.will.any_off |
+| Ask Canta | Turn on Any octave for {ex}. | stays |  | shows data the singer reads | ai.will.any_on |
+| Ask Canta | Add to today's check-in note: {text} | stays |  | shows data the singer reads | ai.will.checkin_note |
+| Ask Canta | key {v} half steps | stays |  | shows data the singer reads | ai.will.key |
+| Ask Canta | loop {from} to {to} | stays |  | shows data the singer reads | ai.will.loop |
+| Ask Canta | Set {ex} to {level}. | stays |  | shows data the singer reads | ai.will.set_level |
+| Ask Canta | Open {song} in Practice a part: {what}. | stays |  | shows data the singer reads | ai.will.set_part |
+| Ask Canta | Change the look to {theme}. | stays |  | shows data the singer reads | ai.will.set_theme |
+| Ask Canta | speed {v}% | stays |  | shows data the singer reads | ai.will.speed |
+| browser tab title | Repertoire | stays |  | app name (tab title) | app.name |
 | Hello (first screen) | Short daily singing practice. | stays |  | the one line on the welcome saying what the app is | hello.line1 |
 | Hello (first screen) | Make an account | stays |  | button, label or value | hello.make |
 | Hello (first screen) | Repertoire | stays |  | button, label or value | hello.title |
 | Hello (first screen) | Try it first | stays |  | button, label or value | hello.try |
-| Help / Ask the app / AI plan | That didn't go through. Try again. | stays |  | error / why it failed, with fix | ai.errors.bad_request |
-| Help / Ask the app / AI plan | Too many at once. Wait a minute. | stays |  | tells what to do or what happened | ai.errors.burst |
-| Help / Ask the app / AI plan | That's today's AI limit. Back tomorrow. | stays |  | error / why it failed, with fix | ai.errors.daily |
-| Help / Ask the app / AI plan | The AI didn't answer. Try again. | stays |  | error / why it failed, with fix | ai.errors.failed |
-| Help / Ask the app / AI plan | Confirm your email to use this. | stays |  | tells what to do or what happened | ai.errors.not_confirmed |
-| Help / Ask the app / AI plan | The AI isn't set up yet. | stays |  | error / why it failed, with fix | ai.errors.not_ready |
-| Help / Ask the app / AI plan | The AI is off for now. | stays |  | tells what to do or what happened | ai.errors.off |
-| Help / Ask the app / AI plan | Can't reach the server. Try again soon. | stays |  | error / why it failed, with fix | ai.errors.offline |
-| Help / Ask the app / AI plan | That's today's plans. Back tomorrow. | stays |  | tells what to do or what happened | ai.errors.plans |
-| Help / Ask the app / AI plan | Sign in to use this. | stays |  | error / why it failed, with fix | ai.errors.signed_out |
-| Home | Coach me | stays |  | button, label or value | coachMe.go |
-| Home | Answer them | stays |  | button, label or value | setup.askGo |
-| Home | Not now | stays |  | button, label or value | setup.askLater |
-| Home | Your goals and practice times. Skip any. | stays |  | says what the card asks | setup.askLine |
-| Home | A few questions | stays |  | button, label or value | setup.askTitle |
-| Home | Finish setting up | stays |  | button, label or value | setup.finish |
-| Home | Carry on your {name} check | stays |  | shows data the singer reads | singer.carryOn |
+| Help / Ask Canta / plan from Canta | That didn't go through. Try again. | stays |  | error / why it failed, with fix | ai.errors.bad_request |
+| Help / Ask Canta / plan from Canta | Too many at once. Wait a minute. | stays |  | tells what to do or what happened | ai.errors.burst |
+| Help / Ask Canta / plan from Canta | That's today's limit for Canta. Back tomorrow. | stays |  | error / why it failed, with fix; Build 15: was "That's today's AI limit. Back tomorrow." (Robert's names, 13 Dec) | ai.errors.daily |
+| Help / Ask Canta / plan from Canta | Canta didn't answer. Try again. | stays |  | error / why it failed, with fix; Build 15: was "The AI didn't answer. Try again." (Robert's names, 13 Dec) | ai.errors.failed |
+| Help / Ask Canta / plan from Canta | Confirm your email to use this. | stays |  | tells what to do or what happened | ai.errors.not_confirmed |
+| Help / Ask Canta / plan from Canta | Canta isn't set up yet. | stays |  | error / why it failed, with fix; Build 15: was "The AI isn't set up yet." (Robert's names, 13 Dec) | ai.errors.not_ready |
+| Help / Ask Canta / plan from Canta | Canta is off for now. | stays |  | tells what to do or what happened; Build 15: was "The AI is off for now." (Robert's names, 13 Dec) | ai.errors.off |
+| Help / Ask Canta / plan from Canta | Can't reach the server. Try again soon. | stays |  | error / why it failed, with fix | ai.errors.offline |
+| Help / Ask Canta / plan from Canta | That's today's plans. Back tomorrow. | stays |  | tells what to do or what happened | ai.errors.plans |
+| Help / Ask Canta / plan from Canta | Sign in to use this. | stays |  | error / why it failed, with fix | ai.errors.signed_out |
+| Home | Today's session | stays |  | heading: names the list under it (Build 15) | home.session |
+| Home | Built by Canta | stays |  | Robert, 13 Dec: says who built today's session (Canta or a program), which is what Change today's session changes (Build 15) | home.byCanta |
+| Home | Start | stays |  | button: says what the tap does (Build 15) | home.start |
+| Home | Change today's session | stays |  | button: says what the tap does (Build 15) | home.change |
+| Home | Pick up where you left off | stays |  | heading: names the list under it (Build 15) | home.pickUp |
+| Home | Level-up test | stays |  | label: names what it opens (Build 15) | home.pickTest |
+| Home | Set-up | stays |  | label: names what it opens (Build 15) | home.pickSetup |
+| Home | Your week is ready | stays |  | Robert's words, 13 Dec: says the wrap-up can be opened (Build 15) | home.weekReady |
+| Home (coach card) | From your coach | stays |  | Robert's words, 13 Dec: says the card is from a real coach (Build 15) | home.fromCoach |
+| Home (new person) | Find your range | stays |  | Robert's words, 13 Dec: the one thing to do first (Build 15) | home.rangeTitle |
+| Home (new person) | 2 minutes. Then you start singing. | stays |  | Robert's words, 13 Dec: how long it takes, so they start (Build 15) | home.rangeLine |
+| Home (new person) | Start | stays |  | button: says what the tap does (Build 15) | home.rangeGo |
 | Home (streak card) | {n} days of practice | stays |  | streak count | streak.many |
 | Home (streak card) | 1 day of practice | stays |  | streak count | streak.one |
 | Home (weekly challenge) | Done this week. | stays |  | tells what to do or what happened | challenge.done |
 | Home (weekly challenge) | {k} of {n} days. | stays |  | shows data the singer reads | challenge.got |
 | Home (weekly challenge) | This week: {name}, {d}, on {n} days. | stays |  | shows data the singer reads | challenge.line |
-| Home › Coach me | Free plan: one Coach me a week. | stays |  | tells what to do or what happened | billing.limitCoach |
-| Home › Coach me | Start another | stays |  | button, label or value | coachMe.another |
-| Home › Coach me | A question? | stays |  | question or prompt to act on | coachMe.ask |
-| Home › Coach me | Ask | stays |  | button, label or value | coachMe.askGo |
-| Home › Coach me | Your best today: | stays |  | question or prompt to act on | coachMe.best |
-| Home › Coach me | Done for today. | stays |  | result of the tap | coachMe.done |
-| Home › Coach me | How does your voice feel? | stays |  | question or prompt to act on | coachMe.feel |
-| Home › Coach me | Good | stays |  | button, label or value | coachMe.feels.good |
-| Home › Coach me | Okay | stays |  | button, label or value | coachMe.feels.okay |
-| Home › Coach me | Sore | stays |  | button, label or value | coachMe.feels.sore |
-| Home › Coach me | Tired | stays |  | button, label or value | coachMe.feels.tired |
-| Home › Coach me | Gentle today. Stop if it hurts. | stays |  | instruction | coachMe.gentle |
-| Home › Coach me | {n} minutes | stays |  | shows data the singer reads | coachMe.mins |
-| Home › Coach me | Next | stays |  | button, label or value | coachMe.next |
-| Home › Coach me | No answer right now. Try again later. | stays |  | error / why it failed, with fix | coachMe.noAnswer |
-| Home › Coach me | Step {n} of {all} | stays |  | shows data the singer reads | coachMe.of |
-| Home › Coach me | One line of your song. | stays |  | tells what to do or what happened | coachMe.part |
-| Home › Coach me | Practice a part | stays |  | button, label or value | coachMe.partGo |
-| Home › Coach me | Skip this one | stays |  | button, label or value | coachMe.skip |
-| Home › Coach me | Stop | stays |  | button, label or value | coachMe.stop |
-| Home › Coach me | How much time today? | stays |  | question or prompt to act on | coachMe.time |
-| Home › Coach me | Coach me | stays |  | button, label or value | coachMe.title |
-| Home › Coach me | {name}: {pct}% | stays |  | shows data the singer reads | coachMe.win |
-| Home › Coach me / Profile › Singer levels | Not scored. Sing it again. | stays |  | error / why it failed, with fix | singer.notScored |
-| Home › Coach me / Profile › Singer levels | Open the lesson | stays |  | button, label or value | singer.open |
-| Home › Coach me / Profile › Singer levels | {name}, {d} | stays |  | shows data the singer reads | singer.step |
-| Home › Coach me / Profile › Singer levels +1 more | Sing it | stays |  | button, label or value | singer.sing |
+| Home › Change today's session | Let Canta pick | stays |  | button: says what the tap does (Build 15) | home.cantaPick |
+| Home › Change today's session | Use {name} today | stays |  | button: says what the tap does (Build 15) | home.useProgram |
+| Home › Change today's session | Programs | stays |  | label: names what it opens (Build 15) | home.programs |
+| Home › Change today's session | Sessions | stays |  | label: names what it opens (Build 15) | home.sessions |
+| Home › today's program card | The free plan has the first {n} days. | stays |  | shows data the singer reads | billing.limitProgram |
+| Home › today's program card | Bad | stays |  | button, label or value | checkin.bad |
+| Home › today's program card | Today felt | stays |  | button, label or value | checkin.felt |
+| Home › today's program card | Fine | stays |  | button, label or value | checkin.fine |
+| Home › today's program card | Good | stays |  | button, label or value | checkin.good |
+| Home › today's program card | A note, if you like | stays |  | button, label or value | checkin.note |
+| Home › today's program card | Okay | stays |  | button, label or value | checkin.okay |
+| Home › today's program card | Tap one of each to save. | stays |  | tells what to do or what happened | checkin.pickBoth |
+| Home › today's program card | Save | stays |  | button, label or value | checkin.save |
+| Home › today's program card | Saved to your account. | stays |  | result of the tap | checkin.savedOnline |
+| Home › today's program card | Kept on this phone. | stays |  | result of the tap | checkin.savedPhone |
+| Home › today's program card | Not today | stays |  | button, label or value | checkin.skip |
+| Home › today's program card | Sore | stays |  | button, label or value | checkin.sore |
+| Home › today's program card | Rest it today. Tomorrow will be easier. | stays |  | instruction: rest | checkin.sore2 |
+| Home › today's program card | Your throat | stays |  | button, label or value | checkin.throat |
+| Home › today's program card | A bit tired | stays |  | button, label or value | checkin.tired |
+| Home › today's program card | How was today? | stays |  | question or prompt to act on | checkin.title |
+| Home › today's program card | Done for today. | stays |  | result of the tap | program.dayDone |
+| Home › today's program card | ✓ Done | stays |  | button, label or value | program.done |
+| Home › today's program card | Later, if you like: a quiet set. | stays |  | offer with button | program.extras |
+| Home › today's program card | Quiet session | stays |  | button, label or value | program.extrasGo |
+| Home › today's program card | Focus: {focus} | stays |  | names today's plan | program.focus |
+| Home › today's program card | I've done this | stays |  | button, label or value | program.handDone |
+| Home › today's program card | Lesson: {name} | stays |  | shows data the singer reads | program.lesson |
+| Home › today's program card | Open the lesson | stays |  | button, label or value | program.lessonGo |
+| Home › today's program card | Keep at it | stays |  | button, label or value | program.moveKeep |
+| Home › today's program card | {name}: move up to {level}, or keep going? | stays |  | question or prompt to act on | program.moveUp |
+| Home › today's program card | Move up | stays |  | button, label or value | program.moveYes |
+| Home › today's program card | {name} moved up to {level}. | stays |  | shows data the singer reads | program.moved |
+| Home › today's program card | Next: {name}? | stays |  | question or prompt to act on | program.next |
+| Home › today's program card | Start {name} | stays |  | shows data the singer reads | program.nextGo |
+| Home › today's program card | Program finished. | stays |  | result of the tap | program.over |
+| Home › today's program card | Start | stays |  | button, label or value | program.run |
+| Home › today's program card | Start the cool-down | stays |  | button, label or value | program.runCool |
+| Home › today's program card | Open it | stays |  | button, label or value | program.songGo |
+| Home › today's program card | Your hardest line: Practice a line | stays |  | tells what to do or what happened | program.songLine |
+| Home › today's program card | A longer section: Practice a part | stays |  | tells what to do or what happened | program.songPart |
+| Home › today's program card | To do | stays |  | button, label or value | program.toDo |
+| Home › Today's session | Free plan: one Today's session a week. | stays |  | tells what to do or what happened; Build 15: was "Free plan: one Coach me a week." (Robert's names, 13 Dec) | billing.limitCoach |
+| Home › Today's session | Start another | stays |  | button, label or value | coachMe.another |
+| Home › Today's session | A question? | stays |  | question or prompt to act on | coachMe.ask |
+| Home › Today's session | Ask | stays |  | button, label or value | coachMe.askGo |
+| Home › Today's session | Your best today: | stays |  | question or prompt to act on | coachMe.best |
+| Home › Today's session | Done for today. | stays |  | result of the tap | coachMe.done |
+| Home › Today's session | How does your voice feel? | stays |  | question or prompt to act on | coachMe.feel |
+| Home › Today's session | Good | stays |  | button, label or value | coachMe.feels.good |
+| Home › Today's session | Okay | stays |  | button, label or value | coachMe.feels.okay |
+| Home › Today's session | Sore | stays |  | button, label or value | coachMe.feels.sore |
+| Home › Today's session | Tired | stays |  | button, label or value | coachMe.feels.tired |
+| Home › Today's session | Gentle today. Stop if it hurts. | stays |  | instruction | coachMe.gentle |
+| Home › Today's session | {n} minutes | stays |  | shows data the singer reads | coachMe.mins |
+| Home › Today's session | Next | stays |  | button, label or value | coachMe.next |
+| Home › Today's session | No answer right now. Try again later. | stays |  | error / why it failed, with fix | coachMe.noAnswer |
+| Home › Today's session | Step {n} of {all} | stays |  | shows data the singer reads | coachMe.of |
+| Home › Today's session | One line of your song. | stays |  | tells what to do or what happened | coachMe.part |
+| Home › Today's session | Practice a part | stays |  | button, label or value | coachMe.partGo |
+| Home › Today's session | Skip this one | stays |  | button, label or value | coachMe.skip |
+| Home › Today's session | Stop | stays |  | button, label or value | coachMe.stop |
+| Home › Today's session | How much time today? | stays |  | question or prompt to act on | coachMe.time |
+| Home › Today's session | Today's session | stays |  | button, label or value; Build 15: was "Coach me" (Robert's names, 13 Dec) | coachMe.title |
+| Home › Today's session | {name}: {pct}% | stays |  | shows data the singer reads | coachMe.win |
+| Home › Today's session / Profile › How XP works and Level-up tests | Not scored. Sing it again. | stays |  | error / why it failed, with fix | singer.notScored |
+| Home › Today's session / Profile › How XP works and Level-up tests | Open the lesson | stays |  | button, label or value | singer.open |
+| Home › Today's session / Profile › How XP works and Level-up tests | {name}, {d} | stays |  | shows data the singer reads | singer.step |
+| Home › Today's session / Profile › How XP works and Level-up tests +1 more | Sing it | stays |  | button, label or value | singer.sing |
+| Home › weekly wrap-up | Your best before: {v} | stays |  | shows data the singer reads | week.before |
+| Home › weekly wrap-up | A new best: {v} | stays |  | shows data the singer reads | week.best |
+| Home › weekly wrap-up | Up from last week: {v} on average | stays |  | shows data the singer reads | week.better |
+| Home › weekly wrap-up | How comfortable did your voice feel? | stays |  | question or prompt to act on | week.comfort |
+| Home › weekly wrap-up | How confident do you feel? | stays |  | question or prompt to act on | week.confidence |
+| Home › weekly wrap-up | {from} to {to} | stays |  | shows data the singer reads | week.dates |
+| Home › weekly wrap-up | You practiced on {n} of {of} days. | stays |  | shows data the singer reads | week.days |
+| Home › weekly wrap-up | Exercises done: {n}. Lessons done: {m}. | stays |  | shows data the singer reads | week.done |
+| Home › weekly wrap-up | Keep the plan | stays |  | button, label or value | week.easeNo |
+| Home › weekly wrap-up | A hard week. Make next week easier? | stays |  | question or prompt to act on | week.easeQ |
+| Home › weekly wrap-up | Easier next week | stays |  | button, label or value | week.easeYes |
+| Home › weekly wrap-up | Next week will be easier. | stays |  | result of the tap | week.eased |
+| Home › weekly wrap-up | {name}, {level} | stays |  | shows data the singer reads | week.exLevel |
+| Home › weekly wrap-up | Your week | stays |  | button, label or value | week.heading |
+| Home › weekly wrap-up | The plan stays as it is. | stays |  | result of the tap | week.kept |
+| Home › weekly wrap-up | Last week: {v} on average | stays |  | shows data the singer reads | week.lastWeek |
+| Home › weekly wrap-up | Not now | stays |  | button, label or value | week.later |
+| Home › weekly wrap-up | No new bests this week. | stays |  | tells what to do or what happened | week.noWins |
+| Home › weekly wrap-up | Beat an earlier score, same level. | stays |  | says how to get a win | week.noWinsHow |
+| Home › weekly wrap-up | Nothing yet. Check back after your first week. | stays |  | empty state: when it fills | week.none |
+| Home › weekly wrap-up | Not sent yet. Sent once you're online. | stays |  | tells what to do or what happened | week.notSent |
+| Home › weekly wrap-up | A note, if you like | stays |  | button, label or value | week.note |
+| Home › weekly wrap-up | Open it | stays |  | button, label or value | week.open |
+| Home › weekly wrap-up | {v}% | stays |  | shows data the singer reads | week.pct |
+| Home › weekly wrap-up | Tap one of each to save. | stays |  | tells what to do or what happened | week.pickBoth |
+| Home › weekly wrap-up | Whole plan done: {n} of {of} days. | stays |  | shows data the singer reads | week.plan |
+| Home › weekly wrap-up | About a month on. Retest your range? | stays |  | question or prompt to act on | week.range |
+| Home › weekly wrap-up | Retest my range | stays |  | button, label or value | week.rangeGo |
+| Home › weekly wrap-up | How did this week feel? | stays |  | question or prompt to act on | week.rate |
+| Home › weekly wrap-up | Save | stays |  | button, label or value | week.save |
+| Home › weekly wrap-up | Saved to your account. | stays |  | result of the tap | week.savedOnline |
+| Home › weekly wrap-up | Kept on this phone. | stays |  | result of the tap | week.savedPhone |
+| Home › weekly wrap-up | 1 is not at all, 5 is very. | stays |  | how to answer the rating | week.scale |
+| Home › weekly wrap-up | {v} s | stays |  | shows data the singer reads | week.secs |
+| Home › weekly wrap-up | How you showed up | stays |  | button, label or value | week.showed |
+| Home › weekly wrap-up | Week {n} | stays |  | shows data the singer reads | week.title |
+| Home › weekly wrap-up | Account not reached: this phone only. | stays |  | says what could not load | week.unreached |
+| Home › weekly wrap-up | Your wins | stays |  | button, label or value | week.wins |
 | Learn | Play it again | stays |  | button, label or value | learn.again |
 | Learn | Quick check | stays |  | button, label or value | learn.check |
 | Learn | ✓ Done | stays |  | button, label or value | learn.done |
-| Learn | {n} lessons | stays |  | shows data the singer reads | learn.lessons |
 | Learn | Play it | stays |  | button, label or value | learn.listen |
 | Learn | Play it, then tap your answer. | stays |  | tells what to do or what happened | learn.listenFirst |
 | Learn | That lesson is not here. | stays |  | says the lesson is missing | learn.missing |
@@ -242,6 +364,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Learn | More sessions | stays |  | button, label or value | learn.toRoutines |
 | Learn | Try it | stays |  | button, label or value | learn.tryIt |
 | Learn | Not quite. | stays |  | tells what to do or what happened | learn.wrong |
+| Learn | {n} of {of} done | stays |  | Robert, 13 Dec: "x of y done" on each topic card (Build 15) | learn.doneOf |
 | Learn (areas) | Looking after it. | stays |  | describes the choice (on Learn list) | learn.areas.care.line |
 | Learn (areas) | Voice care | stays |  | button, label or value | learn.areas.care.name |
 | Learn (areas) | Hearing notes before you sing them. | stays |  | describes the choice (on Learn list) | learn.areas.ear.line |
@@ -393,6 +516,16 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Learn › lesson (phrase) | Hear a few notes, and their shape. | stays |  | the task: what this lesson has you do | lesson.phrase.line |
 | Learn › lesson (sharpflat) | Is the second note a little high, low or right? | stays |  | the task: what this lesson has you do | lesson.sharpflat.line |
 | Learn › lesson (wrongnote) | A scale with one note off. Where? | stays |  | the task: what this lesson has you do | lesson.wrongnote.line |
+| Level card | XP toward the next level | stays |  | names the bar for screen readers (Build 15) | xp.bar |
+| Level card (Home, Train, Learn) | Take your Level-up test | stays |  | button: says what the tap does (Build 15) | xp.take |
+| Level card (Home, Train, Learn) | Try the Level-up test again tomorrow. | stays |  | says when the test can be tried again (Build 15) | xp.tomorrow |
+| Level card, free plan with locks on | Leveling comes with a plan. | stays |  | Robert, 13 Dec: one line that leveling comes with a plan (Build 15) | xp.locked |
+| Level card, profile | Level {n} · {name} | stays |  | Robert, 13 Dec: "Level N · Name" (Build 15) | singer.label |
+| Level card, rows | Level {n} | stays |  | Robert, 13 Dec: "Level N" (Build 15) | singer.short |
+| level names (Train, Levels, Today's session) | Beginner | stays |  | button, label or value | levels.1 |
+| level names (Train, Levels, Today's session) | Intermediate | stays |  | button, label or value | levels.2 |
+| level names (Train, Levels, Today's session) | Advanced | stays |  | button, label or value | levels.3 |
+| Level-up test page | Fill your XP bar to take this test. | stays |  | problem: says what to do next (Build 15) | xp.notYet |
 | Library | Download | stays |  | button, label or value | download.button |
 | Library | Couldn't download that take. Try again. | stays |  | error / why it failed, with fix | download.failed |
 | Library | Nothing kept here yet. | stays |  | tells what to do or what happened | library.empty |
@@ -414,37 +547,73 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Library | Sung {sung} | stays |  | shows data the singer reads | library.sungOnly |
 | Library | Delete this take? | stays |  | asks before a destructive step | library.sure |
 | Library | Delete both recordings? | stays |  | question or prompt to act on | library.surePair |
-| Library | Your takes | stays |  | button, label or value | library.takes |
 | Library | Delete | stays |  | button, label or value | library.yes |
-| Library / Library › Your takes | {name} · {date} · {length} | stays |  | shows data the singer reads | free.row |
-| Library / Library › Your takes | Sing over | stays |  | button, label or value | free.singOver |
-| Library / Library › Your takes | Before | stays |  | button, label or value | takes.before |
-| Library / Library › Your takes | Next to your Before | stays |  | button, label or value | takes.compare |
-| Library / Library › Your takes | Delete | stays |  | button, label or value | takes.delete |
-| Library / Library › Your takes | Take deleted. | stays |  | result of the tap | takes.deleted |
-| Library / Library › Your takes | Hear this take | stays |  | button, label or value | takes.hear |
-| Library / Library › Your takes | Make this my Before | stays |  | button, label or value | takes.makeBefore |
-| Library / Library › Your takes | More for this take | stays |  | button, label or value | takes.more |
-| Library / Library › Your takes | Rename | stays |  | button, label or value | takes.rename |
-| Library / Library › Your takes | {song} · {date}, {length}, {pct}% right notes | stays |  | shows data the singer reads | takes.rowSong |
-| Library / Library › Your takes | {song} · {date} · {length} | stays |  | shows data the singer reads | takes.rowSongUnscored |
-| Library / Library › Your takes | Send to a coach | stays |  | button, label or value | takes.send |
-| Library / Library › Your takes | Undo | stays |  | button, label or value | takes.undo |
-| Library › Your takes | On this phone. Saves online when connected. | stays |  | save status of the take | takes.onPhone |
-| Library › Your takes | {date} · {length} · {pct}% right notes | stays |  | shows data the singer reads | takes.row |
-| Library › Your takes | {date} · {length} | stays |  | shows data the singer reads | takes.rowUnscored |
-| Library › Your takes | Saved | stays |  | result of the tap | takes.saved |
-| Library › Your takes | Sending to {names}… | stays |  | progress of something running | takes.sending |
-| Library › Your takes | Sent to {names} | stays |  | result of the tap | takes.sent |
-| Library › Your takes | On this phone. Sign in to save online. | stays |  | says to sign in to save | takes.signIn |
-| Library › Your takes | Saving online… {n}% | stays |  | progress of something running | takes.uploading |
+| Library | Library | stays |  | page title (Build 15) | pages.library |
+| Library | Songs | stays |  | label: names what it opens (Build 15) | library.songs |
+| Library | Takes | stays |  | label: names what it opens (Build 15) | library.takesTab |
+| Library | Playlists | stays |  | label: names what it opens (Build 15) | library.playlists |
+| Library | More | stays |  | names the More button for screen readers (Build 15) | library.more |
+| Library | Add a song | stays |  | names the + button for screen readers (Build 15) | library.addSong |
+| Library | New playlist | stays |  | names the + button for screen readers (Build 15) | library.addPlaylist |
+| Library | Done | stays |  | button: says what the tap does (Build 15) | library.done |
+| Library | Rename | stays |  | button: says what the tap does (Build 15) | library.rename |
+| Library | Add to playlist | stays |  | button: says what the tap does (Build 15) | library.addTo |
+| Library | Added to {name}. | stays |  | status: says what just happened (Build 15) | library.addedTo |
+| Library | This phone wouldn't keep it. | stays |  | problem: says it was not saved (Build 15) | library.notKept |
+| Library / Sing | Learn | stays |  | button: says what the tap does (Build 15) | library.learn |
+| Library / Sing | Play | stays |  | names the play button for screen readers (Build 15) | library.play |
+| Library / Sing | Stop | stays |  | names the stop button for screen readers (Build 15) | library.stop |
+| Library › a playlist | Remove from playlist | stays |  | names the remove button for screen readers (Build 15) | library.removeFrom |
+| Library › a playlist | Add songs and takes from their menus. | stays |  | empty playlist: says how to fill it (Build 15) | library.emptyPlaylist |
+| Library › a playlist | That playlist is not here. | stays |  | problem: says what to do next (Build 15) | library.noPlaylist |
+| Library › Playlists | New playlist | stays |  | heading: names the list under it (Build 15) | library.newPlaylist |
+| Library › Playlists | Name | stays |  | names the box to fill in (Build 15) | library.playlistName |
+| Library › Playlists | Add | stays |  | button: says what the tap does (Build 15) | library.add |
+| Library › Playlists | Cancel | stays |  | button: says what the tap does (Build 15) | library.cancel |
+| Library › Playlists | Delete playlist | stays |  | button: says what the tap does (Build 15) | library.deletePlaylist |
+| Library › Playlists | Playlist deleted. | stays |  | status: with Undo beside it (Build 15) | library.playlistDeleted |
+| Library › Playlists | No playlists yet. | stays |  | empty list: the + is the next step (Build 15) | library.noPlaylists |
 | Library › rename take | Take name | stays |  | button, label or value | takes.name |
+| Library › Takes | {name} · {date} · {length} | stays |  | shows data the singer reads | free.row |
+| Library › Takes | Sing over | stays |  | button, label or value | free.singOver |
+| Library › Takes | Before | stays |  | button, label or value | takes.before |
+| Library › Takes | Next to your Before | stays |  | button, label or value | takes.compare |
+| Library › Takes | Delete | stays |  | button, label or value | takes.delete |
+| Library › Takes | Take deleted. | stays |  | result of the tap | takes.deleted |
+| Library › Takes | Hear this take | stays |  | button, label or value | takes.hear |
+| Library › Takes | Make this my Before | stays |  | button, label or value | takes.makeBefore |
+| Library › Takes | More for this take | stays |  | button, label or value | takes.more |
+| Library › Takes | Rename | stays |  | button, label or value | takes.rename |
+| Library › Takes | {song} · {date}, {length}, {pct}% right notes | stays |  | shows data the singer reads | takes.rowSong |
+| Library › Takes | {song} · {date} · {length} | stays |  | shows data the singer reads | takes.rowSongUnscored |
+| Library › Takes | Send to a coach | stays |  | button, label or value | takes.send |
+| Library › Takes | Undo | stays |  | button, label or value | takes.undo |
+| Library › Takes | On this phone. Saves online when connected. | stays |  | save status of the take | takes.onPhone |
+| Library › Takes | {date} · {length} · {pct}% right notes | stays |  | shows data the singer reads | takes.row |
+| Library › Takes | {date} · {length} | stays |  | shows data the singer reads | takes.rowUnscored |
+| Library › Takes | Saved | stays |  | result of the tap | takes.saved |
+| Library › Takes | Sending to {names}… | stays |  | progress of something running | takes.sending |
+| Library › Takes | Sent to {names} | stays |  | result of the tap | takes.sent |
+| Library › Takes | On this phone. Sign in to save online. | stays |  | says to sign in to save | takes.signIn |
+| Library › Takes | Saving online… {n}% | stays |  | progress of something running | takes.uploading |
+| locked-feature note / plan offer | On {plan}. | stays |  | shows data the singer reads | billing.lockedOn |
+| locked-feature note / plan offer | See plans | stays |  | button, label or value | billing.seePlans |
+| plan-ended card | That did not download. Try again. | stays |  | error / why it failed, with fix | billing.downloadFailed |
+| plan-ended card | Download my records | stays |  | button, label or value | billing.downloadRecords |
+| plan-ended card | Download my takes | stays |  | button, label or value | billing.downloadTakes |
+| plan-ended card | {n} takes saved. | stays |  | result of the tap | billing.downloadedTakes |
+| plan-ended card | Saving {done} of {of} | stays |  | progress of something running | billing.downloading |
+| plan-ended card | Your scores and takes are kept until {day}. | stays |  | shows data the singer reads | billing.endedKept |
+| plan-ended card | Your plan has ended. | stays |  | tells what to do or what happened | billing.endedTitle |
+| plan-ended card | They are deleted for good on {day}. | stays |  | shows data the singer reads | billing.endedWarn |
+| plan-ended card | Pick a plan | stays |  | button, label or value | billing.pickAgain |
+| plan-ended card | Your half price ends {day}. | stays |  | shows data the singer reads | billing.saleEnds |
+| plan-ended card | Stop | stays |  | button, label or value | billing.stopDownload |
 | Practice a line (line picker) | Line {n} of {of} · {from}–{to} | stays |  | shows data the singer reads | line.pick |
 | Practice a line (line picker) | Lines {n} to {m} of {of} · {from}–{to} | stays |  | shows data the singer reads | line.picks |
 | Practice a line (line picker) | Previous line | stays |  | button, label or value | line.prev |
 | Practice a line (line picker) | Back to one line | stays |  | button, label or value | line.shorter |
 | Practice a line (line picker) | Pick a line on the song | stays |  | tells what to do or what happened | line.where |
-| Profile | Plan (test) | stays |  | button, label or value | billing.go |
 | Profile | Duo or family (test) | stays |  | button, label or value | billing.groupGo |
 | Profile | Demos and guide notes | stays |  | button, label or value | media.go |
 | Profile | Account | stays |  | button, label or value | profile.account |
@@ -456,104 +625,15 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Profile | Team | stays |  | button, label or value | profile.team |
 | Profile | Tips: off | stays |  | button, label or value | profile.tipsOff |
 | Profile | Tips: on | stays |  | button, label or value | profile.tipsOn |
-| Profile › Account | Profile | stays |  | button, label or value | account.back |
-| Profile › Account | Type a whole email address. | stays |  | error / why it failed, with fix | account.badEmail |
-| Profile › Account | Type your name. | stays |  | error / why it failed, with fix | account.badName |
-| Profile › Account | Use 8 or more characters. | stays |  | error / why it failed, with fix | account.badPassword |
-| Profile › Account | 3 to 24 letters, numbers, dots or underscores. | stays |  | error / why it failed, with fix | account.badUsername |
-| Profile › Account | Change password | stays |  | button, label or value | account.changePassword |
-| Profile › Account | Open the link in your email to finish. | stays |  | result of the tap | account.checkEmail |
-| Profile › Account | Delete my account | stays |  | button, label or value | account.deleteAccount |
-| Profile › Account | Email | stays |  | button, label or value | account.email |
-| Profile › Account | I have an account | stays |  | button, label or value | account.haveAccount |
-| Profile › Account | Check your email for the link. | stays |  | result of the tap | account.linkSent |
-| Profile › Account | Make an account | stays |  | button, label or value | account.makeAccount |
-| Profile › Account | Making your account… | stays |  | progress of something running | account.making |
-| Profile › Account | Your name | stays |  | button, label or value | account.name |
-| Profile › Account | Couldn't save it. Try again. | stays |  | error / why it failed, with fix | account.namesNotSaved |
-| Profile › Account | Saved. | stays |  | result of the tap | account.namesSaved |
-| Profile › Account | Type your email first. | stays |  | error / why it failed, with fix | account.needEmail |
-| Profile › Account | New here? | stays |  | question or prompt to act on | account.newHere |
-| Profile › Account | Password (8 or more characters) | stays |  | button, label or value | account.newPassword |
-| Profile › Account | New password (8 or more characters) | stays |  | tells what to do or what happened | account.newPasswordLabel |
-| Profile › Account | No account with that email. | stays |  | tells what to do or what happened | account.noAccount |
-| Profile › Account | Can't reach the sign-in. Try again soon. | stays |  | error / why it failed, with fix | account.offline |
-| Profile › Account | Or get a sign-in link by email | stays |  | tells what to do or what happened | account.orLink |
-| Profile › Account | Password changed. | stays |  | result of the tap | account.passChanged |
-| Profile › Account | Couldn't change it. Try again. | stays |  | error / why it failed, with fix | account.passNotChanged |
-| Profile › Account | Password | stays |  | button, label or value | account.password |
-| Profile › Account | Couldn't make the account. Check each box. | stays |  | error / why it failed, with fix | account.refused |
-| Profile › Account | Save name | stays |  | button, label or value | account.saveNames |
-| Profile › Account | Email me a link | stays |  | button, label or value | account.sendLink |
-| Profile › Account | Sign in | stays |  | button, label or value | account.signIn |
-| Profile › Account | Sign out | stays |  | button, label or value | account.signOut |
-| Profile › Account | Signed in as {email} | stays |  | shows data the singer reads | account.signedInAs |
-| Profile › Account | Signing in… | stays |  | progress of something running | account.signingIn |
-| Profile › Account | That email has an account. Sign in. | stays |  | error / why it failed, with fix | account.taken |
-| Profile › Account | Account | stays |  | button, label or value | account.title |
-| Profile › Account | Username | stays |  | button, label or value | account.username |
-| Profile › Account | Email or password is wrong. | stays |  | error / why it failed, with fix | account.wrong |
-| Profile › Account › Delete my account | Your account and profile | stays |  | button, label or value | del.account |
-| Profile › Account › Delete my account | Your plans made by the AI | stays |  | tells what to do or what happened | del.aiPlans |
-| Profile › Account › Delete my account | Account | stays |  | button, label or value | del.back |
-| Profile › Account › Delete my account | Deleting… | stays |  | progress of something running | del.deleting |
-| Profile › Account › Delete my account | Your account is deleted. | stays |  | result of the tap | del.done |
-| Profile › Account › Delete my account | Download my takes | stays |  | button, label or value | del.download |
-| Profile › Account › Delete my account | Some recordings didn't delete. Try again. | stays |  | error / why it failed, with fix | del.filesLeft |
-| Profile › Account › Delete my account | Your questions to a person | stays |  | button, label or value | del.helpAsks |
-| Profile › Account › Delete my account | Keep my account | stays |  | button, label or value | del.keep |
-| Profile › Account › Delete my account | Want your takes? Download them first. | stays |  | says to download first | del.keepFirst |
-| Profile › Account › Delete my account | Your coaches, students and messages | stays |  | button, label or value | del.links |
-| Profile › Account › Delete my account | Deleting accounts isn't switched on yet. | stays |  | says why delete is off | del.notReady |
-| Profile › Account › Delete my account | Can't reach your account. Try again soon. | stays |  | error / why it failed, with fix | del.offline |
-| Profile › Account › Delete my account | Your songs and settings on this phone | stays |  | tells what to do or what happened | del.phone |
-| Profile › Account › Delete my account | Your programs and daily check-ins | stays |  | button, label or value | del.programs |
-| Profile › Account › Delete my account | Your weekly ratings | stays |  | button, label or value | del.ratings |
-| Profile › Account › Delete my account | Your {n} exercise results | stays |  | shows data the singer reads | del.results |
-| Profile › Account › Delete my account | Your exercise results | stays |  | button, label or value | del.resultsAll |
-| Profile › Account › Delete my account | Sign in first. | stays |  | error / why it failed, with fix | del.signedOut |
-| Profile › Account › Delete my account | Delete my account | stays |  | button, label or value | del.start |
-| Profile › Account › Delete my account | Delete everything? This can't be undone. | stays |  | asks before a destructive step | del.sure |
-| Profile › Account › Delete my account | Your {n} recordings saved online | stays |  | shows data the singer reads | del.takes |
-| Profile › Account › Delete my account | Your recordings saved online | stays |  | button, label or value | del.takesAll |
-| Profile › Account › Delete my account | Delete my account | stays |  | button, label or value | del.title |
-| Profile › Account › Delete my account | This deletes, for good: | stays |  | question or prompt to act on | del.what |
-| Profile › Account › Delete my account | Yes, delete it | stays |  | button, label or value | del.yes |
-| Profile › Demos and guide notes (staff) | Demo video link | stays |  | button, label or value | media.demo |
-| Profile › Demos and guide notes (staff) | Exercise | stays |  | button, label or value | media.exercise |
-| Profile › Demos and guide notes (staff) | Sung guide note link | stays |  | button, label or value | media.guide |
-| Profile › Demos and guide notes (staff) | Links start with https:// | stays |  | how to fill the field | media.https |
-| Profile › Demos and guide notes (staff) | Not saved. Owner or content designer only. | stays |  | error / why it failed, with fix | media.notSaved |
-| Profile › Demos and guide notes (staff) | Save | stays |  | button, label or value | media.save |
-| Profile › Demos and guide notes (staff) | Saved. | stays |  | result of the tap | media.saved |
-| Profile › Demos and guide notes (staff) | Demos and guide notes | stays |  | button, label or value | media.title |
-| Profile › Duo or family (test) | Their code: {code}. Lasts 2 days. | stays |  | shows data the singer reads | billing.codeIs |
-| Profile › Duo or family (test) | End the group | stays |  | button, label or value | billing.endGroup |
-| Profile › Duo or family (test) | End this group for everyone? | stays |  | asks before a destructive step | billing.endGroupSure |
-| Profile › Duo or family (test) | {kind}: {n} of {size}. | stays |  | shows data the singer reads | billing.groupKind |
-| Profile › Duo or family (test) | Duo or family | stays |  | button, label or value | billing.groupTitle |
-| Profile › Duo or family (test) | Join | stays |  | button, label or value | billing.join |
-| Profile › Duo or family (test) | Code from your partner | stays |  | button, label or value | billing.joinCode |
-| Profile › Duo or family (test) | Keep | stays |  | button, label or value | billing.keepIt |
-| Profile › Duo or family (test) | Leave the group | stays |  | button, label or value | billing.leave |
-| Profile › Duo or family (test) | Leave this group? | stays |  | asks before a destructive step | billing.leaveSure |
-| Profile › Duo or family (test) | Make a code | stays |  | button, label or value | billing.makeCode |
-| Profile › Duo or family (test) | Make a duo | stays |  | button, label or value | billing.makeDuo |
-| Profile › Duo or family (test) | Make a family | stays |  | button, label or value | billing.makeFamily |
-| Profile › Duo or family (test) | Nothing shared yet. | stays |  | tells what to do or what happened | billing.noShares |
-| Profile › Duo or family (test) | That take is on this phone only. | stays |  | tells what to do or what happened | billing.notOnline |
-| Profile › Duo or family (test) | Open | stays |  | button, label or value | billing.open |
-| Profile › Duo or family (test) | Remove | stays |  | button, label or value | billing.removeMember |
-| Profile › Duo or family (test) | Share | stays |  | button, label or value | billing.share |
-| Profile › Duo or family (test) | Share an exercise | stays |  | button, label or value | billing.shareEx |
-| Profile › Duo or family (test) | Share a take | stays |  | button, label or value | billing.shareTake |
-| Profile › Duo or family (test) | With | stays |  | button, label or value | billing.shareWith |
-| Profile › Duo or family (test) | Shared. | stays |  | result of the tap | billing.shared |
-| Profile › Duo or family (test) | Shared with you | stays |  | button, label or value | billing.sharesIn |
-| Profile › Duo or family (test) | You shared | stays |  | button, label or value | billing.sharesOut |
-| Profile › Duo or family (test) | Take back | stays |  | button, label or value | billing.takeBack |
-| Profile › Duo or family (test) | Yes, remove | stays |  | button, label or value | billing.yesRemove |
-| Profile › Duo or family (test) | you pay | stays |  | label | billing.youPay |
+| Profile | Profile | stays |  | page title, read by screen readers (Build 15) | pages.profile |
+| Profile | Your coaches | stays |  | label: names what it opens (Build 15) | profile.coaches |
+| Profile | Your progress | stays |  | label: names what it opens (Build 15) | profile.progress |
+| Profile | Plan and billing | stays |  | label: names what it opens (Build 15) | profile.plan |
+| Profile | Settings | stays |  | label: names what it opens (Build 15) | profile.settings |
+| Profile | Closest voice type | stays |  | Robert, 13 Dec: labels the voice type as the closest one, so it isn't read as a classification (Build 15) | profile.closestVoice |
+| Profile | @{name} | stays |  | the singer's own username (Build 15) | profile.username |
+| Profile | {have} / {need} XP | stays |  | Robert, 13 Dec: the XP numbers, on the profile only (Build 15) | xp.numbers |
+| Profile | How XP works | stays |  | label: names what it opens (Build 15) | xp.how |
 | Profile › Help | Your question | stays |  | button, label or value | ai.ask |
 | Profile › Help | Ask about singing or the app. | stays |  | says what to ask | ai.helpLine |
 | Profile › Help | Lessons that help: | stays |  | question or prompt to act on | ai.lessons |
@@ -563,141 +643,140 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Profile › Help | Ask | stays |  | button, label or value | ai.send |
 | Profile › Help | Waiting for a reply. | stays |  | tells what to do or what happened | ai.waiting |
 | Profile › Help | Your questions to a person | stays |  | button, label or value | ai.yours |
-| Profile › Help / Ask the app | Rest today. See a doctor if it lasts. | stays |  | tells what to do or what happened | ai.care |
-| Profile › Help / Ask the app | A person will reply here. | stays |  | says where the reply comes | ai.personWill |
-| Profile › Help / Ask the app | Thinking… | stays |  | progress of something running | ai.wait |
+| Profile › Help | Replay the tour | stays |  | button: says what the tap does (Build 15) | tour.replay |
+| Profile › Help | Good to know | stays |  | heading: names the list under it (Build 15) | know.title |
+| Profile › Help (Good to know) | Range alone is a guide. | stays |  | Robert, 13 Dec: a Help line; never on the profile itself (Build 15) | profile.voiceGuide |
+| Profile › Help (Good to know) | A real classification also depends on two things. | stays |  | Robert, 13 Dec: a Help line (Build 15) | profile.voiceReal |
+| Profile › Help (Good to know) | Where your voice sits comfortably. | stays |  | Robert, 13 Dec: a Help line (Build 15) | profile.voiceSits |
+| Profile › Help (Good to know) | How your voice sounds. | stays |  | Robert, 13 Dec: a Help line (Build 15) | profile.voiceSounds |
+| Profile › Help / Ask Canta | Rest today. See a doctor if it lasts. | stays |  | tells what to do or what happened | ai.care |
+| Profile › Help / Ask Canta | A person will reply here. | stays |  | says where the reply comes | ai.personWill |
+| Profile › Help / Ask Canta | Thinking… | stays |  | progress of something running | ai.wait |
 | Profile › Help / Profile | Help | stays |  | button, label or value | profile.help |
-| Profile › Help / Train › next week's AI plan +1 more | From the app's AI | stays |  | product standard 35: the AI says it is AI | ai.tag |
-| Profile › Look | Profile | stays |  | button, label or value | look.back |
-| Profile › Look | Colours | stays |  | button, label or value | look.label |
-| Profile › Look | Look | stays |  | button, label or value | look.title |
-| Profile › Look / Ask the app | Dark | stays |  | button, label or value | look.dark |
-| Profile › Look / Ask the app | Light | stays |  | button, label or value | look.light |
-| Profile › Look / Ask the app | Same as my phone | stays |  | button, label or value | look.phone |
-| Profile › Plan (test) | Profile | stays |  | button, label or value | billing.back |
-| Profile › Plan (test) | Pause or cancel | stays |  | button, label or value | billing.cancelGo |
-| Profile › Plan (test) | Ends {day}. Paid until then. | stays |  | shows data the singer reads | billing.ends |
-| Profile › Plan (test) | You are on the free plan. | stays |  | tells what to do or what happened | billing.freeNow |
-| Profile › Plan (test) | Card failed. {plan} stays until {day}. | stays |  | plan status with date | billing.grace |
-| Profile › Plan (test) | Manage or cancel | stays |  | button, label or value | billing.manage |
-| Profile › Plan (test) | {plan}, monthly, {price} | stays |  | shows data the singer reads | billing.month |
-| Profile › Plan (test) | Sign in first. | stays |  | error / why it failed, with fix | billing.needSignIn |
-| Profile › Plan (test) | No charge was made. | stays |  | tells what to do or what happened | billing.notPaid |
-| Profile › Plan (test) | Not set up yet. | stays |  | tells what to do or what happened | billing.notReady |
-| Profile › Plan (test) | No signal. Try again. | stays |  | error / why it failed, with fix | billing.offline |
-| Profile › Plan (test) | You are on {plan}. | stays |  | shows data the singer reads | billing.onPlan |
-| Profile › Plan (test) | Thanks. Your plan updates in a moment. | stays |  | result of the tap | billing.paid |
-| Profile › Plan (test) | Pick a plan | stays |  | button, label or value | billing.pick |
-| Profile › Plan (test) | Free | stays |  | button, label or value | billing.previewFree |
-| Profile › Plan (test) | Off | stays |  | button, label or value | billing.previewOff |
-| Profile › Plan (test) | Showing {plan} on this phone. | stays |  | shows data the singer reads | billing.previewOn |
-| Profile › Plan (test) | Renews {day}. | stays |  | shows data the singer reads | billing.renews |
-| Profile › Plan (test) | Set up test prices | stays |  | button, label or value | billing.setup |
-| Profile › Plan (test) | Test prices are ready. | stays |  | result of the tap | billing.setupDone |
-| Profile › Plan (test) | {n} AI messages a day. | stays |  | shows data the singer reads | billing.sumAi |
-| Profile › Plan (test) | Coach me every day. | stays |  | tells what to do or what happened | billing.sumCoachDaily |
-| Profile › Plan (test) | Coach me {n} a week. | stays |  | shows data the singer reads | billing.sumCoachWeekly |
-| Profile › Plan (test) | Scores show, but are not kept. | stays |  | plan comparison | billing.sumForgets |
-| Profile › Plan (test) | Every program, every day. | stays |  | tells what to do or what happened | billing.sumProgramsAll |
-| Profile › Plan (test) | The first {n} days of a program. | stays |  | shows data the singer reads | billing.sumProgramsDays |
-| Profile › Plan (test) | Scores and progress are kept. | stays |  | plan comparison | billing.sumRemembers |
-| Profile › Plan (test) | {list} on the list, {month} new a month. | stays |  | shows data the singer reads | billing.sumSongs |
-| Profile › Plan (test) | Save up to {n} takes. | stays |  | shows data the singer reads | billing.sumTakes |
-| Profile › Plan (test) | Save as many takes as you like. | stays |  | tells what to do or what happened | billing.sumTakesAll |
-| Profile › Plan (test) | Takes are not saved. | stays |  | tells what to do or what happened | billing.sumTakesNone |
-| Profile › Plan (test) | Test mode. No real money. | stays |  | owner: taps cost nothing | billing.testMode |
-| Profile › Plan (test) | This week: {names}. | stays |  | data for choosing a plan | billing.thisWeek |
-| Profile › Plan (test) | No trial left. | stays |  | tells what to do or what happened | billing.trialNo |
-| Profile › Plan (test) | Trial until {day}. | stays |  | shows data the singer reads | billing.trialOn |
-| Profile › Plan (test) | Start a trial | stays |  | button, label or value | billing.trialStart |
-| Profile › Plan (test) | Trial used. | stays |  | tells what to do or what happened | billing.trialUsed |
-| Profile › Plan (test) | Try a plan on this phone | stays |  | tells what to do or what happened | billing.tryPlan |
-| Profile › Plan (test) | {plan}, yearly, {price} | stays |  | shows data the singer reads | billing.year |
-| Profile › Plan (test) / Profile › Duo or family (test) | That did not work. Try again. | stays |  | error / why it failed, with fix | billing.failed |
-| Profile › Plan (test) / Profile › Plan › Pause or cancel | Paused until {day}. Everything is kept. | stays |  | result of the tap | billing.paused |
-| Profile › Plan (test) / Profile › Plan › Pause or cancel +1 more | Plan | stays |  | button, label or value | billing.title |
-| Profile › Plan (test) / Profile › Plan › Pause or cancel +1 more | Nothing here for your account. | stays |  | tells what to do or what happened | team.none |
-| Profile › Plan › Pause or cancel | Cancel my plan | stays |  | button, label or value | billing.cancelNow |
-| Profile › Plan › Pause or cancel | Pause or cancel | stays |  | button, label or value | billing.cancelTitle |
-| Profile › Plan › Pause or cancel | Cancelled. Yours until {day}. | stays |  | result of the tap | billing.cancelled |
-| Profile › Plan › Pause or cancel | Stay for {pct}% off, {n} months | stays |  | shows data the singer reads | billing.keepOffer |
-| Profile › Plan › Pause or cancel | Thanks for staying. | stays |  | result of the tap | billing.kept |
-| Profile › Plan › Pause or cancel | Need a break? Pause instead. | stays |  | tells what to do or what happened | billing.pauseFirst |
-| Profile › Plan › Pause or cancel | Pause for {n} months | stays |  | shows data the singer reads | billing.pauseMany |
-| Profile › Plan › Pause or cancel | Pause for 1 month | stays |  | button, label or value | billing.pauseOne |
-| Profile › Plan › Pause or cancel | Come back now | stays |  | button, label or value | billing.resume |
-| Profile › Singer levels | Sing it again | stays |  | button, label or value | singer.again |
-| Profile › Singer levels | All levels | stays |  | button, label or value | singer.allLevels |
-| Profile › Singer levels | All right. | stays |  | tells what to do or what happened | singer.allRight |
-| Profile › Singer levels | Each take needs {pct}% right. | stays |  | what the check needs | singer.each |
-| Profile › Singer levels | {pct}% right. | stays |  | shows data the singer reads | singer.got |
-| Profile › Singer levels | Keep these takes | stays |  | button, label or value | singer.keep |
-| Profile › Singer levels | Takes kept in Library. | stays |  | tells what to do or what happened | singer.kept |
-| Profile › Singer levels | Then its lesson check, all right. | stays |  | what the check needs | singer.lessonAll |
-| Profile › Singer levels | No check needed. | stays |  | tells what to do or what happened | singer.none |
-| Profile › Singer levels | {n} of {all} right. | stays |  | shows data the singer reads | singer.notAll |
-| Profile › Singer levels | Not this time. Work on {name}. | stays |  | result of the tap | singer.notYet |
-| Profile › Singer levels | You're now {name}. | stays |  | result of the tap | singer.passed |
-| Profile › Singer levels | Proves: {skill}. | stays |  | what the check needs | singer.proves |
-| Profile › Singer levels | Yours | stays |  | button, label or value | singer.reached |
-| Profile › Singer levels | Singer levels | stays |  | button, label or value | singer.title |
-| Profile › Singer levels | Try again | stays |  | button, label or value | singer.tryAgain |
-| Profile › Singer levels / Profile | Singer level: {name} | stays |  | shows data the singer reads | singer.yours |
-| Profile › Sound check | Tap Start to hear it again. | stays |  | tells what to do or what happened | soundCheck.again |
-| Profile › Sound check | Try another mode | stays |  | button, label or value | soundCheck.anotherMode |
-| Profile › Sound check | Back | stays |  | button, label or value | soundCheck.back |
-| Profile › Sound check | Carry on without it | stays |  | button, label or value | soundCheck.carryOn |
-| Profile › Sound check | Sound clock | stays |  | button, label or value | soundCheck.clock |
-| Profile › Sound check | {word} (phone says “{state}”) | stays |  | shows data the singer reads | soundCheck.clockLine |
-| Profile › Sound check | Last time, the chosen mic stopped the phone. | stays |  | explains why the mic changed | soundCheck.crashed |
-| Profile › Sound check | The microphone would not start. | stays |  | tells what to do or what happened | soundCheck.failed |
-| Profile › Sound check | Headphones | stays |  | button, label or value | soundCheck.headphones |
-| Profile › Sound check | Another app is using the microphone. | stays |  | tells what to do or what happened | soundCheck.held |
-| Profile › Sound check | Let the phone choose the mic | stays |  | tells what to do or what happened | soundCheck.letPhoneChoose |
-| Profile › Sound check | How loud the microphone hears you | stays |  | accessible label | soundCheck.level |
-| Profile › Sound check | Sing or speak. The bar should move. | stays |  | tells what to do or what happened | soundCheck.listening |
-| Profile › Sound check | Microphone | stays |  | button, label or value | soundCheck.mic |
-| Profile › Sound check | Not used | stays |  | button, label or value | soundCheck.micClosed |
-| Profile › Sound check | Didn't start | stays |  | button, label or value | soundCheck.micFailed |
-| Profile › Sound check | Mic heard sound | stays |  | button, label or value | soundCheck.micHeard |
-| Profile › Sound check | Held by another app | stays |  | button, label or value | soundCheck.micHeld |
-| Profile › Sound check | {yes}, level {n}% | stays |  | shows data the singer reads | soundCheck.micLevel |
-| Profile › Sound check | Not found | stays |  | button, label or value | soundCheck.micMissing |
-| Profile › Sound check | Microphone in use | stays |  | button, label or value | soundCheck.micName |
-| Profile › Sound check | Refused | stays |  | diagnostic value | soundCheck.micRefused |
-| Profile › Sound check | Working | stays |  | button, label or value | soundCheck.micWorking |
-| Profile › Sound check | echo cancelling off | stays |  | button, label or value | soundCheck.modeBasic |
-| Profile › Sound check | Mic mode: {mode}. | stays |  | shows data the singer reads | soundCheck.modeLine |
-| Profile › Sound check | the phone's usual | stays |  | button, label or value | soundCheck.modePhone |
-| Profile › Sound check | cleaned up, like a call | stays |  | button, label or value | soundCheck.modeProcessed |
-| Profile › Sound check | raw (best for pitch) | stays |  | button, label or value | soundCheck.modeRaw |
-| Profile › Sound check | Moving | stays |  | button, label or value | soundCheck.moving |
-| Profile › Sound check | No | stays |  | button, label or value | soundCheck.no |
-| Profile › Sound check | Still no sound, even without the mic. | stays |  | tells what to do or what happened | soundCheck.noMicStill |
-| Profile › Sound check | Test without mic | stays |  | button, label or value | soundCheck.noMicTest |
-| Profile › Sound check | Sound works without the mic. | stays |  | tells what to do or what happened | soundCheck.noMicWorks |
-| Profile › Sound check | None seen | stays |  | button, label or value | soundCheck.noneSeen |
-| Profile › Sound check | Listen to the note. | stays |  | tells what to do or what happened | soundCheck.note |
-| Profile › Sound check | Now using {mic}. | stays |  | result of the tap | soundCheck.nowUsing |
-| Profile › Sound check | Allow the microphone to continue. | stays |  | tells what to do or what happened | soundCheck.opening |
-| Profile › Sound check | Sound goes to | stays |  | button, label or value | soundCheck.output |
-| Profile › Sound check | Use the phone's own mic | stays |  | button, label or value | soundCheck.phoneMic |
-| Profile › Sound check | Tap Start. A piano note plays. | stays |  | tells what to do or what happened | soundCheck.ready |
-| Profile › Sound check | No microphone. The note still works. | stays |  | error / why it failed, with fix | soundCheck.refused |
-| Profile › Sound check | What the phone says | stays |  | button, label or value | soundCheck.report |
-| Profile › Sound check | Sound sent out | stays |  | button, label or value | soundCheck.sentOut |
-| Profile › Sound check | Screenshot this if sound won't play. | stays |  | tells what to do | soundCheck.shoot |
-| Profile › Sound check | Start | stays |  | button, label or value | soundCheck.start |
-| Profile › Sound check | Starting the sound… | stays |  | progress of something running | soundCheck.starting |
-| Profile › Sound check | Not moving | stays |  | button, label or value | soundCheck.still |
-| Profile › Sound check | Stop | stays |  | button, label or value | soundCheck.stop |
-| Profile › Sound check | Testing without the mic… | stays |  | progress of something running | soundCheck.testing |
-| Profile › Sound check | Sound check | stays |  | button, label or value | soundCheck.title |
-| Profile › Sound check | No microphone found. The note still works. | stays |  | error / why it failed, with fix | soundCheck.unavailable |
-| Profile › Sound check | Not known | stays |  | button, label or value | soundCheck.unknown |
-| Profile › Sound check | Yes | stays |  | button, label or value | soundCheck.yes |
-| Profile › Sound check / Learn a song (song screen) | This browser won't share the microphone. Use Chrome. | stays |  | error / why it failed, with fix | song.micBrowser |
-| Profile › Sound check / Learn a song (song screen) | Tap Start to try again. | stays |  | tells what to do or what happened | song.tryStart |
+| Profile › Help / Train › next week's plan from Canta +1 more | Canta, the app's AI | stays |  | product standard 35: the AI says it is AI; Build 15: was "From the app's AI" (Robert's names, 13 Dec) | ai.tag |
+| Profile › How XP works | What earns XP | stays |  | heading: names the list under it (Build 15) | xp.earnTitle |
+| Profile › How XP works | A warm-up | stays |  | Robert, 13 Dec: what each thing is worth (Build 15) | xp.warmup |
+| Profile › How XP works | An exercise | stays |  | what each thing is worth (Build 15) | xp.exercise |
+| Profile › How XP works | A take at {pct}% or better | stays |  | what each thing is worth (Build 15) | xp.exerciseBonus |
+| Profile › How XP works | A lesson | stays |  | what each thing is worth (Build 15) | xp.lesson |
+| Profile › How XP works | Passing its quick check | stays |  | what each thing is worth (Build 15) | xp.lessonBonus |
+| Profile › How XP works | Finishing Today's session | stays |  | what each thing is worth (Build 15) | xp.session |
+| Profile › How XP works | +{n} XP | stays |  | the number (Build 15) | xp.plus |
+| Profile › How XP works | {n} XP | stays |  | the number (Build 15) | xp.worth |
+| Profile › How XP works | Each one counts once a day. | stays |  | says a second go the same day earns nothing more (Build 15) | xp.once |
+| Profile › How XP works | Harder things earn more | stays |  | heading: names the list under it (Build 15) | xp.timesTitle |
+| Profile › How XP works | {band} levels | stays |  | which levels the number is for (Build 15) | xp.times |
+| Profile › How XP works | ×{n} | stays |  | the number (Build 15) | xp.timesBy |
+| Profile › How XP works | A harder setting | stays |  | what each thing is worth (Build 15) | xp.harder |
+| Profile › How XP works | +{pct}% | stays |  | the number (Build 15) | xp.harderBy |
+| Profile › How XP works | What each level needs | stays |  | heading: names the list under it (Build 15) | xp.needTitle |
+| Profile › How XP works | A full bar opens the Level-up test. | stays |  | says what a full bar is for (Build 15) | xp.fullLine |
+| Profile › How XP works | Pass: up a level. The bar starts again. | stays |  | says what a pass does (Build 15) | xp.passLine |
+| Profile › How XP works | Miss: keep your XP. Try again tomorrow. | stays |  | says what a miss costs: nothing (Build 15) | xp.missLine |
+| Profile › How XP works and Level-up tests | Sing it again | stays |  | button, label or value | singer.again |
+| Profile › How XP works and Level-up tests | All right. | stays |  | tells what to do or what happened | singer.allRight |
+| Profile › How XP works and Level-up tests | Each take needs {pct}% right. | stays |  | what the check needs | singer.each |
+| Profile › How XP works and Level-up tests | {pct}% right. | stays |  | shows data the singer reads | singer.got |
+| Profile › How XP works and Level-up tests | Keep these takes | stays |  | button, label or value | singer.keep |
+| Profile › How XP works and Level-up tests | Takes kept in Library. | stays |  | tells what to do or what happened | singer.kept |
+| Profile › How XP works and Level-up tests | Then its lesson check, all right. | stays |  | what the check needs | singer.lessonAll |
+| Profile › How XP works and Level-up tests | No test needed. | stays |  | tells what to do or what happened; Build 15: was "No check needed." (Robert's names, 13 Dec) | singer.none |
+| Profile › How XP works and Level-up tests | {n} of {all} right. | stays |  | shows data the singer reads | singer.notAll |
+| Profile › How XP works and Level-up tests | Not this time. Work on {name}. | stays |  | result of the tap | singer.notYet |
+| Profile › How XP works and Level-up tests | You're now {name}. | stays |  | result of the tap | singer.passed |
+| Profile › How XP works and Level-up tests | Proves: {skill}. | stays |  | what the check needs | singer.proves |
+| Profile › How XP works and Level-up tests | Yours | stays |  | button, label or value | singer.reached |
+| Profile › How XP works and Level-up tests | Try again | stays |  | button, label or value | singer.tryAgain |
+| Profile › Plan and billing | Profile | stays |  | button, label or value | billing.back |
+| Profile › Plan and billing | Pause or cancel | stays |  | button, label or value | billing.cancelGo |
+| Profile › Plan and billing | Ends {day}. Paid until then. | stays |  | shows data the singer reads | billing.ends |
+| Profile › Plan and billing | You are on the free plan. | stays |  | tells what to do or what happened | billing.freeNow |
+| Profile › Plan and billing | Card failed. {plan} stays until {day}. | stays |  | plan status with date | billing.grace |
+| Profile › Plan and billing | Manage or cancel | stays |  | button, label or value | billing.manage |
+| Profile › Plan and billing | {plan}, monthly, {price} | stays |  | shows data the singer reads | billing.month |
+| Profile › Plan and billing | Sign in first. | stays |  | error / why it failed, with fix | billing.needSignIn |
+| Profile › Plan and billing | No charge was made. | stays |  | tells what to do or what happened | billing.notPaid |
+| Profile › Plan and billing | Not set up yet. | stays |  | tells what to do or what happened | billing.notReady |
+| Profile › Plan and billing | No signal. Try again. | stays |  | error / why it failed, with fix | billing.offline |
+| Profile › Plan and billing | You are on {plan}. | stays |  | shows data the singer reads | billing.onPlan |
+| Profile › Plan and billing | Thanks. Your plan updates in a moment. | stays |  | result of the tap | billing.paid |
+| Profile › Plan and billing | Pick a plan | stays |  | button, label or value | billing.pick |
+| Profile › Plan and billing | Free | stays |  | button, label or value | billing.previewFree |
+| Profile › Plan and billing | Off | stays |  | button, label or value | billing.previewOff |
+| Profile › Plan and billing | Showing {plan} on this phone. | stays |  | shows data the singer reads | billing.previewOn |
+| Profile › Plan and billing | Renews {day}. | stays |  | shows data the singer reads | billing.renews |
+| Profile › Plan and billing | Set up test prices | stays |  | button, label or value | billing.setup |
+| Profile › Plan and billing | Test prices are ready. | stays |  | result of the tap | billing.setupDone |
+| Profile › Plan and billing | {n} messages to Canta a day. | stays |  | shows data the singer reads; Build 15: was "{n} AI messages a day." (Robert's names, 13 Dec) | billing.sumAi |
+| Profile › Plan and billing | Today's session every day. | stays |  | tells what to do or what happened; Build 15: was "Coach me every day." (Robert's names, 13 Dec) | billing.sumCoachDaily |
+| Profile › Plan and billing | Today's session {n} a week. | stays |  | shows data the singer reads; Build 15: was "Coach me {n} a week." (Robert's names, 13 Dec) | billing.sumCoachWeekly |
+| Profile › Plan and billing | Scores show, but are not kept. | stays |  | plan comparison | billing.sumForgets |
+| Profile › Plan and billing | Every program, every day. | stays |  | tells what to do or what happened | billing.sumProgramsAll |
+| Profile › Plan and billing | The first {n} days of a program. | stays |  | shows data the singer reads | billing.sumProgramsDays |
+| Profile › Plan and billing | Scores and progress are kept. | stays |  | plan comparison | billing.sumRemembers |
+| Profile › Plan and billing | {list} on the list, {month} new a month. | stays |  | shows data the singer reads | billing.sumSongs |
+| Profile › Plan and billing | Save up to {n} takes. | stays |  | shows data the singer reads | billing.sumTakes |
+| Profile › Plan and billing | Save as many takes as you like. | stays |  | tells what to do or what happened | billing.sumTakesAll |
+| Profile › Plan and billing | Takes are not saved. | stays |  | tells what to do or what happened | billing.sumTakesNone |
+| Profile › Plan and billing | Test mode. No real money. | stays |  | owner: taps cost nothing | billing.testMode |
+| Profile › Plan and billing | This week: {names}. | stays |  | data for choosing a plan | billing.thisWeek |
+| Profile › Plan and billing | No trial left. | stays |  | tells what to do or what happened | billing.trialNo |
+| Profile › Plan and billing | Trial until {day}. | stays |  | shows data the singer reads | billing.trialOn |
+| Profile › Plan and billing | Start a trial | stays |  | button, label or value | billing.trialStart |
+| Profile › Plan and billing | Trial used. | stays |  | tells what to do or what happened | billing.trialUsed |
+| Profile › Plan and billing | Try a plan on this phone | stays |  | tells what to do or what happened | billing.tryPlan |
+| Profile › Plan and billing | {plan}, yearly, {price} | stays |  | shows data the singer reads | billing.year |
+| Profile › Plan and billing / Profile › Plan and billing › Pause or cancel | Paused until {day}. Everything is kept. | stays |  | result of the tap | billing.paused |
+| Profile › Plan and billing / Profile › Plan and billing › Pause or cancel +1 more | Plan | stays |  | button, label or value | billing.title |
+| Profile › Plan and billing / Profile › Plan and billing › Pause or cancel +1 more | Nothing here for your account. | stays |  | tells what to do or what happened | team.none |
+| Profile › Plan and billing / Settings › Duo or family (test) | That did not work. Try again. | stays |  | error / why it failed, with fix | billing.failed |
+| Profile › Plan and billing › Pause or cancel | Cancel my plan | stays |  | button, label or value | billing.cancelNow |
+| Profile › Plan and billing › Pause or cancel | Pause or cancel | stays |  | button, label or value | billing.cancelTitle |
+| Profile › Plan and billing › Pause or cancel | Cancelled. Yours until {day}. | stays |  | result of the tap | billing.cancelled |
+| Profile › Plan and billing › Pause or cancel | Stay for {pct}% off, {n} months | stays |  | shows data the singer reads | billing.keepOffer |
+| Profile › Plan and billing › Pause or cancel | Thanks for staying. | stays |  | result of the tap | billing.kept |
+| Profile › Plan and billing › Pause or cancel | Need a break? Pause instead. | stays |  | tells what to do or what happened | billing.pauseFirst |
+| Profile › Plan and billing › Pause or cancel | Pause for {n} months | stays |  | shows data the singer reads | billing.pauseMany |
+| Profile › Plan and billing › Pause or cancel | Pause for 1 month | stays |  | button, label or value | billing.pauseOne |
+| Profile › Plan and billing › Pause or cancel | Come back now | stays |  | button, label or value | billing.resume |
+| Profile › Programs | Checking it against the rules… | stays |  | progress of something running | ai.checking |
+| Profile › Programs | Canta's plan failed the checks. Closest preset: | stays |  | error / why it failed, with fix; Build 15: was "The AI's plan failed the checks. Closest preset:" (Robert's names, 13 Dec) | ai.failedTwice |
+| Profile › Programs | Built by Canta | stays |  | product standard 35: the AI says it is AI; Build 15: was "Made by AI. Draft for review." (Robert's names, 13 Dec) | ai.madeTag |
+| Profile › Programs | Make me a plan | stays |  | button, label or value | ai.make |
+| Profile › Programs | Building your plan… | stays |  | progress of something running | ai.making |
+| Profile › Programs | Sign in to make a plan. | stays |  | error / why it failed, with fix | ai.signIn |
+| Profile › Programs | Anything to add? (optional) | stays |  | button, label or value | ai.wish |
+| Profile › Programs | Ask me first | stays |  | button, label or value | program.adjustAsk |
+| Profile › Programs | It offers to move you up. | stays |  | describes the choice | program.adjustAskLine |
+| Profile › Programs | By itself | stays |  | button, label or value | program.adjustAuto |
+| Profile › Programs | Moves you up when ready, and says so. | stays |  | describes the choice | program.adjustAutoLine |
+| Profile › Programs | Pick one to start. | stays |  | tells what to do or what happened | program.adjustPick |
+| Profile › Programs | When the plan should change: | stays |  | question or prompt to act on | program.adjustQ |
+| Profile › Programs | Browse exercises yourself | stays |  | button, label or value | program.browse |
+| Profile › Programs | No plan: pick what you like. | stays |  | describes the choice | program.browseLine |
+| Profile › Programs | Day {n} | stays |  | shows data the singer reads | program.checkpoint |
+| Profile › Programs | Choose this one | stays |  | button, label or value | program.choose |
+| Profile › Programs | Chosen | stays |  | button, label or value | program.chosen |
+| Profile › Programs | {n} days | stays |  | shows data the singer reads | program.days |
+| Profile › Programs | End this program | stays |  | button, label or value | program.end |
+| Profile › Programs | Keep going | stays |  | button, label or value | program.endNo |
+| Profile › Programs | End it? Your results stay. | stays |  | asks before a destructive step | program.endSure |
+| Profile › Programs | End it | stays |  | button, label or value | program.endYes |
+| Profile › Programs | Its goals | stays |  | button, label or value | program.goalsTitle |
+| Profile › Programs | Not measured yet | stays |  | button, label or value | program.notYet |
+| Profile › Programs | Now | stays |  | button, label or value | program.nowAt |
+| Profile › Programs | You're on {name}, day {n}. | stays |  | shows data the singer reads | program.onIt |
+| Profile › Programs | {v}% | stays |  | shows data the singer reads | program.pct |
+| Profile › Programs | {v} s | stays |  | shows data the singer reads | program.secs |
+| Profile › Programs | Start this program | stays |  | button, label or value | program.start |
+| Profile › Programs | At the start | stays |  | button, label or value | program.start1 |
+| Profile › Programs | Started. Saved to your account. | stays |  | result of the tap | program.startedOnline |
+| Profile › Programs | Started. Kept on this phone. | stays |  | result of the tap | program.startedPhone |
+| Profile › Programs | Week 1 | stays |  | button, label or value | program.week1 |
+| Profile › Programs / Home › today's program card | Day {n} of {all} | stays |  | shows data the singer reads | program.dayOf |
+| Profile › Programs / Home › today's program card | Your progress | stays |  | button, label or value | program.progress |
+| Profile › Programs / Home › weekly wrap-up | Your progress | stays |  | button, label or value; Build 15: was "Month by month" (Robert's names, 13 Dec) | week.months |
+| Profile › Programs / Settings › Your set-up | Pick a program | stays |  | button, label or value | program.pick |
 | Profile › Team | Profile | stays |  | button, label or value | team.back |
 | Profile › Team | Bring on as a helper | stays |  | button, label or value | team.bringOn |
 | Profile › Team | Close their account | stays |  | button, label or value | team.close |
@@ -719,7 +798,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Profile › Team | Owner | stays |  | button, label or value | team.roles.owner |
 | Profile › Team | Stop them signing in | stays |  | button, label or value | team.stop |
 | Profile › Team | Team | stays |  | button, label or value | team.title |
-| Profile › Team (owner AI panel) | The AI couldn't answer | stays |  | error / why it failed, with fix | ai.aiCouldNot |
+| Profile › Team (owner AI panel) | Canta couldn't answer | stays |  | error / why it failed, with fix; Build 15: was "The AI couldn't answer" (Robert's names, 13 Dec) | ai.aiCouldNot |
 | Profile › Team (owner AI panel) | AI this month: about ${usd} | stays |  | shows data the singer reads | ai.aiMonth |
 | Profile › Team (owner AI panel) | AI this week: about ${usd} | stays |  | shows data the singer reads | ai.aiWeek |
 | Profile › Team (owner AI panel) | Your reply | stays |  | button, label or value | ai.answer |
@@ -759,36 +838,55 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Profile › Team / Profile › Team (owner AI panel) | No name | stays |  | button, label or value | team.nobody |
 | Profile › Team / Profile › Team (owner AI panel) | Can't reach the server. Try again soon. | stays |  | error / why it failed, with fix | team.offline |
 | Profile › Team / Profile › Team (owner AI panel) | Done. It is in the log. | stays |  | result of the tap | team.saved |
-| Profile › Your set-up | Profile | stays |  | button, label or value | setup.back |
-| Profile › Your set-up | Birthday | stays |  | button, label or value | setup.birthday |
-| Profile › Your set-up | Done | stays |  | button, label or value | setup.done |
-| Profile › Your set-up | What do you want to work on? | stays |  | question or prompt to act on | setup.goals |
-| Profile › Your set-up | How often will you practice? | stays |  | question or prompt to act on | setup.often |
-| Profile › Your set-up | First reminder | stays |  | button, label or value | setup.reminderFirst |
-| Profile › Your set-up | Second reminder | stays |  | button, label or value | setup.reminderSecond |
-| Profile › Your set-up | Reminder times | stays |  | button, label or value | setup.reminders |
-| Profile › Your set-up | Saved. | stays |  | result of the tap | setup.savedOnline |
-| Profile › Your set-up | Saved on this phone. | stays |  | result of the tap | setup.savedPhone |
-| Profile › Your set-up | Skip | stays |  | button, label or value | setup.skip |
-| Profile › Your set-up | suggested | stays |  | button, label or value | setup.suggested |
-| Profile › Your set-up | Your set-up | stays |  | button, label or value | setup.title |
-| Profile › Your set-up | Your voice type | stays |  | button, label or value | setup.voice |
-| Profile › Your set-up | Your range suggests {voice}. | stays |  | shows data the singer reads | setup.voiceSuggested |
-| Profile › Your set-up | When will you practice? | stays |  | question or prompt to act on | setup.when |
-| Profile › Your set-up | After work | stays |  | button, label or value | setup.whenHint |
-| Profile › Your set-up | Where will you practice? | stays |  | question or prompt to act on | setup.where |
-| Profile › Your set-up | In the car | stays |  | button, label or value | setup.whereHint |
-| Profile › Your set-up (reminders) | Reminders are on. | stays |  | result of the tap | setup.remindersAreOn |
-| Profile › Your set-up (reminders) | Reminders are blocked in your phone settings. | stays |  | says where to fix it | setup.remindersBlocked |
-| Profile › Your set-up (reminders) | Couldn't turn them on. Try again. | stays |  | error / why it failed, with fix | setup.remindersFailed |
-| Profile › Your set-up (reminders) | On iPhone, add the app first: | stays |  | question or prompt to act on | setup.remindersIos |
-| Profile › Your set-up (reminders) | Tap Share, then Add to Home Screen. | stays |  | tells what to do or what happened | setup.remindersIos1 |
-| Profile › Your set-up (reminders) | Then open it from your home screen. | stays |  | tells what to do or what happened | setup.remindersIos2 |
-| Profile › Your set-up (reminders) | Once a day at most. Not after singing. | stays |  | already on the reminders setting; says how the setting behaves | setup.remindersLine |
-| Profile › Your set-up (reminders) | This browser can't send reminders. | stays |  | tells what to do or what happened | setup.remindersNoBrowser |
-| Profile › Your set-up (reminders) | Turn off reminders | stays |  | button, label or value | setup.remindersOff |
-| Profile › Your set-up (reminders) | Turn on reminders | stays |  | button, label or value | setup.remindersOn |
-| Profile › Your set-up (reminders) | Pick a time first. | stays |  | error / why it failed, with fix | setup.remindersPick |
+| Profile › Your coaches | Coaching you since {date} | stays |  | Robert's words, 13 Dec: on each coach's card (Build 15) | coaches.since |
+| Profile › Your coaches | Start | stays |  | button: says what the tap does (Build 15) | coaches.start |
+| Profile › Your coaches | Message | stays |  | button: says what the tap does (Build 15) | coaches.message |
+| Profile › Your coaches | {n} new | stays |  | says there is something new to read, on the Message button (Build 15) | coaches.unread |
+| Profile › Your coaches | Takes you've sent | stays |  | heading: names the list under it (Build 15) | coaches.sent |
+| Profile › Your coaches | Sent to {names} | stays |  | says who has the take (Build 15) | coaches.sentTo |
+| Profile › Your coaches | Sending to {names} | stays |  | says the take has not arrived yet (Build 15) | coaches.sending |
+| Profile › Your coaches | Notes from your coach | stays |  | heading: names the list under it (Build 15) | coaches.notes |
+| Profile › Your coaches | Add a coach | stays |  | heading: names the list under it (Build 15) | coaches.add |
+| Profile › Your coaches | Your coach's email | stays |  | names the box to fill in (Build 15) | coaches.email |
+| Profile › Your coaches | Ask | stays |  | button: says what the tap does (Build 15) | coaches.ask |
+| Profile › Your coaches | Asked {name}. | stays |  | status: says what just happened (Build 15) | coaches.asked |
+| Profile › Your coaches | Asked {name}. Waiting for their yes. | stays |  | says an ask is waiting, so it isn't sent again (Build 15) | coaches.waiting |
+| Profile › Your coaches | {name} wants to coach you. | stays |  | the question Yes and No answer (Build 15) | coaches.invite |
+| Profile › Your coaches | Yes | stays |  | button: says what the tap does (Build 15) | coaches.yes |
+| Profile › Your coaches | No | stays |  | button: says what the tap does (Build 15) | coaches.no |
+| Profile › Your coaches | Sign in to add a coach. | stays |  | problem: says what to do next (Build 15) | coaches.signIn |
+| Profile › Your coaches | Sign in | stays |  | button: says what the tap does (Build 15) | coaches.signInButton |
+| Profile › Your coaches | That is not an email address. | stays |  | problem: says what to do next (Build 15) | coaches.notEmail |
+| Profile › Your coaches › messages | Not sent. Check your connection and try again. | stays |  | problem: says what to do next (Build 15) | coaches.notSent |
+| Profile › Your coaches › messages | That coach is not here. | stays |  | problem: says what to do next (Build 15) | coaches.noCoach |
+| Profile › Your coaches › messages | Write a message | stays |  | names the box to write in (Build 15) | coaches.write |
+| Profile › Your coaches › messages | Send | stays |  | button: says what the tap does (Build 15) | coaches.send |
+| Profile › Your coaches › messages | You | stays |  | says which messages are the singer's own (Build 15) | coaches.you |
+| Profile › Your coaches › messages | Your coaches | stays |  | back button: where it goes (Build 15) | coaches.back |
+| Profile › Your progress | Breath | stays |  | button, label or value | month.breath |
+| Profile › Your progress | Days practiced | stays |  | button, label or value | month.days |
+| Profile › Your progress | Comfort and confidence | stays |  | button, label or value | month.feel |
+| Profile › Your progress | Comfort {c}, confidence {f} | stays |  | shows data the singer reads | month.feelV |
+| Profile › Your progress | Ear and theory | stays |  | button, label or value | month.learn |
+| Profile › Your progress | More | stays |  | button, label or value | month.more |
+| Profile › Your progress | This shows after a timed hold. | stays |  | tells what to do or what happened | month.needBreath |
+| Profile › Your progress | This shows after a range test. | stays |  | tells what to do or what happened | month.needRange |
+| Profile › Your progress | This shows after you rate a week. | stays |  | tells what to do or what happened | month.needRating |
+| Profile › Your progress | Shows after {n} sessions at one level. | stays |  | shows data the singer reads | month.needSessions |
+| Profile › Your progress | This shows after a full week. | stays |  | tells what to do or what happened | month.needWeek |
+| Profile › Your progress | Not enough yet. | stays |  | empty state | month.notYet |
+| Profile › Your progress | One month so far. Change shows next month. | stays |  | why nothing to compare yet | month.oneMonth |
+| Profile › Your progress | {v}% | stays |  | shows data the singer reads | month.pct |
+| Profile › Your progress | {v} days a week | stays |  | shows data the singer reads | month.perWeek |
+| Profile › Your progress | Pitch accuracy | stays |  | button, label or value | month.pitch |
+| Profile › Your progress | Range | stays |  | button, label or value | month.range |
+| Profile › Your progress | {lo} to {hi} | stays |  | shows data the singer reads | month.rangeV |
+| Profile › Your progress | {month}: {v} | stays |  | shows data the singer reads | month.row |
+| Profile › Your progress | {v} s | stays |  | shows data the singer reads | month.secs |
+| Profile › Your progress | Song accuracy | stays |  | button, label or value | month.song |
+| Profile › Your progress | Your progress | stays |  | button, label or value; Build 15: was "Month by month" (Robert's names, 13 Dec) | month.title |
+| Profile › Your progress | Account not reached: this phone only. | stays |  | says what could not load | month.unreached |
+| score screens (not-kept note) | Scores are not kept on the free plan. | stays |  | says why scores are missing | billing.notKept |
 | Send to a coach | Back | stays |  | button, label or value | send.back |
 | Send to a coach | Send | stays |  | button, label or value | send.go |
 | Send to a coach | Nothing to send. Record a take first. | stays |  | error / why it failed, with fix | send.noTake |
@@ -798,14 +896,199 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Send to a coach | Sign in to send it. | stays |  | error / why it failed, with fix | send.signIn |
 | Send to a coach | Sign in | stays |  | button, label or value | send.signInButton |
 | Send to a coach | Send to a coach | stays |  | button, label or value | send.title |
-| Sing | Loop one part, slower or in your key. | stays |  | describes the choice | part.door |
+| Settings › Account | Back | stays |  | button, label or value; Build 15: was "Profile" (these pages now go back to Settings) | account.back |
+| Settings › Account | Type a whole email address. | stays |  | error / why it failed, with fix | account.badEmail |
+| Settings › Account | Type your name. | stays |  | error / why it failed, with fix | account.badName |
+| Settings › Account | Use 8 or more characters. | stays |  | error / why it failed, with fix | account.badPassword |
+| Settings › Account | 3 to 24 letters, numbers, dots or underscores. | stays |  | error / why it failed, with fix | account.badUsername |
+| Settings › Account | Change password | stays |  | button, label or value | account.changePassword |
+| Settings › Account | Open the link in your email to finish. | stays |  | result of the tap | account.checkEmail |
+| Settings › Account | Delete my account | stays |  | button, label or value | account.deleteAccount |
+| Settings › Account | Email | stays |  | button, label or value | account.email |
+| Settings › Account | I have an account | stays |  | button, label or value | account.haveAccount |
+| Settings › Account | Check your email for the link. | stays |  | result of the tap | account.linkSent |
+| Settings › Account | Make an account | stays |  | button, label or value | account.makeAccount |
+| Settings › Account | Making your account… | stays |  | progress of something running | account.making |
+| Settings › Account | Your name | stays |  | button, label or value | account.name |
+| Settings › Account | Couldn't save it. Try again. | stays |  | error / why it failed, with fix | account.namesNotSaved |
+| Settings › Account | Saved. | stays |  | result of the tap | account.namesSaved |
+| Settings › Account | Type your email first. | stays |  | error / why it failed, with fix | account.needEmail |
+| Settings › Account | New here? | stays |  | question or prompt to act on | account.newHere |
+| Settings › Account | Password (8 or more characters) | stays |  | button, label or value | account.newPassword |
+| Settings › Account | New password (8 or more characters) | stays |  | tells what to do or what happened | account.newPasswordLabel |
+| Settings › Account | No account with that email. | stays |  | tells what to do or what happened | account.noAccount |
+| Settings › Account | Can't reach the sign-in. Try again soon. | stays |  | error / why it failed, with fix | account.offline |
+| Settings › Account | Or get a sign-in link by email | stays |  | tells what to do or what happened | account.orLink |
+| Settings › Account | Password changed. | stays |  | result of the tap | account.passChanged |
+| Settings › Account | Couldn't change it. Try again. | stays |  | error / why it failed, with fix | account.passNotChanged |
+| Settings › Account | Password | stays |  | button, label or value | account.password |
+| Settings › Account | Couldn't make the account. Check each box. | stays |  | error / why it failed, with fix | account.refused |
+| Settings › Account | Save name | stays |  | button, label or value | account.saveNames |
+| Settings › Account | Email me a link | stays |  | button, label or value | account.sendLink |
+| Settings › Account | Sign in | stays |  | button, label or value | account.signIn |
+| Settings › Account | Sign out | stays |  | button, label or value | account.signOut |
+| Settings › Account | Signed in as {email} | stays |  | shows data the singer reads | account.signedInAs |
+| Settings › Account | Signing in… | stays |  | progress of something running | account.signingIn |
+| Settings › Account | That email has an account. Sign in. | stays |  | error / why it failed, with fix | account.taken |
+| Settings › Account | Account | stays |  | button, label or value | account.title |
+| Settings › Account | Username | stays |  | button, label or value | account.username |
+| Settings › Account | Email or password is wrong. | stays |  | error / why it failed, with fix | account.wrong |
+| Settings › Account › Delete my account | Your account and profile | stays |  | button, label or value | del.account |
+| Settings › Account › Delete my account | Your plans built by Canta | stays |  | tells what to do or what happened; Build 15: was "Your plans made by the AI" (Robert's names, 13 Dec) | del.aiPlans |
+| Settings › Account › Delete my account | Account | stays |  | button, label or value | del.back |
+| Settings › Account › Delete my account | Deleting… | stays |  | progress of something running | del.deleting |
+| Settings › Account › Delete my account | Your account is deleted. | stays |  | result of the tap | del.done |
+| Settings › Account › Delete my account | Download my takes | stays |  | button, label or value | del.download |
+| Settings › Account › Delete my account | Some recordings didn't delete. Try again. | stays |  | error / why it failed, with fix | del.filesLeft |
+| Settings › Account › Delete my account | Your questions to a person | stays |  | button, label or value | del.helpAsks |
+| Settings › Account › Delete my account | Keep my account | stays |  | button, label or value | del.keep |
+| Settings › Account › Delete my account | Want your takes? Download them first. | stays |  | says to download first | del.keepFirst |
+| Settings › Account › Delete my account | Your coaches, students and messages | stays |  | button, label or value | del.links |
+| Settings › Account › Delete my account | Deleting accounts isn't switched on yet. | stays |  | says why delete is off | del.notReady |
+| Settings › Account › Delete my account | Can't reach your account. Try again soon. | stays |  | error / why it failed, with fix | del.offline |
+| Settings › Account › Delete my account | Your songs and settings on this phone | stays |  | tells what to do or what happened | del.phone |
+| Settings › Account › Delete my account | Your programs and daily check-ins | stays |  | button, label or value | del.programs |
+| Settings › Account › Delete my account | Your weekly ratings | stays |  | button, label or value | del.ratings |
+| Settings › Account › Delete my account | Your {n} exercise results | stays |  | shows data the singer reads | del.results |
+| Settings › Account › Delete my account | Your exercise results | stays |  | button, label or value | del.resultsAll |
+| Settings › Account › Delete my account | Sign in first. | stays |  | error / why it failed, with fix | del.signedOut |
+| Settings › Account › Delete my account | Delete my account | stays |  | button, label or value | del.start |
+| Settings › Account › Delete my account | Delete everything? This can't be undone. | stays |  | asks before a destructive step | del.sure |
+| Settings › Account › Delete my account | Your {n} recordings saved online | stays |  | shows data the singer reads | del.takes |
+| Settings › Account › Delete my account | Your recordings saved online | stays |  | button, label or value | del.takesAll |
+| Settings › Account › Delete my account | Delete my account | stays |  | button, label or value | del.title |
+| Settings › Account › Delete my account | This deletes, for good: | stays |  | question or prompt to act on | del.what |
+| Settings › Account › Delete my account | Yes, delete it | stays |  | button, label or value | del.yes |
+| Settings › Demos and guide notes (staff) | Demo video link | stays |  | button, label or value | media.demo |
+| Settings › Demos and guide notes (staff) | Exercise | stays |  | button, label or value | media.exercise |
+| Settings › Demos and guide notes (staff) | Sung guide note link | stays |  | button, label or value | media.guide |
+| Settings › Demos and guide notes (staff) | Links start with https:// | stays |  | how to fill the field | media.https |
+| Settings › Demos and guide notes (staff) | Not saved. Owner or content designer only. | stays |  | error / why it failed, with fix | media.notSaved |
+| Settings › Demos and guide notes (staff) | Save | stays |  | button, label or value | media.save |
+| Settings › Demos and guide notes (staff) | Saved. | stays |  | result of the tap | media.saved |
+| Settings › Demos and guide notes (staff) | Demos and guide notes | stays |  | button, label or value | media.title |
+| Settings › Duo or family (test) | Their code: {code}. Lasts 2 days. | stays |  | shows data the singer reads | billing.codeIs |
+| Settings › Duo or family (test) | End the group | stays |  | button, label or value | billing.endGroup |
+| Settings › Duo or family (test) | End this group for everyone? | stays |  | asks before a destructive step | billing.endGroupSure |
+| Settings › Duo or family (test) | {kind}: {n} of {size}. | stays |  | shows data the singer reads | billing.groupKind |
+| Settings › Duo or family (test) | Duo or family | stays |  | button, label or value | billing.groupTitle |
+| Settings › Duo or family (test) | Join | stays |  | button, label or value | billing.join |
+| Settings › Duo or family (test) | Code from your partner | stays |  | button, label or value | billing.joinCode |
+| Settings › Duo or family (test) | Keep | stays |  | button, label or value | billing.keepIt |
+| Settings › Duo or family (test) | Leave the group | stays |  | button, label or value | billing.leave |
+| Settings › Duo or family (test) | Leave this group? | stays |  | asks before a destructive step | billing.leaveSure |
+| Settings › Duo or family (test) | Make a code | stays |  | button, label or value | billing.makeCode |
+| Settings › Duo or family (test) | Make a duo | stays |  | button, label or value | billing.makeDuo |
+| Settings › Duo or family (test) | Make a family | stays |  | button, label or value | billing.makeFamily |
+| Settings › Duo or family (test) | Nothing shared yet. | stays |  | tells what to do or what happened | billing.noShares |
+| Settings › Duo or family (test) | That take is on this phone only. | stays |  | tells what to do or what happened | billing.notOnline |
+| Settings › Duo or family (test) | Open | stays |  | button, label or value | billing.open |
+| Settings › Duo or family (test) | Remove | stays |  | button, label or value | billing.removeMember |
+| Settings › Duo or family (test) | Share | stays |  | button, label or value | billing.share |
+| Settings › Duo or family (test) | Share an exercise | stays |  | button, label or value | billing.shareEx |
+| Settings › Duo or family (test) | Share a take | stays |  | button, label or value | billing.shareTake |
+| Settings › Duo or family (test) | With | stays |  | button, label or value | billing.shareWith |
+| Settings › Duo or family (test) | Shared. | stays |  | result of the tap | billing.shared |
+| Settings › Duo or family (test) | Shared with you | stays |  | button, label or value | billing.sharesIn |
+| Settings › Duo or family (test) | You shared | stays |  | button, label or value | billing.sharesOut |
+| Settings › Duo or family (test) | Take back | stays |  | button, label or value | billing.takeBack |
+| Settings › Duo or family (test) | Yes, remove | stays |  | button, label or value | billing.yesRemove |
+| Settings › Duo or family (test) | you pay | stays |  | label | billing.youPay |
+| Settings › Look | Back | stays |  | button, label or value; Build 15: was "Profile" (these pages now go back to Settings) | look.back |
+| Settings › Look | Colours | stays |  | button, label or value | look.label |
+| Settings › Look | Look | stays |  | button, label or value | look.title |
+| Settings › Look / Ask Canta | Dark | stays |  | button, label or value | look.dark |
+| Settings › Look / Ask Canta | Light | stays |  | button, label or value | look.light |
+| Settings › Look / Ask Canta | Same as my phone | stays |  | button, label or value | look.phone |
+| Settings › Sound check | Tap Start to hear it again. | stays |  | tells what to do or what happened | soundCheck.again |
+| Settings › Sound check | Try another mode | stays |  | button, label or value | soundCheck.anotherMode |
+| Settings › Sound check | Back | stays |  | button, label or value | soundCheck.back |
+| Settings › Sound check | Carry on without it | stays |  | button, label or value | soundCheck.carryOn |
+| Settings › Sound check | Sound clock | stays |  | button, label or value | soundCheck.clock |
+| Settings › Sound check | {word} (phone says “{state}”) | stays |  | shows data the singer reads | soundCheck.clockLine |
+| Settings › Sound check | Last time, the chosen mic stopped the phone. | stays |  | explains why the mic changed | soundCheck.crashed |
+| Settings › Sound check | The microphone would not start. | stays |  | tells what to do or what happened | soundCheck.failed |
+| Settings › Sound check | Headphones | stays |  | button, label or value | soundCheck.headphones |
+| Settings › Sound check | Another app is using the microphone. | stays |  | tells what to do or what happened | soundCheck.held |
+| Settings › Sound check | Let the phone choose the mic | stays |  | tells what to do or what happened | soundCheck.letPhoneChoose |
+| Settings › Sound check | How loud the microphone hears you | stays |  | accessible label | soundCheck.level |
+| Settings › Sound check | Sing or speak. The bar should move. | stays |  | tells what to do or what happened | soundCheck.listening |
+| Settings › Sound check | Microphone | stays |  | button, label or value | soundCheck.mic |
+| Settings › Sound check | Not used | stays |  | button, label or value | soundCheck.micClosed |
+| Settings › Sound check | Didn't start | stays |  | button, label or value | soundCheck.micFailed |
+| Settings › Sound check | Mic heard sound | stays |  | button, label or value | soundCheck.micHeard |
+| Settings › Sound check | Held by another app | stays |  | button, label or value | soundCheck.micHeld |
+| Settings › Sound check | {yes}, level {n}% | stays |  | shows data the singer reads | soundCheck.micLevel |
+| Settings › Sound check | Not found | stays |  | button, label or value | soundCheck.micMissing |
+| Settings › Sound check | Microphone in use | stays |  | button, label or value | soundCheck.micName |
+| Settings › Sound check | Refused | stays |  | diagnostic value | soundCheck.micRefused |
+| Settings › Sound check | Working | stays |  | button, label or value | soundCheck.micWorking |
+| Settings › Sound check | echo cancelling off | stays |  | button, label or value | soundCheck.modeBasic |
+| Settings › Sound check | Mic mode: {mode}. | stays |  | shows data the singer reads | soundCheck.modeLine |
+| Settings › Sound check | the phone's usual | stays |  | button, label or value | soundCheck.modePhone |
+| Settings › Sound check | cleaned up, like a call | stays |  | button, label or value | soundCheck.modeProcessed |
+| Settings › Sound check | raw (best for pitch) | stays |  | button, label or value | soundCheck.modeRaw |
+| Settings › Sound check | Moving | stays |  | button, label or value | soundCheck.moving |
+| Settings › Sound check | No | stays |  | button, label or value | soundCheck.no |
+| Settings › Sound check | Still no sound, even without the mic. | stays |  | tells what to do or what happened | soundCheck.noMicStill |
+| Settings › Sound check | Test without mic | stays |  | button, label or value | soundCheck.noMicTest |
+| Settings › Sound check | Sound works without the mic. | stays |  | tells what to do or what happened | soundCheck.noMicWorks |
+| Settings › Sound check | None seen | stays |  | button, label or value | soundCheck.noneSeen |
+| Settings › Sound check | Listen to the note. | stays |  | tells what to do or what happened | soundCheck.note |
+| Settings › Sound check | Now using {mic}. | stays |  | result of the tap | soundCheck.nowUsing |
+| Settings › Sound check | Allow the microphone to continue. | stays |  | tells what to do or what happened | soundCheck.opening |
+| Settings › Sound check | Sound goes to | stays |  | button, label or value | soundCheck.output |
+| Settings › Sound check | Use the phone's own mic | stays |  | button, label or value | soundCheck.phoneMic |
+| Settings › Sound check | Tap Start. A piano note plays. | stays |  | tells what to do or what happened | soundCheck.ready |
+| Settings › Sound check | No microphone. The note still works. | stays |  | error / why it failed, with fix | soundCheck.refused |
+| Settings › Sound check | What the phone says | stays |  | button, label or value | soundCheck.report |
+| Settings › Sound check | Sound sent out | stays |  | button, label or value | soundCheck.sentOut |
+| Settings › Sound check | Screenshot this if sound won't play. | stays |  | tells what to do | soundCheck.shoot |
+| Settings › Sound check | Start | stays |  | button, label or value | soundCheck.start |
+| Settings › Sound check | Starting the sound… | stays |  | progress of something running | soundCheck.starting |
+| Settings › Sound check | Not moving | stays |  | button, label or value | soundCheck.still |
+| Settings › Sound check | Stop | stays |  | button, label or value | soundCheck.stop |
+| Settings › Sound check | Testing without the mic… | stays |  | progress of something running | soundCheck.testing |
+| Settings › Sound check | Sound check | stays |  | button, label or value | soundCheck.title |
+| Settings › Sound check | No microphone found. The note still works. | stays |  | error / why it failed, with fix | soundCheck.unavailable |
+| Settings › Sound check | Not known | stays |  | button, label or value | soundCheck.unknown |
+| Settings › Sound check | Yes | stays |  | button, label or value | soundCheck.yes |
+| Settings › Sound check / Learn a song (song screen) | This browser won't share the microphone. Use Chrome. | stays |  | error / why it failed, with fix | song.micBrowser |
+| Settings › Sound check / Learn a song (song screen) | Tap Start to try again. | stays |  | tells what to do or what happened | song.tryStart |
+| Settings › Your set-up | Back | stays |  | button, label or value; Build 15: was "Profile" (these pages now go back to Settings) | setup.back |
+| Settings › Your set-up | Birthday | stays |  | button, label or value | setup.birthday |
+| Settings › Your set-up | Done | stays |  | button, label or value | setup.done |
+| Settings › Your set-up | What do you want to work on? | stays |  | question or prompt to act on | setup.goals |
+| Settings › Your set-up | How often will you practice? | stays |  | question or prompt to act on | setup.often |
+| Settings › Your set-up | First reminder | stays |  | button, label or value | setup.reminderFirst |
+| Settings › Your set-up | Second reminder | stays |  | button, label or value | setup.reminderSecond |
+| Settings › Your set-up | Reminder times | stays |  | button, label or value | setup.reminders |
+| Settings › Your set-up | Saved. | stays |  | result of the tap | setup.savedOnline |
+| Settings › Your set-up | Saved on this phone. | stays |  | result of the tap | setup.savedPhone |
+| Settings › Your set-up | Skip | stays |  | button, label or value | setup.skip |
+| Settings › Your set-up | suggested | stays |  | button, label or value | setup.suggested |
+| Settings › Your set-up | Your set-up | stays |  | button, label or value | setup.title |
+| Settings › Your set-up | Your voice type | stays |  | button, label or value | setup.voice |
+| Settings › Your set-up | Your range suggests {voice}. | stays |  | shows data the singer reads | setup.voiceSuggested |
+| Settings › Your set-up | When will you practice? | stays |  | question or prompt to act on | setup.when |
+| Settings › Your set-up | After work | stays |  | button, label or value | setup.whenHint |
+| Settings › Your set-up | Where will you practice? | stays |  | question or prompt to act on | setup.where |
+| Settings › Your set-up | In the car | stays |  | button, label or value | setup.whereHint |
+| Settings › Your set-up (reminders) | Reminders are on. | stays |  | result of the tap | setup.remindersAreOn |
+| Settings › Your set-up (reminders) | Reminders are blocked in your phone settings. | stays |  | says where to fix it | setup.remindersBlocked |
+| Settings › Your set-up (reminders) | Couldn't turn them on. Try again. | stays |  | error / why it failed, with fix | setup.remindersFailed |
+| Settings › Your set-up (reminders) | On iPhone, add the app first: | stays |  | question or prompt to act on | setup.remindersIos |
+| Settings › Your set-up (reminders) | Tap Share, then Add to Home Screen. | stays |  | tells what to do or what happened | setup.remindersIos1 |
+| Settings › Your set-up (reminders) | Then open it from your home screen. | stays |  | tells what to do or what happened | setup.remindersIos2 |
+| Settings › Your set-up (reminders) | Once a day at most. Not after singing. | stays |  | already on the reminders setting; says how the setting behaves | setup.remindersLine |
+| Settings › Your set-up (reminders) | This browser can't send reminders. | stays |  | tells what to do or what happened | setup.remindersNoBrowser |
+| Settings › Your set-up (reminders) | Turn off reminders | stays |  | button, label or value | setup.remindersOff |
+| Settings › Your set-up (reminders) | Turn on reminders | stays |  | button, label or value | setup.remindersOn |
+| Settings › Your set-up (reminders) | Pick a time first. | stays |  | error / why it failed, with fix | setup.remindersPick |
 | Sing | Free sing | stays |  | button, label or value | sing.freeSing |
-| Sing | Sing anything. See if you're on it. | stays |  | describes the choice | sing.freeSingLine |
-| Sing | Karaoke | stays |  | button, label or value | sing.karaoke |
 | Sing | Learn a song | stays |  | button, label or value | sing.learnSong |
-| Sing | Hear the voice, then sing it. | stays |  | describes the choice | sing.learnSongLine |
-| Sing | Coming soon | stays |  | button, label or value | sing.soon |
 | Sing | Sing | stays |  | button, label or value | sing.title |
+| Sing | Recent | stays |  | heading: names the list under it (Build 15) | library.recent |
 | Sing › Free sing | Sing | stays |  | button, label or value | free.back |
 | Sing › Free sing | Compressor | stays |  | button, label or value | free.comp |
 | Sing › Free sing | Evens your volume; slightly delays hearing yourself. | stays |  | describes the choice | free.compLine |
@@ -893,21 +1176,60 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Sing › Practice a part | Use it | stays |  | button, label or value | part.suggestUse |
 | Sing › Practice a part | Sing the whole song | stays |  | button, label or value | part.whole |
 | Sing › Practice a part / Sing | Practice a part | stays |  | button, label or value | part.title |
+| singing control bar | Close | stays |  | button, label or value | train.close |
+| singing control bar | Singing controls | stays |  | accessible label | train.controls |
+| singing control bar | Pause | stays |  | button, label or value | train.pause |
+| singing control bar | Restart | stays |  | button, label or value | train.restart |
+| singing control bar | Resume | stays |  | button, label or value | train.resume |
+| singing screens (wireless note) | Wireless headphones add delay. Wired ones are better. | stays |  | says to switch headphones | sound.wireless |
+| sliders | {n}% | stays |  | shows data the singer reads | song.percent |
 | Sound settings sheet | Any octave | stays |  | button, label or value | train.anyOctave |
 | Sound settings sheet | Sing on | stays |  | button, label or value | train.vowel |
 | Sound settings sheet | "{v}" | stays |  | shows data the singer reads | train.vowelIs |
+| sound-trouble box | Sound didn't start. | stays |  | error / why it failed, with fix | song.soundBlocked |
+| sound-trouble box | It didn't load. Tap Start to try again. | stays |  | error / why it failed, with fix | song.soundLoad |
+| sound-trouble box | Sound stopped. Tap Start to carry on. | stays |  | tells what to do or what happened | song.soundStalled |
+| sound-trouble box | Tap Start again to play. | stays |  | tells what to do or what happened | song.soundTap |
+| sound-trouble box | Reload the app. | stays |  | tells what to do or what happened | song.step1 |
+| sound-trouble box | Unplug headphones, then reload. | stays |  | tells what to do or what happened | song.step2 |
+| sound-trouble box | Close Chrome fully, then open it. | stays |  | tells what to do or what happened | song.step3 |
+| sound-trouble box | Restart the phone. | stays |  | tells what to do or what happened | song.step4 |
+| sound-trouble box | If it still won't play, in order: | stays |  | heading for fix steps | song.stepsTitle |
 | Tab bar | Sections | stays |  | accessible label | app.tabsLabel |
-| Tab bar / back buttons | Coach | stays |  | button, label or value | tabs.coach |
 | Tab bar / back buttons | Home | stays |  | button, label or value | tabs.home |
 | Tab bar / back buttons | Learn | stays |  | button, label or value | tabs.learn |
-| Tab bar / back buttons | Library | stays |  | button, label or value | tabs.library |
-| Tab bar / back buttons | Profile | stays |  | button, label or value | tabs.profile |
 | Tab bar / back buttons | Sing | stays |  | button, label or value | tabs.sing |
 | Tab bar / back buttons | Train | stays |  | button, label or value | tabs.train |
+| takes-full note | OK | stays |  | button, label or value | billing.ok |
+| takes-full note | Your plan keeps {n} takes. | stays |  | shows data the singer reads | billing.takesFull |
+| The start | Test into {name} | stays |  | shows data the singer reads | singer.placeInto |
+| The start | How much singing have you done? | stays |  | question or prompt to act on | welcome.expLine |
+| The start | Couldn't save that to your account. Try again. | stays |  | error / why it failed, with fix | welcome.notSaved |
+| The start | Next | stays |  | button: says what the tap does (Build 15) | home.next |
+| The start | Done | stays |  | button: says what the tap does (Build 15) | home.done |
+| The tour | Today's session starts here. | stays |  | Robert, 13 Dec: the tour points at each tab; says what the tab is for (Build 15) | tour.home |
+| The tour | Warm-ups and exercises. | stays |  | says what the tab is for (Build 15) | tour.train |
+| The tour | Lessons. | stays |  | says what the tab is for (Build 15) | tour.learn |
+| The tour | Songs and Free sing. | stays |  | says what the tab is for (Build 15) | tour.sing |
+| The tour | Your profile, progress and settings. | stays |  | says what your picture opens (Build 15) | tour.you |
+| The tour | Ask Canta anything. | stays |  | says what the bubble is for (Build 15) | tour.canta |
+| The tour | Next | stays |  | button: says what the tap does (Build 15) | tour.next |
+| The tour | Skip | stays |  | button: says what the tap does (Build 15) | tour.skip |
+| The tour | Done | stays |  | button: says what the tap does (Build 15) | tour.done |
 | Train | Programs | stays |  | button, label or value | program.door |
-| Train / Train › More sessions | About {mins} min · {n} exercises | stays |  | shows data the singer reads | train.minsSteps |
-| Train / Train › More sessions | More sessions | stays |  | button, label or value | train.routines |
-| Train / Train › today's program card | Today | stays |  | button, label or value | train.today |
+| Train | Warm-ups | stays |  | label: names what it opens (Build 15) | train.warmups |
+| Train | Exercises | stays |  | label: names what it opens (Build 15) | train.exercises |
+| Train | Body | stays |  | label: names what it opens (Build 15) | train.warmGroups.body |
+| Train | Lips and tongue | stays |  | label: names what it opens (Build 15) | train.warmGroups.lips |
+| Train | Hum and slide | stays |  | label: names what it opens (Build 15) | train.warmGroups.hum |
+| Train | Quiet only | stays |  | names the switch (Build 15) | train.quietOnly |
+| Train / Home › Sessions | About {mins} min · {n} exercises | stays |  | shows data the singer reads | train.minsSteps |
+| Train / Home › today's program card | Today | stays |  | button, label or value | train.today |
+| Train › category | {from} to {to} | stays |  | shows data the singer reads | train.levelSpan |
+| Train › category | Not measured yet | stays |  | button, label or value | train.notMeasured |
+| Train › category | {lo} to {hi} | stays |  | shows data the singer reads | train.rangeIs |
+| Train › category | {level} | stays |  | shows data the singer reads | train.tagLine |
+| Train › category | {level} · Quiet | stays |  | shows data the singer reads | train.tagLineQuiet |
 | Train › Day 1 versus now | Sing {ex} again, and keep it. | stays |  | shows data the singer reads | dayone.again |
 | Train › Day 1 versus now | A take couldn't be loaded. Try again. | stays |  | error / why it failed, with fix | dayone.cant |
 | Train › Day 1 versus now | Day 1: {v} | stays |  | shows data the singer reads | dayone.first |
@@ -921,88 +1243,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › Day 1 versus now | Sing it, then tap {save}. | stays |  | shows data the singer reads | dayone.saveHow |
 | Train › Day 1 versus now | Stop | stays |  | button, label or value | dayone.stop |
 | Train › Day 1 versus now | Day 1 versus now | stays |  | button, label or value | dayone.title |
-| Train › Month by month | Breath | stays |  | button, label or value | month.breath |
-| Train › Month by month | Days practiced | stays |  | button, label or value | month.days |
-| Train › Month by month | Comfort and confidence | stays |  | button, label or value | month.feel |
-| Train › Month by month | Comfort {c}, confidence {f} | stays |  | shows data the singer reads | month.feelV |
-| Train › Month by month | Ear and theory | stays |  | button, label or value | month.learn |
-| Train › Month by month | More | stays |  | button, label or value | month.more |
-| Train › Month by month | This shows after a timed hold. | stays |  | tells what to do or what happened | month.needBreath |
-| Train › Month by month | This shows after a range test. | stays |  | tells what to do or what happened | month.needRange |
-| Train › Month by month | This shows after you rate a week. | stays |  | tells what to do or what happened | month.needRating |
-| Train › Month by month | Shows after {n} sessions at one level. | stays |  | shows data the singer reads | month.needSessions |
-| Train › Month by month | This shows after a full week. | stays |  | tells what to do or what happened | month.needWeek |
-| Train › Month by month | Not enough yet. | stays |  | empty state | month.notYet |
-| Train › Month by month | One month so far. Change shows next month. | stays |  | why nothing to compare yet | month.oneMonth |
-| Train › Month by month | {v}% | stays |  | shows data the singer reads | month.pct |
-| Train › Month by month | {v} days a week | stays |  | shows data the singer reads | month.perWeek |
-| Train › Month by month | Pitch accuracy | stays |  | button, label or value | month.pitch |
-| Train › Month by month | Range | stays |  | button, label or value | month.range |
-| Train › Month by month | {lo} to {hi} | stays |  | shows data the singer reads | month.rangeV |
-| Train › Month by month | {month}: {v} | stays |  | shows data the singer reads | month.row |
-| Train › Month by month | {v} s | stays |  | shows data the singer reads | month.secs |
-| Train › Month by month | Song accuracy | stays |  | button, label or value | month.song |
-| Train › Month by month | Month by month | stays |  | button, label or value | month.title |
-| Train › Month by month | Account not reached: this phone only. | stays |  | says what could not load | month.unreached |
-| Train › Programs | Checking it against the rules… | stays |  | progress of something running | ai.checking |
-| Train › Programs | The AI's plan failed the checks. Closest preset: | stays |  | error / why it failed, with fix | ai.failedTwice |
-| Train › Programs | Made by AI. Draft for review. | stays |  | product standard 35: the AI says it is AI | ai.madeTag |
-| Train › Programs | Make me a plan | stays |  | button, label or value | ai.make |
-| Train › Programs | Building your plan… | stays |  | progress of something running | ai.making |
-| Train › Programs | Sign in to make a plan. | stays |  | error / why it failed, with fix | ai.signIn |
-| Train › Programs | Anything to add? (optional) | stays |  | button, label or value | ai.wish |
-| Train › Programs | Ask me first | stays |  | button, label or value | program.adjustAsk |
-| Train › Programs | It offers to move you up. | stays |  | describes the choice | program.adjustAskLine |
-| Train › Programs | By itself | stays |  | button, label or value | program.adjustAuto |
-| Train › Programs | Moves you up when ready, and says so. | stays |  | describes the choice | program.adjustAutoLine |
-| Train › Programs | Pick one to start. | stays |  | tells what to do or what happened | program.adjustPick |
-| Train › Programs | When the plan should change: | stays |  | question or prompt to act on | program.adjustQ |
-| Train › Programs | Browse exercises yourself | stays |  | button, label or value | program.browse |
-| Train › Programs | No plan: pick what you like. | stays |  | describes the choice | program.browseLine |
-| Train › Programs | Day {n} | stays |  | shows data the singer reads | program.checkpoint |
-| Train › Programs | Choose this one | stays |  | button, label or value | program.choose |
-| Train › Programs | Chosen | stays |  | button, label or value | program.chosen |
-| Train › Programs | {n} days | stays |  | shows data the singer reads | program.days |
-| Train › Programs | End this program | stays |  | button, label or value | program.end |
-| Train › Programs | Keep going | stays |  | button, label or value | program.endNo |
-| Train › Programs | End it? Your results stay. | stays |  | asks before a destructive step | program.endSure |
-| Train › Programs | End it | stays |  | button, label or value | program.endYes |
-| Train › Programs | Its goals | stays |  | button, label or value | program.goalsTitle |
-| Train › Programs | Not measured yet | stays |  | button, label or value | program.notYet |
-| Train › Programs | Now | stays |  | button, label or value | program.nowAt |
-| Train › Programs | You're on {name}, day {n}. | stays |  | shows data the singer reads | program.onIt |
-| Train › Programs | {v}% | stays |  | shows data the singer reads | program.pct |
-| Train › Programs | {v} s | stays |  | shows data the singer reads | program.secs |
-| Train › Programs | Start this program | stays |  | button, label or value | program.start |
-| Train › Programs | At the start | stays |  | button, label or value | program.start1 |
-| Train › Programs | Started. Saved to your account. | stays |  | result of the tap | program.startedOnline |
-| Train › Programs | Started. Kept on this phone. | stays |  | result of the tap | program.startedPhone |
-| Train › Programs | Week 1 | stays |  | button, label or value | program.week1 |
-| Train › Programs / Profile › Your set-up | Pick a program | stays |  | button, label or value | program.pick |
-| Train › Programs / Train › today's program card | Day {n} of {all} | stays |  | shows data the singer reads | program.dayOf |
-| Train › Programs / Train › today's program card | Your progress | stays |  | button, label or value | program.progress |
-| Train › Programs / Train › week wrap-up | Month by month | stays |  | button, label or value | week.months |
-| Train › Sing the interval | Down the chord: 5, 3, 1 | stays |  | tells what to do or what happened | train.shapes.chordDown |
-| Train › Sing the interval | Up the chord: 1, 3, 5 | stays |  | tells what to do or what happened | train.shapes.chordUp |
-| Train › Sing the interval | {jump} down | stays |  | shows data the singer reads | train.shapes.down |
-| Train › Sing the interval | A fifth | stays |  | button, label or value | train.shapes.fifth |
-| Train › Sing the interval | A fourth | stays |  | button, label or value | train.shapes.fourth |
-| Train › Sing the interval | An octave | stays |  | button, label or value | train.shapes.octave |
-| Train › Sing the interval | A seventh | stays |  | button, label or value | train.shapes.seventh |
-| Train › Sing the interval | A sixth | stays |  | button, label or value | train.shapes.sixth |
-| Train › Sing the interval | A step | stays |  | button, label or value | train.shapes.step |
-| Train › Sing the interval | A third | stays |  | button, label or value | train.shapes.third |
-| Train › Sing the interval | {jump} up | stays |  | shows data the singer reads | train.shapes.up |
-| Train › Sing the interval | Hold "ee" on {note}, soft and long. | stays |  | shows data the singer reads | train.vfe1 |
-| Train › Sing the interval | Slide up on "knoll", lowest to highest. | stays |  | tells what to do or what happened | train.vfe2 |
-| Train › Sing the interval | Slide down on "knoll", highest to lowest. | stays |  | tells what to do or what happened | train.vfe3 |
-| Train › Sing the interval | Hold "ol" on {note}, soft and long. | stays |  | shows data the singer reads | train.vfe4 |
-| Train › category | {from} to {to} | stays |  | shows data the singer reads | train.levelSpan |
-| Train › category | Not measured yet | stays |  | button, label or value | train.notMeasured |
-| Train › category | {lo} to {hi} | stays |  | shows data the singer reads | train.rangeIs |
-| Train › category | {level} | stays |  | shows data the singer reads | train.tagLine |
-| Train › category | {level} · Quiet | stays |  | shows data the singer reads | train.tagLineQuiet |
-| Train › exercise | Back to Coach me | stays |  | button, label or value | coachMe.back |
+| Train › exercise | Back to Today's session | stays |  | button, label or value; Build 15: was "Back to Coach me" (Robert's names, 13 Dec) | coachMe.back |
 | Train › exercise | A new record here. | stays |  | tells what to do or what happened | records.newRecord |
 | Train › exercise | Your record here: {pct}%. | stays |  | shows data the singer reads | records.record |
 | Train › exercise | Stop whenever you like. | stays |  | instruction | stepLines.stopAny |
@@ -1270,7 +1511,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise (gee) | The "g" builds a little pressure and lets it go, which helps your vocal folds meet cleanly. That's the fix for a breathy, airy tone. | stays |  | behind "More about this" (tier two, 3 Nov); left there | about.gee.why |
 | Train › exercise (gee) | Firms up a breathy, leaky tone. | stays |  | the plain line: what the exercise is for (shortened in Build 9) | ex.gee.goal |
 | Train › exercise (gee) | Let the back of your tongue pop lightly into the vowel. | stays |  | one line on how | ex.gee.how |
-| Train › exercise (gee) | Gee (or Kee) | stays |  | the exercise's name | ex.gee.name |
+| Train › exercise (gee) | Gee | stays |  | the exercise's name; Build 15: was "Gee (or Kee)" (Robert's names, 13 Dec) | ex.gee.name |
 | Train › exercise (gee) | gee | stays |  | the sound to sing, in the bubbles | ex.gee.syl |
 | Train › exercise (goo) | The "oo" stays round, and the top note feels as easy as the bottom one. | stays |  | behind "More about this": how to tell it's right (tier two, 3 Nov) | about.goo.right |
 | Train › exercise (goo) | Round your lips and start each note with a light "g", opening into "oo". | stays |  | How to do it: what to do | about.goo.steps.0 |
@@ -1300,7 +1541,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise (harm3) | Holding your own part against another is the first step to singing harmony. | stays |  | behind "More about this" (tier two, 3 Nov); left there | about.harm3.why |
 | Train › exercise (harm3) | Hold your note; the piano holds another. | stays |  | the plain line: what the exercise is for (shortened in Build 9) | ex.harm3.goal |
 | Train › exercise (harm3) | Keep your breath steady and your note level. | stays |  | one line on how | ex.harm3.how |
-| Train › exercise (harm3) | Hold over a third | stays |  | the exercise's name | ex.harm3.name |
+| Train › exercise (harm3) | Harmony: thirds | stays |  | the exercise's name; Build 15: was "Hold over a third" (Robert's names, 13 Dec) | ex.harm3.name |
 | Train › exercise (harm3) | oo | stays |  | the sound to sing, in the bubbles | ex.harm3.syl |
 | Train › exercise (harm5) | Your line stays on your note while the piano holds its own. | stays |  | behind "More about this": how to tell it's right (tier two, 3 Nov) | about.harm5.right |
 | Train › exercise (harm5) | Listen to your note first: it plays alone. | stays |  | How to do it: what to do | about.harm5.steps.0 |
@@ -1310,7 +1551,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise (harm5) | A fifth is wide and steady to sing against, so it's a good second step. | stays |  | behind "More about this" (tier two, 3 Nov); left there | about.harm5.why |
 | Train › exercise (harm5) | Hold your note; the piano holds another. | stays |  | the plain line: what the exercise is for (shortened in Build 9) | ex.harm5.goal |
 | Train › exercise (harm5) | Keep your breath steady and your note level. | stays |  | one line on how | ex.harm5.how |
-| Train › exercise (harm5) | Hold over a fifth | stays |  | the exercise's name | ex.harm5.name |
+| Train › exercise (harm5) | Harmony: fifths | stays |  | the exercise's name; Build 15: was "Hold over a fifth" (Robert's names, 13 Dec) | ex.harm5.name |
 | Train › exercise (harm5) | oo | stays |  | the sound to sing, in the bubbles | ex.harm5.syl |
 | Train › exercise (hiss) | Not a competition. If you feel light-headed, stop. | stays |  | behind "More about this", at the end of Watch out for (3 Nov) | about.hiss.care |
 | Train › exercise (hiss) | The hiss sounds the same at the end as at the start, your shoulders stay down, and your time grows over the weeks. | stays |  | behind "More about this": how to tell it's right (tier two, 3 Nov) | about.hiss.right |
@@ -1345,7 +1586,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise (hum) | All three send the sound out through your nose instead of your mouth, which is the same gentle, low-pressure way of getting your folds going. They differ in where the block is: M at the lips is the mildest, NG at the back of the tongue is the strongest and is the classic siren sound. The strong buzz in your face makes resonance easy to feel. | stays |  | behind "More about this" (tier two, 3 Nov); left there | about.hum.why |
 | Train › exercise (hum) | Three hums, blocking the mouth three ways. | stays |  | the plain line: what the exercise is for (shortened in Build 9) | ex.hum.goal |
 | Train › exercise (hum) | Lips together, jaw loose, and feel the buzz in your face. | stays |  | one line on how | ex.hum.how |
-| Train › exercise (hum) | Humming: M, N, NG | stays |  | the exercise's name | ex.hum.name |
+| Train › exercise (hum) | Humming | stays |  | the exercise's name; Build 15: was "Humming: M, N, NG" (Robert's names, 13 Dec) | ex.hum.name |
 | Train › exercise (hum) | mmm | stays |  | the sound to sing, in the bubbles | ex.hum.syl |
 | Train › exercise (hum) | mmm | stays |  | the sounds to sing, in the bubbles | ex.hum.syls.0 |
 | Train › exercise (hum) | nnn | stays |  | the sounds to sing, in the bubbles | ex.hum.syls.1 |
@@ -1444,7 +1685,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise (matchtone) | A plain tone has nothing in it to hide behind, so when you're slightly off you hear a wobble, and it vanishes when you're on. It teaches you to hear "in tune" without looking at the screen. | stays |  | behind "More about this" (tier two, 3 Nov); left there | about.matchtone.why |
 | Train › exercise (matchtone) | Match a plain tone until the wobble disappears. | stays |  | the plain line: what the exercise is for (shortened in Build 9) | ex.matchtone.goal |
 | Train › exercise (matchtone) | Put your headphones in. | stays |  | one line on how | ex.matchtone.how |
-| Train › exercise (matchtone) | Match the tone | stays |  | the exercise's name | ex.matchtone.name |
+| Train › exercise (matchtone) | Lose the wobble | stays |  | the exercise's name; Build 15: was "Match the tone" (Robert's names, 13 Dec) | ex.matchtone.name |
 | Train › exercise (matchtone) | Headphones. | stays |  | You'll need: what to have ready | ex.matchtone.need |
 | Train › exercise (matchtone) | ooh | stays |  | the sound to sing, in the bubbles | ex.matchtone.syl |
 | Train › exercise (mee) | The "ee" stays bright and clear on every note, your jaw stays loose, and the top notes don't turn shrill. | stays |  | behind "More about this": how to tell it's right (tier two, 3 Nov) | about.mee.right |
@@ -1655,7 +1896,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise (rangecheck) | Every exercise in Train fits itself to this range, so it's worth getting honest notes. | stays |  | behind "More about this" (tier two, 3 Nov); left there | about.rangecheck.why |
 | Train › exercise (rangecheck) | Your lowest and highest comfortable notes. | stays |  | the plain line: what the exercise is for (shortened in Build 9) | ex.rangecheck.goal |
 | Train › exercise (rangecheck) | Sing comfortably at your bottom and then your top, never straining. | stays |  | one line on how | ex.rangecheck.how |
-| Train › exercise (rangecheck) | Range check | stays |  | the exercise's name | ex.rangecheck.name |
+| Train › exercise (rangecheck) | Find your range | stays |  | the exercise's name; Build 15: was "Range check" (Robert's names, 13 Dec) | ex.rangecheck.name |
 | Train › exercise (rangecheck) | ooh | stays |  | the sound to sing, in the bubbles | ex.rangecheck.syl |
 | Train › exercise (raspberry) | The raspberry keeps going all the way up and back, and it feels floppy and a bit silly. | stays |  | behind "More about this": how to tell it's right (tier two, 3 Nov) | about.raspberry.right |
 | Train › exercise (raspberry) | Let the tip of your tongue rest a little way out between your lips. | stays |  | How to do it: what to do | about.raspberry.steps.0 |
@@ -1696,7 +1937,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise (restnote) | An easy "hmm" shows you what singing with no extra effort feels like, and the note it comes to rest on is a relaxed place to start from. | stays |  | behind "More about this" (tier two, 3 Nov); left there | about.restnote.why |
 | Train › exercise (restnote) | Hum, slide down, find where your voice rests. | stays |  | the plain line: what the exercise is for (shortened in Build 9) | ex.restnote.goal |
 | Train › exercise (restnote) | Hum, let it slide down, and see where it comes to rest. | stays |  | one line on how | ex.restnote.how |
-| Train › exercise (restnote) | Find your resting note | stays |  | the exercise's name | ex.restnote.name |
+| Train › exercise (restnote) | Resting note | stays |  | the exercise's name; Build 15: was "Find your resting note" (Robert's names, 13 Dec) | ex.restnote.name |
 | Train › exercise (restnote) | hmm | stays |  | the sound to sing, in the bubbles | ex.restnote.syl |
 | Train › exercise (run5) | Every bubble fills, you can hear each note separately even at speed, and the top note is as light as the rest. | stays |  | behind "More about this": how to tell it's right (tier two, 3 Nov) | about.run5.right |
 | Train › exercise (run5) | Sing "my" on every note at first, so each note is its own little start. | stays |  | How to do it: what to do | about.run5.steps.0 |
@@ -1773,7 +2014,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise (tensioncheck) | Once you know your own tension spots, you know what to watch for in every exercise after this. | stays |  | behind "More about this" (tier two, 3 Nov); left there | about.tensioncheck.why |
 | Train › exercise (tensioncheck) | Find where you tense up, before training. | stays |  | the plain line: what the exercise is for (shortened in Build 9) | ex.tensioncheck.goal |
 | Train › exercise (tensioncheck) | Prop your phone up at eye level. | stays |  | one line on how | ex.tensioncheck.how |
-| Train › exercise (tensioncheck) | "Ah" tension check | stays |  | the exercise's name | ex.tensioncheck.name |
+| Train › exercise (tensioncheck) | Tension check | stays |  | the exercise's name; Build 15: was ""Ah" tension check" (Robert's names, 13 Dec) | ex.tensioncheck.name |
 | Train › exercise (tensioncheck) | ah | stays |  | the sound to sing, in the bubbles | ex.tensioncheck.syl |
 | Train › exercise (threerun) | All three notes are clear on the way down and on the way up, with no slide between them. | stays |  | behind "More about this": how to tell it's right (tier two, 3 Nov) | about.threerun.right |
 | Train › exercise (threerun) | Sing "my" on every note at first, so each note is its own little start. | stays |  | How to do it: what to do | about.threerun.steps.0 |
@@ -1965,23 +2206,23 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise (yawnsigh) | Start a real yawn, then let it fall into a sigh. | stays |  | one line on how | ex.yawnsigh.how |
 | Train › exercise (yawnsigh) | Yawn-sigh | stays |  | the exercise's name | ex.yawnsigh.name |
 | Train › exercise (yawnsigh) | ah | stays |  | the sound to sing, in the bubbles | ex.yawnsigh.syl |
-| Train › exercise / Learn | Back to the check | stays |  | button, label or value | singer.backToCheck |
-| Train › exercise / Learn +2 more | Opens at {name}. | stays |  | shows data the singer reads | singer.opens |
+| Train › exercise / Home › Sessions +1 more | Advanced warm-up | stays |  | button, label or value | routineNames.advanced |
+| Train › exercise / Home › Sessions +1 more | Cool-down | stays |  | button, label or value | routineNames.cooldown |
+| Train › exercise / Home › Sessions +1 more | Daily warm-up | stays |  | button, label or value | routineNames.daily |
+| Train › exercise / Home › Sessions +1 more | Intermediate warm-up | stays |  | button, label or value | routineNames.intermediate |
+| Train › exercise / Home › Sessions +1 more | Quiet session | stays |  | button, label or value | routineNames.quiet |
+| Train › exercise / Home › Sessions +1 more | Today's plan | stays |  | button, label or value | routineNames.today |
+| Train › exercise / Home › Sessions +1 more | Today's cool-down | stays |  | button, label or value | routineNames.todaycool |
+| Train › exercise / Learn | Back to the test | stays |  | button, label or value; Build 15: was "Back to the check" (Robert's names, 13 Dec) | singer.backToCheck |
 | Train › exercise / Learn a song › Practice a line | Saved | stays |  | result of the tap | train.saved |
 | Train › exercise / Learn a song › Practice a line | Saved on this phone | stays |  | result of the tap | train.savedPhone |
 | Train › exercise / Learn a song › Practice a line +2 more | Carry on without it | stays |  | button, label or value | song.carryOn |
 | Train › exercise / Sing › Free sing | A bit high | stays |  | button, label or value | train.readHigh |
 | Train › exercise / Sing › Free sing | A bit low | stays |  | button, label or value | train.readLow |
 | Train › exercise / Sing › Free sing | On the note | stays |  | button, label or value | train.readOn |
+| Train › exercise / singing control bar | Skip | stays |  | button, label or value | train.skip |
+| Train › exercise / singing control bar +1 more | Sound settings | stays |  | button, label or value | train.soundSheet |
 | Train › exercise / Train | Start | stays |  | button, label or value | train.start |
-| Train › exercise / Train › Day 1 versus now | Save take | stays |  | button, label or value | train.saveTake |
-| Train › exercise / Train › More sessions +1 more | Advanced warm-up | stays |  | button, label or value | routineNames.advanced |
-| Train › exercise / Train › More sessions +1 more | Cool-down | stays |  | button, label or value | routineNames.cooldown |
-| Train › exercise / Train › More sessions +1 more | Daily warm-up | stays |  | button, label or value | routineNames.daily |
-| Train › exercise / Train › More sessions +1 more | Intermediate warm-up | stays |  | button, label or value | routineNames.intermediate |
-| Train › exercise / Train › More sessions +1 more | Quiet session | stays |  | button, label or value | routineNames.quiet |
-| Train › exercise / Train › More sessions +1 more | Today's plan | stays |  | button, label or value | routineNames.today |
-| Train › exercise / Train › More sessions +1 more | Today's cool-down | stays |  | button, label or value | routineNames.todaycool |
 | Train › exercise / Train › category | That exercise is not here. | stays |  | says the exercise is missing | train.missing |
 | Train › exercise / Train › category +1 more | Agility | stays |  | button, label or value | cats.agility |
 | Train › exercise / Train › category +1 more | Breath | stays |  | button, label or value | cats.breath |
@@ -1990,8 +2231,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise / Train › category +1 more | Tone | stays |  | button, label or value | cats.tone |
 | Train › exercise / Train › category +1 more | Warm-up | stays |  | button, label or value | cats.warmup |
 | Train › exercise / Train › category +1 more | Articulation | stays |  | button, label or value | cats.words |
-| Train › exercise / singing control bar | Skip | stays |  | button, label or value | train.skip |
-| Train › exercise / singing control bar +1 more | Sound settings | stays |  | button, label or value | train.soundSheet |
+| Train › exercise / Train › Day 1 versus now | Save take | stays |  | button, label or value | train.saveTake |
 | Train › exercise result (what to fix) | Add {name} to my plan | stays |  | shows data the singer reads | train.fix.add |
 | Train › exercise result (what to fix) | Added to this week's plan. | stays |  | result of the tap | train.fix.added |
 | Train › exercise result (what to fix) | Added to next week's plan. | stays |  | result of the tap | train.fix.addedNext |
@@ -2004,138 +2244,31 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise result (what to fix) | Not sent yet. Sent once you're online. | stays |  | tells what to do or what happened | train.fix.notSent |
 | Train › exercise result (what to fix) | Mostly sharp. Aim a touch lower. | stays |  | tells what to do or what happened | train.fix.sharp |
 | Train › exercise result (what to fix) | This week's plan | stays |  | button, label or value | train.fix.thisWeek |
-| Train › exercise takes / Library › Your takes | Your takes | stays |  | button, label or value | takes.title |
-| Train › next week's AI plan | Change next week like this? | stays |  | question or prompt to act on | ai.weekAsk |
-| Train › next week's AI plan | Looking at your week… | stays |  | progress of something running | ai.weekAsking |
-| Train › next week's AI plan | Your plan changed for next week. | stays |  | result of the tap | ai.weekChanged |
-| Train › next week's AI plan | The AI's change failed the checks. | stays |  | error / why it failed, with fix | ai.weekFailed |
-| Train › next week's AI plan | Your plan stays as it is. | stays |  | result of the tap | ai.weekKept |
-| Train › next week's AI plan | No change needed this week. | stays |  | tells what to do or what happened | ai.weekSame |
-| Train › next week's AI plan | Next week's plan | stays |  | button, label or value | ai.weekTitle |
-| Train › next week's AI plan / Ask the app | Cancel | stays |  | button, label or value | ai.cancel |
-| Train › next week's AI plan / Ask the app | Do it | stays |  | button, label or value | ai.doIt |
-| Train › today's program card | The free plan has the first {n} days. | stays |  | shows data the singer reads | billing.limitProgram |
-| Train › today's program card | Bad | stays |  | button, label or value | checkin.bad |
-| Train › today's program card | Today felt | stays |  | button, label or value | checkin.felt |
-| Train › today's program card | Fine | stays |  | button, label or value | checkin.fine |
-| Train › today's program card | Good | stays |  | button, label or value | checkin.good |
-| Train › today's program card | A note, if you like | stays |  | button, label or value | checkin.note |
-| Train › today's program card | Okay | stays |  | button, label or value | checkin.okay |
-| Train › today's program card | Tap one of each to save. | stays |  | tells what to do or what happened | checkin.pickBoth |
-| Train › today's program card | Save | stays |  | button, label or value | checkin.save |
-| Train › today's program card | Saved to your account. | stays |  | result of the tap | checkin.savedOnline |
-| Train › today's program card | Kept on this phone. | stays |  | result of the tap | checkin.savedPhone |
-| Train › today's program card | Not today | stays |  | button, label or value | checkin.skip |
-| Train › today's program card | Sore | stays |  | button, label or value | checkin.sore |
-| Train › today's program card | Rest it today. Tomorrow will be easier. | stays |  | instruction: rest | checkin.sore2 |
-| Train › today's program card | Your throat | stays |  | button, label or value | checkin.throat |
-| Train › today's program card | A bit tired | stays |  | button, label or value | checkin.tired |
-| Train › today's program card | How was today? | stays |  | question or prompt to act on | checkin.title |
-| Train › today's program card | Done for today. | stays |  | result of the tap | program.dayDone |
-| Train › today's program card | ✓ Done | stays |  | button, label or value | program.done |
-| Train › today's program card | Later, if you like: a quiet set. | stays |  | offer with button | program.extras |
-| Train › today's program card | Quiet session | stays |  | button, label or value | program.extrasGo |
-| Train › today's program card | Focus: {focus} | stays |  | names today's plan | program.focus |
-| Train › today's program card | I've done this | stays |  | button, label or value | program.handDone |
-| Train › today's program card | Lesson: {name} | stays |  | shows data the singer reads | program.lesson |
-| Train › today's program card | Open the lesson | stays |  | button, label or value | program.lessonGo |
-| Train › today's program card | Keep at it | stays |  | button, label or value | program.moveKeep |
-| Train › today's program card | {name}: move up to {level}, or keep going? | stays |  | question or prompt to act on | program.moveUp |
-| Train › today's program card | Move up | stays |  | button, label or value | program.moveYes |
-| Train › today's program card | {name} moved up to {level}. | stays |  | shows data the singer reads | program.moved |
-| Train › today's program card | Next: {name}? | stays |  | question or prompt to act on | program.next |
-| Train › today's program card | Start {name} | stays |  | shows data the singer reads | program.nextGo |
-| Train › today's program card | Program finished. | stays |  | result of the tap | program.over |
-| Train › today's program card | Start | stays |  | button, label or value | program.run |
-| Train › today's program card | Start the cool-down | stays |  | button, label or value | program.runCool |
-| Train › today's program card | Open it | stays |  | button, label or value | program.songGo |
-| Train › today's program card | Your hardest line: Practice a line | stays |  | tells what to do or what happened | program.songLine |
-| Train › today's program card | A longer section: Practice a part | stays |  | tells what to do or what happened | program.songPart |
-| Train › today's program card | To do | stays |  | button, label or value | program.toDo |
-| Train › week wrap-up | Your best before: {v} | stays |  | shows data the singer reads | week.before |
-| Train › week wrap-up | A new best: {v} | stays |  | shows data the singer reads | week.best |
-| Train › week wrap-up | Up from last week: {v} on average | stays |  | shows data the singer reads | week.better |
-| Train › week wrap-up | How comfortable did your voice feel? | stays |  | question or prompt to act on | week.comfort |
-| Train › week wrap-up | How confident do you feel? | stays |  | question or prompt to act on | week.confidence |
-| Train › week wrap-up | {from} to {to} | stays |  | shows data the singer reads | week.dates |
-| Train › week wrap-up | You practiced on {n} of {of} days. | stays |  | shows data the singer reads | week.days |
-| Train › week wrap-up | Exercises done: {n}. Lessons done: {m}. | stays |  | shows data the singer reads | week.done |
-| Train › week wrap-up | Keep the plan | stays |  | button, label or value | week.easeNo |
-| Train › week wrap-up | A hard week. Make next week easier? | stays |  | question or prompt to act on | week.easeQ |
-| Train › week wrap-up | Easier next week | stays |  | button, label or value | week.easeYes |
-| Train › week wrap-up | Next week will be easier. | stays |  | result of the tap | week.eased |
-| Train › week wrap-up | {name}, {level} | stays |  | shows data the singer reads | week.exLevel |
-| Train › week wrap-up | Your week | stays |  | button, label or value | week.heading |
-| Train › week wrap-up | The plan stays as it is. | stays |  | result of the tap | week.kept |
-| Train › week wrap-up | Last week: {v} on average | stays |  | shows data the singer reads | week.lastWeek |
-| Train › week wrap-up | Not now | stays |  | button, label or value | week.later |
-| Train › week wrap-up | No new bests this week. | stays |  | tells what to do or what happened | week.noWins |
-| Train › week wrap-up | Beat an earlier score, same level. | stays |  | says how to get a win | week.noWinsHow |
-| Train › week wrap-up | Nothing yet. Check back after your first week. | stays |  | empty state: when it fills | week.none |
-| Train › week wrap-up | Not sent yet. Sent once you're online. | stays |  | tells what to do or what happened | week.notSent |
-| Train › week wrap-up | A note, if you like | stays |  | button, label or value | week.note |
-| Train › week wrap-up | Open it | stays |  | button, label or value | week.open |
-| Train › week wrap-up | {v}% | stays |  | shows data the singer reads | week.pct |
-| Train › week wrap-up | Tap one of each to save. | stays |  | tells what to do or what happened | week.pickBoth |
-| Train › week wrap-up | Whole plan done: {n} of {of} days. | stays |  | shows data the singer reads | week.plan |
-| Train › week wrap-up | About a month on. Retest your range? | stays |  | question or prompt to act on | week.range |
-| Train › week wrap-up | Retest my range | stays |  | button, label or value | week.rangeGo |
-| Train › week wrap-up | How did this week feel? | stays |  | question or prompt to act on | week.rate |
-| Train › week wrap-up | Your week {n} wrap-up | stays |  | shows data the singer reads | week.ready |
-| Train › week wrap-up | Save | stays |  | button, label or value | week.save |
-| Train › week wrap-up | Saved to your account. | stays |  | result of the tap | week.savedOnline |
-| Train › week wrap-up | Kept on this phone. | stays |  | result of the tap | week.savedPhone |
-| Train › week wrap-up | 1 is not at all, 5 is very. | stays |  | how to answer the rating | week.scale |
-| Train › week wrap-up | {v} s | stays |  | shows data the singer reads | week.secs |
-| Train › week wrap-up | How you showed up | stays |  | button, label or value | week.showed |
-| Train › week wrap-up | Week {n} | stays |  | shows data the singer reads | week.title |
-| Train › week wrap-up | Account not reached: this phone only. | stays |  | says what could not load | week.unreached |
-| Train › week wrap-up | Your wins | stays |  | button, label or value | week.wins |
-| Welcome | Test into {name} | stays |  | shows data the singer reads | singer.placeInto |
-| Welcome | A short check to find your level. | stays |  | describes the choice | singer.placeLine |
-| Welcome | You're set. Try your first exercise. | stays |  | tells what to do or what happened | welcome.doneLine |
-| Welcome | How much singing have you done? | stays |  | question or prompt to act on | welcome.expLine |
-| Welcome | Find my range | stays |  | button, label or value | welcome.findRange |
-| Welcome | Go to Train | stays |  | button, label or value | welcome.firstExercise |
-| Welcome | Couldn't save that to your account. Try again. | stays |  | error / why it failed, with fix | welcome.notSaved |
-| Welcome | First, find your range. About a minute. | stays |  | tells what to do or what happened | welcome.rangeLine |
-| Welcome | Welcome | stays |  | button, label or value | welcome.title |
-| browser tab title | Repertoire | stays |  | app name (tab title) | app.name |
-| level names (Train, Levels, Coach me) | Beginner | stays |  | button, label or value | levels.1 |
-| level names (Train, Levels, Coach me) | Intermediate | stays |  | button, label or value | levels.2 |
-| level names (Train, Levels, Coach me) | Advanced | stays |  | button, label or value | levels.3 |
-| locked-feature note / plan offer | On {plan}. | stays |  | shows data the singer reads | billing.lockedOn |
-| locked-feature note / plan offer | See plans | stays |  | button, label or value | billing.seePlans |
-| plan-ended card | That did not download. Try again. | stays |  | error / why it failed, with fix | billing.downloadFailed |
-| plan-ended card | Download my records | stays |  | button, label or value | billing.downloadRecords |
-| plan-ended card | Download my takes | stays |  | button, label or value | billing.downloadTakes |
-| plan-ended card | {n} takes saved. | stays |  | result of the tap | billing.downloadedTakes |
-| plan-ended card | Saving {done} of {of} | stays |  | progress of something running | billing.downloading |
-| plan-ended card | Your scores and takes are kept until {day}. | stays |  | shows data the singer reads | billing.endedKept |
-| plan-ended card | Your plan has ended. | stays |  | tells what to do or what happened | billing.endedTitle |
-| plan-ended card | They are deleted for good on {day}. | stays |  | shows data the singer reads | billing.endedWarn |
-| plan-ended card | Pick a plan | stays |  | button, label or value | billing.pickAgain |
-| plan-ended card | Your half price ends {day}. | stays |  | shows data the singer reads | billing.saleEnds |
-| plan-ended card | Stop | stays |  | button, label or value | billing.stopDownload |
-| score screens (not-kept note) | Scores are not kept on the free plan. | stays |  | says why scores are missing | billing.notKept |
-| singing control bar | Close | stays |  | button, label or value | train.close |
-| singing control bar | Singing controls | stays |  | accessible label | train.controls |
-| singing control bar | Pause | stays |  | button, label or value | train.pause |
-| singing control bar | Restart | stays |  | button, label or value | train.restart |
-| singing control bar | Resume | stays |  | button, label or value | train.resume |
-| singing screens (wireless note) | Wireless headphones add delay. Wired ones are better. | stays |  | says to switch headphones | sound.wireless |
-| sliders | {n}% | stays |  | shows data the singer reads | song.percent |
-| sound-trouble box | Sound didn't start. | stays |  | error / why it failed, with fix | song.soundBlocked |
-| sound-trouble box | It didn't load. Tap Start to try again. | stays |  | error / why it failed, with fix | song.soundLoad |
-| sound-trouble box | Sound stopped. Tap Start to carry on. | stays |  | tells what to do or what happened | song.soundStalled |
-| sound-trouble box | Tap Start again to play. | stays |  | tells what to do or what happened | song.soundTap |
-| sound-trouble box | Reload the app. | stays |  | tells what to do or what happened | song.step1 |
-| sound-trouble box | Unplug headphones, then reload. | stays |  | tells what to do or what happened | song.step2 |
-| sound-trouble box | Close Chrome fully, then open it. | stays |  | tells what to do or what happened | song.step3 |
-| sound-trouble box | Restart the phone. | stays |  | tells what to do or what happened | song.step4 |
-| sound-trouble box | If it still won't play, in order: | stays |  | heading for fix steps | song.stepsTitle |
-| takes-full note | OK | stays |  | button, label or value | billing.ok |
-| takes-full note | Your plan keeps {n} takes. | stays |  | shows data the singer reads | billing.takesFull |
+| Train › exercise takes / Library › Takes | Your takes | stays |  | button, label or value | takes.title |
+| Train › next week's plan from Canta | Change next week like this? | stays |  | question or prompt to act on | ai.weekAsk |
+| Train › next week's plan from Canta | Looking at your week… | stays |  | progress of something running | ai.weekAsking |
+| Train › next week's plan from Canta | Your plan changed for next week. | stays |  | result of the tap | ai.weekChanged |
+| Train › next week's plan from Canta | Canta's change failed the checks. | stays |  | error / why it failed, with fix; Build 15: was "The AI's change failed the checks." (Robert's names, 13 Dec) | ai.weekFailed |
+| Train › next week's plan from Canta | Your plan stays as it is. | stays |  | result of the tap | ai.weekKept |
+| Train › next week's plan from Canta | No change needed this week. | stays |  | tells what to do or what happened | ai.weekSame |
+| Train › next week's plan from Canta | Next week's plan | stays |  | button, label or value | ai.weekTitle |
+| Train › next week's plan from Canta / Ask Canta | Cancel | stays |  | button, label or value | ai.cancel |
+| Train › next week's plan from Canta / Ask Canta | Do it | stays |  | button, label or value | ai.doIt |
+| Train › Sing the interval | Down the chord: 5, 3, 1 | stays |  | tells what to do or what happened | train.shapes.chordDown |
+| Train › Sing the interval | Up the chord: 1, 3, 5 | stays |  | tells what to do or what happened | train.shapes.chordUp |
+| Train › Sing the interval | {jump} down | stays |  | shows data the singer reads | train.shapes.down |
+| Train › Sing the interval | A fifth | stays |  | button, label or value | train.shapes.fifth |
+| Train › Sing the interval | A fourth | stays |  | button, label or value | train.shapes.fourth |
+| Train › Sing the interval | An octave | stays |  | button, label or value | train.shapes.octave |
+| Train › Sing the interval | A seventh | stays |  | button, label or value | train.shapes.seventh |
+| Train › Sing the interval | A sixth | stays |  | button, label or value | train.shapes.sixth |
+| Train › Sing the interval | A step | stays |  | button, label or value | train.shapes.step |
+| Train › Sing the interval | A third | stays |  | button, label or value | train.shapes.third |
+| Train › Sing the interval | {jump} up | stays |  | shows data the singer reads | train.shapes.up |
+| Train › Sing the interval | Hold "ee" on {note}, soft and long. | stays |  | shows data the singer reads | train.vfe1 |
+| Train › Sing the interval | Slide up on "knoll", lowest to highest. | stays |  | tells what to do or what happened | train.vfe2 |
+| Train › Sing the interval | Slide down on "knoll", highest to lowest. | stays |  | tells what to do or what happened | train.vfe3 |
+| Train › Sing the interval | Hold "ol" on {note}, soft and long. | stays |  | shows data the singer reads | train.vfe4 |
 | trial-ended card | Your trial has ended. | stays |  | tells what to do or what happened | billing.trialEnded |
 | trial-ended card | Stay on free | stays |  | button, label or value | billing.trialFree |
 | trial-ended card | Pick a plan | stays |  | button, label or value | billing.trialPay |

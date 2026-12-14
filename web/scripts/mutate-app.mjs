@@ -1712,6 +1712,26 @@ const MUTATIONS = [
     from: "fontSize: Math.round(s * 0.4) }} aria-hidden=\"true\" data-user=\"\">", to: "fontSize: Math.round(s * 0.4) }} aria-hidden=\"true\">", checks: ['pages-words'] },
   { test: 'yourtakes', online: true, what: "Your coaches does not list the takes sent", file: 'src/screens/Coaches.tsx',
     from: ".filter((t) => t.sent.length + t.sendTo.length > 0)", to: ".filter((t) => t.sent.length + t.sendTo.length < 0)", checks: ['lib-send-any'] },
+  /* Build 15, Part 10: every action in docs/actions.md is walked from the new screens (tests/reach.test.mjs) */
+  { test: 'reach', what: "a song's menu has no Rename", file: 'src/screens/LibraryHome.tsx',
+    from: "                    <button type=\"button\" className=\"btn btn-quiet song-rename-go\" onClick={() => setDoing({ id: s.id, what: 'rename' })}>{copy.library.rename}</button>\n", to: '', checks: ['songs.rename'] },
+  { test: 'reach', what: "a song's Move up is always switched off", file: 'src/screens/LibraryHome.tsx',
+    from: "className=\"btn btn-quiet song-up\" disabled={i === 0}", to: "className=\"btn btn-quiet song-up\" disabled", checks: ['songs.reorder'] },
+  { test: 'reach', what: 'the profile has no Your progress row (reach)', file: 'src/screens/ProfilePage.tsx',
+    from: "      <Row id=\"go-progress\" label={copy.profile.progress} to=\"/profile/progress\" />\n", to: '', checks: ['scores-and-results.find'] },
+  { test: 'reach', what: "Home hides Change today's session", file: 'src/screens/HomePage.tsx',
+    from: "<button type=\"button\" className=\"btn btn-quiet btn-link\" id=\"session-change\"", to: "<button type=\"button\" hidden className=\"btn btn-quiet btn-link\" id=\"session-change\"",
+    checks: ['programs-and-canta-s-plans.start-a-preset-or-a-plan-built-by-canta', 'today-s-session.change-today-s-session', 'daily-warm-up-and-sessions.end-the-session'] },
+  { test: 'reach', what: "a take's menu has no Download", file: 'src/screens/Library.tsx',
+    from: "        {t && (\n          <button type=\"button\" className=\"btn btn-quiet take-download\"", to: "        {false && t && (\n          <button type=\"button\" className=\"btn btn-quiet take-download\"", checks: ['takes.download'] },
+  { test: 'reach', what: 'your picture is not shown on the tabs', file: 'src/ui/Avatar.tsx',
+    from: "<button type=\"button\" className=\"avatar-btn\" id=\"go-profile\"", to: "<button type=\"button\" hidden className=\"avatar-btn\" id=\"go-profile\"", checks: ['the-account.make', 'xp.see-the-numbers', 'the-tour.replay'] },
+  { test: 'reach', what: 'Help has no Replay the tour', file: 'src/screens/Help.tsx',
+    from: "<button type=\"button\" className=\"btn btn-quiet\" id=\"help-tour\"", to: "<button type=\"button\" hidden className=\"btn btn-quiet\" id=\"help-tour\"", checks: ['the-tour.replay'] },
+  { test: 'reach', what: 'the tab bar has no Sing', file: 'src/ui/TabBar.tsx',
+    from: "TABS.map((t) =>", to: "TABS.filter((t) => t !== 'sing').map((t) =>", checks: ['songs.open', 'takes.find', 'playlists.make'] },
+  { test: 'reach', online: true, what: 'Settings has no Account row', file: 'src/screens/Settings.tsx',
+    from: "  [copy.profile.account, '/profile/account'],\n", to: '', checks: ['the-account.sign-out', 'the-account.delete'] },
 ];
 
 function edit(dir, { file, from, to }) {
@@ -1753,7 +1773,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',
