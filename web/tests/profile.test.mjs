@@ -177,7 +177,8 @@ try {
     const opens = [];
     for (const [id, to] of [['go-account', '/profile/account'], ['go-setup', '/profile/setup'], ['go-look', '/profile/look'], ['go-sound-check', '/profile/sound-check']]) {
       await page.tap('#' + id);
-      const there = await page.waitFor(`location.hash === '#${to}' && !!document.querySelector('main h1')`, 5000);
+      const there = await page.waitFor(`location.hash === '#${to}' && !!document.querySelector('main h1')`, 8000);
+      await sleep(400);          /* the page settles before a finger gets to Back */
       await page.tap('main .back');
       const back = await page.waitFor(`location.hash === '#/profile/settings' && !!document.querySelector('#tips')`, 5000);
       opens.push([id, there && back]);

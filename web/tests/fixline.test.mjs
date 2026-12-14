@@ -165,7 +165,8 @@ try {
     const said = await page.waitFor(`document.querySelector('#fix-added')?.textContent === ${JSON.stringify(copy.train.fix.added)}`, 5000);
     await look('fix-added');
     const kept = await page.eval(`JSON.parse(localStorage.getItem('rp.program.signed-out')).baseline.extras`);
-    await page.goto(URL_APP + '?load=' + ++loads + '#/train');
+    /* today's plan is on Home since Build 15 (it was on Train) */
+    await page.goto(URL_APP + '?load=' + ++loads + '#/home');
     await page.waitFor(`!!document.querySelector('#plan-parts')`, 8000);
     const onToday = await page.eval(`!!document.querySelector('#plan-parts [data-key="extra:match"]')`);
     check('fix-add-week', offered && both[0] && both[1] && said && JSON.stringify(kept) === '{"1":["match"]}' && onToday,
