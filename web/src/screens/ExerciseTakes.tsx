@@ -37,7 +37,7 @@ export function ExerciseTakes(props: { id: string }) {
       <BackButton label={e ? copy.ex[e.id].name : copy.tabs.train} onBack={() => back(e ? exRoute(e.id) : '/train')} />
       <h1>{copy.takes.title}</h1>
       {e && <p className="hint" id="ex-takes-of">{copy.ex[e.id].name}</p>}
-      <TakesList songId={exerciseKey(props.id)} playing={playing ? heard : null} menu={false} onPlay={play} />
+      <TakesList songId={exerciseKey(props.id)} playing={playing ? heard : null} menu={false} empty={copy.takes.none} onPlay={play} />
     </>
   );
 }

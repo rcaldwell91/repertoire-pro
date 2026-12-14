@@ -25,11 +25,11 @@ export function ChangeSession() {
   const perf = activePerformance(usePerformance());
   const row = (id: string, label: string, to: () => void, sub?: string, lock?: ReactNode) => (
     <button type="button" className="btn btn-quiet btn-row" id={id} onClick={to}>
-      <span>
+      <span className="row-text">
         <strong>{label}</strong>
         {sub && <span className="hint">{sub}</span>}
+        {lock}
       </span>
-      {lock}
       <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
     </button>
   );

@@ -27,7 +27,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 |---|---|---|---|
 | Add | there | Sing › Library › + (also Sing › Learn a song) | signed in; "I own this copy"; splitting starts at once |
 | Name from the file | built tonight | by itself | "YTDown.com YouTube Media … 009 128k (1)" becomes the song's name (`songlist:add-clean-name`) |
-| Find (search, sort, filter) | missing | | newest first, or the singer's own order; no search. Lists are short (2 to 25 by plan); a search is a design call |
+| Find (search, sort, filter) | built (Build 16) | Sing › Library › Songs › Search, once there are more than 8 | newest first, or the singer's own order; the search box shows past 8 songs (`playlists:pl-search`) |
 | Open | there | Sing › Library › the song's Learn (also Sing › Recent › Learn) | opens it in Learn a song |
 | Play | built (Build 15) | Sing › Library › the song's play button (also Sing › Recent) | `singlib:song-row`, `sing-recent` |
 | Rename | built tonight | Sing › Library › hold the song (or its More button) › Rename | `singlib:song-rename`, `song-long-press` (Build 13: `songlist:list-rename`) |
@@ -210,7 +210,10 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Skip any step | built tonight | on each step of the session | an exercise step too (`wayout:coach-skip`) |
 | Change today's session | built (Build 15) | Home › Change today's session | a program, a ready-made session, or let Canta pick (`home:home-sessions`, `home-program`) |
 | A session after the app is closed | built (Build 14) | by itself | kept on the phone for each account, for the day it began; opens at the same step (`wayout:coach-resume`) |
-| Prepare for a performance | missing | | not built; nothing is shown for it (needs design) |
+| Prepare for a performance | built (Build 16) | Home › Change today's session › Prepare for a performance | Plan C; a date, the set in order, Build my plan; until the date it is Today's session (`perform:perform-setup`, `perform-home`) |
+| Reorder the set | built (Build 16) | Prepare for a performance › drag a song, or its arrow keys | `perform:perform-setup` |
+| Stop preparing | built (Build 16) | Prepare for a performance › Stop preparing | Today's session is the program's or Canta's again (`perform:perform-stop`) |
+| After the date | built (Build 16) | by itself | Today's session goes back to the program or Canta (`perform:perform-after`) |
 
 ## Daily warm-up and sessions
 
@@ -245,6 +248,22 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Download, on another phone | not wanted | | Robert, 16 Nov: kept on the phone, not online |
 | Another account on the same phone | built (Build 14) | by itself | each pair is kept for the account that made it (`songlist:ownerless-hidden`) |
 
+## Song parts (Practice a part of a song, Build 16 Part 3)
+
+| Action | Mark | Where it is now | Note |
+|---|---|---|---|
+| Suggest a song's parts | built (Build 16) | by itself | once, from the song's sung line (repeats like the chorus); only a suggestion (`part:parts-suggested`) |
+| Open a song's parts | built (Build 16) | a song › the Whole song / Parts switch › Parts | Plan B and up (`part:song-switch`) |
+| Rename a part | built (Build 16) | Parts › Edit parts › tap a box | any words (`part:parts-rename`) |
+| Move a part's edges | built (Build 16) | Edit parts › drag a box's edge | `part:parts-edge` |
+| Remove a part, with Undo | built (Build 16) | Edit parts › a box › Remove, then Undo | `part:parts-remove-undo` |
+| Add a part | built (Build 16) | Edit parts › Add a part | `part:parts-add` |
+| Practice a part | built (Build 16) | Parts › a part's Practice | the strip, the note map, three sliders, Sing the [part], Your takes; it loops (`part:part-screen`, `part-loop`) |
+| Keep a take of a part | built (Build 16) | a part › Sing › Keep this take | two quick taps keep one (`part:part-keep-twice`) |
+| Mark a part done, or not done | built (Build 16) | a part's More › Mark done / Mark not done | a green check, also at 80% or better (`part:part-done`, `part-nailed`) |
+| Send your best to your coach | built (Build 16) | a part › Your takes › Send your best to your coach | only with a coach; uses the existing send (no check of its own yet) |
+| A part after the app is closed | built (Build 16) | by itself | the parts and their takes are kept on the phone (`part:part-come-back`) |
+
 ## Playlists
 
 | Action | Mark | Where it is now | Note |
@@ -255,7 +274,11 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Delete, with Undo | built (Build 15) | the playlist's More › Delete, then Undo | the songs and takes in it stay (`singlib:playlist-delete-undo`) |
 | Add a song or a take | built (Build 15) | a song's or a take's More › Add to playlist | `singlib:playlist-add-song`, `playlist-add-take` |
 | Take something out | built (Build 15) | the playlist › the item's remove button | `singlib:playlist-remove-from` |
-| Reorder inside a playlist | missing | | design call |
+| Reorder inside a playlist | built (Build 16) | the playlist › drag the handle on a row | `playlists:pl-drag` |
+| Pick what it holds | built (Build 16) | Playlists › + › Songs to listen to, Takes or Practice | Takes is Plan A and up, Practice Plan B and up; a locked kind shows its plan and price (`playlists:pl-kinds`) |
+| Play all | built (Build 16) | the playlist › Play all | songs and takes back to back; practice items open in turn with Start, Skip and Stop (`playlists:pl-run`, `pl-run-done`) |
+| Search | built (Build 16) | Takes, or the playlist, once more than 8 | `playlists:pl-search` |
+| Send a takes playlist to your coach | built (Build 16) | a takes playlist › Send all to your coach | only with a coach (`playlists:pl-send`) |
 | Another account on the same phone | built (Build 15) | by itself | each account's playlists are its own (`singlib:playlist-own`) |
 | On another phone | missing | | playlists are kept on the phone that made them; keeping them on the account needs a decision (songs stay on their phone) |
 

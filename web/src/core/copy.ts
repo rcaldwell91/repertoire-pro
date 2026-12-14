@@ -303,7 +303,8 @@ export const copy = {
     dayDone: 'Done for today.',
     extras: 'Later, if you like: a quiet set.',
     extrasGo: 'Quiet session',
-    progress: 'Your progress',
+    /* not "Your progress": that is the months page; two screens never share a title (Build 16, Part 9) */
+    progress: 'Program progress',
     moveUp: '{name}: move up to {level}, or keep going?',
     moveYes: 'Move up',
     moveKeep: 'Keep at it',
@@ -631,7 +632,7 @@ export const copy = {
     pauseMany: 'Pause for {n} months',
     keepOffer: 'Stay for {pct}% off, {n} months',
     cancelNow: 'Cancel my plan',
-    cancelled: 'Cancelled. Yours until {day}.',
+    cancelled: 'Canceled. Yours until {day}.',
     paused: 'Paused until {day}. Everything is kept.',
     kept: 'Thanks for staying.',
     resume: 'Come back now',
@@ -826,7 +827,7 @@ export const copy = {
     dark: 'Dark',
     light: 'Light',
     phone: 'Same as my phone',
-    label: 'Colours',
+    label: 'Colors',
   },
   account: {
     title: 'Account',
@@ -1172,6 +1173,7 @@ export const copy = {
   },
   takes: {
     title: 'Your takes',
+    none: 'No takes yet.',
     /* the Before take (Robert's song feature, approved 16 Nov) */
     before: 'Before',
     makeBefore: 'Make this my Before',
@@ -1517,6 +1519,8 @@ export const copy = {
     passLine: 'Pass: up a level. The bar starts again.',
     missLine: 'Miss: keep your XP. Try again tomorrow.',
     notYet: 'Fill your XP bar to take this test.',
+    /* draft (Build 16, Part 9): under a locked lesson or exercise, so someone new knows how it opens */
+    getThere: 'Earn XP, then pass the Level-up test.',
   },
   singer: {
     // draft words (Build 14, Robert 11 Dec): a level check left partway, carried on from Home
@@ -1826,7 +1830,7 @@ export const copy = {
         "Keep the note dead level. It tends to creep sharp as you get louder.",
       ],
       right: "Your line stays flat on the note from soft to loud and back, and the quiet end is as steady as the start.",
-      why: "Getting louder usually pulls a note sharp. Learning to change only the volume shows your breath and your voice are working together. Only the volume should change; the note, its colour and any vibrato stay put.",
+      why: "Getting louder usually pulls a note sharp. Learning to change only the volume shows your breath and your voice are working together. Only the volume should change; the note, its color and any vibrato stay put.",
       watch: "Going sharp on the way up and flat on the way down. The vibrato speeding up or vanishing. A lopsided shape — the quiet half on the way back down is the hard half. Breaking into a different register at the quiet end.",
       care: "Do not take the loud part to maximum. This is about control at the edges, not peak volume.",
     },
@@ -2431,7 +2435,7 @@ export const copy = {
     doIt: 'Do it',
     cancel: 'Cancel',
     done: 'Done.',
-    cancelled: 'Cancelled. Nothing changed.',
+    cancelled: 'Canceled. Nothing changed.',
     tapStart: "Tap Start when you're ready.",
     notFound: "Couldn't find that in the app.",
     openIt: 'Open it',

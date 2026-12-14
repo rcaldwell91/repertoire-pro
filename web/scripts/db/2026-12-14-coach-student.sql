@@ -1,5 +1,6 @@
 -- Build 16, Part 7: coaches, the student's side (Robert, 14 Dec).
--- Applied as migration build16_coach_student after a rolled-back dry run on the test accounts.
+-- NOT APPLIED (14 Dec, checked live 14 Dec: no paused_at or edited_at columns). The dry run (31 predictions, test accounts
+-- only, rolled back) waited on Robert's yes in the database tool; no answer came, so nothing ran. The app shows these as a labelled preview.
 --  * Pause: the singer pauses a coach. Everything is kept; new assignments and messages (both ways) are refused
 --    by the server until the singer resumes.
 --  * Stop working together: the singer ends the link. Assignments, messages and takes already sent are kept.

@@ -28,11 +28,14 @@ const { server, URL_APP } = await serve(REPO, WHO === 'in' ? buildLocksOn() : re
 const env = await launch({ mic: process.env.RP_MIC, allowMic: true, online: WHO === 'in', locks: true });
 const { page } = env;
 await page.c.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+/* the page counts as focused, as it is on a phone, so a focused box is :focus (Build 16, Part 9: without it the
+   keyboard test could not see the tab bar and Ask Canta step aside while typing) */
+await page.c.send('Emulation.setFocusEmulationEnabled', { enabled: true });
 
 /* every screen, with a song and a playlist on this phone so their screens have something to show */
 const SCREENS = [
   '/home', '/home/session', '/home/change', '/home/week', '/home/start', '/home/hello',
-  '/train', '/train/cat/breath', '/train/cat/body', '/train/ex/mum', '/train/ex/mum/takes', '/train/ex/hiss', '/train/ex/range', '/train/routine/daily/0',
+  '/train', '/train/cat/breath', '/train/cat/body', '/train/ex/mum', '/train/ex/mum/takes', '/train/ex/hiss', '/train/ex/rangecheck', '/train/routine/daily/0',
   '/learn', '/learn/ear', '/learn/care', '/learn/lesson/howsound', '/learn/lesson/intervals',
   '/sing', '/sing/free', '/sing/learn', '/sing/learn/add', '/sing/part', '/sing/part/shot-a',
   '/sing/learn/song/shot-a', '/sing/learn/song/shot-a/line', '/sing/learn/song/shot-a/speak', '/sing/learn/song/shot-a/send',
@@ -40,6 +43,11 @@ const SCREENS = [
   '/profile', '/profile/settings', '/profile/account', '/profile/account/new', '/profile/account/delete', '/profile/setup', '/profile/look',
   '/profile/sound-check', '/profile/xp', '/profile/level/2', '/profile/progress', '/profile/programs', '/profile/program',
   '/profile/coaches', '/profile/help', '/profile/billing', '/profile/billing/cancel', '/profile/group', '/profile/content', '/profile/team',
+  /* screens made since this build began (Build 16, Parts 3 to 8) */
+  '/sing/part/shot-a/edit', '/sing/part/shot-a/p/FIRST', '/home/perform', '/library/playlist/shot-pl/play', '/profile/progress/weeks', '/profile/coaches/add',
+  '/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928', '/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928/pause', '/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928/stop',
+  '/profile/coach-side', '/profile/coach-side/add', '/profile/coach-side/s/maya', '/profile/coach-side/s/maya/takes', '/profile/coach-side/s/maya/work',
+  '/profile/coach-side/s/maya/stats', '/profile/coach-side/s/maya/take/m1', '/profile/coach-side/s/maya/assign', '/profile/coach-side/s/maya/message',
 ];
 const want = ONLY ? ONLY.split(',') : SCREENS;
 
@@ -61,11 +69,19 @@ if (WHO === 'in') {
 }
 /* a song on this phone (never split, nothing sent), and a playlist with it */
 if (process.env.RP_SPLIT) {
-  const b64 = readFileSync(process.env.RP_SPLIT + '-voice30.mp3').toString('base64');
-  await page.eval(`(async () => { const blob = new Blob([Uint8Array.from(atob(${JSON.stringify(b64)}), (c) => c.charCodeAt(0))], { type: 'audio/mpeg' });
+  /* a split song (its voice and music, as the separator makes them), so Parts, Edit parts and a part's screen show
+     what a singer sees, not "split it first" (Build 16, Part 9: the first pictures used an unsplit song) */
+  await page.eval(`window.__parts = {}`);
+  for (const p of ['voice', 'music', 'voice30', 'music30']) {
+    const b64 = readFileSync(process.env.RP_SPLIT + '-' + p + '.mp3').toString('base64');
+    await page.eval(`window.__parts[${JSON.stringify(p)}] = new Blob([Uint8Array.from(atob(${JSON.stringify(b64)}), (c) => c.charCodeAt(0))], { type: 'audio/mpeg' })`);
+  }
+  await page.eval(`(async () => { const P = window.__parts;
     const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+    const secs = await new Promise((ok) => { const a = new Audio(URL.createObjectURL(P.voice)); a.onloadedmetadata = () => ok(a.duration); });
     await new Promise((ok) => { const t = db.transaction('songs', 'readwrite');
-      t.objectStore('songs').put({ id: 'shot-a', title: 'Picture song', created: Date.now() - 3600e3, fileName: 'shot-a.mp3', file: blob, seconds: 30, state: 'added' });
+      t.objectStore('songs').put({ id: 'shot-a', title: 'Picture song', created: Date.now() - 3600e3, fileName: 'shot-a.mp3', file: P.voice, seconds: secs,
+        state: 'ready', voice: P.voice, music: P.music, voice30: P.voice30, music30: P.music30 });
       t.oncomplete = ok; }); db.close();
     const pl = JSON.stringify([{ id: 'shot-pl', name: 'Picture playlist', items: [{ kind: 'song', id: 'shot-a' }] }]);
     for (const who of ['out', '662f56dd-298e-4003-8a14-bd14cb9e4e53']) localStorage.setItem('rp.playlists.' + who, pl); })()`);
@@ -110,7 +126,13 @@ async function keyboard() {
 
 const all = [];
 let n = 1;
-for (const hash of want) {
+for (let hash of want) {
+  /* a part's own screen: its id is made when the parts are suggested, so it is read from the Parts list first */
+  if (hash.endsWith('/p/FIRST')) {
+    await go(hash.replace('/p/FIRST', ''), n);
+    await page.waitFor(`!!document.querySelector('.parts-row[data-part]')`, 30000);
+    hash = hash.replace('FIRST', await page.eval(`document.querySelector('.parts-row[data-part]')?.dataset.part ?? 'none'`));
+  }
   await go(hash, n);
   await sleep(150);
   const early = await page.eval(`(document.querySelector('main')?.innerText ?? '').trim().length`);

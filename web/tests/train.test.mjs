@@ -38,7 +38,7 @@ if (!existsSync(SOURCE)) {
 
 const ALL = ['train-tab', 'quiet-only', 'tab-bar', 'category', 'routines-page', 'preview', 'articulation', 'syllables', 'sound-sheet', 'more-about', 'titles', 'count-in-sound', 'start-only', 'narrow-controls', 'lead-pause', 'lead-line', 'lead-levels', 'levels', 'last-hold', 'one-zoom', 'short-piano', 'singing-screen',
   'ladder-sung', 'ladder-wrong', 'any-octave', 'hold', 'timed', 'cycle', 'guided', 'range-check', 'range-used', 'mic-refused', 'close', 'routine',
-  'pause-resume', 'ex-take', 'ex-takes-page', 'restart', 'pause-gear', 'pause-others',
+  'pause-resume', 'ex-take', 'ex-takes-page', 'ex-takes-empty', 'restart', 'pause-gear', 'pause-others',
   'content', 'interval', 'interval-view', 'interval-level', 'match', 'hold-note', 'long-soft', 'bay-results',
   'page-layout', 'levels', 'climb', 'line-only', 'cue-line', 'tension-ticks', 'tension-early', 'reminders',
   'next-moves-on', 'no-silent-taps', 'menu-everywhere', 'menu-leave', 'rounds-sung', 'stop-early', 'match-wait', 'match-window', 'match-blind', 'hold-map', 'match-tone',
@@ -1450,6 +1450,13 @@ try {
   }
 
   /* 14a'. "Your takes" on the exercise page: the take heard over the exercise's piano notes */
+  if (want('ex-takes-empty')) {
+    /* an exercise with no takes: its takes page says so, never a blank page (Build 16, Part 9, screen test 10) */
+    await go('/train/ex/hiss/takes');
+    const said = await page.waitFor(`!!document.querySelector('#takes-empty')`, 5000);
+    const line = await text('#takes-empty');
+    check('ex-takes-empty', said && line === copy.takes.none, `an exercise with no takes: "${line}"`);
+  }
   if (want('ex-takes-page')) {
     await openMum();
     await page.waitFor(`!!document.querySelector('#ex-takes')`, 5000);

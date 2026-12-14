@@ -12,7 +12,7 @@ import { useSongs } from '../shell/hooks';
 import { back, navigate, partPracticeRoute, routineRoute, songRoute } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 import { DragList } from '../ui/DragList';
-import { LockedNote, LockPrice, useLocked } from '../ui/Locked';
+import { LockedNote, useLocked } from '../ui/Locked';
 
 /* Prepare for a performance (Robert, 14 Dec, Build 16, Part 4; Plan C). In Change today's session: one screen, "When
    is it?" (a date, and how many days away), "Your set, in order" (songs from Library, dragged into order), and "Build
@@ -47,7 +47,7 @@ export function PreparePerformance() {
       <>
         <BackButton label={copy.home.change} onBack={back2} />
         <h1>{copy.perform.title}</h1>
-        <LockPrice feature="performancePrep" id="perform-price" />
+        {/* one line carries the plan and its price (screen test 5: one message, not a chip and a line saying the same) */}
         <LockedNote feature="performancePrep" id="perform-locked" />
       </>
     );

@@ -11,7 +11,12 @@ First made in Build 14, Part 2, from every line in `web/src/core/copy.ts` (all t
 - **18 lines are no longer shown anywhere** (rows marked not shown with a Build 15 reason): the old welcome, Home's "Finish setting up" card, "More sessions" and the old levels page. Their words are still in the words file, unused.
 - Screens are named as they are now (Train › Month by month is Profile › Your progress, and so on).
 
-**Counts:** stays 2092 · goes 90 · moves 30 · not shown 39 · design 4 · 2255 in all
+**Build 16 (Robert, 14 Dec, round 2 of the screen design):** the eleven screen tests in the rulebook, and the line test with them.
+- **263 new lines**, all staying: the coach-side preview (117, its screens as Robert listed them), Practice a part by sections, Prepare for a performance, playlists of every kind, the student's coach screens, prices on every lock, and the small items. Each row ends "(Build 16)".
+- **5 lines came off**: "Sessions" and "More sessions" (the ready-made sessions went), Train's two difficulty tags, and the "You" label on your own messages.
+- **6 lines reworded**: American spelling (Canceled twice, Colors, color in one exercise's "why"), a playlist's empty line, and "Program progress" so two screens never share the title "Your progress".
+
+**Counts:** stays 2350 · goes 95 · moves 30 · not shown 39 · design 4 · 2518 in all
 
 The moves, cuts and design calls come first; then every line that stays, by screen.
 
@@ -180,7 +185,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Welcome | Go to Train | not shown |  | Build 15: the start ends on the tour, then Home | welcome.firstExercise |
 | Welcome | First, find your range. About a minute. | not shown |  | Build 15: Home's first card says "2 minutes. Then you start singing." | welcome.rangeLine |
 | Welcome | Welcome | not shown |  | Build 15: the welcome's steps are the start, after Find your range on Home | welcome.title |
-| Ask Canta | Cancelled. Nothing changed. | stays |  | result of the tap | ai.cancelled |
+| Ask Canta | Canceled. Nothing changed. | stays |  | result of the tap; reworded in Build 16 (was "Cancelled. Nothing changed.") | ai.cancelled |
 | Ask Canta | Today's check-in is already saved. | stays |  | tells what to do or what happened | ai.checkinSaved |
 | Ask Canta | Close | stays |  | button, label or value | ai.close |
 | Ask Canta | Done. | stays |  | result of the tap | ai.done |
@@ -237,7 +242,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Home › Change today's session | Let Canta pick | stays |  | button: says what the tap does (Build 15) | home.cantaPick |
 | Home › Change today's session | Use {name} today | stays |  | button: says what the tap does (Build 15) | home.useProgram |
 | Home › Change today's session | Programs | stays |  | label: names what it opens (Build 15) | home.programs |
-| Home › Change today's session | Sessions | stays |  | label: names what it opens (Build 15) | home.sessions |
+| Home › Change today's session | Sessions | goes |  | the ready-made sessions came off (Robert, 14 Dec) (Build 16) | home.sessions |
 | Home › today's program card | The free plan has the first {n} days. | stays |  | shows data the singer reads | billing.limitProgram |
 | Home › today's program card | Bad | stays |  | button, label or value | checkin.bad |
 | Home › today's program card | Today felt | stays |  | button, label or value | checkin.felt |
@@ -361,7 +366,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Learn | Free sing | stays |  | button, label or value | learn.toFree |
 | Learn | Learn a song | stays |  | button, label or value | learn.toLine |
 | Learn | Practice a part | stays |  | button, label or value | learn.toPart |
-| Learn | More sessions | stays |  | button, label or value | learn.toRoutines |
+| Learn | More sessions | goes |  | the ready-made sessions came off (Robert, 14 Dec) (Build 16) | learn.toRoutines |
 | Learn | Try it | stays |  | button, label or value | learn.tryIt |
 | Learn | Not quite. | stays |  | tells what to do or what happened | learn.wrong |
 | Learn | {n} of {of} done | stays |  | Robert, 13 Dec: "x of y done" on each topic card (Build 15) | learn.doneOf |
@@ -564,7 +569,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Library / Sing | Play | stays |  | names the play button for screen readers (Build 15) | library.play |
 | Library / Sing | Stop | stays |  | names the stop button for screen readers (Build 15) | library.stop |
 | Library › a playlist | Remove from playlist | stays |  | names the remove button for screen readers (Build 15) | library.removeFrom |
-| Library › a playlist | Add songs and takes from their menus. | stays |  | empty playlist: says how to fill it (Build 15) | library.emptyPlaylist |
+| Library › a playlist | Nothing on it yet. | stays |  | empty playlist: says how to fill it (Build 15); reworded in Build 16 (was "Add songs and takes from their menus.") | library.emptyPlaylist |
 | Library › a playlist | That playlist is not here. | stays |  | problem: says what to do next (Build 15) | library.noPlaylist |
 | Library › Playlists | New playlist | stays |  | heading: names the list under it (Build 15) | library.newPlaylist |
 | Library › Playlists | Name | stays |  | names the box to fill in (Build 15) | library.playlistName |
@@ -732,7 +737,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Profile › Plan and billing / Settings › Duo or family (test) | That did not work. Try again. | stays |  | error / why it failed, with fix | billing.failed |
 | Profile › Plan and billing › Pause or cancel | Cancel my plan | stays |  | button, label or value | billing.cancelNow |
 | Profile › Plan and billing › Pause or cancel | Pause or cancel | stays |  | button, label or value | billing.cancelTitle |
-| Profile › Plan and billing › Pause or cancel | Cancelled. Yours until {day}. | stays |  | result of the tap | billing.cancelled |
+| Profile › Plan and billing › Pause or cancel | Canceled. Yours until {day}. | stays |  | result of the tap; reworded in Build 16 (was "Cancelled. Yours until {day}.") | billing.cancelled |
 | Profile › Plan and billing › Pause or cancel | Stay for {pct}% off, {n} months | stays |  | shows data the singer reads | billing.keepOffer |
 | Profile › Plan and billing › Pause or cancel | Thanks for staying. | stays |  | result of the tap | billing.kept |
 | Profile › Plan and billing › Pause or cancel | Need a break? Pause instead. | stays |  | tells what to do or what happened | billing.pauseFirst |
@@ -774,7 +779,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Profile › Programs | Started. Kept on this phone. | stays |  | result of the tap | program.startedPhone |
 | Profile › Programs | Week 1 | stays |  | button, label or value | program.week1 |
 | Profile › Programs / Home › today's program card | Day {n} of {all} | stays |  | shows data the singer reads | program.dayOf |
-| Profile › Programs / Home › today's program card | Your progress | stays |  | button, label or value | program.progress |
+| Profile › Programs / Home › today's program card | Program progress | stays |  | button, label or value; reworded in Build 16 (was "Your progress") | program.progress |
 | Profile › Programs / Home › weekly wrap-up | Your progress | stays |  | button, label or value; Build 15: was "Month by month" (Robert's names, 13 Dec) | week.months |
 | Profile › Programs / Settings › Your set-up | Pick a program | stays |  | button, label or value | program.pick |
 | Profile › Team | Profile | stays |  | button, label or value | team.back |
@@ -861,7 +866,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Profile › Your coaches › messages | That coach is not here. | stays |  | problem: says what to do next (Build 15) | coaches.noCoach |
 | Profile › Your coaches › messages | Write a message | stays |  | names the box to write in (Build 15) | coaches.write |
 | Profile › Your coaches › messages | Send | stays |  | button: says what the tap does (Build 15) | coaches.send |
-| Profile › Your coaches › messages | You | stays |  | says which messages are the singer's own (Build 15) | coaches.you |
+| Profile › Your coaches › messages | You | goes |  | own messages show on their side, no "You" label needed (Build 16) | coaches.you |
 | Profile › Your coaches › messages | Your coaches | stays |  | back button: where it goes (Build 15) | coaches.back |
 | Profile › Your progress | Breath | stays |  | button, label or value | month.breath |
 | Profile › Your progress | Days practiced | stays |  | button, label or value | month.days |
@@ -995,7 +1000,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Settings › Duo or family (test) | Yes, remove | stays |  | button, label or value | billing.yesRemove |
 | Settings › Duo or family (test) | you pay | stays |  | label | billing.youPay |
 | Settings › Look | Back | stays |  | button, label or value; Build 15: was "Profile" (these pages now go back to Settings) | look.back |
-| Settings › Look | Colours | stays |  | button, label or value | look.label |
+| Settings › Look | Colors | stays |  | button, label or value; reworded in Build 16 (was "Colours") | look.label |
 | Settings › Look | Look | stays |  | button, label or value | look.title |
 | Settings › Look / Ask Canta | Dark | stays |  | button, label or value | look.dark |
 | Settings › Look / Ask Canta | Light | stays |  | button, label or value | look.light |
@@ -1228,8 +1233,8 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › category | {from} to {to} | stays |  | shows data the singer reads | train.levelSpan |
 | Train › category | Not measured yet | stays |  | button, label or value | train.notMeasured |
 | Train › category | {lo} to {hi} | stays |  | shows data the singer reads | train.rangeIs |
-| Train › category | {level} | stays |  | shows data the singer reads | train.tagLine |
-| Train › category | {level} · Quiet | stays |  | shows data the singer reads | train.tagLineQuiet |
+| Train › category | {level} | goes |  | Train rows drop the difficulty line; a row shows the level it opens at (Robert, 14 Dec) (Build 16) | train.tagLine |
+| Train › category | {level} · Quiet | goes |  | Train rows drop the difficulty line; Quiet is its own mark now (Robert, 14 Dec) (Build 16) | train.tagLineQuiet |
 | Train › Day 1 versus now | Sing {ex} again, and keep it. | stays |  | shows data the singer reads | dayone.again |
 | Train › Day 1 versus now | A take couldn't be loaded. Try again. | stays |  | error / why it failed, with fix | dayone.cant |
 | Train › Day 1 versus now | Day 1: {v} | stays |  | shows data the singer reads | dayone.first |
@@ -1705,7 +1710,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise (messa) | As it gets louder, let your belly and lower ribs do the work, not your throat. | stays |  | How to do it: what to do | about.messa.steps.1 |
 | Train › exercise (messa) | Keep the note dead level. It tends to creep sharp as you get louder. | stays |  | How to do it: what to do | about.messa.steps.2 |
 | Train › exercise (messa) | Going sharp on the way up and flat on the way down. The vibrato speeding up or vanishing. A lopsided shape — the quiet half on the way back down is the hard half. Breaking into a different register at the quiet end. | stays |  | behind "More about this": what to avoid (tier two, 3 Nov) | about.messa.watch |
-| Train › exercise (messa) | Getting louder usually pulls a note sharp. Learning to change only the volume shows your breath and your voice are working together. Only the volume should change; the note, its colour and any vibrato stay put. | stays |  | behind "More about this" (tier two, 3 Nov); left there | about.messa.why |
+| Train › exercise (messa) | Getting louder usually pulls a note sharp. Learning to change only the volume shows your breath and your voice are working together. Only the volume should change; the note, its color and any vibrato stay put. | stays |  | behind "More about this" (tier two, 3 Nov); left there; reworded in Build 16 (was "Getting louder usually pulls a note sharp. Learning to chang") | about.messa.why |
 | Train › exercise (messa) | Soft, loud, soft on one held note. | stays |  | the plain line: what the exercise is for (shortened in Build 9) | ex.messa.goal |
 | Train › exercise (messa) | Swell from soft to full and back while only the volume changes. | stays |  | one line on how | ex.messa.how |
 | Train › exercise (messa) | Messa di voce | stays |  | the exercise's name | ex.messa.name |
@@ -2272,3 +2277,266 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | trial-ended card | Your trial has ended. | stays |  | tells what to do or what happened | billing.trialEnded |
 | trial-ended card | Stay on free | stays |  | button, label or value | billing.trialFree |
 | trial-ended card | Pick a plan | stays |  | button, label or value | billing.trialPay |
+| Profile | Canta | stays |  | a label or a button (Build 16) | profile.canta |
+| Profile | Change my plan by itself | stays |  | a label or a button (Build 16) | profile.cantaAuto |
+| Profile | Ask me first | stays |  | a label or a button (Build 16) | profile.cantaAsk |
+| Profile | Your picture | stays |  | a label or a button (Build 16) | profile.picture |
+| Profile | Take a photo | stays |  | a label or a button (Build 16) | profile.takePhoto |
+| Profile | Choose a photo | stays |  | a label or a button (Build 16) | profile.choosePhoto |
+| Profile | Remove picture | stays |  | a label or a button (Build 16) | profile.removePhoto |
+| Profile | Not sent. | stays |  | a problem, with its next step (Build 16) | profile.pictureFailed |
+| Profile | That photo couldn't be used. Try another. | stays |  | a problem, with its next step (Build 16) | profile.pictureBad |
+| Profile | Try again | stays |  | a problem, with its next step (Build 16) | profile.tryAgain |
+| Profile | Add your name | stays |  | a label or a button (Build 16) | profile.addName |
+| Profile › Your coaches | {done} of {all} done | stays |  | a label or a button (Build 16) | coaches.doneOf |
+| Profile › Your coaches | Add a coach | stays |  | a label or a button (Build 16) | coaches.addTitle |
+| Profile › Your coaches | Your coach's code | stays |  | a label or a button (Build 16) | coaches.code |
+| Profile › Your coaches | Or their email | stays |  | a label or a button (Build 16) | coaches.orEmail |
+| Profile › Your coaches | Connect | stays |  | a label or a button (Build 16) | coaches.connect |
+| Profile › Your coaches | Connected to {name}. | stays |  | a status or the line that decides the next tap (Build 16) | coaches.connected |
+| Profile › Your coaches | A code has six letters and numbers. | stays |  | a status or the line that decides the next tap (Build 16) | coaches.notCode |
+| Profile › Your coaches | Use the code or the email. | stays |  | a status or the line that decides the next tap (Build 16) | coaches.oneWay |
+| Profile › Your coaches | Pause | stays |  | a label or a button (Build 16) | coaches.pause |
+| Profile › Your coaches | Pause {name}? | stays |  | a question the person answers here (Build 16) | coaches.pauseTitle |
+| Profile › Your coaches | Everything stays. Nothing new comes until you resume. | stays |  | a status or the line that decides the next tap (Build 16) | coaches.pauseLine |
+| Profile › Your coaches | Paused. | stays |  | a status or the line that decides the next tap (Build 16) | coaches.paused |
+| Profile › Your coaches | Resume | stays |  | a label or a button (Build 16) | coaches.resume |
+| Profile › Your coaches | Stop working together | stays |  | a label or a button (Build 16) | coaches.stop |
+| Profile › Your coaches | Stop working with {name}? | stays |  | a question the person answers here (Build 16) | coaches.stopTitle |
+| Profile › Your coaches | Your takes, messages and assignments stay. | stays |  | a status or the line that decides the next tap (Build 16) | coaches.stopLine |
+| Profile › Your coaches | Stopped. | stays |  | a status or the line that decides the next tap (Build 16) | coaches.stopped |
+| Profile › Your coaches | Not now | stays |  | a label or a button (Build 16) | coaches.keep |
+| Profile › Your coaches | Edit | stays |  | a label or a button (Build 16) | coaches.edit |
+| Profile › Your coaches | Delete | stays |  | a label or a button (Build 16) | coaches.delete |
+| Profile › Your coaches | Save | stays |  | a label or a button (Build 16) | coaches.save |
+| Profile › Your coaches | Cancel | stays |  | a label or a button (Build 16) | coaches.cancel |
+| Profile › Your coaches | Delete this message? | stays |  | a question the person answers here (Build 16) | coaches.deleteSure |
+| Profile › Your coaches | Edited | stays |  | a label or a button (Build 16) | coaches.edited |
+| Profile › Your coaches | Deleted. | stays |  | a status or the line that decides the next tap (Build 16) | coaches.deleted |
+| Profile › Your coaches | Preview | stays |  | a label or a button (Build 16) | coaches.preview |
+| Profile › Your coaches | Nothing was changed. | stays |  | a status or the line that decides the next tap (Build 16) | coaches.previewDone |
+| Profile › Your coaches | New message | stays |  | a label or a button (Build 16) | coaches.newMessages |
+| Settings › Preview the coach side | Preview the coach side | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.go |
+| Settings › Preview the coach side | Sample data | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.sample |
+| Settings › Preview the coach side | Your students | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.students |
+| Settings › Preview the coach side | Add a student | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.addStudent |
+| Settings › Preview the coach side | Your code | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.yourCode |
+| Settings › Preview the coach side | Students type this in Add a coach. | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.shareCode |
+| Settings › Preview the coach side | Student's email | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.studentEmail |
+| Settings › Preview the coach side | Invite | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.invite |
+| Settings › Preview the coach side | Invited {name}. | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.invited |
+| Settings › Preview the coach side | {n}h ago | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.hoursAgo |
+| Settings › Preview the coach side | yesterday | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.yesterday |
+| Settings › Preview the coach side | {n} days ago | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.daysAgo |
+| Settings › Preview the coach side | Sent a take · {ago} | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.sentTake |
+| Settings › Preview the coach side | {n} new | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.newN |
+| Settings › Preview the coach side | No practice in {n} days | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.idle |
+| Settings › Preview the coach side | Check in | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.checkIn |
+| Settings › Preview the coach side | Level {level} · up {n} this month | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.up |
+| Settings › Preview the coach side | {done} of {of} done this week | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.doneWeek |
+| Settings › Preview the coach side | Level {level} · {voice} | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.levelVoice |
+| Settings › Preview the coach side | Overview | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.tabs.overview |
+| Settings › Preview the coach side | Takes | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.tabs.takes |
+| Settings › Preview the coach side | Work | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.tabs.work |
+| Settings › Preview the coach side | Stats | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.tabs.stats |
+| Settings › Preview the coach side | Takes {n} | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.takesN |
+| Settings › Preview the coach side | New takes to hear ({n}) | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.toHear |
+| Settings › Preview the coach side | Assign | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.assign |
+| Settings › Preview the coach side | Message | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.message |
+| Settings › Preview the coach side | Done this week | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.doneCard |
+| Settings › Preview the coach side | Average score this week | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.scoreCard |
+| Settings › Preview the coach side | Canta's read | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.cantaRead |
+| Settings › Preview the coach side | This week's work | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.thisWeek |
+| Settings › Preview the coach side | Scores are up: {now}% this week, {then}% last week. | stays |  | Robert's own words from the mockup (Part 8) (Build 16) | coachSide.readUp |
+| Settings › Preview the coach side | Scores are down: {now}% this week, {then}% last week. | stays |  | Robert's own words from the mockup (Part 8) (Build 16) | coachSide.readDown |
+| Settings › Preview the coach side | {what} slipped: {now}%, was {then}%. | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.readSlipped |
+| Settings › Preview the coach side | No practice in {n} days. | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.readIdle |
+| Settings › Preview the coach side | Steady week. | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.readSteady |
+| Settings › Preview the coach side | Too new to compare yet. | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.readNew |
+| Settings › Preview the coach side | Warm-ups | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.cats.warm |
+| Settings › Preview the coach side | Exercises | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.cats.ex |
+| Settings › Preview the coach side | Lessons | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.cats.lesson |
+| Settings › Preview the coach side | First take vs latest | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.firstLatest |
+| Settings › Preview the coach side | First | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.first |
+| Settings › Preview the coach side | Latest | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.latest |
+| Settings › Preview the coach side | This week | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.weekGroup |
+| Settings › Preview the coach side | Earlier | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.earlier |
+| Settings › Preview the coach side | New | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.unheard |
+| Settings › Preview the coach side | Play | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.play |
+| Settings › Preview the coach side | Stop | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.stop |
+| Settings › Preview the coach side | Note on this take | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.noteOnTake |
+| Settings › Preview the coach side | {name} sees this. | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.noteSees |
+| Settings › Preview the coach side | Write it for me | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.writeForMe |
+| Settings › Preview the coach side | Written by Canta. Read it, then send. | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.writtenBy |
+| Settings › Preview the coach side | Undo | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.undo |
+| Settings › Preview the coach side | Save | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.save |
+| Settings › Preview the coach side | Saved. | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.saved |
+| Settings › Preview the coach side | Send | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.send |
+| Settings › Preview the coach side | Sent to {name}. | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.sent |
+| Settings › Preview the coach side | Nothing was sent. | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.nothingSent |
+| Settings › Preview the coach side | What {name} sees | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.theySee |
+| Settings › Preview the coach side | Reply | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.reply |
+| Settings › Preview the coach side | Your note | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.yourNote |
+| Settings › Preview the coach side | This week's checklist | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.checklist |
+| Settings › Preview the coach side | Assign more | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.assignMore |
+| Settings › Preview the coach side | Past weeks | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.pastWeeks |
+| Settings › Preview the coach side | {n} weeks ago | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.weekAgo |
+| Settings › Preview the coach side | {n}w ago | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.weekShort |
+| Settings › Preview the coach side | Last week | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.lastWeek |
+| Settings › Preview the coach side | {done} of {of} done | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.weekDone |
+| Settings › Preview the coach side | Note for this week | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.weekNote |
+| Settings › Preview the coach side | Your private notes | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.privateNotes |
+| Settings › Preview the coach side | Only you see these. | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.onlyYou |
+| Settings › Preview the coach side | Week by week | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.chart |
+| Settings › Preview the coach side | Score | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.chartBy.score |
+| Settings › Preview the coach side | Work done | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.chartBy.work |
+| Settings › Preview the coach side | Practice days | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.chartBy.days |
+| Settings › Preview the coach side | Scores by week | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.table |
+| Settings › Preview the coach side | Week | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.week |
+| Settings › Preview the coach side | Since starting | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.gained |
+| Settings › Preview the coach side | Range: {now}, was {from} | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.rangeGained |
+| Settings › Preview the coach side | Level {now}, was {from} | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.levelGained |
+| Settings › Preview the coach side | Earnings from {name} | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.earnings |
+| Settings › Preview the coach side | This month: ${n} | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.earnMonth |
+| Settings › Preview the coach side | Since starting: ${n} | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.earnAll |
+| Settings › Preview the coach side | Assign to {name} | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.assignTo |
+| Settings › Preview the coach side | Warm-ups | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.assignBy.warm |
+| Settings › Preview the coach side | Exercises | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.assignBy.ex |
+| Settings › Preview the coach side | Lessons | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.assignBy.lesson |
+| Settings › Preview the coach side | Song parts | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.assignBy.part |
+| Settings › Preview the coach side | {n} picked across all | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.picked |
+| Settings › Preview the coach side | Review | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.review |
+| Settings › Preview the coach side | Every day | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.everyDay |
+| Settings › Preview the coach side | M | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.days.0 |
+| Settings › Preview the coach side | T | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.days.1 |
+| Settings › Preview the coach side | W | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.days.2 |
+| Settings › Preview the coach side | T | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.days.3 |
+| Settings › Preview the coach side | F | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.days.4 |
+| Settings › Preview the coach side | S | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.days.5 |
+| Settings › Preview the coach side | S | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.days.6 |
+| Settings › Preview the coach side | Monday | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.dayNames.0 |
+| Settings › Preview the coach side | Tuesday | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.dayNames.1 |
+| Settings › Preview the coach side | Wednesday | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.dayNames.2 |
+| Settings › Preview the coach side | Thursday | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.dayNames.3 |
+| Settings › Preview the coach side | Friday | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.dayNames.4 |
+| Settings › Preview the coach side | Saturday | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.dayNames.5 |
+| Settings › Preview the coach side | Sunday | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.dayNames.6 |
+| Settings › Preview the coach side | Link or video (optional) | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.link |
+| Settings › Preview the coach side | Note (optional) | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.note |
+| Settings › Preview the coach side | Build it with Canta | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.buildCanta |
+| Settings › Preview the coach side | Built by Canta. Change anything, then review. | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.builtCanta |
+| Settings › Preview the coach side | Back | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.back |
+| Settings › Preview the coach side | Remove | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.remove |
+| Settings › Preview the coach side | Message {name} | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.messageTo |
+| Settings › Preview the coach side | Write a message | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.write |
+| Settings › Preview the coach side | Loading… | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.loading |
+| Settings › Preview the coach side | {n}% | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.pct |
+| Settings › Preview the coach side | {done} of {of} | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.doneOf |
+| Settings › Preview the coach side | K7Q2LM | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.sampleCode |
+| Profile › Programs | Current | stays |  | a label or a button (Build 16) | program.current |
+| Profile › Programs | Past | stays |  | a label or a button (Build 16) | program.past |
+| Profile › Programs | Start again | stays |  | a label or a button (Build 16) | program.startAgain |
+| Profile › Programs | Ended {date} | stays |  | a label or a button (Build 16) | program.endedOn |
+| Profile › Programs | This ends {name}. | stays |  | a status or the line that decides the next tap (Build 16) | program.endsOther |
+| Profile › Programs | A deleted plan | stays |  | a label or a button (Build 16) | program.deleted |
+| Profile › Programs | Delete | stays |  | a label or a button (Build 16) | program.deletePlan |
+| Profile › Programs | Delete this plan? | stays |  | a question the person answers here (Build 16) | program.deleteSure |
+| Profile › Programs | Fit to {n} minutes by Canta. | stays |  | a status or the line that decides the next tap (Build 16) | program.fitted |
+| Profile › Programs | Change time | stays |  | a label or a button (Build 16) | program.fitChange |
+| Profile › Your progress › Past weeks | Past weeks | stays |  | a label or a button (Build 16) | week.pastWeeks |
+| Profile › Your progress › Past weeks | Loading… | stays |  | a label or a button (Build 16) | week.loading |
+| Learn › a lesson | Mark not done | stays |  | a label or a button (Build 16) | learn.notDone |
+| Sing › a song › Parts | Song | stays |  | a label or a button (Build 16) | parts.switchLabel |
+| Sing › a song › Parts | Whole song | stays |  | a label or a button (Build 16) | parts.whole |
+| Sing › a song › Parts | Parts | stays |  | a label or a button (Build 16) | parts.parts |
+| Sing › a song › Parts | {from} to {to} | stays |  | a label or a button (Build 16) | parts.times |
+| Sing › a song › Parts | {times} · {takes} | stays |  | a label or a button (Build 16) | parts.row |
+| Sing › a song › Parts | {n} takes | stays |  | a label or a button (Build 16) | parts.takes |
+| Sing › a song › Parts | 1 take | stays |  | a label or a button (Build 16) | parts.oneTake |
+| Sing › a song › Parts | {n} · best {pct}% | stays |  | a label or a button (Build 16) | parts.takesBest |
+| Sing › a song › Parts | No takes yet. | stays |  | a status or the line that decides the next tap (Build 16) | parts.noTakes |
+| Sing › a song › Parts | Practice | stays |  | a label or a button (Build 16) | parts.practice |
+| Sing › a song › Parts | Edit parts | stays |  | a label or a button (Build 16) | parts.edit |
+| Sing › a song › Parts | No parts found. Mark them in Edit parts. | stays |  | a status or the line that decides the next tap (Build 16) | parts.none |
+| Sing › a song › Parts | Nailed | stays |  | a label or a button (Build 16) | parts.nailed |
+| Sing › a song › Parts | Mark done | stays |  | a label or a button (Build 16) | parts.markDone |
+| Sing › a song › Parts | Mark not done | stays |  | a label or a button (Build 16) | parts.markNotDone |
+| Sing › a song › Parts | Tap a part to change it. | stays |  | a status or the line that decides the next tap (Build 16) | parts.pick |
+| Sing › a song › Parts | Name | stays |  | a label or a button (Build 16) | parts.name |
+| Sing › a song › Parts | Save | stays |  | a label or a button (Build 16) | parts.save |
+| Sing › a song › Parts | Add a part | stays |  | a label or a button (Build 16) | parts.add |
+| Sing › a song › Parts | Remove | stays |  | a label or a button (Build 16) | parts.remove |
+| Sing › a song › Parts | Part removed. | stays |  | a status or the line that decides the next tap (Build 16) | parts.removed |
+| Sing › a song › Parts | Done | stays |  | a label or a button (Build 16) | parts.done |
+| Sing › a song › Parts | Part {n} | stays |  | a label or a button (Build 16) | parts.newName |
+| Sing › a song › Parts | The song, with its parts | stays |  | a label or a button (Build 16) | parts.strip |
+| Sing › a song › Parts | No room. Make a part shorter first. | stays |  | a problem, with its next step (Build 16) | parts.noRoom |
+| Sing › a song › Parts | That part was removed. | stays |  | a status or the line that decides the next tap (Build 16) | parts.gone |
+| Sing › a song › Parts | More | stays |  | a label or a button (Build 16) | parts.more |
+| Sing › a song › Parts | Song's voice | stays |  | a label or a button (Build 16) | parts.songVoice |
+| Sing › a song › Parts | Your voice | stays |  | a label or a button (Build 16) | parts.yourVoice |
+| Sing › a song › Parts | Sing the {name} | stays |  | a label or a button (Build 16) | parts.sing |
+| Sing › a song › Parts | Play it on repeat | stays |  | a label or a button (Build 16) | parts.repeat |
+| Sing › a song › Parts | {pct}% right notes | stays |  | a label or a button (Build 16) | parts.score |
+| Sing › a song › Parts | Too little sung to score. | stays |  | a status or the line that decides the next tap (Build 16) | parts.unscored |
+| Sing › a song › Parts | Keep this take | stays |  | a label or a button (Build 16) | parts.keep |
+| Sing › a song › Parts | Kept. | stays |  | a status or the line that decides the next tap (Build 16) | parts.kept |
+| Sing › a song › Parts | Your takes | stays |  | a label or a button (Build 16) | parts.yourTakes |
+| Sing › a song › Parts | Send your best to your coach | stays |  | a label or a button (Build 16) | parts.sendBest |
+| Home › Change today's session › Prepare for a performance | Prepare for a performance | stays |  | a label or a button (Build 16) | perform.title |
+| Home › Change today's session › Prepare for a performance | When is it? | stays |  | a question the person answers here (Build 16) | perform.when |
+| Home › Change today's session › Prepare for a performance | Tomorrow. | stays |  | a status or the line that decides the next tap (Build 16) | perform.tomorrow |
+| Home › Change today's session › Prepare for a performance | In {n} days. | stays |  | a status or the line that decides the next tap (Build 16) | perform.daysAway |
+| Home › Change today's session › Prepare for a performance | Pick a day after today. | stays |  | a problem, with its next step (Build 16) | perform.pickLater |
+| Home › Change today's session › Prepare for a performance | Your set, in order | stays |  | a label or a button (Build 16) | perform.set |
+| Home › Change today's session › Prepare for a performance | Add songs to your Library first. | stays |  | a problem, with its next step (Build 16) | perform.noSongs |
+| Home › Change today's session › Prepare for a performance | Move {title} | stays |  | a label or a button (Build 16) | perform.move |
+| Home › Change today's session › Prepare for a performance | Take {title} out | stays |  | a label or a button (Build 16) | perform.takeOut |
+| Home › Change today's session › Prepare for a performance | Add a song from your Library | stays |  | a label or a button (Build 16) | perform.add |
+| Home › Change today's session › Prepare for a performance | Build my plan | stays |  | a label or a button (Build 16) | perform.build |
+| Home › Change today's session › Prepare for a performance | Stop preparing | stays |  | a label or a button (Build 16) | perform.stop |
+| Home › Change today's session › Prepare for a performance | Warm-up | stays |  | a label or a button (Build 16) | perform.warmup |
+| Home › Change today's session › Prepare for a performance | Work the {part} of {title} | stays |  | a label or a button (Build 16) | perform.workPart |
+| Home › Change today's session › Prepare for a performance | Sing {title} through | stays |  | a label or a button (Build 16) | perform.workSong |
+| Home › Change today's session › Prepare for a performance | The whole set, in order: {n} songs | stays |  | a label or a button (Build 16) | perform.workSet |
+| Home › Change today's session › Prepare for a performance | Show day: warm-up only. | stays |  | a status or the line that decides the next tap (Build 16) | perform.showDay |
+| Home › Change today's session › Prepare for a performance | A light run of the set. | stays |  | a status or the line that decides the next tap (Build 16) | perform.lightRun |
+| Home › Change today's session › Prepare for a performance | Performance today | stays |  | a label or a button (Build 16) | perform.today |
+| Home › Change today's session › Prepare for a performance | Performance tomorrow | stays |  | a label or a button (Build 16) | perform.inOne |
+| Home › Change today's session › Prepare for a performance | Performance in {n} days | stays |  | a label or a button (Build 16) | perform.inDays |
+| Home › Change today's session › Prepare for a performance | Again | stays |  | a label or a button (Build 16) | perform.again |
+| Home › Change today's session › Prepare for a performance | Fitted to {n} minutes. | stays |  | a status or the line that decides the next tap (Build 16) | perform.fitted |
+| every lock | {plan} · ${price}/mo | stays |  | a label or a button (Build 16) | billing.planPrice |
+| Team › a stopped account | Let back in | stays |  | a label or a button (Build 16) | team.letIn |
+| Profile (streak) | Practice today to start a streak. | stays |  | a status or the line that decides the next tap (Build 16) | streak.none |
+| Library | Hide | stays |  | a label or a button (Build 16) | library.hide |
+| Library | Hidden ({n}) | stays |  | a label or a button (Build 16) | library.hiddenRow |
+| Library | Show | stays |  | a label or a button (Build 16) | library.show |
+| Library | Holds | stays |  | a label or a button (Build 16) | library.kindLabel |
+| Library | Songs to listen to | stays |  | a label or a button (Build 16) | library.kinds3.listen |
+| Library | Takes | stays |  | a label or a button (Build 16) | library.kinds3.takes |
+| Library | Practice | stays |  | a label or a button (Build 16) | library.kinds3.practice |
+| Library | Play all | stays |  | a label or a button (Build 16) | library.playAll |
+| Library | Stop | stays |  | a label or a button (Build 16) | library.stopAll |
+| Library | Add | stays |  | a label or a button (Build 16) | library.addItems |
+| Library | Search | stays |  | a label or a button (Build 16) | library.search |
+| Library | Nothing matches. | stays |  | a status or the line that decides the next tap (Build 16) | library.noMatch |
+| Library | Added | stays |  | a label or a button (Build 16) | library.added |
+| Library | Song parts | stays |  | a label or a button (Build 16) | library.pickParts |
+| Library | Send all to your coach | stays |  | a label or a button (Build 16) | library.sendAll |
+| Library | Sending {n} takes to your coach. | stays |  | a status or the line that decides the next tap (Build 16) | library.sendingAll |
+| Library | Sending 1 take to your coach. | stays |  | a status or the line that decides the next tap (Build 16) | library.sendOne |
+| Library | {i} of {n} | stays |  | a label or a button (Build 16) | library.runOf |
+| Library | Start | stays |  | a label or a button (Build 16) | library.start |
+| Library | Skip | stays |  | a label or a button (Build 16) | library.skip |
+| Library | Stop | stays |  | a label or a button (Build 16) | library.stopRun |
+| Library | All done. | stays |  | a status or the line that decides the next tap (Build 16) | library.allDone |
+| Library | Again | stays |  | a label or a button (Build 16) | library.again |
+| Your takes | No takes yet. | stays |  | a status or the line that decides the next tap (Build 16) | takes.none |
+| Your takes | Clear Before | stays |  | a label or a button (Build 16) | takes.clearBefore |
+| Train › a group | Quiet | stays |  | a label or a button (Build 16) | train.quietMark |
+| Train or Learn › a locked item | Earn XP, then pass the Level-up test. | stays |  | a status or the line that decides the next tap (Build 16) | xp.getThere |
+| Help › Your questions | Close | stays |  | a label or a button (Build 16) | ai.closeRequest |
+| Help › Your questions | Withdraw | stays |  | a label or a button (Build 16) | ai.withdraw |
+| Help › Your questions | Not sent. Try again. | stays |  | a problem, with its next step (Build 16) | ai.withdrawFailed |
+| Help › Your questions | Closed. | stays |  | a status or the line that decides the next tap (Build 16) | ai.closed |

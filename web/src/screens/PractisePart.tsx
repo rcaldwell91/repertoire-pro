@@ -13,7 +13,11 @@ export function PartSongs() {
     <>
       <BackButton label={copy.part.backSing} onBack={() => back('/sing')} />
       <h1>{copy.part.title}</h1>
-      {songs && !ready.length && <p className="line" id="part-none">{copy.part.none}</p>}
+      {songs && !ready.length && <>
+        <p className="line" id="part-none">{copy.part.none}</p>
+        {/* the way there, on the screen that needs it (Build 16, Part 9: screen tests 3 and 9) */}
+        <button type="button" className="btn" id="part-to-learn" onClick={() => navigate('/sing/learn', 'screen')}>{copy.sing.learnSong}</button>
+      </>}
       {ready.map((s) => (
         <button key={s.id} type="button" className="btn btn-quiet btn-row part-song" onClick={() => navigate(partRoute(s.id), 'screen')}>
           <span data-user="title">{s.title}</span>

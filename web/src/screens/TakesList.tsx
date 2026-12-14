@@ -32,6 +32,8 @@ export function where(t: StoredTake, signedIn: boolean): string {
 }
 
 export function TakesList(props: { songId: string | null; title?: string; playing: string | null; showSong?: boolean;
+  /** a line for an empty list, on a page that is only this list (an empty page would look broken: Build 16, Part 9) */
+  empty?: string;
   /** the menu to send or delete; an exercise's takes are only heard for now (Robert, 28 Oct) */
   menu?: boolean;
   onPlay: (ev: SyntheticEvent, t: StoredTake, url: string) => void;
@@ -79,6 +81,7 @@ export function TakesList(props: { songId: string | null; title?: string; playin
     return () => clearTimeout(t);
   }, [undo]);
 
+  if (takes && !takes.length && !undo && props.empty) return <p className="line" id="takes-empty">{props.empty}</p>;
   if (!takes || (!takes.length && !undo)) return null;
   return (
     <section className="takes" aria-label={copy.takes.title} id="your-takes">

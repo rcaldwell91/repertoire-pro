@@ -255,7 +255,8 @@ export function LessonScreen(props: { id: string }) {
       {/* not open yet at this singer level (Big build 8, Part 3): what opens it, and its check */}
       {!open && (
         <div className="card" id="lesson-locked" data-opens={lessonOpensAt(l)}>
-          <p className="line"><LevelTag n={lessonOpensAt(l)} id="lesson-opens" /></p>
+          <p className="line lock-line"><Lock size={16} strokeWidth={2} aria-hidden="true" /><LevelTag n={lessonOpensAt(l)} id="lesson-opens" /></p>
+          <p className="hint" id="lesson-get-there">{copy.xp.getThere}</p>
         </div>
       )}
       {open && <>

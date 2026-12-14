@@ -57,7 +57,7 @@ export function TrainPage() {
           beginRoutine(DAILY);
           navigate(routineRoute(DAILY, 0), 'screen');
         }}>
-          <span>
+          <span className="row-text">
             <strong>{copy.routineNames.daily}</strong>
             <span className="hint">{fill(copy.train.minsSteps, { mins: routineMins(daily, rangeNow(), false), n: daily.length })}</span>
           </span>

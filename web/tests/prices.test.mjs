@@ -127,13 +127,14 @@ try {
     await page.waitFor(`!!document.querySelector('#change-perform-price')`, 5000);
     const row = await page.eval(`document.querySelector('#change-perform-price')?.textContent ?? ''`);
     await page.tap('#change-perform');
-    await page.waitFor(`!!document.querySelector('#perform-price')`, 5000);
-    const screen = await page.eval(`document.querySelector('#perform-price')?.textContent ?? ''`);
+    await page.waitFor(`!!document.querySelector('#perform-locked')`, 5000);
+    const screen = await page.eval(`document.querySelector('#perform-locked')?.textContent ?? ''`);
+    const once = await page.eval(`(document.querySelector('main')?.textContent ?? '').split(${JSON.stringify(C)}).length - 1`);
     const noDate = !(await page.eval(`!!document.querySelector('#perform-date')`));
     await preview('planC');
-    await go('/home/perform', `!!document.querySelector('#perform-date') || !!document.querySelector('#perform-price')`);
-    const opens = await page.eval(`!!document.querySelector('#perform-date') && !document.querySelector('#perform-price')`);
-    check('price-perform', row === C && screen === C && noDate && opens, `Plan B: row "${row}", screen "${screen}", no date box ${noDate}; Plan C opens ${opens}`);
+    await go('/home/perform', `!!document.querySelector('#perform-date') || !!document.querySelector('#perform-locked')`);
+    const opens = await page.eval(`!!document.querySelector('#perform-date') && !document.querySelector('#perform-locked')`);
+    check('price-perform', row === C && screen.includes(C) && once === 1 && noDate && opens, `Plan B: row "${row}", screen "${screen}" (price shown ${once} time(s)), no date box ${noDate}; Plan C opens ${opens}`);
   }
 
   if (want('price-playlists')) {

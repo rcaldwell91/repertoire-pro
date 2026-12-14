@@ -123,7 +123,7 @@ const EAR: Lesson[] = [
     blocks: [
       p('The first ear skill that changes your singing is copying one note: hear it, then sing it back.'),
       p('Use a plain sound, like "bum" or "ooh", before any note names. Names can wait.'),
-      p('Hearing and singing are different skills. In one study, people trained only to recognise notes got better at recognising, and their singing stayed where it started. So this one is sung.'),
+      p('Hearing and singing are different skills. In one study, people trained only to recognize notes got better at recognizing, and their singing stayed where it started. So this one is sung.'),
       ex('A note plays.', 'Hum it quietly in your head.', 'Sing it on "ooh" and hold it.', 'The line on screen shows if you are on it, above or below.'),
       say('Sing it back. The app scores how close you land.'),
     ],
@@ -244,7 +244,7 @@ const THEORY: Lesson[] = [
       p('A **scale** is a set of notes in order, built by a fixed recipe of half and whole steps. The recipe is the scale; the note you start on decides where it lands.'),
       p('The major recipe, in steps: **W W H W W W H**.'),
       ex('Start on C and follow it: C, whole step, D, whole, E, **half**, F, whole, G, whole, A, whole, B, **half**, C.', 'You get **C D E F G A B C**, all white keys.', 'Start on G with the same recipe and you need one black key, F♯, to make the steps come out right.'),
-      say('Same recipe, any starting note, same flavour.'),
+      say('Same recipe, any starting note, same flavor.'),
     ],
     check: [
       q('The major recipe is...', ['W W H W W W H', 'W H W W H W W', 'H W W W H W W'], 0, 'Whole, whole, half, whole, whole, whole, half.'),
@@ -516,9 +516,9 @@ const THEORY: Lesson[] = [
     scored: true, from: ['old:44'],
   },
   {
-    id: 'modes', area: 'theory', title: 'Modes (scale types)', line: 'Seven flavours of the same seven notes.',
+    id: 'modes', area: 'theory', title: 'Modes (scale types)', line: 'Seven flavors of the same seven notes.',
     blocks: [
-      p('Play the notes of a major scale but treat a different note as home, and you get a different flavour. Those are **modes**.'),
+      p('Play the notes of a major scale but treat a different note as home, and you get a different flavor. Those are **modes**.'),
       ex('From note 2: **Dorian** (minor, but brighter).', 'From note 5: **Mixolydian** (major, but bluesier).', 'From note 6: **Aeolian**, which is natural minor.'),
       say('A naming clash: in Complete Vocal Technique, "modes" means vocal gears, nothing to do with scales. If your coach uses the word, check which one they mean.'),
     ],
@@ -561,15 +561,15 @@ const VOICE: Lesson[] = [
   {
     id: 'howsound', area: 'voice', title: 'How your voice makes sound', line: 'Breath, the vocal folds, and the shape above them.',
     blocks: [
-      p('Three parts work together. **Breath** from below. The **vocal folds** in your voice box, which vibrate as the air passes. And the **shape of your throat and mouth** above them, which colours the sound.'),
-      p('The folds decide the note: faster vibration, higher pitch. The shape above changes the colour without changing the note. That is why "ah" and "ee" can sit on the same note and sound different.'),
-      ex('Hum a note, then open it to "ah" without changing the note.', 'The note stayed; the colour changed. That change happened above the folds.'),
+      p('Three parts work together. **Breath** from below. The **vocal folds** in your voice box, which vibrate as the air passes. And the **shape of your throat and mouth** above them, which colors the sound.'),
+      p('The folds decide the note: faster vibration, higher pitch. The shape above changes the color without changing the note. That is why "ah" and "ee" can sit on the same note and sound different.'),
+      ex('Hum a note, then open it to "ah" without changing the note.', 'The note stayed; the color changed. That change happened above the folds.'),
       p('Your tongue is joined to the bone that carries the voice box. A tight tongue root can pull on your voice. That is why some exercises stick the tongue out.'),
-      say('We can measure the note. The colour is yours, and your coach\'s, to judge.'),
+      say('We can measure the note. The color is yours, and your coach\'s, to judge.'),
     ],
     check: [
       q('What decides the note you sing?', ['the shape of your mouth', 'how fast your vocal folds vibrate', 'how loud you are'], 1, 'Faster vibration, higher pitch.'),
-      q('Changing "ah" to "ee" on one note changes...', ['the note', 'the colour', 'nothing'], 1, 'The shape above the folds changes the colour, not the note.'),
+      q('Changing "ah" to "ee" on one note changes...', ['the note', 'the color', 'nothing'], 1, 'The shape above the folds changes the color, not the note.'),
     ],
     tryEx: ['mum'], scored: true,
     from: ['research:A (dimensions 1, 3, 4)', 'research:B (tongue-out: tongue, hyoid, larynx)', 'research:finding 7', 'page:NIDCD, "Taking Care of Your Voice" (nidcd.nih.gov/health/taking-care-your-voice)', 'page:NIH News in Health, "Keep Your Voice Sound" (April 2017)'],
@@ -657,9 +657,9 @@ const VOICE: Lesson[] = [
       'paper:Sundberg (1975), "Formant technique in a professional female singer", Acustica 32:89-96', 'paper:Sundberg & Skoog (1997), "Dependence of jaw opening on pitch and vowel in singers", J Voice 11(3):301-6', 'paper:Joliveau, Smith & Wolfe (2004), "Tuning of vocal tract resonance by sopranos", Nature 427:116'],
   },
   {
-    id: 'tone', area: 'voice', title: 'Tone', line: 'The colour of your voice.',
+    id: 'tone', area: 'voice', title: 'Tone', line: 'The color of your voice.',
     blocks: [
-      p('**Tone** is the colour of your voice: bright, warm, thin, full. You change it with the shape above the folds, without changing the note.'),
+      p('**Tone** is the color of your voice: bright, warm, thin, full. You change it with the shape above the folds, without changing the note.'),
       p('A bright "nay", like a bratty child, makes the voice ring and sound louder to a listener with no extra effort. That ring is called **twang**.'),
       ex('Twang is not the same as nasal. Test it: pinch your nose while you sing.', 'If the sound changes a lot, you were nasal.', 'If it hardly changes, the ring is twang.'),
       say('No machine can say a tone "sounds good". Listeners themselves disagree. So the app never judges your tone; that part is yours.'),
@@ -696,7 +696,7 @@ const VOICE: Lesson[] = [
       say('"I can hit that note" is the wrong test. Judge a song by where most of it sits.'),
     ],
     check: [
-      q('Your range is...', ['every note you can produce', 'where you are comfortable', 'your favourite note'], 0, 'Range is everything, bottom to top.'),
+      q('Your range is...', ['every note you can produce', 'where you are comfortable', 'your favorite note'], 0, 'Range is everything, bottom to top.'),
       q('Tessitura is...', ['your highest note', 'where your voice is comfortable for a long stretch', 'a kind of scale'], 1, 'Where it works well for a long stretch.'),
     ],
     tryEx: ['rangecheck'], scored: true, from: ['old:6', 'old:38', 'research:C (range vs tessitura)'],

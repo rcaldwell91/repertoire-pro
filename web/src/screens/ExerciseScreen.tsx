@@ -6,7 +6,7 @@ import { startNow } from '../data/start';
 import { PlanOffer } from '../ui/Locked';
 import { loadExperience } from '../data/setup';
 import type { SyntheticEvent } from 'react';
-import { Settings } from 'lucide-react';
+import { Lock, Settings } from 'lucide-react';
 import { copy, fill } from '../core/copy';
 import {
   CATEGORIES, PLANNED, ROUTINES, atLevel, bandAt, bandOf, bubbleScore, exercise, firstRung, levelsOf, measures, nextInGroup, notesFor, rungAt, rungStarts,
@@ -1377,7 +1377,8 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
           {/* not open yet at this singer level (Big build 8, Part 3): what opens it, and its check; never inside a routine or a program */}
           {locked && (
             <div className="card" id="ex-locked" data-opens={opens}>
-              <p className="line" id="ex-locked-line"><LevelTag n={opens} id="ex-opens" /></p>
+              <p className="line lock-line" id="ex-locked-line"><Lock size={16} strokeWidth={2} aria-hidden="true" /><LevelTag n={opens} id="ex-opens" /></p>
+              <p className="hint" id="ex-get-there">{copy.xp.getThere}</p>
             </div>
           )}
           {!locked && <button type="button" className="btn btn-start" id="ex-start" onClick={start}

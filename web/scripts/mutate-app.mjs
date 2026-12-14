@@ -797,8 +797,10 @@ const MUTATIONS = [
     from: '    const notes = (t.exercise?.notes ?? []).map(', to: '    const notes = ([] as ReadonlyArray<readonly [number, number, number]>).map(', checks: ['ex-takes-page'] },
   { test: 'train', what: 'no "Your takes" on the exercise page', file: E,
     from: '          {!!takes?.length && (', to: '          {false && (', checks: ['ex-takes-page'] },
+  { test: 'train', what: 'an empty takes page is blank', file: 'src/screens/ExerciseTakes.tsx',
+    from: ' empty={copy.takes.none} onPlay={play} />', to: ' onPlay={play} />', checks: ['ex-takes-empty'] },
   { test: 'train', what: 'the takes page offers send and delete', file: 'src/screens/ExerciseTakes.tsx',
-    from: ' menu={false} onPlay={play} />', to: ' onPlay={play} />', checks: ['ex-takes-page'] },
+    from: ' menu={false} empty={copy.takes.none} onPlay={play} />', to: ' empty={copy.takes.none} onPlay={play} />', checks: ['ex-takes-page'] },
   /* Robert, 28 Oct: Long soft notes' readout */
   { test: 'train', what: 'no readout while holding', file: E,
     from: "              {p.kind === 'long' && running && !partDone && withMic && (", to: '              {false && (', checks: ['long-soft'] },
