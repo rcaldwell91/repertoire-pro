@@ -32,6 +32,7 @@ import { ExerciseTakes } from '../screens/ExerciseTakes';
 import { TabBar } from '../ui/TabBar';
 import { Start } from '../screens/Start';
 import { ChangeSession } from '../screens/ChangeSession';
+import { PreparePerformance } from '../screens/Performance';
 import { Tour } from '../ui/Tour';
 import { SetUpScreen } from '../screens/SetUpScreen';
 import { HomePage } from '../screens/HomePage';
@@ -71,6 +72,7 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/sing/free': () => <FreeSing />,
   '/home/start': () => <Start />,
   '/home/change': () => <ChangeSession />,
+  '/home/perform': () => <PreparePerformance />,
   '/home/hello': () => <Hello />,
   '/profile/account/new': () => <Account start="new" />,
   '/profile/setup': () => <SetUpScreen />,

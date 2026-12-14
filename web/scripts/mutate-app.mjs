@@ -1776,6 +1776,29 @@ const MUTATIONS = [
     from: "  const plan = props.plan !== undefined ? props.plan : props.feature ? lockedNow(props.feature) : null;", to: "  const plan = props.plan !== undefined ? props.plan : props.feature ? (lockedNow(props.feature) ?? planWith(props.feature)) : null;", checks: ['price-plan-b'] },
   { test: 'prices', online: true, what: 'the weekly session line has no price', file: 'src/screens/CoachMe.tsx',
     from: " <LockPrice plan={planWith('coachMeEveryDay')} id=\"coach-limit-price\" />", to: "", checks: ['price-weekly'] },
+  /* Build 16, Part 4: Prepare for a performance */
+  { test: 'perform', what: 'Change today\'s session has no Prepare for a performance', file: 'src/screens/ChangeSession.tsx',
+    from: "      {row('change-perform', copy.perform.title,", to: "      {false && row('change-perform', copy.perform.title,", checks: ['perform-row'] },
+  { test: 'perform', what: 'a performance ahead does not take over Today\'s session', file: 'src/screens/HomePage.tsx',
+    from: "        {perf ? (", to: "        {false ? (", checks: ['perform-home', 'perform-start'] },
+  { test: 'perform', what: 'Start gives the day\'s work without asking the time and voice', file: 'src/screens/Performance.tsx',
+    from: "  const [fit, setFit] = useState(keptFit);", to: "  const [fit, setFit] = useState(() => keptFit() ?? { day: '', mins: 20, feel: 'good' as const });", checks: ['perform-start'] },
+  { test: 'perform', what: 'the time asked is forgotten on leaving', file: 'src/data/performance.ts',
+    from: "const FIT = () => 'rp.perf.fit.' + who();", to: "const FIT = () => 'rp.perf.fit.' + who() + Math.random();", checks: ['perform-come-back'] },
+  { test: 'perform', what: 'the last days do not sing the whole set', file: 'src/core/performance.ts',
+    from: "  if (left <= SET_DAYS + 1) return 'set';", to: "", checks: ['perform-phases'] },
+  { test: 'perform', what: 'show day is not warm-up only', file: 'src/core/performance.ts',
+    from: "  if (phase === 'show' || feel === 'sore') return", to: "  if (feel === 'sore') return", checks: ['perform-phases'] },
+  { test: 'perform', what: 'a nailed part is worked again while others are not', file: 'src/core/performance.ts',
+    from: "    const todo = all.filter((w) => !w.x || !nailed(w.x));", to: "    const todo = all;", checks: ['perform-phases'] },
+  { test: 'perform', what: 'a performance still shows after its date', file: 'src/screens/Performance.tsx',
+    from: "  return p && daysBetween(today, p.date) >= 0 ? p : null;", to: "  return p;", checks: ['perform-after'] },
+  { test: 'perform', what: 'the set cannot be put in order by dragging', file: 'src/ui/DragList.tsx',
+    from: "              if (drag.to !== drag.from) props.onOrder(moved(props.items, drag.from, drag.to));", to: "", checks: ['perform-setup'] },
+  { test: 'perform', what: 'a past day can be built', file: 'src/screens/Performance.tsx',
+    from: "  const okDate = away != null && away >= 1 && away <= MAX_DAYS_AHEAD;", to: "  const okDate = away != null && away <= MAX_DAYS_AHEAD;", checks: ['perform-setup'] },
+  { test: 'prices', online: true, what: 'Prepare for a performance opens on Plan B', file: 'src/core/billing.ts',
+    from: "practicePart: true, singOver: true, songsOnList: 10,", to: "practicePart: true, performancePrep: true, singOver: true, songsOnList: 10,", checks: ['price-perform'] },
 ];
 
 function edit(dir, { file, from, to }) {
@@ -1817,7 +1840,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

@@ -257,8 +257,8 @@ try {
     await page.tap('#program-end-yes');
     const dropped = await page.waitFor(`location.hash === '#/home' && document.querySelector('#home-session')?.dataset.by === 'canta'`, 8000);
     check('home-program', landed && p.label === copy.home.session && p.day === fill(copy.program.dayOf, { n: 1, all: 30 }) && p.start && p.change && !p.canta
-      && JSON.stringify(rows) === JSON.stringify(['change-canta', 'change-programs']) && sub?.includes(fill(copy.program.dayOf, { n: 1, all: 30 })) && canta
-      && JSON.stringify(rows2) === JSON.stringify(['change-program', 'change-programs']) && useWords === fill(copy.home.useProgram, { name: 'Pitch and top range' }) && program && nextDay === 'program' && dropped,
+      && JSON.stringify(rows) === JSON.stringify(['change-canta', 'change-programs', 'change-perform']) && sub?.includes(fill(copy.program.dayOf, { n: 1, all: 30 })) && canta
+      && JSON.stringify(rows2) === JSON.stringify(['change-program', 'change-programs', 'change-perform']) && useWords === fill(copy.home.useProgram, { name: 'Pitch and top range' }) && program && nextDay === 'program' && dropped,
       `a program started lands on Home ${landed}: "${p.label}", "${p.day}", Start ${p.start}, the change link ${p.change}; the change page: ${rows.join(', ')} ("${sub}"); Let Canta pick: built by Canta ${canta}; `
       + `then ${rows2.join(', ')}, "${useWords}" brings the program back ${program}; the next day it is the "${nextDay}"'s day by itself; ended from its progress page: Home is Canta's again ${dropped}`);
   }

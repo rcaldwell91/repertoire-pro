@@ -957,3 +957,15 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .talk-write { display: grid; gap: 8px; }
 /* the coach's name holds its place while it is on its way, so nothing below it moves */
 h1.coach-who { font-size: 1.4rem; min-height: 40px; }
+/* drag to reorder (Build 16: the performance set, playlists): a handle on each row, 48 px to hold */
+.drag-list { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.drag-row { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 8px 4px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card, transparent); }
+.drag-row[data-dragging] { opacity: 0.6; }
+.drag-row[data-drop='before'] { box-shadow: 0 -3px 0 var(--accent, #c084fc); }
+.drag-row[data-drop='after'] { box-shadow: 0 3px 0 var(--accent, #c084fc); }
+.drag-handle { display: inline-flex; align-items: center; justify-content: center; width: 48px; min-height: 48px; color: var(--muted); touch-action: none; cursor: grab; }
+.drag-what { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+/* a performance day's work, on Home (Build 16, Part 4) */
+.perform-work { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.perform-work li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.perform-work li[data-done='true'] span { color: var(--muted); text-decoration: line-through; }

@@ -17,7 +17,7 @@ const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 const want = (n) => !ONLY.length || ONLY.includes(n);
-const ALL = ['price-sing-door', 'price-library', 'price-level', 'price-programs', 'price-words', 'price-plan-b', 'price-weekly', 'price-locks-off'];
+const ALL = ['price-sing-door', 'price-library', 'price-level', 'price-programs', 'price-words', 'price-plan-b', 'price-weekly', 'price-perform', 'price-locks-off'];
 const results = [];
 function check(name, ok, detail) {
   results.push({ name, ok });
@@ -44,7 +44,7 @@ let loads = 0;
 let URL_APP = await open(APP_ON);
 const go = async (hash, ready, ms = 10000) => {
   await page.goto(URL_APP + '?load=' + ++loads + '#' + hash);
-  if (!(await page.waitFor(ready, ms))) throw new Error('the screen did not open: ' + hash);
+  if (!(await page.waitFor(ready, ms))) throw new Error('the screen did not open: ' + hash + ' (it showed: ' + (await page.eval(`document.querySelector('main')?.innerText.slice(0, 200).replace(/\\s+/g, ' ')`)) + ')');
 };
 const prices = () => page.eval(`[...document.querySelectorAll('main .lock-price')].map((e) => ({ id: e.id, plan: e.dataset.plan, text: e.textContent, lock: !!e.querySelector('svg') }))`);
 const preview = async (plan) => page.eval(`localStorage.setItem('rp.billing.preview', ${JSON.stringify(plan)})`);
@@ -113,11 +113,27 @@ try {
   if (want('price-weekly')) {
     /* the free plan's one Today's session a week, used: the line says which plan has it every day, and its price */
     await preview('free');
-    await page.eval(`localStorage.setItem('rp.coach.week.' + window.__me, JSON.stringify({ week: ${JSON.stringify(weekKey(Date.now()))}, n: 1 }))`);
+    await page.eval(`localStorage.setItem('rp.coach.week.' + ${JSON.stringify(me)}, JSON.stringify({ week: ${JSON.stringify(weekKey(Date.now()))}, n: 1 }))`);
     await go('/home/session', `!!document.querySelector('#coach-limit')`);
     const t = await page.eval(`document.querySelector('#coach-limit-price')?.textContent ?? ''`);
     check('price-weekly', t === A, `free, this week's session used: "${t}"`);
-    await page.eval(`localStorage.removeItem('rp.coach.week.' + window.__me)`);
+    await page.eval(`localStorage.removeItem('rp.coach.week.' + ${JSON.stringify(me)})`);
+  }
+
+  if (want('price-perform')) {
+    /* Prepare for a performance is Plan C: on Plan B its row and its screen show Plan C and its price; on Plan C it opens */
+    await preview('planB');
+    await go('/home/change', `!!document.querySelector('#change-perform')`);
+    await page.waitFor(`!!document.querySelector('#change-perform-price')`, 5000);
+    const row = await page.eval(`document.querySelector('#change-perform-price')?.textContent ?? ''`);
+    await page.tap('#change-perform');
+    await page.waitFor(`!!document.querySelector('#perform-price')`, 5000);
+    const screen = await page.eval(`document.querySelector('#perform-price')?.textContent ?? ''`);
+    const noDate = !(await page.eval(`!!document.querySelector('#perform-date')`));
+    await preview('planC');
+    await go('/home/perform', `!!document.querySelector('#perform-date') || !!document.querySelector('#perform-price')`);
+    const opens = await page.eval(`!!document.querySelector('#perform-date') && !document.querySelector('#perform-price')`);
+    check('price-perform', row === C && screen === C && noDate && opens, `Plan B: row "${row}", screen "${screen}", no date box ${noDate}; Plan C opens ${opens}`);
   }
 
   if (want('price-plan-b')) {

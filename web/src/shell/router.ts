@@ -61,7 +61,7 @@ export const ROUTES = [
   /* singer levels (Big build 8, Part 3) */
   '/profile/xp',
   /* Coach me (Big build 8, Part 4) */
-  '/home/session', '/home/change',
+  '/home/session', '/home/change', '/home/perform',
   /* demos and guide notes, for the owner and content designers (Big build 8, Part 6) */
   '/profile/content',
   /* billing, test mode only (Big build 10, Part 4) */

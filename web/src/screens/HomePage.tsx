@@ -16,13 +16,15 @@ import { Streak } from '../ui/Streak';
 import { TrialEnded } from '../ui/TrialEnded';
 import { useRun } from './Programs';
 import { WrapUpReady } from './Weeks';
+import { activePerformance, PerformanceToday } from './Performance';
+import { usePerformance } from '../data/performance';
 
 /* Home: follow the plan (Robert, 13 Dec, Build 15, Part 4).
    A brand-new person (no range yet): one big card, "Find your range", and nothing else. The range then carries on
    to the start's questions and the tour (screens/Start, ui/Tour), with no trip back here.
    Everyone else, top to bottom: the level card with the XP bar and the streak; Today's session with one big Start
    (the program's day when in a program, else built by Canta) and "Change today's session" under it; then, only
-   when they apply: a gold card per real coach, "Pick up where you left off", and the week's wrap-up. */
+   when they apply (a performance ahead takes over Today's session until its date: Build 16): a gold card per real coach, "Pick up where you left off", and the week's wrap-up. */
 export function HomePage() {
   const me = useUser();
   /* the account's range can arrive after Home opens (signed in on a new phone): look again when it does, and
@@ -56,6 +58,8 @@ export function HomePage() {
   const check = checkUnderWay();
   const run = useRun();
   const byCanta = !run || cantaToday();
+  /* a performance ahead takes over Today's session until its date (Build 16, Part 4) */
+  const perf = activePerformance(usePerformance());
 
   if (!hasRange) {
     /* brand-new: only the one card */
@@ -83,7 +87,9 @@ export function HomePage() {
         <TrialEnded />
         <PlanEnded />
         {/* Today's session: one big Start */}
-        {byCanta ? (
+        {perf ? (
+          <PerformanceToday perf={perf} foot={change} />
+        ) : byCanta ? (
           <section className="card home-session" id="home-session" data-by="canta">
             <h2>{copy.home.session}</h2>
             <p className="hint canta-label" id="session-by">{copy.home.byCanta}</p>
