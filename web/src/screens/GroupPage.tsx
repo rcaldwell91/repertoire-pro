@@ -62,7 +62,7 @@ export function GroupPage() {
           )}
           <label className="field">
             <span>{copy.billing.joinCode}</span>
-            <input id="group-code" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" maxLength={12} />
+            <input className="input" id="group-code" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="characters" maxLength={12} />
           </label>
           <button type="button" className="btn" id="group-join" disabled={!code.trim()} onClick={() => void joinGroup(code).then((r) => { said2(r, ''); void load(); })}>{copy.billing.join}</button>
         </div>

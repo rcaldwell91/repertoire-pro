@@ -10,6 +10,7 @@
    - look-switch: every switch's chosen side is an outline only (no fill): the gradient, or the coach blue on the coach
      side
    - look-edges: no card or row has a coloured edge
+   - look-boxes: every box to type in or pick from is the app's own box, 44 or taller (Build 17, from the pictures)
    - look-contrast: words at least 4.5 to 1 and icons and switches at least 3 to 1, on every screen here, dark and light
    - look-pitch: your pitch line on every note map is light pink (#f0abfc), and the note maps draw it from that one
      place
@@ -40,10 +41,10 @@ const BLUE = 'rgb(77, 163, 255)', CANTA = 'rgb(176, 124, 255)', PINK = 'rgb(240,
 
 const OUT_SCREENS = ['/home', '/home/change', '/train', '/train/cat/breath', '/train/cat/body', '/train/ex/mum', '/learn', '/learn/ear', '/learn/lesson/howsound',
   '/sing', '/sing/free', '/sing/learn', '/sing/part', '/library', '/library/takes', '/profile', '/profile/settings', '/profile/account', '/profile/look', '/profile/xp',
-  '/profile/help', '/profile/progress', '/profile/programs', '/profile/coaches', '/home/perform'];
+  '/profile/help', '/profile/progress', '/profile/programs', '/profile/coaches', '/home/perform', '/profile/group', '/profile/coaches/add'];
 const CS = '/profile/coach-side';
 const IN_SCREENS = ['/home', '/profile', '/profile/settings', CS, CS + '/add', CS + '/s/maya', CS + '/s/maya/takes', CS + '/s/maya/work', CS + '/s/maya/stats',
-  CS + '/s/maya/take/m1', CS + '/s/maya/assign', CS + '/s/maya/message'];
+  CS + '/s/maya/take/m1', CS + '/s/maya/assign', CS + '/s/maya/message', '/profile/content'];
 const HUBS = ['/train', '/sing', '/learn'];
 const TABS = ['/home', '/train', '/learn', '/sing'];
 
@@ -73,7 +74,7 @@ await page.fake('*supabase.co/*', (r) => (r.url.includes('/auth/v1/user') ? { bo
 const seen = [];   /* every screen measured: [theme, who, hash, LOOK] */
 try {
   await go('/home');
-  const sweep = ['look-gradient', 'look-ring', 'look-switch', 'look-edges', 'look-contrast'].some(want);
+  const sweep = ['look-gradient', 'look-ring', 'look-switch', 'look-edges', 'look-contrast', 'look-boxes'].some(want);
   for (const [who, list] of sweep ? [['out', OUT_SCREENS], ['in', IN_SCREENS]] : []) {
     email = who === 'in' ? 'rp-test@example.com' : '';
     for (const theme of ['', 'light']) {
@@ -92,8 +93,18 @@ try {
     await go(hash);
     seen.push(['dark', 'out, bar full', hash, await page.eval(LOOK)]);
   }
+  /* the song player's round Start (Build 17, from the pictures: its white words sat on the bare gradient, 3.5 to 1).
+     There is no split song here, so the button is drawn on a screen with the app's own styles and measured there */
+  for (const theme of sweep ? ['', 'light'] : []) {
+    await fresh(theme);
+    await go('/sing/learn');
+    await page.eval(`(() => { const b = document.createElement('button'); b.className = 'round play'; b.id = 'look-play'; b.textContent = 'Start'; document.querySelector('main').prepend(b); })()`);
+    seen.push([theme || 'dark', 'out, the player\'s Start', '/sing/learn', await page.eval(LOOK)]);
+    await page.eval(`document.querySelector('#look-play')?.remove()`);
+  }
   xpNow = 250;
-  const dark = seen.filter(([t]) => t === 'dark');
+  /* the player's Start, added to a screen, counts for contrast only (it is not that screen's own button) */
+  const dark = seen.filter(([t, who]) => t === 'dark' && !who.includes('the player'));
 
   if (want('look-colors')) {
     email = '';
@@ -146,6 +157,11 @@ try {
     check('look-edges', bad.length === 0, bad.length ? bad.slice(0, 8).join('; ') : `no coloured edge on any card or row, ${dark.length} screens`);
   }
 
+  if (want('look-boxes')) {
+    const bad = dark.flatMap(([, who, hash, l]) => (l.boxes ?? []).map((b) => `${who} ${hash}: ${b}`));
+    const n = dark.length;
+    check('look-boxes', bad.length === 0 && dark.some(([, , h]) => h === '/profile/group'), bad.length ? bad.slice(0, 8).join('; ') : `every box to type in or pick from is the app's own, 44 or taller, on ${n} screens (Duo or family and Demos among them)`);
+  }
   if (want('look-contrast')) {
     const bad = seen.flatMap(([t, who, hash, l]) => l.low.map((x) => `${t} ${who} ${hash}: ${x}`));
     check('look-contrast', bad.length === 0 && seen.length > 0, bad.length ? bad.slice(0, 12).join('; ') + (bad.length > 12 ? ` (+${bad.length - 12})` : '') : `${seen.length} screens, dark and light: words 4.5 to 1 or more, icons and switches 3 to 1 or more`);

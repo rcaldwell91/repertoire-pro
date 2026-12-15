@@ -390,7 +390,7 @@ try {
 
   /* Send your best to your coach (Build 16, Part 3; its own check from Build 17): a part's takes, with a coach, offer it;
      it opens the send screen on the best take of that part (85%, not the newer 60%), with the coach to pick */
-  if (want('part-send-best')) {
+  if (want('part-send-best') || want('part-handles')) {
     await go('/home', `!!document.querySelector('h1')`);
     await fresh();
     const SID = 'best-song', PID = 'p-verse', now = Date.now();
@@ -407,6 +407,13 @@ try {
         t.oncomplete = ok; }); db.close();
       localStorage.setItem('rp.songparts.${SID}', JSON.stringify({ parts: [{ id: '${PID}', name: 'Verse', start: 0, end: 30 }, { id: 'p-chorus', name: 'Chorus', start: 30, end: 60 }], done: [], suggested: false })); })()`);
     await go('/sing/part/' + SID + '/p/' + PID, `!!document.querySelector('#part-takes')`, 15000);
+    /* the picked part's two handles (Build 17, from the pictures): whole, inside their box and the phone, 44 wide, the bar showing */
+    const handles = await page.eval(`[...document.querySelectorAll('.part-box[data-picked=true] .part-edge')].map((h) => {
+      const r = h.getBoundingClientRect(), b = h.closest('.part-box').getBoundingClientRect(), a = getComputedStyle(h, '::after');
+      const barL = r.left + (a.left !== 'auto' ? parseFloat(a.left) : r.width - parseFloat(a.right) - parseFloat(a.width));
+      return { edge: h.dataset.edge, w: Math.round(r.width), inBox: r.left >= b.left - 0.5 && r.right <= b.right + 0.5, inPhone: r.left >= 0 && r.right <= innerWidth,
+        bar: barL >= b.left - 0.5 && barL + parseFloat(a.width) <= b.right + 0.5 }; })`);
+    if (want('part-handles')) check('part-handles', handles.length === 2 && handles.every((h) => h.w >= 44 && h.inBox && h.inPhone && h.bar), JSON.stringify(handles));
     await page.tap('#part-takes');
     const offered = await page.waitFor(`!!document.querySelector('#part-send-best')`, 8000);
     await fits('a part, Your takes');
@@ -434,7 +441,7 @@ try {
 }
 await env.close();
 server.close();
-const ALL = ['coach-blue', 'coach-ticks', 'coach-ticks-quick', 'coach-tick-no-signal', 'coach-auto-tick', 'coach-new-message', 'add-coach', 'coach-pause', 'coach-stop', 'message-edit', 'message-delete', 'part-send-best', 'pages-360', 'no-page-errors'];
+const ALL = ['coach-blue', 'coach-ticks', 'coach-ticks-quick', 'coach-tick-no-signal', 'coach-auto-tick', 'coach-new-message', 'add-coach', 'coach-pause', 'coach-stop', 'message-edit', 'message-delete', 'part-send-best', 'part-handles', 'pages-360', 'no-page-errors'];
 const missing = ALL.filter((n) => want(n) && !results.some((r) => r.name === n));
 missing.forEach((n) => check(n, false, 'did not run'));
 const bad = results.filter((r) => !r.ok);

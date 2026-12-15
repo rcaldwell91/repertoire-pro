@@ -178,6 +178,13 @@ function LOOK_SRC() {
       if (r < 3) low.push('switch ' + say(el) + ' ' + r.toFixed(2));
     }
   }
-  return { grads, switches, edges, low, screen: document.querySelector('main')?.dataset.screen ?? location.hash };
+  /* every box to type in or pick from: the app's own box, big enough to tap (Build 17, from the pictures: three on Duo
+     or family and Demos were the browser's plain grey boxes, under 44 tall) */
+  const boxes = [...document.querySelectorAll('main input, main select, main textarea')].filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && !['checkbox', 'radio', 'range', 'hidden', 'file'].includes(el.type);
+  }).filter((el) => { const cs = getComputedStyle(el); return el.getBoundingClientRect().height < 43.5 || parseFloat(cs.borderTopWidth) < 1 || parseFloat(cs.borderTopLeftRadius) < 4; })
+    .map((el) => say(el) + ' ' + Math.round(el.getBoundingClientRect().height) + ' tall');
+  return { grads, switches, edges, low, boxes, screen: document.querySelector('main')?.dataset.screen ?? location.hash };
 }
 export const LOOK = '(' + LOOK_SRC.toString() + ')()';

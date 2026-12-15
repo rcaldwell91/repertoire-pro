@@ -33,17 +33,17 @@ export function ContentMedia() {
       <h1>{copy.media.title}</h1>
       <label className="field">
         <span>{copy.media.exercise}</span>
-        <select id="media-ex" value={ex} onChange={(e) => setEx(e.target.value)}>
+        <select className="input" id="media-ex" value={ex} onChange={(e) => setEx(e.target.value)}>
           {EXERCISES.map((e) => <option key={e.id} value={e.id}>{copy.ex[e.id].name}</option>)}
         </select>
       </label>
       <label className="field">
         <span>{copy.media.demo}</span>
-        <input id="media-demo" type="url" inputMode="url" value={demo} onChange={(e) => setDemo(e.target.value)} />
+        <input className="input" id="media-demo" type="url" inputMode="url" value={demo} onChange={(e) => setDemo(e.target.value)} />
       </label>
       <label className="field">
         <span>{copy.media.guide}</span>
-        <input id="media-guide" type="url" inputMode="url" value={guide} onChange={(e) => setGuide(e.target.value)} />
+        <input className="input" id="media-guide" type="url" inputMode="url" value={guide} onChange={(e) => setGuide(e.target.value)} />
       </label>
       {(!ok(demo) || !ok(guide)) && <p className="problem" id="media-bad">{copy.media.https}</p>}
       <button type="button" className="btn" id="media-save" disabled={!ok(demo) || !ok(guide)}

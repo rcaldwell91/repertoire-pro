@@ -335,7 +335,7 @@ input[type='range'] {
   height: 80px;
   border: 0;
   background-color: var(--brand-solid);
-  background-image: var(--brand);
+  background-image: var(--brand-button);
   color: var(--on-brand);
 }
 
@@ -1087,9 +1087,13 @@ body:has(main :is(input:not([type=checkbox], [type=radio], [type=range], [type=f
 /* a box too narrow for its name shows none (never a cut-off word); the name is in its label and its row */
 @container (max-width: 44px) { .part-box-name { display: none; } }
 .part-edge { position: absolute; top: -4px; bottom: -4px; width: 44px; z-index: 2; cursor: ew-resize; touch-action: none; }
-.part-edge::after { content: ''; position: absolute; top: 6px; bottom: 6px; left: 20px; width: 4px; border-radius: 2px; background: var(--accent-line); }
-.part-edge-start { left: -22px; }
-.part-edge-end { right: -22px; }
+/* inside the box, which clips what is outside it (Build 17, from the pictures: centred on the edge, half of each handle
+   and its bar were cut off, and the end one reached past the phone at a song's end) */
+.part-edge::after { content: ''; position: absolute; top: 6px; bottom: 6px; width: 4px; border-radius: 2px; background: var(--accent-line); }
+.part-edge-start { left: 0; }
+.part-edge-start::after { left: 2px; }
+.part-edge-end { right: 0; }
+.part-edge-end::after { right: 2px; }
 .part-strip .part-now { z-index: 3; pointer-events: none; }
 /* a red button that is the main thing on its screen (Cancel my plan, Stop working together, Delete a message) is solid
    red with white words: red words on the gradient were hard to read (Build 16, Part 9, from the pictures) */
