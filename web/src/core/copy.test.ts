@@ -18,6 +18,11 @@ export const MAX_HOW_WORDS = 14;
 export const HIS_WORDS = ['copy.train.restNone.0',
   /* Canta's read on the coach side, in Robert's own example words (Build 16, Part 8: "Scores are up: 79% this week, 72% last week") */
   'copy.coachSide.readUp', 'copy.coachSide.readDown'];
+/** a line Robert wrote out in full, word for word, that runs past 14: free of the cap only while it is exactly his words
+    (Build 17, 15 Dec: the Stop working together confirm) */
+export const HIS_EXACT: Record<string, string> = {
+  'copy.coaches.stopLine': 'They stop seeing your takes and progress. Your takes stay yours. You can reconnect anytime.',
+};
 export const isHow = (at: string) => /^copy\.ex\.\w+\.(how|goal|need)$/.test(at) || HIS_WORDS.includes(at);
 
 export function problems(lines: Array<{ at: string; text: string; prose?: boolean }>): string[] {
@@ -29,7 +34,7 @@ export function problems(lines: Array<{ at: string; text: string; prose?: boolea
     }
     const words = text.trim().split(/\s+/).filter(Boolean).length;
     const cap = isHow(at) ? MAX_HOW_WORDS : MAX_WORDS;
-    if (words > cap && !prose) out.push(`${at}: ${words} words, "${text}"`);
+    if (words > cap && !prose && HIS_EXACT[at] !== text) out.push(`${at}: ${words} words, "${text}"`);
   }
   return out;
 }
@@ -62,6 +67,12 @@ describe('copy-lint', () => {
   it('only Robert\'s own words run past eight outside an exercise\'s own lines: his Find your resting note result (16 Nov) and Canta\'s read on the coach side (14 Dec)', () => {
     expect(HIS_WORDS).toEqual(['copy.train.restNone.0', 'copy.coachSide.readUp', 'copy.coachSide.readDown']);
     expect(copy.train.restNone[0]).toBe("That slide didn't come to rest on a note.");
+  });
+
+  it("Robert's full Stop working together line is free of the cap only as he wrote it (it can fail)", () => {
+    expect(problems([{ at: 'copy.coaches.stopLine', text: HIS_EXACT['copy.coaches.stopLine'] }])).toEqual([]);
+    expect(problems([{ at: 'copy.coaches.stopLine', text: HIS_EXACT['copy.coaches.stopLine'] + ' Really.' }])).toHaveLength(1);
+    expect(Object.keys(HIS_EXACT)).toEqual(['copy.coaches.stopLine']);
   });
 
   it('a How line may run to 14 words, and no further (it can fail)', () => {

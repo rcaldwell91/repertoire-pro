@@ -3,7 +3,12 @@
 -- only, rolled back) waited on Robert's yes in the database tool; no answer came, so nothing ran. The app shows these as a labelled preview.
 --  * Pause: the singer pauses a coach. Everything is kept; new assignments and messages (both ways) are refused
 --    by the server until the singer resumes.
---  * Stop working together: the singer ends the link. Assignments, messages and takes already sent are kept.
+--  * Stop working together: the singer ends the link. Build 17 (Robert, 15 Dec: "people control their data"):
+--    that coach loses access to everything of the singer's (sent takes, progress, the notes the singer can see,
+--    and the messages between them). The singer keeps all of it. Reconnecting gives the coach access again.
+--    Nothing is deleted but the link itself: the rows stay, the coach just can't read them.
+-- Build 17: still NOT APPLIED, waiting on Robert with the rest of this script. Its dry run is
+-- 2026-12-14-coach-student.dryrun.sql (one block that always rolls back).
 --  * The singer edits or deletes their own messages, and only their own.
 -- Assignment ticks need nothing new: the singer may already set done_at on their own assignments (as_upd, done_at only).
 
@@ -34,13 +39,34 @@ end; $$;
 revoke all on function public.pause_coach(uuid, boolean) from public, anon;
 grant execute on function public.pause_coach(uuid, boolean) to authenticated;
 
--- the singer stops working with one of their coaches: only the link goes
+-- who stopped working with which coach (Build 17), written only by stop_coach; the singer can read their own
+create table if not exists public.coach_ended (
+  coach_id uuid not null references auth.users(id) on delete cascade,
+  student_id uuid not null references auth.users(id) on delete cascade,
+  ended_at timestamptz not null default now(),
+  primary key (coach_id, student_id));
+alter table public.coach_ended enable row level security;
+drop policy if exists ce_read on public.coach_ended;
+create policy ce_read on public.coach_ended for select to authenticated using (student_id = auth.uid());
+
+-- true when the person signed in is a coach this singer stopped working with, and they haven't reconnected
+create or replace function public.coach_was_stopped(p_student uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.coach_ended e where e.coach_id = auth.uid() and e.student_id = p_student)
+     and not exists (select 1 from public.coach_students cs where cs.coach_id = auth.uid() and cs.student_id = p_student);
+$$;
+revoke all on function public.coach_was_stopped(uuid) from public, anon;
+grant execute on function public.coach_was_stopped(uuid) to authenticated;
+
+-- the singer stops working with one of their coaches: the link goes, and the coach loses access (policies below)
 create or replace function public.stop_coach(p_coach uuid) returns void
 language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
   delete from public.coach_students where coach_id = p_coach and student_id = auth.uid();
   if not found then raise exception 'That is not one of your coaches.'; end if;
+  insert into public.coach_ended (coach_id, student_id) values (p_coach, auth.uid())
+    on conflict (coach_id, student_id) do update set ended_at = now();
 end; $$;
 revoke all on function public.stop_coach(uuid) from public, anon;
 grant execute on function public.stop_coach(uuid) to authenticated;
@@ -51,7 +77,7 @@ language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
   if btrim(coalesce(p_body, '')) = '' or length(p_body) > 2000 then raise exception 'A message has 1 to 2000 characters.'; end if;
-  update public.messages set body = btrim(p_body), edited_at = now() where id = p_id and from_id = auth.uid();
+  update public.messages set body = btrim(p_body), edited_at = now() where id = p_id and from_id = auth.uid() and not coach_was_stopped(to_id);
   if not found then raise exception 'That is not your message.'; end if;
 end; $$;
 revoke all on function public.edit_my_message(uuid, text) from public, anon;
@@ -62,7 +88,7 @@ create or replace function public.delete_my_message(p_id uuid) returns void
 language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
-  delete from public.messages where id = p_id and from_id = auth.uid();
+  delete from public.messages where id = p_id and from_id = auth.uid() and not coach_was_stopped(to_id);
   if not found then raise exception 'That is not your message.'; end if;
 end; $$;
 revoke all on function public.delete_my_message(uuid) from public, anon;
@@ -75,3 +101,25 @@ create policy as_ins on public.assignments for insert to authenticated
 drop policy if exists ms_ins on public.messages;
 create policy ms_ins on public.messages for insert to authenticated
   with check (from_id = auth.uid() and (is_my_coach(to_id) or teaches(to_id)) and not pair_paused(from_id, to_id));
+
+-- Build 17: a coach the singer stopped working with reads nothing of theirs. Results and the takes' audio already
+-- need the link (rs_read, takes_read_coach); these close the rest. The singer's own side is unchanged.
+drop policy if exists tk_read on public.takes;
+create policy tk_read on public.takes for select to authenticated
+  using (student_id = auth.uid() or (coach_id = auth.uid() and not coach_was_stopped(student_id)));
+drop policy if exists as_read on public.assignments;
+create policy as_read on public.assignments for select to authenticated
+  using (student_id = auth.uid() or (coach_id = auth.uid() and not coach_was_stopped(student_id)));
+drop policy if exists as_upd on public.assignments;
+create policy as_upd on public.assignments for update to authenticated
+  using (student_id = auth.uid() or (coach_id = auth.uid() and not coach_was_stopped(student_id)))
+  with check (student_id = auth.uid() or (coach_id = auth.uid() and not coach_was_stopped(student_id)));
+drop policy if exists as_del on public.assignments;
+create policy as_del on public.assignments for delete to authenticated
+  using (coach_id = auth.uid() and not coach_was_stopped(student_id));
+drop policy if exists ms_read on public.messages;
+create policy ms_read on public.messages for select to authenticated
+  using ((from_id = auth.uid() and not coach_was_stopped(to_id)) or (to_id = auth.uid() and not coach_was_stopped(from_id)));
+drop policy if exists ms_upd on public.messages;
+create policy ms_upd on public.messages for update to authenticated
+  using (to_id = auth.uid() and not coach_was_stopped(from_id)) with check (to_id = auth.uid());

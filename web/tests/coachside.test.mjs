@@ -16,7 +16,8 @@
    - coach-pause: the coach's page ends with Pause and Stop working together; Pause opens its own confirm; "Not now"
      goes back; Pause (a labelled preview until the database has it) shows "Paused." and changes nothing on the server,
      then goes back to the coach's page
-   - coach-stop: Stop working together: its own confirm, a preview the same way, nothing sent
+   - coach-stop: Stop working together: its own confirm with Robert's words (Build 17: the coach stops seeing your
+     takes and progress), a preview the same way, nothing sent
    - message-edit: long-press your own message: Edit, Delete, Cancel (marked Preview); Edit puts it in the box with
      Save; Save shows it edited, then resets; the coach's messages have no menu; nothing is sent
    - message-delete: Delete asks first; Cancel keeps it; Delete shows "Deleted.", then resets; nothing is sent
@@ -326,9 +327,11 @@ try {
 
   if (want('coach-stop')) {
     const r = await leave('stop');
-    check('coach-stop', r.conf.h1 === fill(copy.coaches.stopTitle, { name: 'Dana Coach' }) && r.conf.yes === copy.coaches.stop && r.conf.no === copy.coaches.keep && r.conf.tag === copy.coaches.preview && r.conf.plainRed
+    /* Robert's words, 15 Dec (Build 17): when a singer stops, the coach loses access to everything of theirs */
+    const STOP_WORDS = 'They stop seeing your takes and progress. Your takes stay yours. You can reconnect anytime.';
+    check('coach-stop', r.conf.said === STOP_WORDS && r.conf.h1 === fill(copy.coaches.stopTitle, { name: 'Dana Coach' }) && r.conf.yes === copy.coaches.stop && r.conf.no === copy.coaches.keep && r.conf.tag === copy.coaches.preview && r.conf.plainRed
       && r.backed && r.done.startsWith(copy.coaches.stopped) && r.done.includes(copy.coaches.previewDone) && r.home && r.sent === 0,
-      `its own confirm "${r.conf.h1}": "${r.conf.yes}" / "${r.conf.no}" (${r.conf.tag}); "Not now" goes back ${r.backed}; "${r.done}", then back on the coach's page ${r.home}; sent to the server ${r.sent}`);
+      `its own confirm "${r.conf.h1}", "${r.conf.said}": "${r.conf.yes}" / "${r.conf.no}" (${r.conf.tag}); "Not now" goes back ${r.backed}; "${r.done}", then back on the coach's page ${r.home}; sent to the server ${r.sent}`);
   }
 
   const hold = async (sel) => {

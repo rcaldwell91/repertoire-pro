@@ -139,7 +139,7 @@ export const copy = {
     resume: 'Resume',
     stop: 'Stop working together',
     stopTitle: 'Stop working with {name}?',
-    stopLine: 'Your takes, messages and assignments stay.',
+    stopLine: 'They stop seeing your takes and progress. Your takes stay yours. You can reconnect anytime.',
     stopped: 'Stopped.',
     keep: 'Not now',
     edit: 'Edit',

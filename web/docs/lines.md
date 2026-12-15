@@ -16,6 +16,8 @@ First made in Build 14, Part 2, from every line in `web/src/core/copy.ts` (all t
 - **5 lines came off**: "Sessions" and "More sessions" (the ready-made sessions went), Train's two difficulty tags, and the "You" label on your own messages.
 - **6 lines reworded**: American spelling (Canceled twice, Colors, color in one exercise's "why"), a playlist's empty line, and "Program progress" so two screens never share the title "Your progress".
 
+**Build 17 (Robert, 15 Dec, the look):** no line added or taken off. One reworded, in Robert's own words: the Stop working together confirm now reads "They stop seeing your takes and progress. Your takes stay yours. You can reconnect anytime." (it said the takes stay with the coach).
+
 **Counts:** stays 2350 · goes 95 · moves 30 · not shown 39 · design 4 · 2518 in all
 
 The moves, cuts and design calls come first; then every line that stays, by screen.
@@ -2303,7 +2305,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Profile › Your coaches | Resume | stays |  | a label or a button (Build 16) | coaches.resume |
 | Profile › Your coaches | Stop working together | stays |  | a label or a button (Build 16) | coaches.stop |
 | Profile › Your coaches | Stop working with {name}? | stays |  | a question the person answers here (Build 16) | coaches.stopTitle |
-| Profile › Your coaches | Your takes, messages and assignments stay. | stays |  | a status or the line that decides the next tap (Build 16) | coaches.stopLine |
+| Profile › Your coaches | They stop seeing your takes and progress. Your takes stay yours. You can reconnect anytime. | stays |  | Robert's words (Build 17, 15 Dec; was "Your takes, messages and assignments stay.") | coaches.stopLine |
 | Profile › Your coaches | Stopped. | stays |  | a status or the line that decides the next tap (Build 16) | coaches.stopped |
 | Profile › Your coaches | Not now | stays |  | a label or a button (Build 16) | coaches.keep |
 | Profile › Your coaches | Edit | stays |  | a label or a button (Build 16) | coaches.edit |

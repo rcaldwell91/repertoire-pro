@@ -300,7 +300,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Add a coach by their code | built (Build 16) | your picture › Your coaches › Add a coach › Your coach's code | the code the old app shows each coach; links at once (`coachside:add-coach`) |
 | A message written and not sent | built (Build 15) | by itself | still there after leaving, closing the app, or the phone sleeping (`profile:message-leave`) |
 | Pause a coach | built (Build 16), preview only | a coach's page › Pause, its own confirm | a labelled preview until the database script is applied (`coachside:coach-pause`) |
-| Leave a coach | built (Build 16), preview only | a coach's page › Stop working together, its own confirm | a labelled preview until the database script is applied; takes already sent stay with the coach (`coachside:coach-stop`) |
+| Leave a coach | built (Build 16), preview only | a coach's page › Stop working together, its own confirm | a labelled preview until the database script is applied; once it is, the coach loses access to everything of the singer's (sent takes, progress, the notes the singer sees, messages) and the singer keeps all of it (Robert, 15 Dec, Build 17; dry run in `scripts/db/2026-12-14-coach-student.dryrun.sql`) (`coachside:coach-stop`) |
 | Who else | — | | the coach: the singer's results, the takes sent to them, and their messages |
 
 ## The coach side (a preview on sample data, Build 16 Part 8)
