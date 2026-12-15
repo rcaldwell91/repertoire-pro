@@ -1,0 +1,2208 @@
+[
+ {
+  "file": "01_home.jpg",
+  "hash": "#/home",
+  "h1": "Home",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Start"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Home\nLevel 1\nToday's session\n\nBuilt by Canta\n\nStart\nChange today's session",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "ring",
+     "what": ".avatar \"\""
+    },
+    {
+     "kind": "xp",
+     "what": ".SPAN \"\""
+    },
+    {
+     "kind": "main",
+     "what": "#go-coach.btn \"Start\""
+    },
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/home"
+  }
+ },
+ {
+  "file": "02_home_session.jpg",
+  "hash": "#/home/session",
+  "h1": "Today's session",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Home\nToday's session\n\nHow much time today?\n\n10 minutes\n20 minutes\n30 minutes",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/home/session"
+  }
+ },
+ {
+  "file": "03_home_change.jpg",
+  "hash": "#/home/change",
+  "h1": "Change today's session",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Home\nChange today's session\nPrograms\nPrepare for a performance",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/home/change"
+  }
+ },
+ {
+  "file": "04_home_week.jpg",
+  "hash": "#/home/week",
+  "h1": "Your week",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Home\nYour week\n\nNothing yet. Check back after your first week.\n\nYour progress",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/home/week"
+  }
+ },
+ {
+  "file": "05_home_start.jpg",
+  "hash": "#/home",
+  "h1": "Home",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Start"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Home\nLevel 1\nToday's session\n\nBuilt by Canta\n\nStart\nChange today's session",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "ring",
+     "what": ".avatar \"\""
+    },
+    {
+     "kind": "xp",
+     "what": ".SPAN \"\""
+    },
+    {
+     "kind": "main",
+     "what": "#go-coach.btn \"Start\""
+    },
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/home"
+  }
+ },
+ {
+  "file": "06_home_hello.jpg",
+  "hash": "#/home/hello",
+  "h1": "Repertoire",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Make an account"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Repertoire\n\nShort daily singing practice.\n\nMake an account\nTry it first",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#hello-make.btn \"Make an account\""
+    },
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/home/hello"
+  }
+ },
+ {
+  "file": "07_train.jpg",
+  "hash": "#/train",
+  "h1": "Train",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Train\nLevel 1\nWarm-ups\nExercises\nQuiet only\nDaily warm-up\nAbout 13 min · 9 exercises\nBody\nLips and tongue\nHum and slide",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "ring",
+     "what": ".avatar \"\""
+    },
+    {
+     "kind": "xp",
+     "what": ".SPAN \"\""
+    },
+    {
+     "kind": "switch",
+     "what": "#train-switch-warm.seg-btn \"Warm-ups\""
+    },
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [
+    {
+     "what": "#train-switch-warm.seg-btn \"Warm-ups\"",
+     "fill": "rgb(22, 21, 31)",
+     "gradientFill": false,
+     "box": "none",
+     "outline": "gradient",
+     "card": "#16151f"
+    }
+   ],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/train"
+  }
+ },
+ {
+  "file": "08_train_cat_breath.jpg",
+  "hash": "#/train/cat/breath",
+  "h1": "Breath",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Train\nBreath\nQuiet only\nSteady hiss\nQuiet\nStart\nFarinelli breath\nBreath counts\nQuiet\nStart\nBreath pulses\nStart\nSustained note\nQuiet\nStart\nVocal Function Exercises\nLong soft notes\nQuiet\nLevel 8\nStart\nMessa di voce\nSoft, loud, soft\nLevel 11\nStart",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/train/cat/breath"
+  }
+ },
+ {
+  "file": "09_train_cat_body.jpg",
+  "hash": "#/train/cat/body",
+  "h1": "Body",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Train\nBody\nQuiet only\nPosture check\nStart\nNeck and shoulder release\nQuiet\nStart\nTension check\nQuiet\nLevel 2\nStart",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/train/cat/body"
+  }
+ },
+ {
+  "file": "10_train_ex_mum.jpg",
+  "hash": "#/train/ex/mum",
+  "h1": "Mum",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Train\nMum\n\nAn easy hum to start the voice.\n\nTone\n\nHow to do it\n\nSing \"mum\" on every note: lips closed on the M, open to a short \"uh\", close again.\nKeep the hum buzzing in your lips as you open.\nStart each note gently, and keep the vowel from drifting.\nSay it the way you'd speak it, at talking volume. Don't get louder as the notes climb.\nKeep your head loose and moving a little, and your shoulders rolling.\nDon't worry about how it sounds yet. How free it feels is what counts.\nStop when it stops feeling easy; you don't have to finish the climb.\n\nLevel 2 · Onset\n\nStart\nMore about this",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/train/ex/mum"
+  }
+ },
+ {
+  "file": "11_train_ex_mum_takes.jpg",
+  "hash": "#/train/ex/mum/takes",
+  "h1": "Your takes",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Mum\nYour takes\n\nMum\n\nNo takes yet.",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/train/ex/mum/takes"
+  }
+ },
+ {
+  "file": "12_train_ex_hiss.jpg",
+  "hash": "#/train/ex/hiss",
+  "h1": "Steady hiss",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Start"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Train\nSteady hiss\n\nOne long, even hiss, timed.\n\nBreath\n\nHow to do it\n\nStand or sit tall with your shoulders relaxed.\nBreathe in low and wide, so your belly and lower ribs move, not your shoulders.\nLet the air out on a quiet, even \"sss\", like a slow leak.\nKeep the hiss the same strength from start to finish. Stop before you have to squeeze.\n\nLevel 1 · Breath support\n\nStart\nMore about this",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#ex-start.btn \"Start\""
+    },
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/train/ex/hiss"
+  }
+ },
+ {
+  "file": "13_train_ex_rangecheck.jpg",
+  "hash": "#/train/ex/rangecheck",
+  "h1": "Find your range",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Start"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Train\nFind your range\n\nYour lowest and highest comfortable notes.\n\nRange\n\nHow to do it\n\nSit or stand comfortably.\nWhen asked, sing your lowest comfortable note on \"ooh\" and hold it until the screen moves on. Comfortable means clear and easy, not your absolute bottom.\nThen sing your highest comfortable note the same way: not a squeak or a strain.\nDo it again every few weeks; your range often grows.\nStart\nMore about this",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#ex-start.btn \"Start\""
+    },
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/train/ex/rangecheck"
+  }
+ },
+ {
+  "file": "14_train_routine_daily_0.jpg",
+  "hash": "#/train/routine/daily/0",
+  "h1": "Tension check",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Train\n\nDaily warm-up, step 1 of 9\n\nTension check\n\nFind where you tense up, before training.\n\nWarm-up\n\nHow to do it\n\nProp your phone up at eye level.\nStand tall and easy (see Posture check).\nSing a light \"ah\" on three notes up and back, starting low.\nKeep your eyes and chin level.\nLet your jaw drop so your mouth opens tall, not wide.\nAs the notes rise, let the sound get lighter. Don't push.\nWhen you finish, tick every place you felt tension.\nStop when it stops feeling easy; you don't have to finish the climb.\nStart\nMore about this\nSkipEnd session",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/train/routine/daily/0"
+  }
+ },
+ {
+  "file": "15_learn.jpg",
+  "hash": "#/learn",
+  "h1": "Learn",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Learn\nLevel 1\nEar\n0 of 8 done\nMusic theory\n0 of 24 done\nYour voice\n0 of 10 done\nVoice care\n0 of 8 done\nThe mind\n0 of 6 done\nPracticing and performing\n0 of 7 done",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "ring",
+     "what": ".avatar \"\""
+    },
+    {
+     "kind": "xp",
+     "what": ".SPAN \"\""
+    },
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/learn"
+  }
+ },
+ {
+  "file": "16_learn_ear.jpg",
+  "hash": "#/learn/ear",
+  "h1": "Ear",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Learn\nEar\nHigh or low\nLevel 2\nStart\nEcho a note\nLevel 2\nStart\nSharp, flat or on\nLevel 3\nStart\nEcho a short phrase\nLevel 5\nStart\nJumps inside a key\nLevel 6\nStart\n1-3-5-8\nLevel 6\nStart\nMajor or minor\nLevel 7\nStart\nSpot the wrong note\nLevel 10\nStart",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/learn/ear"
+  }
+ },
+ {
+  "file": "17_learn_care.jpg",
+  "hash": "#/learn/care",
+  "h1": "Voice care",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Learn\nVoice care\nWhy warm up\nStart\nRest and recovery\nStart\nHow much is too much\nStart\nSigns to stop for today\nStart\nWhen to see a doctor\nStart\nWater and everyday habits\nStart\nSinging with a cold\nStart\nCooling down\nStart",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/learn/care"
+  }
+ },
+ {
+  "file": "18_learn_lesson_howsound.jpg",
+  "hash": "#/learn/lesson/howsound",
+  "h1": "How your voice makes sound",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Your voice\nHow your voice makes sound\n\nLevel 1 · Breath support\n\nThree parts work together. Breath from below. The vocal folds in your voice box, which vibrate as the air passes. And the shape of your throat and mouth above them, which colors the sound.\n\nThe folds decide the note: faster vibration, higher pitch. The shape above changes the color without changing the note. That is why \"ah\" and \"ee\" can sit on the same note and sound different.\n\nHum a note, then open it to \"ah\" without changing the note.\n\nThe note stayed; the color changed. That change happened above the folds.\n\nYour tongue is joined to the bone that carries the voice box. A tight tongue root can pull on your voice. That is why some exercises stick the tongue out.\n\nWe can measure the note. The color is yours, and your coach's, to judge.\n\nQuick check\n\nQuestion 1 of 2\n\nWhat decides the note you sing?\n\nthe shape of your mouth\nhow fast your vocal folds vibrate\nhow loud you are\nTry it\nMum",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/learn/lesson/howsound"
+  }
+ },
+ {
+  "file": "19_learn_lesson_intervals.jpg",
+  "hash": "#/learn/lesson/intervals",
+  "h1": "Intervals by number",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Music theory\nIntervals by number\n\nLevel 6 · Ear training\n\nAn interval is the distance between two notes, named by counting letters including both ends. That inclusive count is the number one beginner stumble.\n\nC up to E: C (1), D (2), E (3). A third, even though you moved twice.\n\n2nds, 3rds, 6ths and 7ths come in two sizes: major, and minor, one half step smaller. 4ths, 5ths and octaves are perfect. A major third is 4 half steps; a minor third is 3.\n\nHearing a note's role in the key (the 5, home) transfers better than naming a jump on its own. So treat intervals as words to add later, in a key.\n\nQuick check\n\nQuestion 1 of 2\n\nC up to G is a...\n\n4th\n5th\n6th",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/learn/lesson/intervals"
+  }
+ },
+ {
+  "file": "20_sing.jpg",
+  "hash": "#/sing",
+  "h1": "Sing",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Sing\nFree sing\nLearn a song\nPractice a part\nLibrary",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "ring",
+     "what": ".avatar \"\""
+    },
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/sing"
+  }
+ },
+ {
+  "file": "21_sing_free.jpg",
+  "hash": "#/sing/free",
+  "h1": "Free sing",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Start"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Sing\nFree sing\nYour note\n–\nStart\nYour takes\nSound",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#free-start.btn \"Start\""
+    },
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/sing/free"
+  }
+ },
+ {
+  "file": "22_sing_learn.jpg",
+  "hash": "#/sing/learn",
+  "h1": "Learn a song",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Sign in"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Sing\nLearn a song\n\nSign in to add and split songs.\n\nSign in\nEdit the list\nPicture song\nReady",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#songs-sign-in.btn \"Sign in\""
+    },
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/sing/learn"
+  }
+ },
+ {
+  "file": "23_sing_learn_add.jpg",
+  "hash": "#/sing/learn/add",
+  "h1": "Add a song",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Learn a song\nAdd a song\n\nPick a song first.",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/sing/learn/add"
+  }
+ },
+ {
+  "file": "24_sing_part.jpg",
+  "hash": "#/sing/part",
+  "h1": "Practice a part",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Sing\nPractice a part\nPicture song",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/sing/part"
+  }
+ },
+ {
+  "file": "25_sing_part_shot-a.jpg",
+  "hash": "#/sing/part/shot-a",
+  "h1": "Picture song",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Practice a part\nPicture song\nWhole song\nParts\nPart 1\n0:00 to 2:14 · 0 takes\nPractice\nEdit parts",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "switch",
+     "what": "#song-switch-parts.seg-btn \"Parts\""
+    },
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [
+    {
+     "what": "#song-switch-parts.seg-btn \"Parts\"",
+     "fill": "rgb(22, 21, 31)",
+     "gradientFill": false,
+     "box": "none",
+     "outline": "gradient",
+     "card": "#16151f"
+    }
+   ],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/sing/part/shot-a"
+  }
+ },
+ {
+  "file": "26_sing_learn_song_shot-a.jpg",
+  "hash": "#/sing/learn/song/shot-a",
+  "h1": "Picture song",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Start"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Learn a song\nPicture song\nWhole song\nParts\n0:00 / 2:14\nStart\n\nVoice\n50%\nMusic\n50%\nHear yourself\nHear yourself volume\n70%\nCount-in sound\nAny octave\nSound check\nPractice a line\nSpeak it, then sing it",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "switch",
+     "what": "#song-switch-whole.seg-btn \"Whole song\""
+    },
+    {
+     "kind": "main",
+     "what": "#song-play.round \"Start\""
+    },
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [
+    {
+     "what": "#song-switch-whole.seg-btn \"Whole song\"",
+     "fill": "rgb(22, 21, 31)",
+     "gradientFill": false,
+     "box": "none",
+     "outline": "gradient",
+     "card": "#16151f"
+    }
+   ],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/sing/learn/song/shot-a"
+  }
+ },
+ {
+  "file": "27_sing_learn_song_shot-a_line.jpg",
+  "hash": "#/sing/learn/song/shot-a/line",
+  "h1": "Practice a line",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [
+   "Line 1 of 1 · 0:00–2:14"
+  ],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Back to the song\nPractice a line\n\nPicture song\n\nLine 1 of 1 · 0:00–2:14\n\nPrevious line\nNext line\nAdd the next line\n\nStep 1 of 3\n\nFind the notes\n\nSing it on a light \"da\". No words.\n\nSing it twice\n\nVoice\n50%\nMusic\n50%\nHear yourself",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/sing/learn/song/shot-a/line"
+  }
+ },
+ {
+  "file": "28_sing_learn_song_shot-a_speak.jpg",
+  "hash": "#/sing/learn/song/shot-a/speak",
+  "h1": "Speak it, then sing it",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Speak it"
+  ],
+  "notices": [
+   "Line 1 of 1 · 0:00–2:14"
+  ],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Back to the song\nSpeak it, then sing it\n\nPicture song\n\nLine 1 of 1 · 0:00–2:14\n\nPrevious line\nNext line\nAdd the next line\n\nSpeak the words in time with the song.\n\nSpeak it\n\nNow sing them the way you spoke them.\n\nSing it\n\nHear both, back to back\n\nNot scored. Just listen for the difference.\n\nVoice\n50%\nMusic\n50%\nHear yourself",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#speak-record.btn \"Speak it\""
+    },
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/sing/learn/song/shot-a/speak"
+  }
+ },
+ {
+  "file": "29_sing_learn_song_shot-a_send.jpg",
+  "hash": "#/sing/learn/song/shot-a/send",
+  "h1": "Send to a coach",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Back\nSend to a coach\n\nNothing to send. Record a take first.",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/sing/learn/song/shot-a/send"
+  }
+ },
+ {
+  "file": "30_library.jpg",
+  "hash": "#/library",
+  "h1": "Library",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Sing\nLibrary\nSongs\nTakes\nPlaylists\nPicture song\nLearn",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "switch",
+     "what": "#library-switch-songs.seg-btn \"Songs\""
+    }
+   ],
+   "switches": [
+    {
+     "what": "#library-switch-songs.seg-btn \"Songs\"",
+     "fill": "rgb(22, 21, 31)",
+     "gradientFill": false,
+     "box": "none",
+     "outline": "gradient",
+     "card": "#16151f"
+    }
+   ],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/library"
+  }
+ },
+ {
+  "file": "31_library_takes.jpg",
+  "hash": "#/library/takes",
+  "h1": "Library",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Sing\nLibrary\nSongs\nTakes\nPlaylists\nFree sing\nNothing kept yet\nLearn a song\nNothing kept yet\nExercises\nNothing kept yet\nSpeak it, then sing it\nNothing kept yet",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "switch",
+     "what": "#library-switch-takes.seg-btn \"Takes\""
+    }
+   ],
+   "switches": [
+    {
+     "what": "#library-switch-takes.seg-btn \"Takes\"",
+     "fill": "rgb(22, 21, 31)",
+     "gradientFill": false,
+     "box": "none",
+     "outline": "gradient",
+     "card": "#16151f"
+    }
+   ],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/library/takes"
+  }
+ },
+ {
+  "file": "32_library_takes_free.jpg",
+  "hash": "#/library/takes/free",
+  "h1": "Free sing",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Library\nFree sing\n\nNothing kept here yet.",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/library/takes/free"
+  }
+ },
+ {
+  "file": "33_library_playlist_shot-pl.jpg",
+  "hash": "#/library/playlist/shot-pl",
+  "h1": "Picture playlist",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Play all"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Library\nPicture playlist\nPlay all\nPicture song\nLearn\n Add",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#playlist-play-all.btn \"Play all\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/library/playlist/shot-pl"
+  }
+ },
+ {
+  "file": "34_profile.jpg",
+  "hash": "#/profile",
+  "h1": "Profile",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Sign in"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Home\nProfile\nSign in\nLevel 1 · Breath support\n\n0 / 500 XP\n\nHow XP works\n\nYour range\n\nC3 to G4 · Baritone\n\nClosest voice type\n\nYour coaches\nLibrary\nYour progress\nPrograms\nSettings\nHelp",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#profile-sign-in.btn \"Sign in\""
+    },
+    {
+     "kind": "xp",
+     "what": ".SPAN \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile"
+  }
+ },
+ {
+  "file": "35_profile_settings.jpg",
+  "hash": "#/profile/settings",
+  "h1": "Settings",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nSettings\nAccount\nYour set-up\nLook\nSound check\nCanta\nChange my plan by itself\nAsk me first\nTips: on\nWhat to fix, after a take: on",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/settings"
+  }
+ },
+ {
+  "file": "36_profile_account.jpg",
+  "hash": "#/profile/account",
+  "h1": "Account",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Sign in"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [
+   "email",
+   "password"
+  ],
+  "text": "Back\nAccount\nEmail\nPassword\nSign in\n\nOr get a sign-in link by email\n\nEmail me a link\n\nNew here?\n\nMake an account",
+  "blankAt150": false,
+  "keyboard": [
+   {
+    "box": "email",
+    "inView": true,
+    "covered": false
+   },
+   {
+    "box": "password",
+    "inView": true,
+    "covered": false
+   }
+  ],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#sign-in.btn \"Sign in\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/account"
+  }
+ },
+ {
+  "file": "37_profile_account_new.jpg",
+  "hash": "#/profile/account/new",
+  "h1": "Account",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Make an account"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [
+   "new-name",
+   "new-username",
+   "new-email",
+   "new-password"
+  ],
+  "text": "Back\nAccount\nYour name\nUsername\nEmail\nPassword (8 or more characters)\nMake an account\n\nI have an account",
+  "blankAt150": false,
+  "keyboard": [
+   {
+    "box": "new-name",
+    "inView": true,
+    "covered": false
+   },
+   {
+    "box": "new-username",
+    "inView": true,
+    "covered": false
+   },
+   {
+    "box": "new-email",
+    "inView": true,
+    "covered": false
+   },
+   {
+    "box": "new-password",
+    "inView": true,
+    "covered": false
+   }
+  ],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#make-account.btn \"Make an account\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/account/new"
+  }
+ },
+ {
+  "file": "38_profile_account_delete.jpg",
+  "hash": "#/profile/account/delete",
+  "h1": "Delete my account",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Account\nDelete my account\n\nSign in first.",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/account/delete"
+  }
+ },
+ {
+  "file": "39_profile_setup.jpg",
+  "hash": "#/profile/setup",
+  "h1": "Your set-up",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Back\nYour set-up\nWhat do you want to work on?\nSing higher without it hurting\nSing loud, or growl, without hurting\nStay in tune, steady, with enough air\nSing runs, riffs and vibrato\nSkip\nYour voice type\n\nYour range suggests Baritone.\n\nBass\nBaritone · suggested\nTenor\nAlto\nMezzo-soprano\nSoprano\nSkip\nBirthday\nSkip\nHow often will you practice?\nEvery day\nMost days\nA few times a week\nOnce a week\nSkip\nReminder times\nFirst reminder\nSecond reminder\n\nSign in to use this.\n\nSkip\nWhen will you practice?\nSkip\nWhere will you practice?\nSkip\nPick a program\nDone",
+  "blankAt150": false,
+  "keyboard": [
+   {
+    "box": "setup-birthday-input",
+    "inView": true,
+    "covered": false
+   },
+   {
+    "box": "reminder-0",
+    "inView": true,
+    "covered": false
+   },
+   {
+    "box": "reminder-1",
+    "inView": true,
+    "covered": false
+   },
+   {
+    "box": "setup-when-input",
+    "inView": true,
+    "covered": false
+   },
+   {
+    "box": "setup-where-input",
+    "inView": true,
+    "covered": false
+   }
+  ],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/setup"
+  }
+ },
+ {
+  "file": "40_profile_look.jpg",
+  "hash": "#/profile/look",
+  "h1": "Look",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Back\nLook\nDark\nLight\nSame as my phone",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/look"
+  }
+ },
+ {
+  "file": "41_profile_sound-check.jpg",
+  "hash": "#/profile/sound-check",
+  "h1": "Sound check",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Start"
+  ],
+  "notices": [
+   "Tap Start. A piano note plays."
+  ],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Back\nSound check\nStart\n\nTap Start. A piano note plays.\n\nTest without mic\nUse the phone's own mic\nTry another mode\n\nMic mode: raw (best for pitch).",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#sound-check-go.btn \"Start\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/sound-check"
+  }
+ },
+ {
+  "file": "42_profile_xp.jpg",
+  "hash": "#/profile/xp",
+  "h1": "How XP works",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nHow XP works\nWhat earns XP\n\nA warm-up\n10 XP\n\nAn exercise\n20 XP\n\nA take at 80% or better\n+10 XP\n\nA lesson\n30 XP\n\nPassing its quick check\n+10 XP\n\nFinishing Today's session\n50 XP\n\nEach one counts once a day.\n\nHarder things earn more\n\nBeginner levels\n×1\n\nIntermediate levels\n×1.5\n\nAdvanced levels\n×2\n\nExpert levels\n×2.5\n\nA harder setting\n+50%\n\nWhat each level needs\nLevel 1 · Breath support\n500 XP\nLevel 2 · Onset\n500 XP\nLevel 3 · Pitch accuracy\n500 XP\nLevel 4 · Diction\n500 XP\nLevel 5 · Mixed voice\n1,500 XP\nLevel 6 · Ear training\n1,500 XP\nLevel 7 · Resonance\n1,500 XP\nLevel 8 · Staccato and stamina\n1,500 XP\nLevel 9 · Runs\n3,000 XP\nLevel 10 · Upper range\n3,000 XP\nLevel 11 · Dynamics\n3,000 XP\nLevel 12 · Leaps\n3,000 XP\nLevel 13 · Advanced runs\n5,000 XP\nLevel 14 · Harmony\n5,000 XP\nLevel 15 · Agility\n5,000 XP\nLevel 16 · Vibrato\n\nA full bar opens the Level-up test.\n\nPass: up a level. The bar starts again.\n\nMiss: keep your XP. Try again tomorrow.",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/xp"
+  }
+ },
+ {
+  "file": "43_profile_level_2.jpg",
+  "hash": "#/profile/level/2",
+  "h1": "Level 2 · Onset",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Home\nLevel 2 · Onset\n\nProves: steady air, loose body.\n\nFill your XP bar to take this test.\n\nLevel 1",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "xp",
+     "what": ".SPAN \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/level/2"
+  }
+ },
+ {
+  "file": "44_profile_progress.jpg",
+  "hash": "#/profile/progress",
+  "h1": "Your progress",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nYour progress\nPast weeks\nPitch accuracy\n\nNot enough yet.\n\nShows after 3 sessions at one level.\n\nRange\n\nNot enough yet.\n\nThis shows after a range test.\n\nDays practiced\n\nNot enough yet.\n\nThis shows after a full week.\n\nMore",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/progress"
+  }
+ },
+ {
+  "file": "45_profile_programs.jpg",
+  "hash": "#/profile/programs",
+  "h1": "Pick a program",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nPick a program\nFirst steps\n\nTwo easy weeks: breath, clean starts, pitch.\n\n15 days\n\nIts goals\nChoose this one\nPitch and top range\n\nHit more notes, reach a little higher, and hear 1-3-5-8.\n\n30 days\n\nIts goals\nChoose this one\nFoundations\n\nBreath, clean starts, your gears, pitch and words: one at a time.\n\n60 days\n\nIts goals\nChoose this one\nBrowse exercises yourself\n\nNo plan: pick what you like.\n\nMake me a plan",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/programs"
+  }
+ },
+ {
+  "file": "46_profile_program.jpg",
+  "hash": "#/profile/program",
+  "h1": "Program progress",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Pick a program"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nProgram progress\nPick a program",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#go-pick.btn \"Pick a program\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/program"
+  }
+ },
+ {
+  "file": "47_profile_coaches.jpg",
+  "hash": "#/profile/coaches",
+  "h1": "Your coaches",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Sign in"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nYour coaches\nAdd a coach\n\nSign in to add a coach.\n\nSign in",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#coach-sign-in-go.btn \"Sign in\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/coaches"
+  }
+ },
+ {
+  "file": "48_profile_help.jpg",
+  "hash": "#/profile/help",
+  "h1": "Help",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nHelp\n\nAsk about singing or the app.\n\nSign in to use this.\n\nGood to know\nReplay the tour",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/help"
+  }
+ },
+ {
+  "file": "49_profile_billing.jpg",
+  "hash": "#/profile/billing",
+  "h1": "Plan",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nPlan",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/billing"
+  }
+ },
+ {
+  "file": "50_profile_billing_cancel.jpg",
+  "hash": "#/profile/billing/cancel",
+  "h1": "Pause or cancel",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Plan\nPause or cancel",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/billing/cancel"
+  }
+ },
+ {
+  "file": "51_profile_group.jpg",
+  "hash": "#/profile/group",
+  "h1": "Duo or family",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Join"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [
+   "group-code"
+  ],
+  "text": "Settings\nDuo or family\nCode from your partner\nJoin",
+  "blankAt150": false,
+  "keyboard": [
+   {
+    "box": "group-code",
+    "inView": true,
+    "covered": false
+   }
+  ],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/group"
+  }
+ },
+ {
+  "file": "52_profile_content.jpg",
+  "hash": "#/profile/content",
+  "h1": "Demos and guide notes",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Save"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [
+   "media-demo",
+   "media-guide"
+  ],
+  "text": "Settings\nDemos and guide notes\nExercise\nPosture check\nNeck and shoulder release\nTension check\nResting note\nLip trills\nBuzzing\nRaspberry slide\nTongue trill\nStraw phonation\nCheek puffs\nChew and hum\nHumming\nTongue-forward hum\nSirens\nSteady hiss\nFarinelli breath\nBreath pulses\nMessa di voce\nSustained note\nVocal Function Exercises\nMum\nMee\nNoo\nGee\nBratty Nay\nWah\nTongue-out singing\nTongue-out with a crescendo\nTongue-out bright \"a\"\nYawn-sigh\nGoo\nGuh\nVibrato\nLoo\nStaccato\nSlack-jaw La-Ga\nBlah\nNine-tone scale\nThree-note run\nFive-note run\nFive-note minor run\nPentatonic run\nChromatic run\nThree-note turns\nNote bends\nOctave leaps\nDescending five-tone\nBwoop\nOctave repeat\nOctave-and-a-half arpeggio\nFind your range\nFive vowels\nRed leather\nUnique New York\nPeter Piper\nLips and tongue\nConsonant pops\nTip of the tongue\nMatch the note\nSing the interval\nHold the note\nThree-note steps\nLose the wobble\nHarmony: thirds\nHarmony: fifths\nDemo video link\nSung guide note link\nSave",
+  "blankAt150": false,
+  "keyboard": [
+   {
+    "box": "media-demo",
+    "inView": true,
+    "covered": false
+   },
+   {
+    "box": "media-guide",
+    "inView": true,
+    "covered": false
+   }
+  ],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#media-save.btn \"Save\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/content"
+  }
+ },
+ {
+  "file": "53_profile_team.jpg",
+  "hash": "#/profile/team",
+  "h1": "Team",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nTeam\n\nNothing here for your account.",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/team"
+  }
+ },
+ {
+  "file": "54_sing_part_shot-a_edit.jpg",
+  "hash": "#/sing/part/shot-a/edit",
+  "h1": "Edit parts",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Parts\nEdit parts\n\nPicture song\n\nPart 1\n\nTap a part to change it.\n\nAdd a partDone",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/sing/part/shot-a/edit"
+  }
+ },
+ {
+  "file": "55_sing_part_shot-a_p_p1.jpg",
+  "hash": "#/sing/part/shot-a/p/p1",
+  "h1": "Part 1",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Parts\nPart 1\n\nPicture song\n\nPart 1\n\n0:00 to 2:14\n\nSong's voice\n50%\nMusic\n50%\nYour voice\n70%\nSing the Part 1\nPlay it on repeat\nYour takes\n0 takes",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/sing/part/shot-a/p/p1"
+  }
+ },
+ {
+  "file": "56_home_perform.jpg",
+  "hash": "#/home/perform",
+  "h1": "Prepare for a performance",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Build my plan"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [
+   "perform-date"
+  ],
+  "text": "Change today's session\nPrepare for a performance\nWhen is it?\nYour set, in order\nAdd a song from your Library\nBuild my plan",
+  "blankAt150": false,
+  "keyboard": [
+   {
+    "box": "perform-date",
+    "inView": true,
+    "covered": false
+   }
+  ],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "tab",
+     "what": ".tab-icon \"\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/home/perform"
+  }
+ },
+ {
+  "file": "57_library_playlist_shot-pl_play.jpg",
+  "hash": "#/library/playlist/shot-pl/play",
+  "h1": "Picture playlist",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Start"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Picture playlist\nPicture playlist\n\n1 of 1\n\nPicture song\nStart\nSkip\nStop",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#run-start.btn \"Start\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/library/playlist/shot-pl/play"
+  }
+ },
+ {
+  "file": "58_profile_progress_weeks.jpg",
+  "hash": "#/profile/progress/weeks",
+  "h1": "Past weeks",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Your progress\nPast weeks\n\nNothing yet. Check back after your first week.",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/progress/weeks"
+  }
+ },
+ {
+  "file": "59_profile_coaches_add.jpg",
+  "hash": "#/profile/coaches/add",
+  "h1": "Add a coach",
+  "scroll": 390,
+  "wide": [],
+  "main": [
+   "Sign in"
+  ],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Your coaches\nAdd a coach\n\nSign in to add a coach.\n\nSign in",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [
+    {
+     "kind": "main",
+     "what": "#coach-sign-in-go.btn \"Sign in\""
+    }
+   ],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/coaches/add"
+  }
+ },
+ {
+  "file": "60_profile_coach_f818837c-afb1-40f6-85f2-9d28c194d928.jpg",
+  "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928",
+  "h1": null,
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Your coaches\n\nThat coach is not here.",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928"
+  }
+ },
+ {
+  "file": "61_profile_coach_f818837c-afb1-40f6-85f2-9d28c194d928_pause.jpg",
+  "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928/pause",
+  "h1": null,
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Your coaches\n\nThat coach is not here.",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928/pause"
+  }
+ },
+ {
+  "file": "62_profile_coach_f818837c-afb1-40f6-85f2-9d28c194d928_stop.jpg",
+  "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928/stop",
+  "h1": null,
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Your coaches\n\nThat coach is not here.",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928/stop"
+  }
+ },
+ {
+  "file": "63_profile_coach-side.jpg",
+  "hash": "#/profile/settings",
+  "h1": "Settings",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nSettings\nAccount\nYour set-up\nLook\nSound check\nCanta\nChange my plan by itself\nAsk me first\nTips: on\nWhat to fix, after a take: on",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/settings"
+  }
+ },
+ {
+  "file": "64_profile_coach-side_add.jpg",
+  "hash": "#/profile/settings",
+  "h1": "Settings",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nSettings\nAccount\nYour set-up\nLook\nSound check\nCanta\nChange my plan by itself\nAsk me first\nTips: on\nWhat to fix, after a take: on",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/settings"
+  }
+ },
+ {
+  "file": "65_profile_coach-side_s_maya.jpg",
+  "hash": "#/profile/settings",
+  "h1": "Settings",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nSettings\nAccount\nYour set-up\nLook\nSound check\nCanta\nChange my plan by itself\nAsk me first\nTips: on\nWhat to fix, after a take: on",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/settings"
+  }
+ },
+ {
+  "file": "66_profile_coach-side_s_maya_takes.jpg",
+  "hash": "#/profile/settings",
+  "h1": "Settings",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nSettings\nAccount\nYour set-up\nLook\nSound check\nCanta\nChange my plan by itself\nAsk me first\nTips: on\nWhat to fix, after a take: on",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/settings"
+  }
+ },
+ {
+  "file": "67_profile_coach-side_s_maya_work.jpg",
+  "hash": "#/profile/settings",
+  "h1": "Settings",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nSettings\nAccount\nYour set-up\nLook\nSound check\nCanta\nChange my plan by itself\nAsk me first\nTips: on\nWhat to fix, after a take: on",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/settings"
+  }
+ },
+ {
+  "file": "68_profile_coach-side_s_maya_stats.jpg",
+  "hash": "#/profile/settings",
+  "h1": "Settings",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nSettings\nAccount\nYour set-up\nLook\nSound check\nCanta\nChange my plan by itself\nAsk me first\nTips: on\nWhat to fix, after a take: on",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/settings"
+  }
+ },
+ {
+  "file": "69_profile_coach-side_s_maya_take_m1.jpg",
+  "hash": "#/profile/settings",
+  "h1": "Settings",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nSettings\nAccount\nYour set-up\nLook\nSound check\nCanta\nChange my plan by itself\nAsk me first\nTips: on\nWhat to fix, after a take: on",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/settings"
+  }
+ },
+ {
+  "file": "70_profile_coach-side_s_maya_assign.jpg",
+  "hash": "#/profile/settings",
+  "h1": "Settings",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nSettings\nAccount\nYour set-up\nLook\nSound check\nCanta\nChange my plan by itself\nAsk me first\nTips: on\nWhat to fix, after a take: on",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/settings"
+  }
+ },
+ {
+  "file": "71_profile_coach-side_s_maya_message.jpg",
+  "hash": "#/profile/settings",
+  "h1": "Settings",
+  "scroll": 390,
+  "wide": [],
+  "main": [],
+  "notices": [],
+  "locks": [],
+  "lockNoPrice": [],
+  "boxes": [],
+  "text": "Profile\nSettings\nAccount\nYour set-up\nLook\nSound check\nCanta\nChange my plan by itself\nAsk me first\nTips: on\nWhat to fix, after a take: on",
+  "blankAt150": false,
+  "keyboard": [],
+  "errors": [],
+  "look": {
+   "grads": [],
+   "switches": [],
+   "edges": [],
+   "low": [],
+   "boxes": [],
+   "screen": "/profile/settings"
+  }
+ }
+]
