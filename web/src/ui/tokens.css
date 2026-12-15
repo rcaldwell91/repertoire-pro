@@ -1128,3 +1128,33 @@ body:has(main :is(input:not([type=checkbox], [type=radio], [type=range], [type=f
 .btn-row > .row-text, .btn-row > span:has(> strong + .hint) { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .lock-line { display: flex; align-items: center; gap: 6px; }
 #sign-out { margin-bottom: 24px; }
+
+/* Practice a part, by sections (Build 16, Part 3). Styled in Part 9: the live walk found the song strip drawn as a
+   plain list of names and each row's name running into its times; none of these had a style. */
+.song-switch { margin: 4px 0 12px; }
+.parts-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.parts-row { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.parts-check { flex: 0 0 24px; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; color: var(--hit); }
+.parts-row[data-nailed='true'] .parts-check { border-radius: 50%; }
+.parts-what { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.parts-what > strong { overflow-wrap: anywhere; }
+.parts-row > .btn-small { flex: 0 0 auto; }
+.part-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.part-head > h1 { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.part-suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+/* the strip: the whole song left to right, a box per part, placed by its times */
+.part-strip { position: relative; height: 56px; margin: 8px 0 12px; border-radius: 10px; background: var(--track); touch-action: pan-x; }
+.part-strip-scroll { box-sizing: border-box; width: calc(100% + 44px); max-width: calc(100vw); min-width: 0; overflow-x: auto; overflow-y: hidden; padding: 0 22px; margin: 0 -22px; scrollbar-width: thin; }
+.part-strip-scroll > .part-strip { margin-left: 0; margin-right: 0; }
+.part-box { position: absolute; top: 4px; bottom: 4px; box-sizing: border-box; min-width: 4px; display: flex; align-items: center; justify-content: center;
+  padding: 0 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); overflow: hidden; cursor: pointer; container-type: inline-size; }
+.part-box[data-picked='true'] { border: 2px solid var(--accent); z-index: 1; }
+.part-box-name { font-size: 0.72rem; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: clip; max-width: 100%; }
+/* a picked box's edges: 44 wide to the finger, drawn as a thin bar */
+/* a box too narrow for its name shows none (never a cut-off word); the name is in its label and its row */
+@container (max-width: 44px) { .part-box-name { display: none; } }
+.part-edge { position: absolute; top: -4px; bottom: -4px; width: 44px; z-index: 2; cursor: ew-resize; touch-action: none; }
+.part-edge::after { content: ''; position: absolute; top: 6px; bottom: 6px; left: 20px; width: 4px; border-radius: 2px; background: var(--accent); }
+.part-edge-start { left: -22px; }
+.part-edge-end { right: -22px; }
+.part-strip .part-now { z-index: 3; pointer-events: none; }

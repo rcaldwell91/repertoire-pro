@@ -46,13 +46,21 @@ export function PartStrip(props: {
       e.preventDefault();
     },
   });
-  return (
-    <div className="part-strip" id={props.id} ref={ref} aria-label={props.label} role="group">
+  /* where parts are picked (Edit parts), the strip is wide enough for the shortest part's name (52 px), and scrolls
+     sideways when that is wider than the phone (Build 16, Part 9: twelve parts in a 4½-minute song left every box
+     too narrow for its name) */
+  const shortest = props.parts.reduce((m, p) => Math.min(m, Math.max(1, p.end - p.start)), Infinity);
+  const wide = props.onPick && Number.isFinite(shortest) ? Math.min(3000, Math.round((52 * total) / shortest)) : 0;
+  const strip = (
+    <div className="part-strip" id={props.id} ref={ref} aria-label={props.label} role="group" style={wide ? { width: `max(100%, ${wide}px)` } : undefined}>
       {props.parts.map((p) => {
         const on = p.id === props.picked;
         return (
           <div key={p.id} className="part-box" data-part={p.id} data-picked={on ? 'true' : 'false'} style={{ left: pct(p.start), width: `calc(${pct(p.end)} - ${pct(p.start)})` }}
-            onClick={() => props.onPick?.(p.id)} role={props.onPick ? 'button' : undefined} aria-label={`${p.name}, ${fill(copy.parts.times, { from: clock(p.start), to: clock(p.end) })}`}>
+            onClick={(e) => {
+              props.onPick?.(p.id);
+              e.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+            }} role={props.onPick ? 'button' : undefined} aria-label={`${p.name}, ${fill(copy.parts.times, { from: clock(p.start), to: clock(p.end) })}`}>
             <span className="part-box-name">{p.name}</span>
             {on && props.onEdge && (
               <>
@@ -68,4 +76,5 @@ export function PartStrip(props: {
       {props.now != null && <span className="part-now" style={{ left: pct(props.now) }} />}
     </div>
   );
+  return wide ? <div className="part-strip-scroll" id={props.id + '-scroll'}>{strip}</div> : strip;
 }

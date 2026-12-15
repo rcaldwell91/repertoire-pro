@@ -168,7 +168,7 @@ export function PartsList(props: { id: string }) {
                     </span>
                     {done && <span className="visually-hidden">{copy.parts.nailed}</span>}
                   </span>
-                  <button type="button" className="btn btn-small" data-go={p.id} onClick={() => navigate(partPracticeRoute(props.id, p.id), 'screen')}>{copy.parts.practice}</button>
+                  <button type="button" className="btn btn-small btn-quiet" data-go={p.id} onClick={() => navigate(partPracticeRoute(props.id, p.id), 'screen')}>{copy.parts.practice}</button>
                 </li>
               );
             })}

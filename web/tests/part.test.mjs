@@ -31,7 +31,7 @@ if (!PARTS.every((p) => existsSync(`${PREFIX}-${p}.mp3`))) {
   console.log('FAIL setup: RP_SPLIT must name the separator\'s output for one song');
   process.exit(1);
 }
-const ALL = ['offline-proved', 'edit-first', 'part-door', 'parts-suggested', 'song-switch', 'parts-rename', 'parts-edge', 'parts-remove-undo', 'parts-add', 'parts-kept',
+const ALL = ['offline-proved', 'edit-first', 'part-door', 'parts-suggested', 'parts-one-main', 'song-switch', 'parts-names', 'parts-rename', 'parts-edge', 'parts-remove-undo', 'parts-add', 'parts-kept',
   'part-screen', 'part-loop', 'part-slow', 'part-key', 'part-sing', 'part-keep-twice', 'part-done', 'part-nailed', 'part-lyrics', 'part-come-back', 'part-no-fetch'];
 const results = [];
 function check(name, ok, detail) {
@@ -106,6 +106,11 @@ try {
     && rows.every((r, i) => r.name === kept.parts[i].name && r.hint.endsWith(fill(copy.parts.takes, { n: 0 }))),
     rows.map((r) => `${r.name} (${r.hint})`).join('; '));
   if (!rows.length) throw new Error('no parts to practice');
+  /* one main action (screen test 3): Practice on each row is quiet (Build 16, Part 9: the live walk found a big
+     Practice button on every row) */
+  await page.c.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  const mains = await page.eval(`[...document.querySelectorAll('main button, main a')].filter((b) => b.getBoundingClientRect().height > 0 && /gradient/.test(getComputedStyle(b).backgroundImage)).length`);
+  check('parts-one-main', mains <= 1, mains + ' big buttons');
 
   /* the switch: Whole song opens Learn a song with the switch on Whole song; Parts comes back */
   await page.eval(`document.querySelector('#song-switch-whole').click()`);
@@ -118,6 +123,13 @@ try {
   /* Edit parts: pick the first box, rename it */
   await page.tap('#parts-edit');
   await page.waitFor(`!!document.querySelector('#parts-strip .part-box')`, 8000);
+  /* every part's name shows in full on the strip, and nothing is wider than the phone (Build 16, Part 9: the live walk
+     found the strip unstyled, then too narrow for twelve names) */
+  await sleep(300);
+  const names = await page.eval(`({ n: document.querySelectorAll('#parts-strip .part-box').length,
+    shown: [...document.querySelectorAll('#parts-strip .part-box-name')].filter((e) => e.getBoundingClientRect().width > 0 && e.scrollWidth <= e.clientWidth + 1).length,
+    page: document.documentElement.scrollWidth, wide: innerWidth })`);
+  check('parts-names', names.n >= 2 && names.shown === names.n && names.page <= names.wide, JSON.stringify(names));
   const first = kept.parts[0];
   await page.eval(`document.querySelector('#parts-strip .part-box[data-part="${first.id}"]').click()`);
   await page.waitFor(`!!document.querySelector('#part-name')`, 4000);

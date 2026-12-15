@@ -925,6 +925,11 @@ const MUTATIONS = [
   { test: 'train', what: "the doing-right line ignores the level", file: E, from: "                  <p id=\"ex-right\">{rightFor(e.id, e.level)}</p>", to: "                  <p id=\"ex-right\">{rightFor(e.id)}</p>", checks: ['trill-advanced'] },
   { test: 'train', what: 'Bwoop listed in Agility, not Range', file: 'src/core/exercises.ts', from: "climbing(ex('bwoop', 'range', 3, false", to: "climbing(ex('bwoop', 'agility', 3, false", checks: ['new-four', 'category'] },
   /* Robert, 21 Nov */
+  /* Build 16, Part 9: the live walk found a big Practice button on every part, and the strip too narrow for the names */
+  { test: 'part', what: 'a big practice button on every part', file: 'src/screens/SongParts.tsx',
+    from: '<button type="button" className="btn btn-small btn-quiet" data-go={p.id}', to: '<button type="button" className="btn btn-small" data-go={p.id}', checks: ['parts-one-main'] },
+  { test: 'part', what: 'the strip too narrow for the names', file: 'src/ui/PartStrip.tsx',
+    from: '  const wide = props.onPick && Number.isFinite(shortest)', to: '  const wide = false && Number.isFinite(shortest)', checks: ['parts-names'] },
   /* Build 16, Part 9: the live walk measured the coach side's day buttons 43 wide */
   { test: 'coachpreview', what: 'day buttons under 44 wide', file: 'src/ui/tokens.css',
     from: '.cs-day-btn { width: auto; min-width: 44px; }', to: '.cs-day-btn { width: 30px; min-width: 0; }', checks: ['cp-assign'] },

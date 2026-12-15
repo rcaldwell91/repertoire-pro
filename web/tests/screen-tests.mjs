@@ -137,6 +137,9 @@ for (let hash of want) {
   await go(hash, n);
   await sleep(150);
   const early = await page.eval(`(document.querySelector('main')?.innerText ?? '').trim().length`);
+  /* a song's Parts: pictured once its parts are found (the line takes about ten seconds to read), so it and Edit
+     parts after it show what a singer works with */
+  if (hash === '/sing/part/shot-a') await page.waitFor(`!!document.querySelector('.parts-row[data-part]')`, 60000);
   await sleep(1600);
   const m = await page.eval(MEASURE);
   const shot = await page.c.send('Page.captureScreenshot', { format: 'jpeg', quality: 70 });
