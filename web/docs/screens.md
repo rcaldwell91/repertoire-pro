@@ -220,3 +220,30 @@ PART 9. CHECK IT
 - Update web/docs/actions.md and web/docs/lines.md, and what Canta knows (the new features, where they are, that coaches are blue, and that the coach side is a preview).
 
 REPORT: "Skipped, waiting on Robert", "Missing, needs design", "Preview only, needs workflow", "Not checked", "What I checked myself" with proof for each part, the section-finding measurement, Robert's range check (Part 1, item 6), the screen-test results with where the pictures are, the counts, then "My choices", one line each.
+
+# Look (15 Dec)
+
+Robert chose this from mockups. Copied word for word from his Build 17 prompt of 15 Dec. Where this and anything above or in web/RULEBOOK.md 1b disagree (colors, where the gradient goes), this is the later instruction and wins.
+
+PART 1. THE LOOK, ACROSS THE WHOLE APP
+Put every color in the one shared colors file, then apply:
+- Background: a near-black with a little purple, about #0c0b14.
+- Cards and rows: a calm dark gray, about #16151f, with no gradient and no colored borders.
+- Small accents (icons, quiet links, a quiet button's outline): soft purple, #c4b5fd (text) and #a78bfa (lines and fills).
+- Text: about #f4f2fb, and secondary text about #a6a2bd.
+- The purple-to-pink gradient (#8b5cf6 to #6366f1 to #ec4899) goes only on things that show where you are or what's next:
+  1. the one main button on each screen
+  2. the XP bar's fill
+  3. the active tab's icon in the bottom bar
+  4. the ring around your picture in the top corner
+  5. the chosen side of every switch, as a gradient OUTLINE only (no fill), so it never reads as a second main button (screen test 3 stays passed)
+- Hub screens (Train, Sing, Learn) have no gradient button; their cards are the choices.
+- The singer's pitch line on every note map is light pink, #f0abfc, the brightest thing on the screen while singing.
+- Real coaches stay blue; Canta stays purple; red stays solid red with white words.
+- Keep the current rounded font.
+- The Learn a song player's colors may follow the colors file; change nothing else in it.
+Check every screen against all 11 screen tests again (contrast at least 4.5 to 1 for text). Take new after pictures at 390 by 844 of every screen into web/docs/screens/look/, signed in (previewing Plan B with locks shown) and signed out. List anything that failed and what you changed.
+
+PART 2. TWO COACH FIXES
+1. The coach-side preview (Settings › Preview the coach side) uses purple accents. Coaches are blue. Every coach-side screen uses the coach blue from the colors file for its accents: badges, the add-student button, Check in, quiet buttons, the switch outline. Its one main button keeps the main-button style. Canta's parts ("Canta's read", "Build it with Canta", "Write it for me") stay purple.
+2. "Stop working together" currently lets the coach keep the takes the singer already sent. Robert's rule: people control their data. When a singer stops working with a coach, that coach loses access to everything of the singer's (sent takes, progress, the notes the singer can see). The singer keeps all of it. The confirm reads: "They stop seeing your takes and progress. Your takes stay yours. You can reconnect anytime." Fold the database side into the coach database change that's waiting on Robert (dry run only, not applied), keep the preview honest until it's applied, and say what you did.
