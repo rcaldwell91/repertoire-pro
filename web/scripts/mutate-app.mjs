@@ -141,11 +141,14 @@ const MUTATIONS = [
   },
   {
     what: 'grey tab icons too faint',
-    file: 'src/ui/tokens.css',
-    from: '--muted: #5b566f;',
+    file: 'src/ui/colors.css',
+    from: '--muted: #57526b;',
     to: '--muted: #a0a0a0;',
     checks: ['contrast'],
   },
+  /* the same fault, caught by the look suite too: it needs no recorded voice, so it runs on any machine (15 Dec) */
+  { test: 'look', what: 'grey words too faint in the light look', file: 'src/ui/colors.css',
+    from: '--muted: #57526b;', to: '--muted: #a0a0a0;', checks: ['look-contrast'] },
   {
     what: 'a button without its colours',
     file: 'src/ui/tokens.css',
@@ -302,8 +305,8 @@ const MUTATIONS = [
     from: '            if (here && here.fileName === v.fileName) go.push', to: '            if (here || !here) go.push', checks: ['stray-without-copy-kept'] },
   { test: 'library', what: 'the clear-up runs on every start', file: 'src/data/db.ts',
     from: '    localStorage.setItem(STRAYS, \'1\');', to: '', checks: ['once-only'] },
-  { test: 'song', what: 'the song screen is too faint in the dark', file: 'src/ui/tokens.css',
-    from: '--muted: #a6a2c4;', to: '--muted: #4a4766;', checks: ['song-contrast'] },
+  { test: 'song', what: 'the song screen is too faint in the dark', file: 'src/ui/colors.css',
+    from: '--muted: #a6a2bd;', to: '--muted: #4a4766;', checks: ['song-contrast'] },
   /* the singer's line, your line and the note map (tests/notemap.test.mjs, and the song test for the first 30 seconds) */
   { test: 'song', what: 'the singer\'s line waits for the whole voice', file: 'src/screens/SongScreen.tsx',
     from: 'const voiceParts = has ? (has.full ? 2 : has.first30 ? 1 : 0) : 0;', to: 'const voiceParts = has ? (has.full ? 2 : 0) : 0;', checks: ['line-first30'] },
@@ -708,9 +711,9 @@ const MUTATIONS = [
     from: "              {'plain' in copy.ex[e.id] && <span className=\"ex-plain\">{(copy.ex[e.id] as { plain: string }).plain}</span>}\n", to: '', checks: ['titles'] },
   { test: 'train', what: 'an "Also called" line under More about this', file: E,
     from: '              <p className="ex-label">{copy.train.whyHelps}</p>', to: '              <p className="hint">Also called Long soft notes</p>\n              <p className="ex-label">{copy.train.whyHelps}</p>', checks: ['titles'] },
-  { test: 'train', what: 'Articulation borrows Tone\'s colour on screen', file: 'src/ui/tokens.css',
+  { test: 'train', what: 'Articulation borrows Tone\'s colour on screen', file: 'src/ui/colors.css',
     from: '  --words: #fde047;', to: '  --words: #f472b6;',
-    and: { file: 'src/ui/tokens.css', from: '  --words: #a16207;', to: '  --words: #be185d;' }, checks: ['train-tab'] },
+    and: { file: 'src/ui/colors.css', from: '  --words: #8a5206;', to: '  --words: #be185d;' }, checks: ['train-tab'] },
   { test: 'train', what: 'the gear opens nothing', file: E,
     from: "      {sheet && view === 'preview' && (\n        <SoundSheet", to: '      {false && (\n        <SoundSheet', checks: ['sound-sheet'] },
   { test: 'train', what: 'Any octave is one switch for every exercise', file: 'src/shell/settings.ts',
@@ -927,7 +930,7 @@ const MUTATIONS = [
   /* Robert, 21 Nov */
   /* Build 16, Part 9: red words on the gradient on Stop working together and Cancel my plan */
   { test: 'coachside', what: 'red words on the gradient', file: 'src/ui/tokens.css',
-    from: '.btn.btn-danger:not(.btn-quiet) { background: var(--problem-solid, #c81e3a);', to: '.btn.btn-danger:not(.btn-quiet) { background-color: var(--problem-solid, #c81e3a);', checks: ['coach-stop'] },
+    from: '.btn.btn-danger:not(.btn-quiet) { background: var(--problem-solid);', to: '.btn.btn-danger:not(.btn-quiet) { background-color: var(--problem-solid);', checks: ['coach-stop'] },
   /* Build 16, Part 9: the live walk found a big Practice button on every part, and the strip too narrow for the names */
   { test: 'part', what: 'a big practice button on every part', file: 'src/screens/SongParts.tsx',
     from: '<button type="button" className="btn btn-small btn-quiet" data-go={p.id}', to: '<button type="button" className="btn btn-small" data-go={p.id}', checks: ['parts-one-main'] },
@@ -1885,8 +1888,8 @@ const MUTATIONS = [
   { test: 'small', online: true, what: 'the picture stays on this phone only', file: 'src/data/picture.ts',
     from: "    const r = await supabase.from('profiles').update({ picture: v }).eq('id', me.id).select('id');", to: "    const r = { error: null, data: [{ id: me.id }] };\n    void supabase;", checks: ['picture'] },
   /* Build 16, Part 7: coaches, the student's side */
-  { test: 'coachside', what: 'a coach is gold again', file: 'src/ui/tokens.css',
-    from: ':root { --coach: #4da3ff;', to: ':root { --coach: #f5b041;', checks: ['coach-blue'] },
+  { test: 'coachside', what: 'a coach is gold again', file: 'src/ui/colors.css',
+    from: '  --coach: #4da3ff;', to: '  --coach: #f5b041;', checks: ['coach-blue'] },
   { test: 'coachside', what: 'a tick is never sent to the account', file: 'src/data/coach.ts',
     from: "supabase.from('assignments').update({ done_at: t.at })", to: "supabase.from('assignments').select('id').eq('id', t.id).limit(0).then((x) => x) && supabase.from('assignments').select('id')", checks: ['coach-ticks'] },
   { test: 'coachside', what: 'two quick taps tick twice', file: 'src/ui/CoachCards.tsx',
@@ -1975,7 +1978,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

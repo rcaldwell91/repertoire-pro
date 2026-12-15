@@ -1,0 +1,94 @@
+/* Every colour in the app, and only here (Robert, 15 Dec, Build 17, the look: "Put every color in the one shared
+   colors file"). Everything else names these; a unit test (src/core/colors.test.ts) fails if a colour is written
+   anywhere else. Dark is Robert's look from the mockups; light is the same look turned light, for whoever picks it.
+     bg, card, bar        near-black with a little purple; calm gray cards and rows; the tab bar
+     ink, muted           words, and secondary words
+     line                 the neutral edge of a card or row (never coloured); line-strong for one that is picked
+     accent               soft purple for small things: icons and quiet links (words)
+     accent-line          soft purple for lines and fills: a quiet button's outline, a switch that is on
+     brand                the gradient: only what shows where you are or what's next
+     brand-button         the gradient under a main button's white words, a shade deeper so they read (4.5 to 1)
+     you-a, you-b, you-c  your pitch line on every note map: light pink, the brightest thing while singing
+     coach, canta         real coaches are blue; Canta is purple
+     problem-solid        a main red button: solid red with white words
+     songs, pitch, warmup, breath, tone, words   one colour means one thing (RULEBOOK 1b) */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0c0b14;
+  --card: #16151f;
+  --bar: #100f18;
+  --ink: #f4f2fb;
+  --muted: #a6a2bd;
+  --line: #272633;
+  --line-strong: #4a4858;
+  --accent: #c4b5fd;
+  --accent-line: #a78bfa;
+  --on-accent: #0c0b14;
+  --brand: linear-gradient(135deg, #8b5cf6, #6366f1 50%, #ec4899);
+  --brand-button: linear-gradient(rgba(12, 11, 20, 0.2), rgba(12, 11, 20, 0.2)), linear-gradient(135deg, #8b5cf6, #6366f1 50%, #ec4899);
+  --brand-solid: #6d4ff0;
+  --brand-pink: #ec4899;
+  --on-brand: #ffffff;
+  --songs: #c4b5fd;
+  --pitch: #60a5fa;
+  --warmup: #fb923c;
+  --breath: #2dd4bf;
+  --tone: #f472b6;
+  --words: #fde047;
+  --voice: #22e0ff;
+  --track: #272633;
+  --problem: #ff9db8;
+  --problem-solid: #c81e3a;
+  --on-problem: #ffffff;
+  --you-a: #f0abfc;
+  --you-b: #f0abfc;
+  --you-c: #f0abfc;
+  --singer: rgba(244, 242, 251, 0.3);
+  --row: rgba(244, 242, 251, 0.06);
+  --row-c: rgba(244, 242, 251, 0.16);
+  --now: #f4f2fb;
+  --hit: #4ade80;
+  --coach: #4da3ff;
+  --on-coach: #04121f;
+  --canta: #b07cff;
+  --shadow-1: rgba(0, 0, 0, 0.18);
+  --shadow-2: rgba(0, 0, 0, 0.25);
+  --scrim: rgba(0, 0, 0, 0.72);
+  /* for masks only, never seen: the part of a ring that is drawn */
+  --mask: #000000;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f2ea;
+  --card: #fffdf9;
+  --bar: #fffdf9;
+  --ink: #1f1b2e;
+  --muted: #57526b;
+  --line: #e4dccf;
+  --line-strong: #b9b0a2;
+  --accent: #6d28d9;
+  --accent-line: #7c3aed;
+  --on-accent: #ffffff;
+  --songs: #6d28d9;
+  --pitch: #1d4ed8;
+  --warmup: #b43c0b;
+  --breath: #0f766e;
+  --tone: #be185d;
+  --words: #8a5206;
+  --voice: #0e7490;
+  --track: #efe9df;
+  --problem: #b4234f;
+  --you-a: #c026d3;
+  --you-b: #c026d3;
+  --you-c: #c026d3;
+  --singer: rgba(31, 27, 46, 0.26);
+  --row: rgba(31, 27, 46, 0.07);
+  --row-c: rgba(31, 27, 46, 0.2);
+  --now: #1f1b2e;
+  --hit: #15803d;
+  --coach: #1d64c4;
+  --on-coach: #ffffff;
+  --canta: #6d28d9;
+}

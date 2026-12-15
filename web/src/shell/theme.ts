@@ -1,5 +1,6 @@
 /* Dark or light (RULEBOOK 1b), chosen in Profile → Look and remembered on
-   this phone. "Same as my phone" follows the phone's own setting. */
+   this phone. "Same as my phone" follows the phone's own setting. Until a
+   choice is made it is dark: Robert's look (15 Dec, Build 17) is dark. */
 export type ThemeChoice = 'dark' | 'light' | 'phone';
 const KEY = 'rp.theme';
 const listeners = new Set<() => void>();
@@ -12,13 +13,16 @@ export function themeChoice(): ThemeChoice {
   } catch {
     /* no storage: the default */
   }
-  return 'phone';
+  return 'dark';
 }
 
 function apply(): void {
   const c = themeChoice();
   const dark = c === 'dark' || (c === 'phone' && !!media?.matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  /* the phone's top bar takes the background from the colors file */
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  if (bg) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bg);
   listeners.forEach((f) => f());
 }
 

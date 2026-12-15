@@ -139,7 +139,8 @@ try {
         return { edge: getComputedStyle(el).borderTopColor, face: st('.coach-face').backgroundColor, start: st('[data-go="coach-start"]').backgroundColor, box: st('.coach-box').borderTopColor,
           canta: getComputedStyle(document.documentElement).getPropertyValue('--canta').trim() }; })()`);
       await fits('Home, a coach card');
-      check('coach-blue', c.edge === BLUE && c.face === BLUE && c.start === BLUE && c.box === BLUE && c.canta === '#b07cff', `edge ${c.edge}, initials ${c.face}, Start ${c.start}, tick box ${c.box}; Canta ${c.canta} (${PURPLE})`);
+      /* Build 17 (the look): a card's edge is neutral; the blue is the coach's own initials, Start and tick boxes */
+      check('coach-blue', c.edge === 'rgb(39, 38, 51)' && c.face === BLUE && c.start === BLUE && c.box === BLUE && c.canta === '#b07cff', `edge ${c.edge} (neutral), initials ${c.face}, Start ${c.start}, tick box ${c.box}; Canta ${c.canta} (${PURPLE})`);
     }
     if (want('coach-ticks') || want('coach-ticks-quick')) {
       const items = await page.eval(`[...document.querySelectorAll('.coach-card li[data-assignment]')].map((l) => l.dataset.assignment)`);
@@ -299,7 +300,7 @@ try {
     await page.waitFor(`location.hash === '#/profile/coach/c1/${act}' && !!document.querySelector('#coach-act-yes')`, 5000);
     await sleep(500);
     const conf = await page.eval(`({ h1: document.querySelector('main h1 [data-user="name"]')?.textContent, yes: document.querySelector('#coach-act-yes').textContent, no: document.querySelector('#coach-act-no').textContent,
-      tag: document.querySelector('#coach-act .preview-tag')?.textContent ?? null, buttons: document.querySelectorAll('#coach-act button:not(.back)').length,
+      tag: document.querySelector('#coach-act .preview-tag')?.textContent ?? null, said: document.querySelector('#coach-act p.line')?.textContent ?? null, buttons: document.querySelectorAll('#coach-act button:not(.back)').length,
       /* a red button is solid red, never red words on the gradient (Build 16, Part 9) */
       plainRed: (() => { const st = getComputedStyle(document.querySelector('#coach-act-yes')); return !/gradient/.test(st.backgroundImage) || !document.querySelector('#coach-act-yes').classList.contains('btn-danger'); })() })`);
     await fits(act === 'pause' ? 'Pause' : 'Stop working together');

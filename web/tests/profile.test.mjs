@@ -306,7 +306,7 @@ try {
       const opened = await page.waitFor(`location.hash === '#/train/ex/liptrill'`, 5000);
       await page.fake(null);
       check('coaches-card', c.n === 1 && c.who === 'Test Coach' && c.face === 'TC' && !!day && c.since === fill(copy.coaches.since, { date: day }) && JSON.stringify(c.work) === JSON.stringify(['Lip trills, slow', 'Record verse one', 'Sirens']) && c.done === fill(copy.coaches.doneOf, { done: 1, all: 3 })
-        && c.start === copy.coaches.start && c.message?.startsWith(copy.coaches.message) && c.gold === 'rgb(77, 163, 255)' && c.faceColour === 'rgb(77, 163, 255)' && c.startColour === 'rgb(77, 163, 255)'
+        && c.start === copy.coaches.start && c.message?.startsWith(copy.coaches.message) && c.gold === 'rgb(39, 38, 51)' /* Build 17: a card's edge is neutral */ && c.faceColour === 'rgb(77, 163, 255)' && c.startColour === 'rgb(77, 163, 255)'
         && c.notes.length === 2 && c.notes[0].includes('Lip trills, slow') && c.notes[0].includes('Keep the air steady.') && c.notes[1].includes('Lighter at the top.')
         && c.heads.includes(copy.coaches.notes) && c.heads.includes(copy.coaches.add) && opened,
         `one blue card (${c.gold}): "${c.who}" (${c.face}), "${c.since}", this week: ${c.work.join(', ')} ("${c.done}"); "${c.start}" opened the exercise ${opened}; "${c.message}"; notes: ${c.notes.join(' | ')}; headings ${c.heads.join(', ')}`);
@@ -349,7 +349,7 @@ try {
       /* nobody else: an outsider, and someone signed out, read none of them */
       const outsider = between(O.access_token).length, anon = between(null).length;
       check('coach-message', there && title && offEmpty === true && shown && cleared && atCoach.length === 1 && sent.status === 201 && isNew && newSays === fill(copy.coaches.unread, { n: 1 }) && got
-        && sides.mineRight < sides.theirsLeft + 40 && sides.theirsGold === 'rgb(77, 163, 255)' && read && stillNew === '0' && outsider === 0 && anon === 0,
+        && sides.mineRight < sides.theirsLeft + 40 && sides.theirsGold === 'rgb(39, 38, 51)' /* Build 17: a message's edge is neutral; whose it is shows by its side */ && read && stillNew === '0' && outsider === 0 && anon === 0,
         `Message opens the page ${there}, titled with the coach ${title}; Send waits for words ${offEmpty}; sent with two quick taps: shown ${shown}, the box emptied ${cleared}, the coach has ${atCoach.length}; ` +
         `the coach's reply (${sent.status}): "${newSays}" on the card ${isNew}, on the page ${got} (blue, on the left: ${JSON.stringify(sides)}), marked read ${read}, then no longer new (${stillNew}); ` +
         `an outsider reads ${outsider}, signed out ${anon}`);

@@ -347,7 +347,7 @@ try {
       const none = !(await has('.coach-card'));
       await page.fake(null);
       check('home-coach', shown && c?.n === 1 && c.label === copy.home.fromCoach && c.who === 'Dana Coach' && c.face === 'DC' && JSON.stringify(c.work) === JSON.stringify(['Lip trills, slow', 'Record verse one'])
-        && c.start === copy.home.start && c.gold === 'rgb(77, 163, 255)' && c.faceColour === 'rgb(77, 163, 255)' && c.after === 'home-session' && opened && none,
+        && c.start === copy.home.start && c.gold === 'rgb(39, 38, 51)' /* Build 17: a card's edge is neutral */ && c.faceColour === 'rgb(77, 163, 255)' && c.after === 'home-session' && opened && none,
         `a coach with two things still to do: ${JSON.stringify(c)}; Start opened the exercise ${opened}; with everything done, no card ${none}`);
     }
 

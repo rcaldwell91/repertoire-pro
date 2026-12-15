@@ -26,6 +26,7 @@ import { startStore } from './data/db';
 import '@fontsource/quicksand/500.css';
 import '@fontsource/quicksand/600.css';
 import '@fontsource/quicksand/700.css';
+import './ui/colors.css';
 import './ui/tokens.css';
 
 /* The one place the engine is made. Later the phone app swaps in a native

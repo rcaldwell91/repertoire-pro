@@ -12,11 +12,14 @@
      - keyboard: every box to type in, focused with the phone keyboard open (844 less 336), is in view and not
        under the tab bar or Ask Canta (test 8)
      - write: every box that goes to a person, whether "Write it for me" is under it (test 11)
+     - look (Build 17): words under 4.5 to 1, the gradient anywhere but the five places the look allows, a coloured
+       edge on a card or row, a switch's chosen side filled, a main button on Train, Sing or Learn
    Tests 1, 2, 4, 6 and 9 are judged by a person from the picture and the words, which are kept beside it. */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { launch, sleep } from './chrome.mjs';
 import { buildLocksOn, serve } from './harness.mjs';
+import { LOOK } from './checks.mjs';
 import { EMAIL, password } from './test-account.mjs';
 
 const [, , OUT, WHO = 'out', ONLY = ''] = process.argv;
@@ -147,14 +150,19 @@ for (let hash of want) {
   if (hash === '/sing/learn/song/shot-a/speak') await page.waitFor(`!!document.querySelector('#speak-record')`, 240000);
   await sleep(1600);
   const m = await page.eval(MEASURE);
+  /* the look (Build 17): where the gradient is, each switch's chosen side, coloured edges, and contrast (words 4.5 to 1) */
+  const look = await page.eval(LOOK);
   const shot = await page.c.send('Page.captureScreenshot', { format: 'jpeg', quality: 70 });
   const file = String(n).padStart(2, '0') + hash.replace(/\//g, '_') + '.jpg';
   writeFileSync(join(OUT, file), Buffer.from(shot.data, 'base64'));
   const kb = await keyboard();
-  const rec = { file, ...m, blankAt150: early < 3, keyboard: kb, errors: page.errors.splice(0) };
+  const rec = { file, ...m, blankAt150: early < 3, keyboard: kb, errors: page.errors.splice(0), look };
   all.push(rec);
   const flags = [rec.wide.length && 'TOO WIDE', rec.blankAt150 && 'BLANK AT FIRST', rec.main.length > 1 && 'MAIN x' + rec.main.length, rec.notices.length > 1 && 'NOTICES x' + rec.notices.length,
-    rec.lockNoPrice.length && 'LOCK WITHOUT PRICE', kb.some((k) => !k.inView || k.covered) && 'KEYBOARD', rec.errors.length && 'ERRORS'].filter(Boolean);
+    rec.lockNoPrice.length && 'LOCK WITHOUT PRICE', look.low.length && 'LOW CONTRAST x' + look.low.length,
+    look.grads.some((g) => g.kind === 'other') && 'GRADIENT ON ' + look.grads.filter((g) => g.kind === 'other').map((g) => g.what).join('; '),
+    look.edges.length && 'COLOURED EDGE x' + look.edges.length, look.switches.some((x) => x.gradientFill) && 'SWITCH FILLED',
+    ['#/train', '#/sing', '#/learn'].includes(m.hash) && m.main.length && 'HUB WITH A MAIN BUTTON', kb.some((k) => !k.inView || k.covered) && 'KEYBOARD', rec.errors.length && 'ERRORS'].filter(Boolean);
   console.log(`${hash} "${m.h1}" ${flags.join(', ') || 'ok'}`);
   n++;
 }

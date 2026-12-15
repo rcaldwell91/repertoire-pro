@@ -30,7 +30,8 @@ export function LevelCard(props: { where: 'home' | 'train' | 'learn' | 'profile'
       )}
       {props.where === 'profile' && bar.need != null && <p className="xp-numbers" id="xp-numbers">{fill(copy.xp.numbers, { have: num(bar.have), need: num(bar.need) })}</p>}
       {ready && (
-        <button type="button" className="btn btn-start" id="level-up-go" onClick={() => navigate(levelRoute(level + 1), 'screen')}>{copy.xp.take}</button>
+        /* quiet (Build 17, the look): Home's one main button stays Start, and Train and Learn have none */
+        <button type="button" className="btn btn-quiet btn-start" id="level-up-go" onClick={() => navigate(levelRoute(level + 1), 'screen')}>{copy.xp.take}</button>
       )}
       {bar.full && bar.wait && !bar.locked && <p className="hint" id="level-wait">{copy.xp.tomorrow}</p>}
       {bar.locked && (

@@ -45,6 +45,8 @@ This is the single source for the rebuild. Copy it into the repo as web/RULEBOOK
 
 ## 1b. Design decisions (Robert, approved 3 Oct)
 
+- **The look (Robert, 15 Dec, Build 17) replaces this section's colors and where the gradient goes.** Word for word in web/docs/screens.md under "Look (15 Dec)". In short: every color in one file (src/ui/colors.css); near-black background #0c0b14, calm gray cards #16151f with no colored edges; soft purple accents #c4b5fd and #a78bfa; the gradient only on the one main button, the XP bar's fill, the active tab's icon, the ring round your picture, and a switch's chosen side as an outline only; none on Train, Sing and Learn; your pitch line light pink #f0abfc; coaches blue, Canta purple, red solid with white words; text at least 4.5 to 1. Dark is the look until someone picks another in Look. The font, the tab bar's layout and one color per meaning stay. Checked by tests/look.test.mjs and src/core/colors.test.ts.
+
 - **Font:** Quicksand everywhere. Body text no lighter than 500.
 - **Themes:** dark and light, with a switch.
   - Dark: background #0c0b16, cards #16152b.

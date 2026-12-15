@@ -1,75 +1,9 @@
-/* RULEBOOK 1b, approved 3 Oct. One colour means one thing; every pair used
-   for words, icons, sliders and the voice bar is at least 3:1, and every
-   button sets its own colours (both checked on the built app, in both
-   themes).
-     ink / muted  words; muted is for what you can tap that is not "here"
-     accent       something to press, or set
-     brand        the gradient: only the active tab and the main play/Start
-     songs        Your songs (purple)       pitch   Agility/pitch (blue), and Range
-     warmup / breath / tone / words   Train's groups: orange, teal, pink, yellow
-     voice        how loud the mic hears you, and nothing else */
-:root,
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #0c0b16;
-  --card: #16152b;
-  --bar: #12111f;
-  --ink: #f3f1ff;
-  --muted: #a6a2c4;
-  --line: #2c2a4a;
-  --accent: #b07cff;
-  --on-accent: #0c0b16;
-  --brand: linear-gradient(135deg, #8b5cf6, #6366f1 50%, #ec4899);
-  --on-brand: #ffffff;
-  --songs: #b07cff;
-  --pitch: #60a5fa;
-  --warmup: #fb923c;
-  --breath: #2dd4bf;
-  --tone: #f472b6;
-  --words: #fde047;
-  --voice: #22e0ff;
-  --track: #2c2a4a;
-  --problem: #ff9db8;
-  /* the note map: your line has its own gradient (1b); the singer's is soft */
-  --you-a: #22e0ff;
-  --you-b: #b07cff;
-  --you-c: #ff4fa3;
-  --singer: rgba(243, 241, 255, 0.34);
-  --row: rgba(243, 241, 255, 0.07);
-  --row-c: rgba(243, 241, 255, 0.18);
-  --now: #f3f1ff;
-  --hit: #4ade80;
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
-  --bg: #f7f2ea;
-  --card: #fffdf9;
-  --bar: #fffdf9;
-  --ink: #1f1b2e;
-  --muted: #5b566f;
-  --line: #e4dccf;
-  --accent: #7c3aed;
-  --on-accent: #ffffff;
-  --songs: #7c3aed;
-  --pitch: #2563eb;
-  --warmup: #c2410c;
-  --breath: #0f766e;
-  --tone: #be185d;
-  --words: #a16207;
-  --voice: #0891b2;
-  --track: #efe9df;
-  --problem: #b4234f;
-  --you-a: #0891b2;
-  --you-b: #7c3aed;
-  --you-c: #db2777;
-  --singer: rgba(31, 27, 46, 0.26);
-  --row: rgba(31, 27, 46, 0.07);
-  --row-c: rgba(31, 27, 46, 0.2);
-  --now: #1f1b2e;
-  --hit: #16a34a;
-}
-
+/* The look (Robert, 15 Dec, Build 17; web/docs/screens.md, "Look (15 Dec)"). Every colour is in colors.css and
+   only there; this file names them. Cards and rows are a calm gray with a neutral edge, never a coloured border
+   or a gradient. The gradient (--brand) goes only on what shows where you are or what's next: the one main button
+   on a screen, the XP bar's fill, the active tab's icon, the ring round your picture in the top corner, and the
+   chosen side of a switch as an outline only. --accent is soft purple for words and icons, --accent-line for
+   lines and fills. */
 :root {
   --tap: 48px;
   /* the tab bar's height: always on screen (Robert, 13 Nov), so the singing screen sits above it */
@@ -132,7 +66,7 @@ h1, h2, strong { font-weight: 700; }
   padding: 10px 20px;
   border-radius: 999px;
   border: 0;
-  background-color: #6d4ff0;
+  background-color: var(--brand-solid);
   background-image: var(--brand);
   color: var(--on-brand);
   cursor: pointer;
@@ -144,7 +78,7 @@ h1, h2, strong { font-weight: 700; }
   background-color: var(--card);
   background-image: none;
   color: var(--accent);
-  border: 2px solid var(--accent);
+  border: 2px solid var(--accent-line);
 }
 
 .btn-row {
@@ -256,7 +190,7 @@ h1, h2, strong { font-weight: 700; }
 
 .tab[aria-current='page'] { color: var(--ink); }
 .tab[aria-current='page'] .tab-icon {
-  background-color: #6d4ff0;
+  background-color: var(--brand-solid);
   background-image: var(--brand);
   color: var(--on-brand);
 }
@@ -338,7 +272,7 @@ button.door { cursor: pointer; }
   font-weight: 600;
 }
 
-.check input { width: 24px; height: 24px; accent-color: var(--accent); }
+.check input { width: 24px; height: 24px; accent-color: var(--accent-line); }
 
 .choices { display: flex; flex-direction: column; gap: 10px; }
 
@@ -356,7 +290,7 @@ button.door { cursor: pointer; }
   cursor: pointer;
 }
 
-.choice[aria-checked='true'] { border-color: var(--accent); color: var(--accent); }
+.choice[aria-checked='true'] { border-color: var(--accent-line); color: var(--accent); }
 
 .gap { height: 16px; }
 
@@ -367,7 +301,7 @@ button.door { cursor: pointer; }
 input[type='range'] {
   flex: 1;
   width: 100%;
-  accent-color: var(--accent);
+  accent-color: var(--accent-line);
   height: 32px;
   background: transparent;
 }
@@ -394,13 +328,13 @@ input[type='range'] {
   cursor: pointer;
 }
 
-.round[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+.round[aria-pressed='true'] { border-color: var(--accent-line); color: var(--accent); }
 
 .play {
   width: 80px;
   height: 80px;
   border: 0;
-  background-color: #6d4ff0;
+  background-color: var(--brand-solid);
   background-image: var(--brand);
   color: var(--on-brand);
 }
@@ -445,7 +379,7 @@ main:has(#song-line) .notemap canvas { height: clamp(260px, calc(100dvh - 396px)
   background: var(--muted);
   transition: transform 0.15s;
 }
-.switch-row input[role='switch']:checked { border-color: var(--accent); background: var(--accent); }
+.switch-row input[role='switch']:checked { border-color: var(--accent-line); background: var(--accent-line); }
 .switch-row input[role='switch']:checked::after { background: var(--on-accent); transform: translateX(22px); }
 .hint { color: var(--muted); font-size: 0.9rem; margin: 4px 0 0; }
 .mic-line { text-align: center; }
@@ -467,7 +401,7 @@ main:has(#song-line) .notemap canvas { height: clamp(260px, calc(100dvh - 396px)
   background: var(--card); color: var(--ink); cursor: pointer;
 }
 .take-hear svg { color: var(--songs); flex: none; }
-.take-row[data-playing='true'] .take-hear { border-color: var(--accent); }
+.take-row[data-playing='true'] .take-hear { border-color: var(--accent-line); }
 .take-hear .sub { display: block; color: var(--muted); font-size: 0.85rem; }
 .take-more { width: var(--tap); height: var(--tap); flex: none; }
 .take-delete { min-width: 0; }
@@ -590,7 +524,7 @@ h1 + .ex-plain { margin: -6px 0 6px; }
    sound sheet and "More about this" open in place */
 .ex-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .gear { width: var(--tap); height: var(--tap); }
-.gear[aria-expanded='true'] { border-color: var(--accent); color: var(--accent); }
+.gear[aria-expanded='true'] { border-color: var(--accent-line); color: var(--accent); }
 .sheet { margin: 4px 0 12px; }
 .pattern { display: flex; align-items: center; gap: 14px; margin: 12px 0 0; padding: 12px 16px 8px; }
 .pattern-notes { flex: 1; min-width: 0; }
@@ -701,7 +635,7 @@ main > .sub, .card > .sub { color: var(--muted); font-size: 0.9rem; font-weight:
 .compare-sides { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; }
 .compare-sides > span { font-weight: 600; }
 .compare-sides .btn { min-width: 0; flex: 1 1 6rem; white-space: nowrap; }
-.compare-sides .btn[aria-pressed='true'] { background-color: var(--accent); color: var(--on-accent); }
+.compare-sides .btn[aria-pressed='true'] { background-color: var(--accent-line); color: var(--on-accent); }
 /* Free sing (Robert, 1 Dec): the note, how close, and a small meter; the
    same height whatever it says, so nothing under a finger moves */
 .free-read { display: grid; justify-items: center; gap: 2px; margin: 10px 0 0; min-height: 8.5rem; text-align: center; }
@@ -710,7 +644,7 @@ main > .sub, .card > .sub { color: var(--muted); font-size: 0.9rem; font-weight:
 .free-close { font-size: 1.3rem; font-weight: 700; min-height: 1.6em; }
 .free-meter { position: relative; width: min(260px, 80%); height: 10px; margin: 6px 0; border-radius: 5px; background: var(--line); }
 .free-meter::after { content: ''; position: absolute; left: 50%; top: -6px; width: 2px; height: 22px; margin-left: -1px; background: var(--muted); }
-.free-meter i { position: absolute; top: -5px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--accent); transition: left 0.1s linear; }
+.free-meter i { position: absolute; top: -5px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--accent-line); transition: left 0.1s linear; }
 .free-meter i[data-on='true'] { background: var(--hit); }
 .free-over { margin: 6px 0 10px; }
 .free-over p { margin: 0 0 4px; }
@@ -743,7 +677,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .choice-two .sub { font-weight: 400; color: var(--muted); font-size: 0.9rem; }
 .setup-box { padding: 12px; margin: 0 -12px 12px; border-radius: var(--radius); border: 2px solid transparent; }
 /* the walkthrough: the next box to fill is ringed (with words too: aria-current, and its Skip) */
-.next-box { border-color: var(--accent); }
+.next-box { border-color: var(--accent-line); }
 .btn-small { min-width: 0; min-height: var(--tap); padding: 6px 16px; }
 .home-cards { display: flex; flex-direction: column; gap: 12px; }
 /* deleting things: a word and the colour, never the colour alone */
@@ -752,7 +686,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .streak-n { font-size: 1.4rem; font-weight: 800; margin: 0 0 4px; }
 /* Practise a part (3 Dec): the part marked by time under the note map */
 .part-bar { position: relative; height: 14px; margin: 8px 0 4px; border-radius: 7px; background: var(--track); }
-.part-span { position: absolute; top: 0; bottom: 0; border-radius: 7px; background: var(--accent); }
+.part-span { position: absolute; top: 0; bottom: 0; border-radius: 7px; background: var(--accent-line); }
 .part-now { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1px; background: var(--now); }
 .part-marks { display: flex; gap: 10px; margin: 8px 0; }
 .choices-row { flex-direction: row; flex-wrap: wrap; }
@@ -764,14 +698,14 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 /* the Learn tab (4 Dec) */
 .lesson-coach { font-weight: 600; margin: 12px 0 0; }
 .lesson-body p { line-height: 1.5; }
-.lesson-example { border-left: 4px solid var(--accent); background: var(--card); padding: 4px 14px; margin: 12px 0; border-radius: 6px; }
+.lesson-example { border-left: 4px solid var(--accent-line); background: var(--card); padding: 4px 14px; margin: 12px 0; border-radius: 6px; }
 .lesson-example p { margin: 8px 0; }
 .lesson-say { font-weight: 600; }
 .lesson-check, .lesson-sung, .lesson-try { margin-top: 24px; }
 .lesson-q { font-weight: 600; }
 .lesson-options { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
 .lesson-options .choice:disabled { cursor: default; }
-.lesson-options .choice[data-right='yes'] { border-color: var(--accent); }
+.lesson-options .choice[data-right='yes'] { border-color: var(--accent-line); }
 .lesson-options .choice[data-right='yes']::after { content: ' ✓'; }
 .lesson-said { margin: 8px 0; }
 .lesson-score { font-weight: 700; font-size: 1.15rem; }
@@ -779,7 +713,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 
 /* programs (4 Dec, Big build 3) */
 .program-goals { margin: 4px 0 12px; padding-left: 20px; }
-.program-card[data-chosen='true'] { border-color: var(--accent); }
+.program-card[data-chosen='true'] { border-color: var(--accent-line); }
 .day-count { font-weight: 700; font-size: 1.1rem; margin: 4px 0; }
 .plan-parts { list-style: none; padding: 0; margin: 12px 0; }
 .plan-part { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
@@ -803,7 +737,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 
 /* the weekly wrap-up (Big build 4): wins first; the 1 to 5 in one row, each at least 44 px */
 .wins { list-style: none; margin: 0; padding: 0; }
-.wins .win { padding: 8px 0; border-bottom: 1px solid var(--line, rgba(127, 127, 127, 0.25)); }
+.wins .win { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .wins .win:last-child { border-bottom: 0; }
 .wins .win p { margin: 2px 0; }
 .checkin-group .rate-scale .choice { flex: 1 1 0; min-width: 44px; min-height: 44px; }
@@ -828,7 +762,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
   background: var(--card);
   color: var(--ink);
   z-index: 7;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 8px var(--shadow-1);
 }
 .assistant-sheet {
   position: fixed;
@@ -840,7 +774,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
   margin: 0 auto;
   overflow: auto;
   z-index: 8;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 4px 16px var(--shadow-2);
 }
 .assistant-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .assistant-top h2 { margin: 0; font-size: 1.2rem; }
@@ -860,7 +794,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .level-plain { color: var(--muted); font-size: 0.9rem; }
 
 /* your picture, or initials (Build 15): a circle; in the top corner of each tab screen it is the way to the profile */
-.avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--card); border: 2px solid var(--accent); color: var(--ink); font-weight: 800; line-height: 1; overflow: hidden; }
+.avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--card); border: 2px solid var(--accent-line); color: var(--ink); font-weight: 800; line-height: 1; overflow: hidden; }
 .avatar-btn { position: absolute; top: 18px; right: 16px; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--bg); cursor: pointer; }
 
 /* the level card and the XP bar (Robert, 13 Dec, Build 15, Part 9). The bar's fill is the app's own gradient. */
@@ -878,13 +812,12 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 
 /* The tour (Build 15, Part 4): a ring around the thing pointed at, everything else dimmed, the words beside it. */
 .tour { position: fixed; inset: 0; z-index: 60; }
-.tour-ring { position: fixed; border-radius: 14px; border: 2px solid var(--brand-2, #ec4899); box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.72); pointer-events: none; }
+.tour-ring { position: fixed; border-radius: 14px; border: 2px solid var(--brand-pink); box-shadow: 0 0 0 9999px var(--scrim); pointer-events: none; }
 .tour-card { position: fixed; left: 16px; right: 16px; max-width: 420px; margin: 0 auto; z-index: 61; }
 .tour-card .line { margin: 0 0 12px; font-size: 1.1rem; }
 
 /* Who it is from (Build 15; Build 16, Part 7: coaches are blue, was gold; placeholders until a later look stage,
    kept in this one place): a real coach is always blue; Canta's plan is purple. */
-:root { --coach: #4da3ff; --on-coach: #04121f; --canta: #b07cff; }
 .coach-card { border: 1px solid var(--coach); }
 .coach-label { color: var(--coach); }
 .coach-face { background: var(--coach); color: var(--on-coach); border-color: var(--coach); }
@@ -896,12 +829,12 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 /* Build 15, Part 5: the two-way switch (Train's Warm-ups | Exercises; Library's Songs | Takes | Playlists) */
 .seg { display: flex; gap: 4px; margin: 14px 0 6px; padding: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
 .seg-btn { appearance: none; font: inherit; font-weight: 700; flex: 1 1 0; min-width: 0; min-height: var(--tap); padding: 6px 10px; border: 0; border-radius: 999px; background: var(--card); color: var(--muted); cursor: pointer; }
-.seg-btn[aria-selected='true'] { background: var(--brand); color: #fff; }
+.seg-btn[aria-selected='true'] { background: var(--brand); color: var(--on-brand); }
 /* a group's row: its words on the left; on the right "Level N" (with a lock where levels are locked) and Start */
 .ex-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: none; }
-.ex-go { display: inline-block; padding: 7px 14px; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 700; font-size: 0.95rem; }
+.ex-go { display: inline-block; padding: 7px 14px; border-radius: 999px; background: var(--brand); color: var(--on-brand); font-weight: 700; font-size: 0.95rem; }
 .ex-level { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.85rem; font-weight: 700; white-space: nowrap; }
-.cat-card[data-colour='learn'] { border-left-color: var(--accent); }
+.cat-card[data-colour='learn'] { border-left-color: var(--accent-line); }
 .cat-card[data-colour='learn'] svg { color: var(--accent); }
 .cat-card .ex-tags { margin-top: -6px; }
 /* Library, Sing's Recent and a playlist (Build 15, Part 7): a row is play, the name, "Learn", and More; its menu opens under it */
@@ -909,7 +842,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .lib-head .round { width: var(--tap); height: var(--tap); flex: none; }
 .lib-list { list-style: none; margin: 8px 0 0; padding: 0; }
 .lib-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; padding: 8px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); touch-action: pan-y; -webkit-touch-callout: none; user-select: none; }
-.lib-row[data-playing='true'] { border-color: var(--accent); }
+.lib-row[data-playing='true'] { border-color: var(--accent-line); }
 .lib-row .round { width: var(--tap); height: var(--tap); flex: none; }
 .lib-play svg { color: var(--songs); }
 .lib-name { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
@@ -953,7 +886,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 /* messages with a coach: theirs in blue on the left, yours on the right */
 .talk { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; }
 .talk-msg { max-width: 85%; padding: 10px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--coach); justify-self: start; }
-.talk-msg[data-mine='1'] { justify-self: end; border-color: var(--accent); }
+.talk-msg[data-mine='1'] { justify-self: end; border-color: var(--accent-line); }
 .talk-write { display: grid; gap: 8px; }
 /* the coach's name holds its place while it is on its way, so nothing below it moves */
 h1.coach-who { font-size: 1.4rem; min-height: 40px; }
@@ -961,8 +894,8 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
 .drag-list { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .drag-row { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 4px 8px 4px 0; border: 1px solid var(--line); border-radius: 12px; background: var(--card, transparent); }
 .drag-row[data-dragging] { opacity: 0.6; }
-.drag-row[data-drop='before'] { box-shadow: 0 -3px 0 var(--accent, #c084fc); }
-.drag-row[data-drop='after'] { box-shadow: 0 3px 0 var(--accent, #c084fc); }
+.drag-row[data-drop='before'] { box-shadow: 0 -3px 0 var(--accent-line); }
+.drag-row[data-drop='after'] { box-shadow: 0 3px 0 var(--accent-line); }
 .drag-handle { display: inline-flex; align-items: center; justify-content: center; width: 48px; min-height: 48px; color: var(--muted); touch-action: none; cursor: grab; }
 .drag-what { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 /* a performance day's work, on Home (Build 16, Part 4) */
@@ -1024,7 +957,7 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
 .cs-who { display: grid; gap: 2px; flex: 1 1 auto; min-width: 0; }
 .cs-who strong, .cs-who .hint { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin: 0; }
 .cs-face { flex: 0 0 auto; border-color: var(--line); }
-.cs-new { flex: 0 0 auto; color: var(--ink); border-color: var(--accent); }
+.cs-new { flex: 0 0 auto; color: var(--ink); border-color: var(--accent-line); }
 .cs-checkin { flex: 0 0 auto; min-height: 44px; }
 .cs-top { display: flex; align-items: center; gap: 14px; }
 .cs-top h1 { margin: 0; }
@@ -1048,7 +981,7 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
 .cs-work-row[data-done='0'] .cs-work-name { color: var(--muted); }
 .cs-days { display: flex; gap: 4px; }
 .cs-day { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 0.8rem; font-weight: 700; border: 1px solid var(--line); color: var(--muted); }
-.cs-day[data-on='1'] { background: var(--brand); color: #fff; border-color: transparent; }
+.cs-day[data-on='1'] { background: var(--brand); color: var(--on-brand); border-color: transparent; }
 .cs-compare { margin: 0; display: grid; gap: 6px; }
 .cs-compare .line { margin: 0; }
 .cs-compare-row { display: flex; align-items: center; gap: 10px; }
@@ -1056,7 +989,7 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
 .cs-play { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
 .cs-take-group h2 { margin-bottom: 8px; }
 .cs-take[data-heard='1'] .cs-who strong { font-weight: 600; }
-.cs-flash { border: 1px solid var(--accent); border-radius: 12px; padding: 10px 12px; }
+.cs-flash { border: 1px solid var(--accent-line); border-radius: 12px; padding: 10px 12px; }
 .cs-form { display: grid; gap: 8px; }
 .cs-box { display: grid; gap: 4px; }
 .cs-write { justify-self: start; color: var(--canta); min-height: 44px; }
@@ -1068,7 +1001,7 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
 .cs-past-row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .cs-chart { display: flex; align-items: flex-end; gap: 6px; height: 180px; padding: 22px 0 22px; border-bottom: 1px solid var(--line); }
 .cs-bar-wrap { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
-.cs-bar { width: 70%; max-width: 36px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--accent); }
+.cs-bar { width: 70%; max-width: 36px; min-height: 2px; border-radius: 4px 4px 0 0; background: var(--accent-line); }
 .cs-bar-value { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
 .cs-bar-label { position: absolute; bottom: -20px; font-size: 0.7rem; color: var(--muted); white-space: nowrap; }
 .cs-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
@@ -1081,8 +1014,8 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
 .cs-groups { display: grid; gap: 8px; margin-top: 8px; }
 .cs-group-open { width: 100%; }
 .cs-ticks { list-style: none; padding: 0 4px; margin: 4px 0 8px; }
-.cs-box-neutral { border-color: var(--accent); }
-.cs-pick[aria-checked='true'] .cs-box-neutral { background: var(--accent); color: #fff; }
+.cs-box-neutral { border-color: var(--accent-line); }
+.cs-pick[aria-checked='true'] .cs-box-neutral { background: var(--accent-line); color: var(--on-brand); }
 .cs-bottom { position: sticky; bottom: calc(var(--tabbar, 72px) + 8px); display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
 .cs-bottom .btn { min-height: 48px; }
 .cs-review { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
@@ -1090,13 +1023,13 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
 .cs-review-row .line { margin: 0; }
 .cs-day-pick { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .cs-every { min-height: 44px; cursor: pointer; font: inherit; font-size: 0.85rem; }
-.cs-every[aria-pressed='true'] { background: var(--brand); color: #fff; border-color: transparent; }
+.cs-every[aria-pressed='true'] { background: var(--brand); color: var(--on-brand); border-color: transparent; }
 .cs-day-btn { width: 36px; height: 44px; border-radius: 10px; background: var(--card); cursor: pointer; font: inherit; font-weight: 700; }
-.cs-day-btn[aria-pressed='true'] { background: var(--brand); color: #fff; border-color: transparent; }
+.cs-day-btn[aria-pressed='true'] { background: var(--brand); color: var(--on-brand); border-color: transparent; }
 .cs-remove { justify-self: start; min-height: 44px; }
 .cs-code-value { font-size: 2rem; font-weight: 800; letter-spacing: 6px; margin: 4px 0; }
 #cs-message-page .talk-msg { border-color: var(--line); }
-#cs-message-page .talk-msg[data-mine='1'] { border-color: var(--accent); }
+#cs-message-page .talk-msg[data-mine='1'] { border-color: var(--accent-line); }
 #cs-tabs .seg-btn { padding: 6px 2px; font-size: 0.9rem; white-space: nowrap; }
 .cs-row[data-line='idle'] .cs-what { white-space: normal; }
 .cs-checkin { min-height: 44px; padding: 6px 14px; font-size: 0.95rem; width: auto; flex: 0 0 auto; }
@@ -1123,7 +1056,7 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
    aside, so nothing fixed to the bottom sits over the box above the phone keyboard */
 body:has(main :is(input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=button], [type=submit]), textarea):focus) :is(nav.tabs, #assistant-open) { display: none; }
 /* (screen test 3, one main action): a switch's chosen side is marked, not a second big gradient button */
-.seg-btn[aria-selected='true'] { background: var(--bg); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.seg-btn[aria-selected='true'] { background: var(--bg); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent-line); }
 /* a row's words stack: the name, a hint, then its plan and price on a line of its own (Build 16, Part 9) */
 .btn-row > .row-text, .btn-row > span:has(> strong + .hint) { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
 .lock-line { display: flex; align-items: center; gap: 6px; }
@@ -1148,18 +1081,62 @@ body:has(main :is(input:not([type=checkbox], [type=radio], [type=range], [type=f
 .part-strip-scroll > .part-strip { margin-left: 0; margin-right: 0; }
 .part-box { position: absolute; top: 4px; bottom: 4px; box-sizing: border-box; min-width: 4px; display: flex; align-items: center; justify-content: center;
   padding: 0 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); overflow: hidden; cursor: pointer; container-type: inline-size; }
-.part-box[data-picked='true'] { border: 2px solid var(--accent); z-index: 1; }
+.part-box[data-picked='true'] { border: 2px solid var(--accent-line); z-index: 1; }
 .part-box-name { font-size: 0.72rem; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: clip; max-width: 100%; }
 /* a picked box's edges: 44 wide to the finger, drawn as a thin bar */
 /* a box too narrow for its name shows none (never a cut-off word); the name is in its label and its row */
 @container (max-width: 44px) { .part-box-name { display: none; } }
 .part-edge { position: absolute; top: -4px; bottom: -4px; width: 44px; z-index: 2; cursor: ew-resize; touch-action: none; }
-.part-edge::after { content: ''; position: absolute; top: 6px; bottom: 6px; left: 20px; width: 4px; border-radius: 2px; background: var(--accent); }
+.part-edge::after { content: ''; position: absolute; top: 6px; bottom: 6px; left: 20px; width: 4px; border-radius: 2px; background: var(--accent-line); }
 .part-edge-start { left: -22px; }
 .part-edge-end { right: -22px; }
 .part-strip .part-now { z-index: 3; pointer-events: none; }
 /* a red button that is the main thing on its screen (Cancel my plan, Stop working together, Delete a message) is solid
    red with white words: red words on the gradient were hard to read (Build 16, Part 9, from the pictures) */
-.btn.btn-danger:not(.btn-quiet) { background: var(--problem-solid, #c81e3a); color: #fff; border-color: transparent; }
+.btn.btn-danger:not(.btn-quiet) { background: var(--problem-solid); color: var(--on-problem); border-color: transparent; }
 /* a picked day or "Every day" on the coach side is a plain fill, not the main button's gradient (screen test 3) */
-.cs-every[aria-pressed='true'], .cs-day-btn[aria-pressed='true'], .cs-day[data-on='1'] { background: var(--accent); color: var(--on-accent); }
+.cs-every[aria-pressed='true'], .cs-day-btn[aria-pressed='true'], .cs-day[data-on='1'] { background: var(--accent-line); color: var(--on-accent); }
+
+/* ---- The look (Robert, 15 Dec, Build 17; web/docs/screens.md "Look (15 Dec)") ---- */
+
+/* the one main button: the gradient, a shade deeper under its white words so they read at 4.5 to 1 */
+.btn:not(.btn-quiet):not(.btn-danger):not(.btn-coach) { background-image: var(--brand-button); }
+/* a quiet button: soft purple words, its outline in the line colour */
+.btn-quiet { color: var(--accent); border-color: var(--accent-line); }
+
+/* cards and rows: calm gray, a neutral edge, never a coloured border or a gradient */
+.ex-row, .ex-row[data-colour] { border-left: 1px solid var(--line); }
+.ex-row svg { color: var(--pitch); }
+.ex-row[data-colour='warmup'] svg { color: var(--warmup); }
+.ex-row[data-colour='breath'] svg { color: var(--breath); }
+.ex-row[data-colour='tone'] svg { color: var(--tone); }
+.ex-row[data-colour='words'] svg { color: var(--words); }
+.cat-card, .cat-card[data-colour] { border-left: 1px solid var(--line); }
+.coach-card { border: 1px solid var(--line); }
+.talk-msg, .talk-msg[data-mine='1'], #cs-message-page .talk-msg[data-mine='1'] { border-color: var(--line); }
+.talk-msg[data-mine='1'] { background: var(--bg); }
+.take-row[data-playing='true'] .take-hear, .lib-row[data-playing='true'], .program-card[data-chosen='true'] { border-color: var(--line-strong); }
+/* a row's own Start is quiet: the cards and rows are the choices */
+.ex-go { background: var(--card); color: var(--accent); border: 2px solid var(--accent-line); }
+
+/* the ring round your picture in the top corner, and a switch's chosen side: the gradient, drawn as a ring only */
+#go-profile .avatar { position: relative; border: 0; }
+#go-profile .avatar::after, .seg-btn[aria-selected='true']::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 2px; pointer-events: none; z-index: 1;
+  background: var(--brand);
+  -webkit-mask: linear-gradient(var(--mask) 0 0) content-box, linear-gradient(var(--mask) 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(var(--mask) 0 0) content-box exclude, linear-gradient(var(--mask) 0 0);
+}
+
+/* a switch's chosen side: an outline only, never a fill, so it never reads as a second main button (test 3) */
+.seg-btn { position: relative; }
+.seg-btn[aria-selected='true'] { background: var(--card); color: var(--ink); box-shadow: none; }
+
+/* the coach side (Build 17, Part 2): coaches are blue, so its accents are the coach blue; Canta's parts stay purple */
+main[data-screen^='/profile/coach-side'] { --accent: var(--coach); --accent-line: var(--coach); }
+main[data-screen^='/profile/coach-side'] .seg-btn[aria-selected='true']::after { background: var(--coach); }
+main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); border-color: var(--canta); }
+/* a row that is a button (the daily warm-up, a group to open): a card like the others, not a purple outline */
+.btn-quiet.btn-row { color: var(--ink); border: 1px solid var(--line); background: var(--card); }
+.btn-quiet.btn-row svg { color: var(--accent); }
