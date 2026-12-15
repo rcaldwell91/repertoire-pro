@@ -299,7 +299,9 @@ try {
     await page.waitFor(`location.hash === '#/profile/coach/c1/${act}' && !!document.querySelector('#coach-act-yes')`, 5000);
     await sleep(500);
     const conf = await page.eval(`({ h1: document.querySelector('main h1 [data-user="name"]')?.textContent, yes: document.querySelector('#coach-act-yes').textContent, no: document.querySelector('#coach-act-no').textContent,
-      tag: document.querySelector('#coach-act .preview-tag')?.textContent ?? null, buttons: document.querySelectorAll('#coach-act button:not(.back)').length })`);
+      tag: document.querySelector('#coach-act .preview-tag')?.textContent ?? null, buttons: document.querySelectorAll('#coach-act button:not(.back)').length,
+      /* a red button is solid red, never red words on the gradient (Build 16, Part 9) */
+      plainRed: (() => { const st = getComputedStyle(document.querySelector('#coach-act-yes')); return !/gradient/.test(st.backgroundImage) || !document.querySelector('#coach-act-yes').classList.contains('btn-danger'); })() })`);
     await fits(act === 'pause' ? 'Pause' : 'Stop working together');
     await page.tap('#coach-act-no');
     const backed = await page.waitFor(`location.hash === '#/profile/coach/c1' && !!document.querySelector('#coach-pause')`, 6000);
@@ -323,7 +325,7 @@ try {
 
   if (want('coach-stop')) {
     const r = await leave('stop');
-    check('coach-stop', r.conf.h1 === fill(copy.coaches.stopTitle, { name: 'Dana Coach' }) && r.conf.yes === copy.coaches.stop && r.conf.no === copy.coaches.keep && r.conf.tag === copy.coaches.preview
+    check('coach-stop', r.conf.h1 === fill(copy.coaches.stopTitle, { name: 'Dana Coach' }) && r.conf.yes === copy.coaches.stop && r.conf.no === copy.coaches.keep && r.conf.tag === copy.coaches.preview && r.conf.plainRed
       && r.backed && r.done.startsWith(copy.coaches.stopped) && r.done.includes(copy.coaches.previewDone) && r.home && r.sent === 0,
       `its own confirm "${r.conf.h1}": "${r.conf.yes}" / "${r.conf.no}" (${r.conf.tag}); "Not now" goes back ${r.backed}; "${r.done}", then back on the coach's page ${r.home}; sent to the server ${r.sent}`);
   }

@@ -1158,3 +1158,8 @@ body:has(main :is(input:not([type=checkbox], [type=radio], [type=range], [type=f
 .part-edge-start { left: -22px; }
 .part-edge-end { right: -22px; }
 .part-strip .part-now { z-index: 3; pointer-events: none; }
+/* a red button that is the main thing on its screen (Cancel my plan, Stop working together, Delete a message) is solid
+   red with white words: red words on the gradient were hard to read (Build 16, Part 9, from the pictures) */
+.btn.btn-danger:not(.btn-quiet) { background: var(--problem-solid, #c81e3a); color: #fff; border-color: transparent; }
+/* a picked day or "Every day" on the coach side is a plain fill, not the main button's gradient (screen test 3) */
+.cs-every[aria-pressed='true'], .cs-day-btn[aria-pressed='true'], .cs-day[data-on='1'] { background: var(--accent); color: var(--on-accent); }
