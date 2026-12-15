@@ -485,7 +485,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Learn a song › Practice a line | Keep the ease you had on {sound}. | stays |  | shows data the singer reads | line.wordsEase |
 | Learn a song › Practice a line | Now sing the words. | stays |  | tells what to do or what happened | line.wordsHow |
 | Learn a song › Practice a line / Learn a song (song screen) | Practice a line | stays |  | button, label or value | line.title |
-| Learn a song › Practice a line / Learn a song (song screen) +1 more | Reading the singer's line… {at} of {of} | stays |  | progress of something running | song.reading |
+| Learn a song › Practice a line / Learn a song (song screen) / Edit parts (Build 16) +1 more | Reading the singer's line… {at} of {of} | stays |  | progress of something running | song.reading |
 | Learn a song › Practice a line / Learn a song (song screen) +1 more | Sound | stays |  | button, label or value | song.sound |
 | Learn a song › Practice a line / Learn a song › Speak it, then sing it | Back to the song | stays |  | button, label or value | line.back |
 | Learn a song › Practice a line / Learn a song › Speak it, then sing it | No singing found in this song. | stays |  | tells what to do or what happened | line.noSinging |

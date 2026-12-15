@@ -129,7 +129,8 @@ let n = 1;
 for (let hash of want) {
   /* a part's own screen: its id is made when the parts are suggested, so it is read from the Parts list first */
   if (hash.endsWith('/p/FIRST')) {
-    await go(hash.replace('/p/FIRST', ''), n);
+    /* its own address (n + 'p'): the part's screen below differs only after the #, and a page that does not reload never says it has loaded */
+    await go(hash.replace('/p/FIRST', ''), n + 'p');
     await page.waitFor(`!!document.querySelector('.parts-row[data-part]')`, 30000);
     hash = hash.replace('FIRST', await page.eval(`document.querySelector('.parts-row[data-part]')?.dataset.part ?? 'none'`));
   }

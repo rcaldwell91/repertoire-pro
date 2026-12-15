@@ -31,7 +31,7 @@ if (!PARTS.every((p) => existsSync(`${PREFIX}-${p}.mp3`))) {
   console.log('FAIL setup: RP_SPLIT must name the separator\'s output for one song');
   process.exit(1);
 }
-const ALL = ['offline-proved', 'part-door', 'parts-suggested', 'song-switch', 'parts-rename', 'parts-edge', 'parts-remove-undo', 'parts-add', 'parts-kept',
+const ALL = ['offline-proved', 'edit-first', 'part-door', 'parts-suggested', 'song-switch', 'parts-rename', 'parts-edge', 'parts-remove-undo', 'parts-add', 'parts-kept',
   'part-screen', 'part-loop', 'part-slow', 'part-key', 'part-sing', 'part-keep-twice', 'part-done', 'part-nailed', 'part-lyrics', 'part-come-back', 'part-no-fetch'];
 const results = [];
 function check(name, ok, detail) {
@@ -80,6 +80,14 @@ try {
         state: 'ready', voice: P.voice, music: P.music, voice30: P.voice30, music30: P.music30 });
       t.oncomplete = ok; });
     db.close(); return secs; })()`);
+
+  /* Edit parts opened before the parts are found (an old link, a reload): it says the line is being read, never
+     "split it first" (the song is split), then shows the strip (Build 16, Part 9, caught by the screen tests) */
+  await go('/sing/part/' + ID + '/edit', `!!document.querySelector('#edit-reading') || !!document.querySelector('#edit-needs-split') || !!document.querySelector('#parts-strip')`);
+  const firstSaid = await page.eval(`document.querySelector('#edit-reading') ? 'reading' : document.querySelector('#edit-needs-split') ? 'needs split' : 'strip'`);
+  const stripCame = await page.waitFor(`!!document.querySelector('#parts-strip .part-box')`, 240000);
+  check('edit-first', firstSaid === 'reading' && stripCame && !(await page.eval(`!!document.querySelector('#edit-needs-split')`)), `first "${firstSaid}", strip ${stripCame}`);
+  await page.eval(`localStorage.removeItem('rp.songparts.${ID}')`);
 
   await go('/sing', `!!document.querySelector('#door-part')`);
   await page.tap('#door-part');

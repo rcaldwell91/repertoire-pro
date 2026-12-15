@@ -186,7 +186,7 @@ export function EditParts(props: { id: string }) {
   const song = useSong(props.id);
   const audio = useSongParts(c, props.id, song);
   const total = audio?.total ?? 0;
-  const { kept } = useSuggested(props.id, total);
+  const { kept, singer } = useSuggested(props.id, total);
   const [picked, setPicked] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [removed, setRemoved] = useState<SongPart | null>(null);
@@ -209,7 +209,15 @@ export function EditParts(props: { id: string }) {
     return (
       <>
         <BackButton label={copy.parts.parts} onBack={() => back(partRoute(props.id))} />
-        <p className="line">{song === null ? copy.addSong.noFile : copy.part.needsSplit}</p>
+        {/* a split song whose parts are still being found shows that, not "split it first" (Build 16, Part 9: the
+            screen test caught it saying "split it first" for the ten seconds a full song takes to read) */}
+        {song && audio && !kept ? (
+          <p className="line" role="status" id="edit-reading">
+            {fill(copy.song.reading, { at: clock(singer?.reading ? singer.readTo : 0), of: clock(singer?.reading ? singer.seconds : total) })}
+          </p>
+        ) : (
+          <p className="line" id="edit-needs-split">{song === null ? copy.addSong.noFile : copy.part.needsSplit}</p>
+        )}
       </>
     );
   }

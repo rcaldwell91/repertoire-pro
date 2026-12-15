@@ -925,6 +925,9 @@ const MUTATIONS = [
   { test: 'train', what: "the doing-right line ignores the level", file: E, from: "                  <p id=\"ex-right\">{rightFor(e.id, e.level)}</p>", to: "                  <p id=\"ex-right\">{rightFor(e.id)}</p>", checks: ['trill-advanced'] },
   { test: 'train', what: 'Bwoop listed in Agility, not Range', file: 'src/core/exercises.ts', from: "climbing(ex('bwoop', 'range', 3, false", to: "climbing(ex('bwoop', 'agility', 3, false", checks: ['new-four', 'category'] },
   /* Robert, 21 Nov */
+  /* Build 16, Part 9: Edit parts said "split it first" while a split song's line was still being read */
+  { test: 'part', what: 'edit parts says split it first while reading', file: 'src/screens/SongParts.tsx',
+    from: '        {song && audio && !kept ? (', to: '        {false ? (', checks: ['edit-first'] },
   /* Build 16, Part 9: the blue dot's style once moved your picture out of the top corner of every tab screen */
   { test: 'browser', what: 'your picture falls out of the top corner', file: 'src/ui/tokens.css',
     from: '.avatar-dot { position: absolute;', to: '.avatar-btn { position: relative; }\n.avatar-dot { position: absolute;', checks: ['tabs'] },
