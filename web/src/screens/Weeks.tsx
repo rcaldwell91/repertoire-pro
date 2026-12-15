@@ -129,7 +129,7 @@ function Rate(props: { week: Span; had: Rating | null; onSaved: (r: Rating, wher
       {scale('rate-confidence', copy.week.confidence, confidence, setConfidence)}
       <label className="checkin-note">
         <span className="hint">{copy.week.note}</span>
-        <textarea id="rate-note" maxLength={500} rows={2} value={note} onChange={(ev) => setNote(ev.target.value)} />
+        <textarea className="input" id="rate-note" maxLength={500} rows={2} value={note} onChange={(ev) => setNote(ev.target.value)} />
       </label>
       {(!comfort || !confidence) && <p className="hint" id="rate-pick">{copy.week.pickBoth}</p>}
       <button type="button" className="btn" id="rate-save" disabled={!comfort || !confidence || busy} onClick={() => void save()}>{copy.week.save}</button>

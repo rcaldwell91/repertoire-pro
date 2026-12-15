@@ -183,7 +183,7 @@ function Ask() {
     <div className="card" id="coach-ask">
       <label>
         <span className="hint">{copy.coachMe.ask}</span>
-        <input type="text" id="coach-q" maxLength={300} value={q} onChange={(ev) => setQ(ev.target.value)} />
+        <input type="text" className="input" id="coach-q" maxLength={300} value={q} onChange={(ev) => setQ(ev.target.value)} />
       </label>
       <button type="button" className="btn btn-quiet" id="coach-ask-go" disabled={!q.trim() || busy} onClick={() => void ask()}>{copy.coachMe.askGo}</button>
       {a && <p className="line" id="coach-answer" role="status">{a}</p>}

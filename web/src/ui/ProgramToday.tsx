@@ -351,7 +351,7 @@ export function CheckIn(props: { me: string; today: string; checkins: readonly C
       {group('checkin-throat', copy.checkin.throat, ['fine', 'tired', 'sore'] as const, throat, setThroat)}
       <label className="checkin-note">
         <span className="hint">{copy.checkin.note}</span>
-        <textarea id="checkin-note" maxLength={500} rows={2} value={note} onChange={(ev) => setNote(ev.target.value)} />
+        <textarea className="input" id="checkin-note" maxLength={500} rows={2} value={note} onChange={(ev) => setNote(ev.target.value)} />
       </label>
       {(!felt || !throat) && <p className="hint" id="checkin-pick">{copy.checkin.pickBoth}</p>}
       <button type="button" className="btn" id="checkin-save" disabled={!felt || !throat} onClick={() => void save()}>{copy.checkin.save}</button>

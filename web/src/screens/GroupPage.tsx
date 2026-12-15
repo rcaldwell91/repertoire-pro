@@ -103,13 +103,13 @@ export function GroupPage() {
         <div className="card" id="group-share">
           <label className="field">
             <span>{copy.billing.shareWith}</span>
-            <select id="share-to" value={target} onChange={(e) => setTo(e.target.value)}>
+            <select className="input" id="share-to" value={target} onChange={(e) => setTo(e.target.value)}>
               {others.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </select>
           </label>
           <label className="field">
             <span>{copy.billing.shareEx}</span>
-            <select id="share-ex" value={ex} onChange={(e) => setEx(e.target.value)}>
+            <select className="input" id="share-ex" value={ex} onChange={(e) => setEx(e.target.value)}>
               {EXERCISES.map((e) => <option key={e.id} value={e.id}>{exName(e.id)}</option>)}
             </select>
           </label>
@@ -118,7 +118,7 @@ export function GroupPage() {
             <>
               <label className="field">
                 <span>{copy.billing.shareTake}</span>
-                <select id="share-take" value={take || takes[0].id} onChange={(e) => setTake(e.target.value)}>
+                <select className="input" id="share-take" value={take || takes[0].id} onChange={(e) => setTake(e.target.value)}>
                   {takes.map((t) => <option key={t.id} value={t.id}>{t.songTitle || 'Take'}</option>)}
                 </select>
               </label>
