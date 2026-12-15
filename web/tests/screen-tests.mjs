@@ -90,7 +90,9 @@ if (process.env.RP_SPLIT) {
 const MEASURE = `(() => {
   const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden'; };
   const main = document.querySelector('main') || document.body;
-  const wide = [...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1) && getComputedStyle(e).position !== 'fixed' && !e.closest('[aria-hidden="true"]'); })
+  // Inside a sideways scroller that itself fits the phone, wider content is meant to scroll.
+  const inScroller = (e) => { for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o === 'auto' || o === 'scroll') { const q = a.getBoundingClientRect(); return q.left >= -1 && q.right <= innerWidth + 1; } } return false; };
+  const wide = [...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1) && getComputedStyle(e).position !== 'fixed' && !e.closest('[aria-hidden="true"]') && !inScroller(e); })
     .slice(0, 4).map((e) => (e.id ? '#' + e.id : String(e.className || e.tagName)) + ' ' + Math.round(e.getBoundingClientRect().right));
   const big = [...main.querySelectorAll('button, a')].filter((b) => vis(b) && /gradient/.test(getComputedStyle(b).backgroundImage) && !b.closest('nav'));
   const notices = [...main.querySelectorAll('[role="status"], [role="alert"], .problem, .notice')].filter((e) => vis(e) && e.textContent.trim().length > 0);
@@ -140,6 +142,9 @@ for (let hash of want) {
   /* a song's Parts: pictured once its parts are found (the line takes about ten seconds to read), so it and Edit
      parts after it show what a singer works with */
   if (hash === '/sing/part/shot-a') await page.waitFor(`!!document.querySelector('.parts-row[data-part]')`, 60000);
+  /* the screens a split song's line feeds: picture them once the line is read, as a singer mostly sees them */
+  if (hash === '/sing/part/shot-a/edit') await page.waitFor(`!!document.querySelector('#parts-strip .part-box')`, 240000);
+  if (hash === '/sing/learn/song/shot-a/speak') await page.waitFor(`!!document.querySelector('#speak-record')`, 240000);
   await sleep(1600);
   const m = await page.eval(MEASURE);
   const shot = await page.c.send('Page.captureScreenshot', { format: 'jpeg', quality: 70 });

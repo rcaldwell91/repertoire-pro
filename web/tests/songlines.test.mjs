@@ -44,7 +44,7 @@ if (!PARTS.every((p) => existsSync(`${PREFIX}-${p}.mp3`))) {
 }
 
 const ALL = ['line-door', 'line-pick', 'line-twice', 'line-scored', 'line-result', 'line-result-coach', 'line-off', 'line-each-pass', 'line-steps', 'line-stop-early', 'line-leave', 'line-next',
-  'speak-door', 'speak-pair', 'speak-back-to-back', 'speak-kept', 'speak-no-score', 'speak-no-mic',
+  'speak-door', 'speak-one-main', 'speak-pair', 'speak-back-to-back', 'speak-kept', 'speak-no-score', 'speak-no-mic',
   'before-first', 'before-compare', 'before-hear-either', 'before-apart', 'before-choose', 'before-private', 'before-new-phone', 'before-falls-back',
   'pages-360', 'pages-words', 'no-page-errors'];
 const results = [];
@@ -401,14 +401,20 @@ try {
       `"${copy.speak.open}" on Learn a song opens it ${there}, on the line picked in Practise a line ("${same}"); Sing it waits for Speak it ${sing}`);
   }
   await openSpeak();
+  /* one main button: the step the singer is on (Build 16, Part 9: the screen tests found all three big) */
+  const mainsFirst = await page.eval(`[...document.querySelectorAll('main button')].filter((b) => b.getBoundingClientRect().width > 0 && /gradient/.test(getComputedStyle(b).backgroundImage)).map((b) => b.id)`);
   let pair = null;
-  if (want('speak-pair', 'speak-back-to-back', 'speak-kept', 'speak-no-score')) {
+  if (want('speak-one-main', 'speak-pair', 'speak-back-to-back', 'speak-kept', 'speak-no-score')) {
     await page.eval(`window.__mirror.on = true; window.__mirror.follow = false; window.__mirror.shift = 0`);
     const len = secs(b) - secs(a);
     await page.tap('#speak-record');
     const spoken = await page.waitFor(`/Spoken · /.test(document.querySelector('#speak-spoken-kept')?.textContent || '')`, 40000);
     await page.tap('#sing-record');
     const sung = await page.waitFor(`/Sung · /.test(document.querySelector('#speak-sung-kept')?.textContent || '')`, 40000);
+    await sleep(300);
+    const mainsAfter = await page.eval(`[...document.querySelectorAll('main button')].filter((b) => b.getBoundingClientRect().width > 0 && /gradient/.test(getComputedStyle(b).backgroundImage)).map((b) => b.id)`);
+    check('speak-one-main', mainsFirst.length === 1 && mainsFirst[0] === 'speak-record' && mainsAfter.length === 1 && mainsAfter[0] === 'speak-hear',
+      `big buttons first ${JSON.stringify(mainsFirst)}, after both are kept ${JSON.stringify(mainsAfter)}`);
     pair = await page.eval(`(async () => {
       const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-speak'); q.onsuccess = () => ok(q.result); q.onerror = no; });
       /* kept for the account that made it (Build 14): found by its song */

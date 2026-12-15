@@ -85,8 +85,10 @@ try {
      "split it first" (the song is split), then shows the strip (Build 16, Part 9, caught by the screen tests) */
   await go('/sing/part/' + ID + '/edit', `!!document.querySelector('#edit-reading') || !!document.querySelector('#edit-needs-split') || !!document.querySelector('#parts-strip')`);
   const firstSaid = await page.eval(`document.querySelector('#edit-reading') ? 'reading' : document.querySelector('#edit-needs-split') ? 'needs split' : 'strip'`);
+  const firstTitle = await page.eval(`document.querySelector('main h1')?.textContent ?? null`);
   const stripCame = await page.waitFor(`!!document.querySelector('#parts-strip .part-box')`, 240000);
-  check('edit-first', firstSaid === 'reading' && stripCame && !(await page.eval(`!!document.querySelector('#edit-needs-split')`)), `first "${firstSaid}", strip ${stripCame}`);
+  check('edit-first', firstSaid === 'reading' && firstTitle === copy.parts.edit && stripCame && !(await page.eval(`!!document.querySelector('#edit-needs-split')`)),
+    `first "${firstSaid}" under "${firstTitle}", strip ${stripCame}`);
   await page.eval(`localStorage.removeItem('rp.songparts.${ID}')`);
 
   await go('/sing', `!!document.querySelector('#door-part')`);
@@ -128,8 +130,10 @@ try {
   await sleep(300);
   const names = await page.eval(`({ n: document.querySelectorAll('#parts-strip .part-box').length,
     shown: [...document.querySelectorAll('#parts-strip .part-box-name')].filter((e) => e.getBoundingClientRect().width > 0 && e.scrollWidth <= e.clientWidth + 1).length,
-    page: document.documentElement.scrollWidth, wide: innerWidth })`);
-  check('parts-names', names.n >= 2 && names.shown === names.n && names.page <= names.wide, JSON.stringify(names));
+    page: document.documentElement.scrollWidth, wide: innerWidth,
+    box: (() => { const r = document.querySelector('#parts-strip-scroll').getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right)]; })() })`);
+  /* the sideways scroller itself sits inside the screen (Build 16, Part 9: the screen tests found it 6 past the left edge) */
+  check('parts-names', names.n >= 2 && names.shown === names.n && names.page <= names.wide && names.box[0] >= 0 && names.box[1] <= names.wide, JSON.stringify(names));
   const first = kept.parts[0];
   await page.eval(`document.querySelector('#parts-strip .part-box[data-part="${first.id}"]').click()`);
   await page.waitFor(`!!document.querySelector('#part-name')`, 4000);

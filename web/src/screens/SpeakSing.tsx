@@ -161,6 +161,9 @@ export function SpeakSing(props: { id: string }) {
   }
   const busy = (w: Doing) => playing && doingNow === w;
   const other = (w: Doing) => playing && doingNow !== w;
+  // One main button (screen test 3): the step the singer is on, or the one running.
+  const next: Doing = playing && doingNow ? doingNow : !pair?.spoken ? 'spoken' : !pair?.sung ? 'sung' : 'hear';
+  const main = (w: Doing) => (next === w ? 'btn btn-start' : 'btn btn-quiet');
   return (
     <>
       <BackButton label={copy.line.back} onBack={() => back(songRoute(props.id))} />
@@ -179,7 +182,7 @@ export function SpeakSing(props: { id: string }) {
 
           <section className="card speak-step" id="speak-spoken">
             <p>{copy.speak.speakHow}</p>
-            <button type="button" className="btn btn-start" id="speak-record" disabled={!parts || other('spoken')}
+            <button type="button" className={main('spoken')} id="speak-record" disabled={!parts || other('spoken')}
               onClick={(e) => record(e, 'spoken')}>
               {busy('spoken') ? copy.speak.stop : pair?.spoken ? copy.speak.speakAgain : copy.speak.speak}
             </button>
@@ -188,7 +191,7 @@ export function SpeakSing(props: { id: string }) {
 
           <section className="card speak-step" id="speak-sung">
             <p>{copy.speak.singHow}</p>
-            <button type="button" className="btn btn-start" id="sing-record" disabled={!parts || !pair?.spoken || other('sung')}
+            <button type="button" className={main('sung')} id="sing-record" disabled={!parts || !pair?.spoken || other('sung')}
               onClick={(e) => record(e, 'sung')}>
               {busy('sung') ? copy.speak.stop : pair?.sung ? copy.speak.singAgain : copy.speak.sing}
             </button>
@@ -198,7 +201,7 @@ export function SpeakSing(props: { id: string }) {
           {noTake && <p className="problem" id="speak-no-mic" role="status">{copy.speak.noMic}</p>}
 
           <section className="card speak-step" id="speak-both">
-            <button type="button" className="btn btn-start" id="speak-hear" disabled={!urls || other('hear')} onClick={hearBoth}>
+            <button type="button" className={main('hear')} id="speak-hear" disabled={!urls || other('hear')} onClick={hearBoth}>
               {busy('hear') ? copy.speak.stop : copy.speak.hear}
             </button>
             <p className="hint" id="speak-listen">{copy.speak.listen}</p>

@@ -209,6 +209,8 @@ export function EditParts(props: { id: string }) {
     return (
       <>
         <BackButton label={copy.parts.parts} onBack={() => back(partRoute(props.id))} />
+        <h1>{copy.parts.edit}</h1>
+        {song && <p className="sub" data-user="title">{song.title}</p>}
         {/* a split song whose parts are still being found shows that, not "split it first" (Build 16, Part 9: the
             screen test caught it saying "split it first" for the ten seconds a full song takes to read) */}
         {song && audio && !kept ? (

@@ -933,6 +933,13 @@ const MUTATIONS = [
     from: '<button type="button" className="btn btn-small btn-quiet" data-go={p.id}', to: '<button type="button" className="btn btn-small" data-go={p.id}', checks: ['parts-one-main'] },
   { test: 'part', what: 'the strip too narrow for the names', file: 'src/ui/PartStrip.tsx',
     from: '  const wide = props.onPick && Number.isFinite(shortest)', to: '  const wide = false && Number.isFinite(shortest)', checks: ['parts-names'] },
+  /* Build 16, Part 9: the screen tests found the strip's scroller past the screen's edge, and three big buttons on Speak it */
+  { test: 'part', what: 'the strip scroller past the screen edge', file: 'src/ui/tokens.css',
+    from: 'overflow-x: auto; overflow-y: hidden; padding: 0; margin: 0; scrollbar-width: thin; }', to: 'overflow-x: auto; overflow-y: hidden; padding: 0 22px; margin: 0 -22px; scrollbar-width: thin; }', checks: ['parts-names'] },
+  { test: 'songlines', what: 'every speak step is a big button', file: 'src/screens/SpeakSing.tsx',
+    from: "(next === w ? 'btn btn-start' : 'btn btn-quiet')", to: "('btn btn-start')", checks: ['speak-one-main'] },
+  { test: 'part', what: 'edit parts has no title while reading', file: 'src/screens/SongParts.tsx',
+    from: '        <h1>{copy.parts.edit}</h1>\n        {song && <p className="sub" data-user="title">{song.title}</p>}\n', to: '', checks: ['edit-first'] },
   /* Build 16, Part 9: the live walk measured the coach side's day buttons 43 wide */
   { test: 'coachpreview', what: 'day buttons under 44 wide', file: 'src/ui/tokens.css',
     from: '.cs-day-btn { width: auto; min-width: 44px; }', to: '.cs-day-btn { width: 30px; min-width: 0; }', checks: ['cp-assign'] },
