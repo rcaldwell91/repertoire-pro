@@ -261,7 +261,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Practice a part | built (Build 16) | Parts › a part's Practice | the strip, the note map, three sliders, Sing the [part], Your takes; it loops (`part:part-screen`, `part-loop`) |
 | Keep a take of a part | built (Build 16) | a part › Sing › Keep this take | two quick taps keep one (`part:part-keep-twice`) |
 | Mark a part done, or not done | built (Build 16) | a part's More › Mark done / Mark not done | a green check, also at 80% or better (`part:part-done`, `part-nailed`) |
-| Send your best to your coach | built (Build 16) | a part › Your takes › Send your best to your coach | only with a coach; uses the existing send (no check of its own yet) |
+| Send your best to your coach | built (Build 16) | a part › Your takes › Send your best to your coach | only with a coach; uses the existing send; its own check from Build 17 (coachside: part-send-best) |
 | A part after the app is closed | built (Build 16) | by itself | the parts and their takes are kept on the phone (`part:part-come-back`) |
 
 ## Playlists

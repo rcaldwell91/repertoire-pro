@@ -83,7 +83,7 @@ describe('every action in docs/actions.md is reached from the new screens', () =
   it('most are walked by taps; the ones with nothing proving them are few and said', () => {
     const walked = REACH.filter((r) => r.see).length;
     expect(walked).toBeGreaterThan(REACH.length / 2);
-    expect(REACH.filter((r) => r.unproved).map(key)).toEqual(['Levels and Level-up tests | On another phone', 'Set-up answers | On another phone', 'Song parts (Practice a part of a song, Build 16 Part 3) | Send your best to your coach']);
+    expect(REACH.filter((r) => r.unproved).map(key)).toEqual(['Levels and Level-up tests | On another phone', 'Set-up answers | On another phone']);
   });
 
   it('catches a working action with no walk, a walk for a missing one, a check that does not exist and a typed address (it can fail)', () => {

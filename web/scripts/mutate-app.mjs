@@ -1912,6 +1912,11 @@ const MUTATIONS = [
     from: '  --bg: #0c0b14;', to: '  --bg: #0c0b16;', checks: ['look-colors'] },
   { test: 'look', what: 'white words on the bare gradient', file: 'src/ui/tokens.css',
     from: '.btn:not(.btn-quiet):not(.btn-danger):not(.btn-coach) { background-image: var(--brand-button); }', to: '', checks: ['look-contrast'] },
+  /* Build 17, Part 3: Send your best to your coach, its own check */
+  { test: 'coachside', what: 'Send your best sends the newest take, not the best', file: 'src/screens/SongParts.tsx',
+    from: "onClick={() => navigate(sendRoute(props.songId, best.id), 'screen')}", to: "onClick={() => navigate(sendRoute(props.songId, props.takes.reduce((n, t) => (t.created > n.created ? t : n)).id), 'screen')}", checks: ['part-send-best'] },
+  { test: 'coachside', what: 'Send your best never offered', file: 'src/screens/SongParts.tsx',
+    from: '{best && props.coaches > 0 && (', to: '{best && props.coaches > 99 && (', checks: ['part-send-best'] },
   /* Build 17, Part 2: Stop working together says the coach loses access (Robert, 15 Dec) */
   { test: 'coachside', what: 'the stop confirm says the coach keeps the takes', file: 'src/core/copy.ts',
     from: "stopLine: 'They stop seeing your takes and progress. Your takes stay yours. You can reconnect anytime.',", to: "stopLine: 'Your takes, messages and assignments stay.',", checks: ['coach-stop'] },

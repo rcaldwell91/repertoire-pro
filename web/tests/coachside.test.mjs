@@ -388,6 +388,35 @@ try {
       `asks "${sure}"; Cancel keeps it ${kept}; Delete shows "${gone}", then resets to "${back}"; sent ${sent}`);
   }
 
+  /* Send your best to your coach (Build 16, Part 3; its own check from Build 17): a part's takes, with a coach, offer it;
+     it opens the send screen on the best take of that part (85%, not the newer 60%), with the coach to pick */
+  if (want('part-send-best')) {
+    await go('/home', `!!document.querySelector('h1')`);
+    await fresh();
+    const SID = 'best-song', PID = 'p-verse', now = Date.now();
+    await page.eval(`(async () => { const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app');
+      q.onupgradeneeded = () => { const d = q.result; for (const s of ['songs', 'lines', 'takes']) if (!d.objectStoreNames.contains(s)) d.createObjectStore(s, { keyPath: 'id' }); };
+      q.onsuccess = () => ok(q.result); q.onerror = no; });
+      const b = new Blob([new Uint8Array(64)], { type: 'audio/mpeg' });
+      const take = (id, pct, at) => ({ id, songId: '${SID}', songTitle: 'Best song', created: at, audio: b, seconds: 20, songAt: 0, line: { t: new Float32Array(0), m: new Float32Array(0) },
+        anyOctave: false, rightPct: pct, sendTo: [], sent: [], part: { id: '${PID}', name: 'Verse' }, owner: 'u-x' });
+      await new Promise((ok) => { const t = db.transaction(['songs', 'takes'], 'readwrite');
+        t.objectStore('songs').put({ id: '${SID}', title: 'Best song', created: ${now}, fileName: 'b.mp3', file: b, seconds: 60, state: 'ready', voice: b, music: b, owner: 'u-x' });
+        t.objectStore('takes').put(take('t-best', 85, ${now - 60000}));
+        t.objectStore('takes').put(take('t-newer', 60, ${now}));
+        t.oncomplete = ok; }); db.close();
+      localStorage.setItem('rp.songparts.${SID}', JSON.stringify({ parts: [{ id: '${PID}', name: 'Verse', start: 0, end: 30 }, { id: 'p-chorus', name: 'Chorus', start: 30, end: 60 }], done: [], suggested: false })); })()`);
+    await go('/sing/part/' + SID + '/p/' + PID, `!!document.querySelector('#part-takes')`, 15000);
+    await page.tap('#part-takes');
+    const offered = await page.waitFor(`!!document.querySelector('#part-send-best')`, 8000);
+    await fits('a part, Your takes');
+    if (offered) await page.tap('#part-send-best');
+    const opened = await page.waitFor(`location.hash === '#/sing/learn/song/${SID}/send/t-best'`, 5000);
+    const ready = await page.waitFor(`!!document.querySelector('#send-go') && document.body.innerText.includes('Dana Coach')`, 8000);
+    check('part-send-best', offered && opened && ready && !(await page.eval(`document.body.innerText.includes(${JSON.stringify(copy.send.noTake)})`)),
+      `offered on a part's takes with a coach ${offered}; it opened ${await page.eval('location.hash')} (the 85% take, not the newer 60%) ${opened}; the send screen with Dana Coach to pick ${ready}`);
+  }
+
   if (want('pages-360')) {
     for (const w of [390, 360]) {
       await page.c.send('Emulation.setDeviceMetricsOverride', { width: w, height: 800, deviceScaleFactor: 1, mobile: true });
@@ -405,7 +434,7 @@ try {
 }
 await env.close();
 server.close();
-const ALL = ['coach-blue', 'coach-ticks', 'coach-ticks-quick', 'coach-tick-no-signal', 'coach-auto-tick', 'coach-new-message', 'add-coach', 'coach-pause', 'coach-stop', 'message-edit', 'message-delete', 'pages-360', 'no-page-errors'];
+const ALL = ['coach-blue', 'coach-ticks', 'coach-ticks-quick', 'coach-tick-no-signal', 'coach-auto-tick', 'coach-new-message', 'add-coach', 'coach-pause', 'coach-stop', 'message-edit', 'message-delete', 'part-send-best', 'pages-360', 'no-page-errors'];
 const missing = ALL.filter((n) => want(n) && !results.some((r) => r.name === n));
 missing.forEach((n) => check(n, false, 'did not run'));
 const bad = results.filter((r) => !r.ok);

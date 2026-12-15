@@ -249,7 +249,7 @@ export const REACH: readonly Reach[] = [
   { thing: 'Song parts (Practice a part of a song, Build 16 Part 3)', action: 'Practice a part', own: 'part:part-screen', why: 'needs a split song' },
   { thing: 'Song parts (Practice a part of a song, Build 16 Part 3)', action: 'Keep a take of a part', own: 'part:part-keep-twice', why: 'needs a sung take' },
   { thing: 'Song parts (Practice a part of a song, Build 16 Part 3)', action: 'Mark a part done, or not done', own: 'part:part-done', why: 'needs a split song' },
-  { thing: 'Song parts (Practice a part of a song, Build 16 Part 3)', action: 'Send your best to your coach', unproved: 'needs a kept take of a part and a coach; uses the existing send' },
+  { thing: 'Song parts (Practice a part of a song, Build 16 Part 3)', action: 'Send your best to your coach', own: 'coachside:part-send-best', why: 'shows only on a part with a kept take, for a singer with a coach' },
   { thing: 'Song parts (Practice a part of a song, Build 16 Part 3)', action: 'A part after the app is closed', self: 'part:part-come-back', why: 'nothing to tap: kept on the phone' },
   { thing: 'Playlists', action: 'Reorder inside a playlist', own: 'playlists:pl-drag', why: 'needs a playlist with items' },
   { thing: 'Playlists', action: 'Pick what it holds', taps: [...PLAYLISTS, '#library-add'], see: '#playlist-kind-practice' },
