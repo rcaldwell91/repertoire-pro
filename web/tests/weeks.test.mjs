@@ -149,8 +149,12 @@ try {
   await go('/home', `!!document.querySelector('#program-day')`);
   const card = await page.waitFor(`!!document.querySelector('#wrapup-ready')`, 8000);
   const cardText = await text('#wrapup-ready h2');
-  check('wrapup-card', card && cardText === copy.home.weekReady && (await page.eval(`!!document.querySelector('#wrapup-open') && !!document.querySelector('#wrapup-later')`)),
-    `on Train after week 1: "${cardText}", with Open it and Not now`);
+  /* one main action on Home (screen test 3): the wrap-up's buttons are quiet beside Today's session's Start
+     (Build 16, Part 9: on a Monday the screen tests found Open it as a second big button) */
+  const mains = await page.eval(`[...document.querySelectorAll('main button, main a')].filter((b) => b.getBoundingClientRect().height > 0 && /gradient/.test(getComputedStyle(b).backgroundImage) && !b.closest('nav')).map((b) => b.id || b.textContent.trim())`);
+  check('wrapup-card', card && cardText === copy.home.weekReady && (await page.eval(`!!document.querySelector('#wrapup-open') && !!document.querySelector('#wrapup-later')`))
+    && !mains.includes('wrapup-open') && mains.length <= 1,
+    `on Home after week 1: "${cardText}", with Open it and Not now; big buttons: ${mains.join(', ')}`);
   words.push(...(await knownWords()));
 
   /* Not now: put off, and still off after a reload */

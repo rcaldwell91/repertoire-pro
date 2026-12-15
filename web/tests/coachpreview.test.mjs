@@ -321,7 +321,8 @@ try {
     const every = await page.eval(`[...document.querySelectorAll('.cs-every')].every((b) => b.getAttribute('aria-pressed') === 'true')`);
     const row1 = `.cs-review-row[data-item="${p1[0]}"]`;
     for (const d of [0, 2, 4]) await page.tap(`${row1} .cs-day-btn[data-day="${d}"]`);
-    const days = await page.eval(`({ on: [...document.querySelectorAll('${row1} .cs-day-btn[aria-pressed="true"]')].map((b) => b.getAttribute('aria-label')), every: document.querySelector('${row1} .cs-every').getAttribute('aria-pressed') })`);
+    const days = await page.eval(`({ on: [...document.querySelectorAll('${row1} .cs-day-btn[aria-pressed="true"]')].map((b) => b.getAttribute('aria-label')), every: document.querySelector('${row1} .cs-every').getAttribute('aria-pressed'),
+      small: [...document.querySelectorAll('.cs-day-btn')].filter((b) => { const r = b.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).length })`);
     await typeIn('#cs-link', 'https://www.youtube.com/watch?v=abc');
     await page.tap('#cs-assign-note-write');
     await sleep(100);
@@ -336,9 +337,9 @@ try {
     const after = await page.eval(`({ step: document.querySelector('#cs-assign-page').dataset.step, picked: document.querySelector('#cs-picked')?.textContent })`);
     check('cp-assign', JSON.stringify(sides) === JSON.stringify([S.assignBy.warm, S.assignBy.ex, S.assignBy.lesson, S.assignBy.part])
       && JSON.stringify(warmGroups) === JSON.stringify(Object.values(copy.train.warmGroups)) && lessonGroups === 1 && count === fill(S.picked, { n: 5 }) && less === fill(S.picked, { n: 4 })
-      && JSON.stringify(listed) === JSON.stringify([...p1, ...p2, ...p3, ...p4]) && every && JSON.stringify(days.on) === JSON.stringify(['Monday', 'Wednesday', 'Friday']) && days.every === 'false'
+      && JSON.stringify(listed) === JSON.stringify([...p1, ...p2, ...p3, ...p4]) && every && JSON.stringify(days.on) === JSON.stringify(['Monday', 'Wednesday', 'Friday']) && days.every === 'false' && days.small === 0
       && note.startsWith('Maya, ') && flashes === 1 && sent?.startsWith(fill(S.sent, { name: 'Maya' })) && after.step === 'pick' && after.picked === fill(S.picked, { n: 0 }) && !previewWrites().length,
-      `switch ${sides.join(' | ')}; warm-up groups ${warmGroups.join(', ')}; "${count}" (untick: "${less}"); review ${listed.length} items, all Every day ${every}; first set to ${days.on.join(', ')}; note "${note.slice(0, 40)}…"; two taps: ${flashes} "${sent}"; then back to ${after.step}, "${after.picked}"`);
+      `switch ${sides.join(' | ')}; warm-up groups ${warmGroups.join(', ')}; "${count}" (untick: "${less}"); review ${listed.length} items, all Every day ${every}; first set to ${days.on.join(', ')} (${days.small} day buttons under 44); note "${note.slice(0, 40)}…"; two taps: ${flashes} "${sent}"; then back to ${after.step}, "${after.picked}"`);
   }
 
   if (want('cp-canta-week')) {

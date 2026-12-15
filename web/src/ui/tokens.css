@@ -1110,9 +1110,11 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
 .cs-coach-note { color: var(--coach); margin: 0; }
 #cs-assign-by .seg-btn { padding: 6px 2px; font-size: 0.85rem; white-space: nowrap; }
 .cs-bottom { bottom: calc(var(--tabbar, 72px) + 64px); }
-.cs-day-pick { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+/* each day at least 44 wide (product standard 28; the live walk measured 43 at 390): seven fit at 390, and at
+   narrower screens the last days wrap rather than shrink */
+.cs-day-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 2px; }
 .cs-every { grid-column: 1 / -1; justify-self: start; padding: 6px 14px; }
-.cs-day-btn { width: auto; min-width: 0; }
+.cs-day-btn { width: auto; min-width: 44px; }
 .card.cs-review-row > .line, .card.cs-compare > .line, .cs-they-see > .line { margin: 0; min-height: 0; }
 .cs-checkin { min-width: 0; }
 .cs-compare .cs-play { min-width: 0; }

@@ -80,7 +80,7 @@ export function WrapUpReady() {
   return (
     <section className="card wrapup-ready" id="wrapup-ready">
       <h2>{copy.home.weekReady}</h2>
-      <button type="button" className="btn" id="wrapup-open" onClick={() => navigate('/home/week', 'screen')}>{copy.week.open}</button>
+      <button type="button" className="btn btn-quiet" id="wrapup-open" onClick={() => navigate('/home/week', 'screen')}>{copy.week.open}</button>
       <div className="gap" />
       <button type="button" className="btn btn-quiet" id="wrapup-later" onClick={() => markSeen(due.from)}>{copy.week.later}</button>
     </section>

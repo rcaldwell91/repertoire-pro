@@ -925,6 +925,12 @@ const MUTATIONS = [
   { test: 'train', what: "the doing-right line ignores the level", file: E, from: "                  <p id=\"ex-right\">{rightFor(e.id, e.level)}</p>", to: "                  <p id=\"ex-right\">{rightFor(e.id)}</p>", checks: ['trill-advanced'] },
   { test: 'train', what: 'Bwoop listed in Agility, not Range', file: 'src/core/exercises.ts', from: "climbing(ex('bwoop', 'range', 3, false", to: "climbing(ex('bwoop', 'agility', 3, false", checks: ['new-four', 'category'] },
   /* Robert, 21 Nov */
+  /* Build 16, Part 9: the live walk measured the coach side's day buttons 43 wide */
+  { test: 'coachpreview', what: 'day buttons under 44 wide', file: 'src/ui/tokens.css',
+    from: '.cs-day-btn { width: auto; min-width: 44px; }', to: '.cs-day-btn { width: 30px; min-width: 0; }', checks: ['cp-assign'] },
+  /* Build 16, Part 9: on the day a week is ready, Home had two big buttons (Start, and the wrap-up's Open it) */
+  { test: 'weeks', online: true, what: 'the wrap-up open it is a second big button', file: 'src/screens/Weeks.tsx',
+    from: '<button type="button" className="btn btn-quiet" id="wrapup-open"', to: '<button type="button" className="btn" id="wrapup-open"', checks: ['wrapup-card'] },
   /* Build 16, Part 9: Edit parts said "split it first" while a split song's line was still being read */
   { test: 'part', what: 'edit parts says split it first while reading', file: 'src/screens/SongParts.tsx',
     from: '        {song && audio && !kept ? (', to: '        {false ? (', checks: ['edit-first'] },
