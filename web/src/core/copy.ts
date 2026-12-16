@@ -41,6 +41,8 @@ export const copy = {
   },
   tour: {
     home: "Today's session starts here.",
+    // Build 18, Part 2, item 10 (Robert's words): a new person's Home shows only Find your range
+    homeFirst: 'Start here: find your range.',
     train: 'Warm-ups and exercises.',
     learn: 'Lessons.',
     sing: 'Songs and Free sing.',
@@ -563,6 +565,10 @@ export const copy = {
     pickLater: 'Pick a day after today.',
     set: 'Your set, in order',
     noSongs: 'Add songs to your Library first.',
+    // Build 18, Part 2, item 7 (Robert's words)
+    addSong: 'Add a song',
+    needs: 'Pick a date and add a song to build your plan.',
+    pickDate: 'Pick a date',
     move: 'Move {title}',
     takeOut: 'Take {title} out',
     add: 'Add a song from your Library',
@@ -1335,6 +1341,8 @@ export const copy = {
     noteSecs: '{note} {s} s',
     today: 'Today',
     rungs: 'How far through the exercise',
+    // Build 18, Part 2, item 11: more than 12 rounds, a line and a thin bar instead of dots
+    roundOf: 'Round {n} of {all}',
     start: 'Start',
     range: 'Your range',
     rangeIs: '{lo} to {hi}',
@@ -1391,6 +1399,9 @@ export const copy = {
     held: '{s} seconds',
     notScored: 'Not scored. Nothing here can be measured.',
     noMicScore: 'Not scored: no microphone.',
+    // Build 18, Part 2, item 9 (Robert's words): an exercise with no mic carries on, the notes playing
+    micMissing: 'No microphone found. The notes still play.',
+    micMissingTimed: 'No microphone found.',
     nothingSung: 'Nothing sung, so nothing scored.',
     // draft words (6 Dec, Big build 6, Part 9)
     noisy: 'Too noisy to score. Try somewhere quieter.',
@@ -2421,6 +2432,8 @@ export const copy = {
   know: { title: 'Good to know' },
   ai: {
     tag: "Canta, the app's AI",
+    // Build 18, Part 2, item 8 (Robert's words)
+    signInToAsk: 'Sign in to ask Canta.',
     wait: 'Thinking…',
     errors: {
       signed_out: 'Sign in to use this.',

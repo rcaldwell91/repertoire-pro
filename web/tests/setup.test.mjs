@@ -149,7 +149,7 @@ try {
   check('welcome-range-first', !(await page.eval(`!!document.querySelector('#start-experience') || !!document.querySelector('#home-session')`)));
   await sleep(300);
   await page.tap('#home-find-range');
-  check('welcome-range-opens-test', await page.waitFor(`location.hash === '#/train/ex/rangecheck'`));
+  check('welcome-range-opens-test', await page.waitFor(`location.hash === '#/home/range'`));
   /* a range kept (as the range test keeps it) */
   await page.eval(`localStorage.setItem('rp.range', JSON.stringify({ lo: 47, hi: 71, at: '2026-12-03', by: 'test' }))`);
   await go('/home/start', `!!document.querySelector('#start-goals')`);

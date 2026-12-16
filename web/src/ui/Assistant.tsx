@@ -166,7 +166,16 @@ export function Assistant(props: { route: string }) {
           </div>
         ))}
       </div>
-      {!me && <p className="line">{copy.ai.errors.signed_out}</p>}
+      {/* signed out: what to do, and the button that does it (Build 18, Part 2, item 8) */}
+      {!me && (
+        <>
+          <p className="line" id="assistant-signed-out">{copy.ai.signInToAsk}</p>
+          <button type="button" className="btn btn-quiet" id="assistant-sign-in" onClick={() => {
+            setOpen(false);
+            navigate('/profile/account', 'screen');
+          }}>{copy.account.signIn}</button>
+        </>
+      )}
       {me && (
         <>
           <label className="field">

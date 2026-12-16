@@ -26,6 +26,8 @@ export const HIS_EXACT: Record<string, string> = {
      "N of M steps done. Your takes are saved.") */
   'copy.step.meta': 'Step {n} of {all} · {kind} · about {m} min',
   'copy.step.stoppedLine': '{n} of {all} steps done. Your takes are saved.',
+  /* Build 18, Part 2, item 7 (15 Dec): under Build my plan while it can't run */
+  'copy.perform.needs': 'Pick a date and add a song to build your plan.',
 };
 export const isHow = (at: string) => /^copy\.ex\.\w+\.(how|goal|need)$/.test(at) || HIS_WORDS.includes(at);
 
@@ -77,7 +79,7 @@ describe('copy-lint', () => {
     expect(problems([{ at: 'copy.coaches.stopLine', text: HIS_EXACT['copy.coaches.stopLine'] }])).toEqual([]);
     expect(problems([{ at: 'copy.coaches.stopLine', text: HIS_EXACT['copy.coaches.stopLine'] + ' Really.' }])).toHaveLength(1);
     expect(problems([{ at: 'copy.step.stoppedLine', text: HIS_EXACT['copy.step.stoppedLine'] + ' Really.' }])).toHaveLength(1);
-    expect(Object.keys(HIS_EXACT)).toEqual(['copy.coaches.stopLine', 'copy.step.meta', 'copy.step.stoppedLine']);
+    expect(Object.keys(HIS_EXACT)).toEqual(['copy.coaches.stopLine', 'copy.step.meta', 'copy.step.stoppedLine', 'copy.perform.needs']);
     expect(copy.step.stoppedLine).toBe(HIS_EXACT['copy.step.stoppedLine']);
   });
 

@@ -1140,8 +1140,9 @@ try {
       const plays = await p.waitFor(`window.__probe.started > 0`, 6000);
       await p.waitFor(`!!document.querySelector('#ex-result')`, exLength(MUM) * 1000 + 12000);
       const un = await p.eval(`document.querySelector('#ex-unscored')?.textContent ?? null`);
-      check('mic-refused', said && carry && plays && un === copy.train.noMicScore && p.errors.length === 0,
-        `said ${said}, "Carry on without it" ${carry}; the notes played ${plays}; after: "${un}"`);
+      /* a sung exercise carries on by itself with the notes playing: no "Carry on without it" to tap (Build 18, Part 2, item 9) */
+      check('mic-refused', said && !carry && plays && un === copy.train.noMicScore && p.errors.length === 0,
+        `said ${said}, "Carry on without it" shown ${carry} (none: it carries on by itself); the notes played ${plays}; after: "${un}"`);
     } finally {
       await no.close();
     }

@@ -749,7 +749,7 @@ const MUTATIONS = [
   { test: 'train', what: 'the note names are thinned out', file: 'src/ui/Bubbles.tsx',
     from: '      const roomy = rowH >= 14;', to: '      const roomy = false;', checks: ['singing-screen'] },
   { test: 'train', what: 'no dots along the bottom', file: E,
-    from: '        dots={sung && (\n', to: '        dots={false && (\n', checks: ['singing-screen'] },
+    from: '        dots={sung && (rungs > 12 ? (\n', to: '        dots={false && (rungs > 12 ? (\n', checks: ['singing-screen'] },
   { test: 'song', what: 'no count-in switch in the song\'s sound card', file: 'src/screens/SongScreen.tsx',
     from: '          <input type="checkbox" role="switch" id="count-in-sound" checked={countSound} onChange={(e) => setCountSound(e.target.checked)} />\n', to: '',
     checks: ['count-in-sound'] },
@@ -2043,6 +2043,36 @@ const MUTATIONS = [
     from: "  const frame: StepFrame | undefined = routine && steps ? {", to: "  const frame: StepFrame | undefined = false && routine && steps ? {", checks: ['routines'] },
   { test: 'session', what: 'Restart a big button again, squeezing Pause', file: 'src/ui/SingLayout.tsx',
     from: '        <button type="button" className="sing-icon" id="ex-restart" onClick={k.restart}>', to: '        <button type="button" className="btn btn-quiet sing-btn" id="ex-restart" onClick={k.restart}>', checks: ['sing-controls'] },
+  /* Build 18, Part 2: the fixes from Claude's walk (tests/walkfix.test.mjs) */
+  { test: 'walkfix', what: 'Ask Canta floating again: its strip see-through', file: 'src/ui/tokens.css',
+    from: '.canta-dock { position: fixed; left: 0; right: 0; bottom: var(--tabs-h); height: var(--canta-room); background: var(--bg); z-index: 6; }',
+    to: '.canta-dock { position: fixed; left: 0; right: 0; bottom: var(--tabs-h); height: var(--canta-room); background: transparent; z-index: 6; pointer-events: none; }\n.canta-dock > * { pointer-events: auto; }', checks: ['canta-room'] },
+  { test: 'walkfix', what: 'no room for Ask Canta at the bottom of a page', file: 'src/ui/tokens.css',
+    from: '  padding: 16px 16px calc(var(--tabs-h) + var(--canta-room) + 24px);', to: '  padding: 16px 16px calc(var(--tabs-h) + 8px);', checks: ['canta-room'] },
+  { test: 'walkfix', what: "Free sing's Start below the first screen", file: 'src/screens/FreeSing.tsx',
+    from: '      <div className="pin-main" id="pin-main">\n        <button type="button" className="btn btn-start" id="free-start"', to: '      <div id="pin-main">\n        <button type="button" className="btn btn-start" id="free-start"', checks: ['main-first-screen'] },
+  { test: 'walkfix', what: 'More about this a full-width button again', file: 'src/screens/ExerciseScreen.tsx',
+    from: 'className="text-link" id="ex-more"', to: 'className="btn btn-quiet" id="ex-more"', checks: ['more-link'] },
+  { test: 'walkfix', what: "the result outside a session: Next without the next exercise's name", file: 'src/screens/ExerciseScreen.tsx',
+    from: "              {fill(copy.step.next, { name: copy.ex[nextId].name })}", to: "              {copy.train.nextOne}", checks: ['result-one-next'] },
+  { test: 'walkfix', what: 'Find your range from Home opens as a Train page', file: 'src/screens/HomePage.tsx',
+    from: "id=\"home-find-range\" onClick={() => navigate('/home/range', 'screen')}", to: "id=\"home-find-range\" onClick={() => navigate('/train/ex/rangecheck', 'screen')}", checks: ['range-home'] },
+  { test: 'walkfix', what: 'Find your range on the profile a second main button signed out', file: 'src/screens/ProfilePage.tsx',
+    from: "className={me ? 'btn' : 'btn btn-quiet'} id=\"profile-find-range\"", to: "className=\"btn\" id=\"profile-find-range\"", checks: ['profile-out'] },
+  { test: 'walkfix', what: "Prepare for a performance: the browser's own mm/dd/yyyy date box", file: 'src/ui/tokens.css',
+    from: ".date-box input[type='date'] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0;", to: ".date-box input[type='date'] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 1;", checks: ['perform-empty'] },
+  { test: 'walkfix', what: 'Prepare for a performance: no Add a song, no line saying what Build my plan needs', file: 'src/screens/Performance.tsx',
+    from: "      {(!okDate || !inSet.length) && <p className=\"hint\" id=\"perform-needs\">{copy.perform.needs}</p>}", to: "", checks: ['perform-empty'] },
+  { test: 'walkfix', what: 'Ask Canta signed out: no Sign in button', file: 'src/ui/Assistant.tsx',
+    from: '          <button type="button" className="btn btn-quiet" id="assistant-sign-in" onClick={() => {', to: '          <button type="button" className="btn btn-quiet" id="assistant-sign-in" hidden onClick={() => {', checks: ['canta-signed-out'] },
+  { test: 'walkfix', what: 'no mic: Carry on without it stays while the notes play', file: 'src/screens/ExerciseScreen.tsx',
+    from: "            {!sung && <button type=\"button\" className=\"btn btn-quiet\" id=\"carry-on\"", to: "            {<button type=\"button\" className=\"btn btn-quiet\" id=\"carry-on\"", checks: ['no-mic-line'] },
+  { test: 'walkfix', what: "the tour's first step says Today's session to a new person", file: 'src/ui/Tour.tsx',
+    from: "  const line = step.key === 'home' && !keptRange() ? copy.tour.homeFirst : copy.tour[step.key];", to: "  const line = copy.tour[step.key] ?? (keptRange() ? '' : copy.tour.homeFirst);", checks: ['tour-first'] },
+  { test: 'walkfix', what: 'every sung round green, hit or not', file: 'src/screens/ExerciseScreen.tsx',
+    from: "data-hit={i < rung && roundHits[i] ? 'true' : undefined}", to: "data-hit={i < rung ? 'true' : undefined}", checks: ['round-dots'] },
+  { test: 'walkfix', what: 'dots for every round, however many', file: 'src/screens/ExerciseScreen.tsx',
+    from: "        dots={sung && (rungs > 12 ? (", to: "        dots={sung && (rungs > 99 ? (", checks: ['round-dots'] },
 ];
 
 function edit(dir, { file, from, to }) {
@@ -2084,7 +2114,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs', session: 'tests/session.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs', session: 'tests/session.test.mjs', walkfix: 'tests/walkfix.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

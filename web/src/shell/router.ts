@@ -62,6 +62,8 @@ export const ROUTES = [
   '/profile/xp',
   /* Coach me (Big build 8, Part 4) */
   '/home/session', '/home/change', '/home/perform',
+  /* Find your range from Home, under Home (Build 18, Part 2, item 5) */
+  '/home/range',
   /* demos and guide notes, for the owner and content designers (Big build 8, Part 6) */
   '/profile/content',
   /* billing, test mode only (Big build 10, Part 4) */

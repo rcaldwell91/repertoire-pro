@@ -182,9 +182,83 @@ function LOOK_SRC() {
      or family and Demos were the browser's plain grey boxes, under 44 tall) */
   const boxes = [...document.querySelectorAll('main input, main select, main textarea')].filter((el) => {
     const r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0 && !['checkbox', 'radio', 'range', 'hidden', 'file'].includes(el.type);
+    return r.width > 0 && r.height > 0 && !['checkbox', 'radio', 'range', 'hidden', 'file'].includes(el.type) &&
+      /* a see-through picker laid over the app's own box (the date box, Build 18): the box is what shows */
+      !(+getComputedStyle(el).opacity < 0.05 && el.parentElement?.classList.contains('input'));
   }).filter((el) => { const cs = getComputedStyle(el); return el.getBoundingClientRect().height < 43.5 || parseFloat(cs.borderTopWidth) < 1 || parseFloat(cs.borderTopLeftRadius) < 4; })
     .map((el) => say(el) + ' ' + Math.round(el.getBoundingClientRect().height) + ' tall');
   return { grads, switches, edges, low, boxes, screen: document.querySelector('main')?.dataset.screen ?? location.hash };
 }
 export const LOOK = '(' + LOOK_SRC.toString() + ')()';
+
+/* The stricter button count (Build 18, Part 3, item 4), run inside the page. Every button-shaped thing counts: anything
+   tappable at least 36 tall with a fill, an outline or a gradient, list rows included. A screen fails when:
+     - main: more than one thing looks like a main button (a gradient, or full width and filled with a colour)
+     - underCanta: anything tappable sits under Ask Canta at any scroll position: seen beside it in its strip (the strip
+       is not solid), pinned (sticky or fixed) behind its strip, or still behind it at the bottom of the page (the room
+       left at the bottom is too small)
+     - firstScreen: the main button isn't on the first screen without scrolling (above Ask Canta and the tab bar)
+   It scrolls the page through and back to the top. */
+async function BUTTONS_SRC() {
+  const rgba = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return null; const v = m[1].split(',').map((x) => parseFloat(x)); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
+  const colourful = (c) => { const v = rgba(c); if (!v || v.a < 0.5) return false; const mx = Math.max(v.r, v.g, v.b) / 255, mn = Math.min(v.r, v.g, v.b) / 255;
+    const l = (mx + mn) / 2; const s = mx === mn ? 0 : (mx - mn) / (1 - Math.abs(2 * l - 1)); return s > 0.25 && l > 0.15 && l < 0.92; };
+  const filled = (c) => { const v = rgba(c); return !!v && v.a > 0.04; };
+  const shown = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05; };
+  const main = document.querySelector('main') || document.body;
+  const off = (e) => !!e.closest('nav, #canta-dock, #assistant, #tour, [aria-hidden="true"], .tabs');
+  const tappable = () => [...main.querySelectorAll('button, a[href], [role="button"], [role="switch"], [role="tab"], [role="radio"], summary, input[type="button"], input[type="submit"], select, label.btn, label.btn-row')]
+    .filter((e) => shown(e) && !off(e));
+  const shape = (e) => { const cs = getComputedStyle(e); const r = e.getBoundingClientRect();
+    const grad = /gradient/.test(cs.backgroundImage);
+    const outline = ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(cs['border' + s + 'Width']) > 0 && filled(cs['border' + s + 'Color']));
+    return { grad, fill: filled(cs.backgroundColor), colour: colourful(cs.backgroundColor), outline, h: r.height, w: r.width }; };
+  const pinned = (e) => { for (let n = e; n && n !== main && n !== document.body; n = n.parentElement) { const p = getComputedStyle(n).position; if (p === 'sticky' || p === 'fixed') return true; } return false; };
+  const width = main.getBoundingClientRect().width;
+  const name = (e) => (e.id ? '#' + e.id : '') + ' "' + (e.textContent || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 30) + '"';
+  const all = tappable();
+  const shaped = all.filter((e) => { const s = shape(e); return s.h >= 36 && (s.grad || s.fill || s.outline); });
+  const mains = shaped.filter((e) => { const s = shape(e); return s.grad || (s.colour && s.w >= 0.8 * width); });
+  /* Ask Canta: its button, and the strip it sits in */
+  const canta = document.querySelector('#assistant-open');
+  const tabs = document.querySelector('nav');
+  const floor = Math.min(canta && shown(canta) ? (document.querySelector('#canta-dock') || canta).getBoundingClientRect().top : innerHeight,
+    tabs && shown(tabs) ? tabs.getBoundingClientRect().top : innerHeight);
+  const under = new Set();
+  const root = document.scrollingElement || document.documentElement;
+  const maxY = Math.max(0, root.scrollHeight - innerHeight);
+  const ys = [];
+  for (let y = 0; y < maxY; y += Math.max(120, Math.round(innerHeight / 3))) ys.push(y);
+  ys.push(maxY);
+  const wait = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+  for (const y of ys) {
+    root.scrollTop = y;
+    await wait();
+    if (!canta || !shown(canta)) break;
+    const c = canta.getBoundingClientRect();
+    const strip = (document.querySelector('#canta-dock') || canta).getBoundingClientRect();
+    for (const e of tappable()) {
+      const r = e.getBoundingClientRect();
+      /* pinned (sticky or fixed, so scrolling never frees it) and behind Ask Canta's strip */
+      if (pinned(e) && r.bottom > strip.top + 1 && r.top < strip.bottom && r.right > strip.left && r.left < strip.right) { under.add(name(e)); continue; }
+      const ix = Math.max(r.left, c.left), iy = Math.max(r.top, c.top), ax = Math.min(r.right, c.right), ay = Math.min(r.bottom, c.bottom);
+      if (ax <= ix || ay <= iy) continue;
+      /* behind it at the bottom of the page: the room at the bottom is too small */
+      if (y === maxY) { under.add(name(e)); continue; }
+      /* seen beside it in the strip: points of the thing beside Ask Canta, at Ask Canta's height, still show the thing */
+      const ym = (iy + ay) / 2;
+      const pts = [r.left + 4, (r.left + c.left) / 2, (c.right + r.right) / 2, r.right - 4].filter((x) => x > r.left && x < r.right && (x < c.left - 2 || x > c.right + 2));
+      if (pts.some((x) => { const t = document.elementFromPoint(x, ym); return !!t && (t === e || e.contains(t)); })) under.add(name(e));
+    }
+  }
+  root.scrollTop = 0;
+  await wait();
+  /* the main button on the first screen, whole, above Ask Canta and the tab bar */
+  const first = mains.length ? mains[0].getBoundingClientRect() : null;
+  const firstScreen = !first || (first.top >= 0 && first.bottom <= floor + 1);
+  return { shaped: shaped.length, mains: mains.map(name), under: [...under], firstScreen, mainAt: first ? Math.round(first.bottom) : null, floor: Math.round(floor) };
+}
+export const BUTTONS = '(' + BUTTONS_SRC.toString() + ')()';
+/** a screen's failures by the stricter count, in words */
+export const buttonFails = (b) => [b.mains.length > 1 && 'TWO MAIN BUTTONS: ' + b.mains.join(', '), b.under.length && 'UNDER ASK CANTA: ' + b.under.join(', '),
+  !b.firstScreen && 'MAIN BELOW THE FIRST SCREEN (' + b.mainAt + ' > ' + b.floor + ')'].filter(Boolean);

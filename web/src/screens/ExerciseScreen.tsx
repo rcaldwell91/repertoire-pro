@@ -122,7 +122,7 @@ export interface StepFrame {
   readonly again?: boolean;
 }
 
-export function ExerciseScreen(props: { id?: string; routine?: string; step?: number }) {
+export function ExerciseScreen(props: { id?: string; routine?: string; step?: number; home?: boolean }) {
   const routine = props.routine && props.routine in ROUTINES ? (props.routine as RoutineId) : null;
   const step = props.step ?? 0;
   /* a routine's steps, fixed when it started (the daily one may open with the tension check) */
@@ -146,11 +146,13 @@ export function ExerciseScreen(props: { id?: string; routine?: string; step?: nu
     nextName: nextStep ? copy.ex[nextStep.id].name : null, onNext: go,
   } : undefined;
   return <ExerciseFor key={e.id + ':' + (routine ?? '') + ':' + step} e={e} routine={routine} step={step}
-    steps={steps ? steps.map((x) => x.id) : null} stepLevel={steps?.[step]?.level ?? null} frame={frame} />;
+    steps={steps ? steps.map((x) => x.id) : null} stepLevel={steps?.[step]?.level ?? null} frame={frame} home={props.home} />;
 }
 
-export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame }: { e: Exercise; routine: RoutineId | null; step: number;
-  steps: ReadonlyArray<Exercise['id']> | null; stepLevel: Level | null; frame?: StepFrame }) {
+export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, home }: { e: Exercise; routine: RoutineId | null; step: number;
+  steps: ReadonlyArray<Exercise['id']> | null; stepLevel: Level | null; frame?: StepFrame;
+  /** opened from Home (Find your range, Build 18, Part 2, item 5): it stays under Home */
+  home?: boolean }) {
   /* the level inside it (Robert, 3 Nov): picked in the sound sheet and
      remembered for this exercise; in a routine, the step's own level
      (Robert, 4 Nov), capped at the exercise's top level */
@@ -748,6 +750,14 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame }:
   }, [running, sung, plan, c]);
   /* paused: the repeat it will carry on from */
   const rung = running ? rungNow : paused && sung ? resumeRung.current : -1;
+  /* each round finished: was a note in it hit? Worked out again only when a round ends */
+  const roundHits = useMemo(() => {
+    if (!sung || rung <= 0 || !line.t.length) return [] as boolean[];
+    const hit = bubbleScore(plan.notes, line.t, line.m, HOP, anyOctave, within).hit;
+    const starts = rungStarts(plan.notes);
+    return starts.map((from, k) => hit.slice(from, starts[k + 1] ?? plan.notes.length).some(Boolean));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rung, sung, plan]);
 
   /* Start, Try again and Restart: from the first repeat, nothing kept */
   function start(ev: SyntheticEvent) {
@@ -1079,7 +1089,8 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame }:
     c.start(c.tap(ev.nativeEvent), { owner: previewOwner, steps: [pianoStep(pattern)] });
   }
 
-  const mic = playing && withMic && usesMic ? micLine(snap.mic, micBlockedBrowser()) : null;
+  /* no mic found: the exercise carries on with the notes playing, so it says so, with nothing to tap (Build 18, Part 2, item 9) */
+  const mic = playing && withMic && usesMic ? (snap.mic === 'unavailable' && !micBlockedBrowser() ? (sung ? copy.train.micMissing : copy.train.micMissingTimed) : micLine(snap.mic, micBlockedBrowser())) : null;
   /* Next: the routine's next step, or the next exercise in the group, by
      its id (13 Nov: found by the exercise itself, it was never found once
      a level was applied, so Next always went to the group's first, and on
@@ -1109,8 +1120,10 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame }:
           gear: countsIn ? { open: sheet, toggle: () => setSheet((x) => !x) } : undefined }}
         status={mic && (
           <>
-            <p className="problem" role="status">{mic}</p>
-            <button type="button" className="btn btn-quiet" id="carry-on" onClick={() => setWithMic(false)}>{copy.song.carryOn}</button>
+            <p className="problem" role="status" id="ex-mic-line">{mic}</p>
+            {/* a sung exercise carries on by itself, the notes playing: nothing to tap. A held one (a timer from your
+                voice) needs the tap to time it by the clock instead; once tapped, the button goes (Build 18, Part 2, item 9) */}
+            {!sung && <button type="button" className="btn btn-quiet" id="carry-on" onClick={() => setWithMic(false)}>{copy.song.carryOn}</button>}
           </>
         )}
         sheet={sheet && <SoundSheet {...sheetRows} />}
@@ -1134,13 +1147,23 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame }:
             scored={parts[partAt].kind === 'wait'} within={within}
             hideYou={e.engine.kind === 'tone' && e.engine.mode === 'hidden' && !partDone} />
         ) : undefined}
-        dots={sung && (
+        dots={sung && (rungs > 12 ? (
+          /* more than 12 rounds: "Round N of M" and a thin bar (Build 18, Part 2, item 11) */
+          <div className="round-of" id="ex-dots" data-rounds={rungs}>
+            <p className="hint" id="ex-round-of">{fill(copy.train.roundOf, { n: Math.min(rungs, Math.max(1, rung + 1)), all: rungs })}</p>
+            <div className="round-bar" role="progressbar" aria-label={copy.train.rungs} aria-valuemin={0} aria-valuemax={rungs} aria-valuenow={Math.max(0, rung)}>
+              <span style={{ width: `${(100 * Math.max(0, rung)) / rungs}%` }} />
+            </div>
+          </div>
+        ) : (
+          /* green only for a round with a note hit; a round sung with nothing heard (no mic) is white (item 11) */
           <div className="dots" id="ex-dots" role="img" aria-label={copy.train.rungs}>
             {Array.from({ length: rungs }, (_, i) => (
-              <span key={i} className="dot" data-done={i < rung ? 'true' : undefined} data-now={i === rung ? 'true' : undefined} />
+              <span key={i} className="dot" data-done={i < rung ? 'true' : undefined} data-hit={i < rung && roundHits[i] ? 'true' : undefined}
+                data-now={i === rung ? 'true' : undefined} />
             ))}
           </div>
-        )}>
+        ))}>
         {/* the count-in: over the map when there is one (the map shows it), else here */}
         {!sung && kind !== 'glide' && !partShown && counting != null && <div className="ex-big" id="count-in">{counting}</div>}
         {inParts && parts[partAt] && (() => {
@@ -1261,7 +1284,7 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame }:
         </div>
       ) : (
         <div className="ex-top">
-          <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+          <BackButton label={home ? copy.tabs.home : copy.tabs.train} onBack={() => back(home ? '/home' : '/train')} />
           {countsIn && view === 'preview' && (
             <button type="button" className="round gear" id="ex-gear" aria-label={copy.train.soundSheet} aria-expanded={sheet}
               onClick={() => setSheet((s) => !s)}>

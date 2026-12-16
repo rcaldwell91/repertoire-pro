@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { copy } from '../core/copy';
+import { keptRange } from '../data/range';
 import { onStart, setTour, tourAt } from '../data/start';
 import { isTabRoot, type Route } from '../shell/router';
 import { notDoubleTap } from './tap';
@@ -48,11 +49,13 @@ export function Tour(props: { route: Route }) {
   };
   /* the words sit away from what they point at: above something low on the screen, below something high */
   const low = box.top > window.innerHeight / 2;
+  /* the first step says what Home shows: a new person's Home is only Find your range (Build 18, Part 2, item 10) */
+  const line = step.key === 'home' && !keptRange() ? copy.tour.homeFirst : copy.tour[step.key];
   return (
-    <div className="tour" id="tour" role="dialog" aria-label={copy.tour[step.key]} data-step={step.key}>
+    <div className="tour" id="tour" role="dialog" aria-label={line} data-step={step.key}>
       <div className="tour-ring" id="tour-ring" style={{ top: box.top - 6, left: box.left - 6, width: box.width + 12, height: box.height + 12 }} />
       <div className="tour-card card" style={low ? { bottom: window.innerHeight - box.top + 18 } : { top: box.top + box.height + 18 }}>
-        <p className="line" id="tour-line">{copy.tour[step.key]}</p>
+        <p className="line" id="tour-line">{line}</p>
         <button type="button" className="btn" id="tour-next" onClick={() => go(last ? null : at + 1)}>{last ? copy.tour.done : copy.tour.next}</button>
         {!last && <button type="button" className="btn btn-quiet btn-link" id="tour-skip" onClick={() => setTour(null)}>{copy.tour.skip}</button>}
       </div>

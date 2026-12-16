@@ -79,7 +79,7 @@ try {
     const f = await page.eval(`({ ids: [...document.querySelector('main').children].map((e) => e.id || e.tagName.toLowerCase()), words: document.querySelector('#home-first').innerText,
       cards: document.querySelectorAll('main .card').length, tabs: document.querySelectorAll('[id^="tab-"]').length })`);
     await page.tap('#home-find-range');
-    const opened = await page.waitFor(`location.hash === '#/train/ex/rangecheck'`, 5000);
+    const opened = await page.waitFor(`location.hash === '#/home/range'`, 5000);
     check('home-first', JSON.stringify(f.ids) === JSON.stringify(['go-profile', 'h1', 'home-first']) && f.cards === 1 && f.tabs === 4
       && f.words.includes(copy.home.rangeTitle) && f.words.includes(copy.home.rangeLine) && f.words.includes(copy.home.rangeGo) && opened,
       `on Home: ${f.ids.join(', ')}; ${f.cards} card: ${JSON.stringify(f.words)}; Start opened the range check ${opened}`);

@@ -146,10 +146,13 @@ export function SetUpScreen() {
         <button type="button" className="btn btn-quiet" id="setup-go-programs" onClick={() => navigate('/profile/programs', 'screen')}>{copy.program.pick}</button>
       </section>
 
-      <button type="button" className="btn" id="setup-done" onClick={() => {
-        change({ ...s, done: true });
-        back('/profile/settings');
-      }}>{copy.setup.done}</button>
+      {/* pinned above the tab bar: the main button on the first screen (Build 18, Part 3, item 4) */}
+      <div className="pin-main" id="pin-main">
+        <button type="button" className="btn" id="setup-done" onClick={() => {
+          change({ ...s, done: true });
+          back('/profile/settings');
+        }}>{copy.setup.done}</button>
+      </div>
       <p className="line" role="status" id="setup-saved">{where === 'online' ? copy.setup.savedOnline : where === 'phone' ? copy.setup.savedPhone : ''}</p>
     </>
   );

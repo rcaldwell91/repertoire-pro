@@ -1,11 +1,11 @@
 /* Goal: get a set ready for a performance date. */
 import { X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { copy, fill } from '../core/copy';
 import { FEELS, MINUTES, type Feel } from '../core/coach';
 import { daysBetween, MAX_DAYS_AHEAD, perfDay, workKey, type PerfDay, type Performance, type Work } from '../core/performance';
 import { dayOf } from '../core/streak';
-import { onList } from '../data/songs';
+import { holdPicked, onList } from '../data/songs';
 import { clearFit, doneToday, keepFit, keepPerformance, keptFit, markDoneToday, onPerformance, usePerfSet, usePerformance } from '../data/performance';
 import { onTakes, takesFor } from '../data/takes';
 import { useSongs } from '../shell/hooks';
@@ -21,6 +21,10 @@ import { LockedNote, useLocked } from '../ui/Locked';
    is the program's or Canta's again. Locked, with its plan and price, on Plans A and B (only while the locks are on). */
 
 const addDays = (day: string, n: number) => dayOf(new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10) + n, 12)));
+
+/** a picked date in words, on the date box ("Sat, Jan 9") */
+const dateWords = (day: string) => new Date(Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10), 12))
+  .toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 /** a performance still ahead (or today) */
 export function activePerformance(p: Performance | null, today = dayOf(Date.now())): Performance | null {
@@ -42,6 +46,7 @@ export function PreparePerformance() {
   const away = date ? daysBetween(today, date) : null;
   const okDate = away != null && away >= 1 && away <= MAX_DAYS_AHEAD;
   const back2 = () => back('/home/change');
+  const pick = useRef<HTMLInputElement>(null);
   if (locked) {
     return (
       <>
@@ -58,13 +63,31 @@ export function PreparePerformance() {
       <h1>{copy.perform.title}</h1>
       <label className="field">
         <span className="line">{copy.perform.when}</span>
-        <input className="input" type="date" id="perform-date" value={date} min={addDays(today, 1)} max={addDays(today, MAX_DAYS_AHEAD)}
-          onChange={(e) => setDate(e.target.value)} />
+        {/* the app's own box, reading "Pick a date" until one is picked, never the browser's "mm/dd/yyyy"; the phone's
+            own date picker opens from it (Build 18, Part 2, item 7) */}
+        <span className="input date-box" id="perform-date-box" data-empty={date ? undefined : 'true'}>
+          {date ? dateWords(date) : copy.perform.pickDate}
+          <input className="input" type="date" id="perform-date" value={date} min={addDays(today, 1)} max={addDays(today, MAX_DAYS_AHEAD)}
+            aria-label={copy.perform.when} onChange={(e) => setDate(e.target.value)} />
+        </span>
       </label>
       {away != null && away >= 1 && <p className="hint" id="perform-away">{away === 1 ? copy.perform.tomorrow : fill(copy.perform.daysAway, { n: away })}</p>}
       {away != null && away < 1 && <p className="line problem" id="perform-past">{copy.perform.pickLater}</p>}
       <h2>{copy.perform.set}</h2>
-      {songs !== null && !list.length && <p className="line" id="perform-no-songs">{copy.perform.noSongs}</p>}
+      {songs !== null && !list.length && (
+        <>
+          <p className="line" id="perform-no-songs">{copy.perform.noSongs}</p>
+          {/* the way to fix it, right here (Build 18, Part 2, item 7) */}
+          <button type="button" className="btn btn-quiet" id="perform-add-song" onClick={() => pick.current?.click()}>{copy.perform.addSong}</button>
+          <input ref={pick} type="file" accept="audio/*" id="perform-pick-song" hidden onChange={(e) => {
+            const f = e.target.files?.[0] ?? null;
+            e.target.value = '';
+            if (!f) return;
+            holdPicked(f);
+            navigate('/sing/learn/add', 'screen');
+          }} />
+        </>
+      )}
       <DragList id="perform-set" items={inSet} keyOf={(id) => id} label={(id) => fill(copy.perform.move, { title: titleOf(id) })} onOrder={setSet}
         row={(id, i) => (
           <>
@@ -92,6 +115,8 @@ export function PreparePerformance() {
         clearFit();
         navigate('/home', 'screen');
       }}>{copy.perform.build}</button>
+      {/* while Build my plan can't run: what it needs, in one line (Build 18, Part 2, item 7) */}
+      {(!okDate || !inSet.length) && <p className="hint" id="perform-needs">{copy.perform.needs}</p>}
       {active && (
         <button type="button" className="btn btn-quiet" id="perform-stop" onClick={() => {
           keepPerformance(null);

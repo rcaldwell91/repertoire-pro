@@ -8,7 +8,7 @@ import { keptRange, onRange, pullRange } from '../data/range';
 import { loadExperience } from '../data/setup';
 import { cantaToday, keptStart, onStart, startNow } from '../data/start';
 import { useUser } from '../shell/hooks';
-import { exRoute, levelRoute, navigate } from '../shell/router';
+import { levelRoute, navigate } from '../shell/router';
 import { CoachCards } from '../ui/CoachCards';
 import { LevelCard } from '../ui/LevelCard';
 import { PlanEnded } from '../ui/PlanEnded';
@@ -71,7 +71,7 @@ export function HomePage() {
         <section className="card home-first" id="home-first">
           <h2>{copy.home.rangeTitle}</h2>
           <p className="line">{copy.home.rangeLine}</p>
-          <button type="button" className="btn btn-start" id="home-find-range" onClick={() => navigate(exRoute('rangecheck'), 'screen')}>{copy.home.rangeGo}</button>
+          <button type="button" className="btn btn-start" id="home-find-range" onClick={() => navigate('/home/range', 'screen')}>{copy.home.rangeGo}</button>
         </section>
       </>
     );

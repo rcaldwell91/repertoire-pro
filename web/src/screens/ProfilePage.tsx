@@ -89,7 +89,8 @@ export function ProfilePage() {
         ) : (
           <>
             <p className="line" id="profile-range-none">{copy.train.notMeasured}</p>
-            <button type="button" className="btn" id="profile-find-range" onClick={() => navigate(exRoute('rangecheck'), 'screen')}>{copy.ex.rangecheck.name}</button>
+            {/* signed out, Sign in is the one main button; this one is quiet (Build 18, Part 2, item 6) */}
+            <button type="button" className={me ? 'btn' : 'btn btn-quiet'} id="profile-find-range" onClick={() => navigate(exRoute('rangecheck'), 'screen')}>{copy.ex.rangecheck.name}</button>
           </>
         )}
       </section>

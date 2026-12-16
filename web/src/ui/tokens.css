@@ -605,7 +605,12 @@ h1 + .ex-plain { margin: -6px 0 6px; }
 .ex-readout strong { font-size: 2rem; display: block; }
 .dots { flex: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 10px 0 4px; }
 .dot { width: 10px; height: 10px; border-radius: 999px; background: var(--track); }
-.dot[data-done='true'] { background: var(--hit); }
+.dot[data-done='true'] { background: var(--ink); }
+.dot[data-hit='true'] { background: var(--hit); }
+.round-of { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.round-of .hint { margin: 0; }
+.round-bar { width: 100%; height: 4px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.round-bar span { display: block; height: 100%; background: var(--hit); }
 .dot[data-now='true'] { background: var(--now); transform: scale(1.4); }
 
 /* Practise a line; Speak it, then sing it; the Before (Robert's song features, 27 Nov) */
@@ -1186,3 +1191,9 @@ main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); 
   min-width: var(--tap); min-height: var(--tap); padding: 4px 6px; background: none; border: 0; font: inherit; font-size: 0.75rem; font-weight: 700; color: var(--accent); cursor: pointer; }
 .sing-icon span { line-height: 1.1; }
 
+/* Build 18, Part 2, item 7: a date box in the app's own style; the phone's date input lies over it, unseen, so a tap opens
+   the phone's own picker */
+.date-box { position: relative; display: flex; align-items: center; min-height: 48px; }
+.date-box[data-empty='true'] { color: var(--muted); }
+.date-box input[type='date'] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0; margin: 0; cursor: pointer; }
+.date-box input[type='date']::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }

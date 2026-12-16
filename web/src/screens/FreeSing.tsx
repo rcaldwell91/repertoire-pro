@@ -314,9 +314,12 @@ export function FreeSing() {
         </div>
       </div>
 
-      <button type="button" className="btn btn-start" id="free-start" onClick={start}>
-        {singing ? copy.free.stop : copy.free.start}
-      </button>
+      {/* pinned above the tab bar, so a first-timer sees Start on the first screen (Build 18, Part 2, item 2) */}
+      <div className="pin-main" id="pin-main">
+        <button type="button" className="btn btn-start" id="free-start" onClick={start}>
+          {singing ? copy.free.stop : copy.free.start}
+        </button>
+      </div>
 
       <SoundTrouble sound={trouble} onCheck={() => navigate('/profile/sound-check', 'screen')} />
       <div className="mic-line" id="mic-line">

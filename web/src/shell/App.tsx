@@ -95,6 +95,8 @@ const SCREENS: Record<string, () => ReactNode> = {
   '/profile/help': () => <Help />,
   '/profile/xp': () => <XpPage />,
   '/home/session': () => <CoachMe />,
+  /* Find your range from Home stays under Home (Build 18, Part 2, item 5) */
+  '/home/range': () => <ExerciseScreen id="rangecheck" home />,
   '/profile/content': () => <ContentMedia />,
 };
 
