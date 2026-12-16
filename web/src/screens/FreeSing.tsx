@@ -342,7 +342,7 @@ export function FreeSing() {
               <button type="button" className="btn btn-quiet" id="free-hear" onClick={(e) => hearTake(e, rv.url, rv.take.songAt, null)}>
                 {hearingThis ? copy.take.stop : copy.take.hear}
               </button>
-              {!noTakes && <button type="button" className="btn" id="free-keep" onClick={() => setNaming(freeName(new Date()))}>{copy.free.keep}</button>}
+              {!noTakes && <button type="button" className="btn btn-quiet" id="free-keep" onClick={() => setNaming(freeName(new Date()))}>{copy.free.keep}</button>}
               {noTakes && <p className="hint" id="free-limit">{copy.billing.limitFreeSing} <LockPrice plan={planWith('singOver')} id="free-limit-price" /></p>}
               <button type="button" className="btn btn-quiet" id="free-throw" onClick={throwAway}>{copy.free.throwAway}</button>
             </div>
@@ -352,7 +352,7 @@ export function FreeSing() {
                 <span>{copy.free.name}</span>
                 <input type="text" className="input" id="free-name" value={naming} maxLength={80} autoComplete="off" onChange={(e) => setNaming(e.target.value)} />
               </label>
-              <button type="submit" className="btn" id="free-save">{copy.free.save}</button>
+              <button type="submit" className="btn btn-quiet" id="free-save">{copy.free.save}</button>
             </form>
           )}
         </section>

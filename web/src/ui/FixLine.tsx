@@ -41,7 +41,7 @@ export function FixLine(props: { fix: Fix; from: string; again: (ev: SyntheticEv
   return (
     <div className="card ex-fix" id="ex-fix" data-fix={props.fix} data-ex={ex}>
       <p className="line" id="ex-fix-line">{copy.train.fix[props.fix]}</p>
-      <button type="button" className="btn" id="fix-now"
+      <button type="button" className="btn btn-quiet" id="fix-now"
         onClick={(ev) => (ex === props.from ? props.again(ev) : navigate(exRoute(ex), 'screen'))}>
         {fill(copy.train.fix.doNow, { name })}
       </button>

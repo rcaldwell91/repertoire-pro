@@ -183,17 +183,13 @@ function Check(props: { lesson: Lesson }) {
   }
 
   return (
+    <>
     <section className="lesson-check" id="lesson-check">
       <h2>{copy.learn.check}</h2>
       {!finished && q && (
         <>
           <p className="hint" id="check-of">{fill(copy.learn.of, { n: at + 1, all: qs.length })}</p>
           <p className="lesson-q" id="check-q">{q.q}</p>
-          {q.sound && (
-            <button type="button" className="btn" id="check-play" onClick={play}>
-              {heard ? copy.learn.again : copy.learn.listen}
-            </button>
-          )}
           {snap.owner === owner && <SoundTrouble sound={snap.sound} />}
           <div className="lesson-options" role="radiogroup">
             {q.options.map((o, i) => (
@@ -209,7 +205,6 @@ function Check(props: { lesson: Lesson }) {
               <p className="lesson-said" id="check-said" role="status">
                 <strong>{picked === q.answer ? copy.learn.right : copy.learn.wrong}</strong> {q.why}
               </p>
-              <button type="button" className="btn" id="check-next" onClick={next}>{copy.learn.next}</button>
             </>
           )}
         </>
@@ -218,11 +213,23 @@ function Check(props: { lesson: Lesson }) {
         <>
           <p className="lesson-score" id="check-score">{fill(copy.learn.score, { n: right, all: qs.length })}</p>
           {saved && <p className="hint" id="check-saved">{saved === 'online' ? copy.learn.savedOnline : copy.learn.savedPhone}</p>}
-          {forCheck != null && <button type="button" className="btn" id="check-back-level" onClick={() => navigate(levelRoute(forCheck), 'screen')}>{copy.singer.backToCheck}</button>}
           <button type="button" className="btn btn-quiet" id="check-again" onClick={again}>{copy.learn.retry}</button>
         </>
       )}
     </section>
+    {/* the check's one main button, pinned above Ask Canta and the tab bar so it is on the first screen (Build 18, Part 3):
+        Listen before a sound question is answered, Next after an answer, back to the level check when it is done */}
+    {(() => {
+      const main = !finished && q && q.sound && picked === null
+        ? <button type="button" className="btn" id="check-play" onClick={play}>{heard ? copy.learn.again : copy.learn.listen}</button>
+        : !finished && q && picked !== null
+          ? <button type="button" className="btn" id="check-next" onClick={next}>{copy.learn.next}</button>
+          : finished && forCheck != null
+            ? <button type="button" className="btn" id="check-back-level" onClick={() => navigate(levelRoute(forCheck), 'screen')}>{copy.singer.backToCheck}</button>
+            : null;
+      return main && <div className="pin-main" id="pin-main">{main}</div>;
+    })()}
+    </>
   );
 }
 
@@ -266,10 +273,15 @@ export function LessonScreen(props: { id: string }) {
       {l.sung && (
         <section className="lesson-sung" id="lesson-sung">
           <h2>{copy.learn.sing}</h2>
+        </section>
+      )}
+      {/* its one main button, pinned so it is on the first screen (Build 18, Part 3) */}
+      {l.sung && (
+        <div className="pin-main" id="pin-main">
           <button type="button" className="btn btn-start" id="lesson-sing" onClick={() => navigate(exRoute(l.sung!), 'screen')}>
             {l.sung === 'match' ? copy.learn.singMatch : copy.learn.singInterval}
           </button>
-        </section>
+        </div>
       )}
       {l.scored && !l.sung && <Check lesson={l} />}
       {!l.scored && <p className="hint" id="lesson-no-check">{copy.learn.noCheck}</p>}

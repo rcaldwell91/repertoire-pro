@@ -1117,6 +1117,7 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
     return (
       <SingLayout colour={cat.colour} title={name}
         controls={{ paused, pause: waiting ? undefined : pause, resume, restart, close, skip: frame ? skipStep : undefined,
+          done: kind === 'cycle' || kind === 'guided' || kind === 'glide' || (kind === 'timed' && !withMic) ? done : undefined,
           gear: countsIn ? { open: sheet, toggle: () => setSheet((x) => !x) } : undefined }}
         status={mic && (
           <>
@@ -1210,7 +1211,7 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
                   </>
                 )}
                 {!partDone && !withMic && counting == null && (
-                  <button type="button" className="btn" id="ex-done" onClick={partByHand}>{copy.train.done}</button>
+                  <button type="button" className="btn btn-quiet" id="ex-done" onClick={partByHand}>{copy.train.done}</button>
                 )}
               </div>
             </div>
@@ -1254,9 +1255,6 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
             <ol className="ex-steps">{stepsFor(e.id, { cooldown: down, level: e.level }).map((t) => <li key={t}>{t}</li>)}</ol>
             <p className="hint">{copy.train.guided}</p>
           </>
-        )}
-        {(kind === 'cycle' || kind === 'guided' || kind === 'glide' || (kind === 'timed' && !withMic)) && (
-          <button type="button" className="btn" id="ex-done" onClick={done}>{copy.train.done}</button>
         )}
       </SingLayout>
     );

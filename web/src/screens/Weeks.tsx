@@ -132,7 +132,8 @@ function Rate(props: { week: Span; had: Rating | null; onSaved: (r: Rating, wher
         <textarea className="input" id="rate-note" maxLength={500} rows={2} value={note} onChange={(ev) => setNote(ev.target.value)} />
       </label>
       {(!comfort || !confidence) && <p className="hint" id="rate-pick">{copy.week.pickBoth}</p>}
-      <button type="button" className="btn" id="rate-save" disabled={!comfort || !confidence || busy} onClick={() => void save()}>{copy.week.save}</button>
+      {/* quiet until both are picked: until then nothing on the wrap-up is the next step (Build 18, Part 3's button count) */}
+      <button type="button" className={!comfort || !confidence ? 'btn btn-quiet' : 'btn'} id="rate-save" disabled={!comfort || !confidence || busy} onClick={() => void save()}>{copy.week.save}</button>
     </div>
   );
 }

@@ -128,7 +128,8 @@ export function LevelCheckPage(props: { n: number }) {
                 {t && t.pct == null && <p className="hint" id={'level-step-said-' + i}>{copy.singer.notScored}</p>}
                 {t && t.pct != null && <p className="hint" id={'level-step-said-' + i}>{fill(copy.singer.got, { pct: t.pct })}</p>}
                 {!saved && (
-                  <button type="button" className={t ? 'btn btn-quiet' : 'btn'} id={'level-sing-' + i} onClick={() => singStep(i)}>
+                  /* one main button: the next step not sung yet; the others quiet (Build 18, Part 3's button count) */
+                  <button type="button" className={i === c.takes.findIndex((_, k) => !takes[k]) ? 'btn' : 'btn btn-quiet'} id={'level-sing-' + i} onClick={() => singStep(i)}>
                     {t ? copy.singer.again : copy.singer.sing}
                   </button>
                 )}

@@ -395,7 +395,10 @@ function Work({ s }: { s: SampleStudent }) {
     <div className="cs-pane" id="cs-work">
       <h2>{S.checklist}</h2>
       <WorkRows s={s} />
-      <button type="button" className="btn" id="cs-assign-more" onClick={() => navigate(`${CS}/s/${s.id}/assign`, 'screen')}>{S.assignMore}</button>
+      {/* pinned above Ask Canta and the tab bar, on the first screen (Build 18, Part 3) */}
+      <div className="pin-main" id="pin-main">
+        <button type="button" className="btn" id="cs-assign-more" onClick={() => navigate(`${CS}/s/${s.id}/assign`, 'screen')}>{S.assignMore}</button>
+      </div>
       <form className="cs-form" onSubmit={(e) => {
         e.preventDefault();
         if (weekNote.trim()) flash(fill(S.sent, { name: firstName(s) }));

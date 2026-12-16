@@ -754,7 +754,7 @@ const MUTATIONS = [
     from: '          <input type="checkbox" role="switch" id="count-in-sound" checked={countSound} onChange={(e) => setCountSound(e.target.checked)} />\n', to: '',
     checks: ['count-in-sound'] },
   { test: 'train', what: 'a second control while singing', file: E,
-    from: "        {(kind === 'cycle' || kind === 'guided' || kind === 'glide' || (kind === 'timed' && !withMic)) && (", to: '        {true && (', checks: ['start-only'] },
+    from: "          done: kind === 'cycle' || kind === 'guided' || kind === 'glide' || (kind === 'timed' && !withMic) ? done : undefined,", to: '          done,', checks: ['start-only'] },
   { test: "train", what: "the score folds octaves when Any octave is off", file: E, from: "    const s = bubbleScore(plan.notes, line.t, line.m, HOP, anyOctave, within);\n    if (!s.sung", to: "    const s = bubbleScore(plan.notes, line.t, line.m, HOP, true, within);\n    if (!s.sung", checks: ["any-octave"] },
   { test: 'train', what: 'a result is not saved', file: E,
     from: '    const where = await (savedAs ?? saveResult(resultRow(e, out, sungLevel)));', to: "    const where = await Promise.resolve('phone' as const);", checks: ['progress-phone'] },
@@ -1065,7 +1065,7 @@ const MUTATIONS = [
   { test: 'songlines', online: true, what: 'a run stopped early counts as done', file: 'src/screens/PractiseLine.tsx',
     from: "finished: sn.state === 'finished', saved: null });", to: 'finished: true, saved: null });', checks: ['line-stop-early'] },
   { test: 'songlines', online: true, what: 'Next step offered before the step is sung', file: 'src/screens/PractiseLine.tsx',
-    from: '{here?.finished && step < STEPS.length - 1 && (', to: '{step < STEPS.length - 1 && (', checks: ['line-steps'] },
+    from: "  const nextMain: 'step' | 'line' | null = playing || !here?.finished || !lines || !chosen ? null", to: "  const nextMain: 'step' | 'line' | null = playing || !lines || !chosen ? null", checks: ['line-steps'] },
   { test: 'songlines', online: true, what: 'the exercise sound without Train\'s own words', file: 'src/screens/PractiseLine.tsx',
     from: '<p id="line-how">{copy.ex[sound].how}</p>', to: '<p id="line-how">{copy.line.soundPick}</p>', checks: ['line-steps'] },
   { test: 'songlines', online: true, what: 'a new line carries on from the step reached', file: 'src/screens/PractiseLine.tsx',
@@ -2073,6 +2073,15 @@ const MUTATIONS = [
     from: "data-hit={i < rung && roundHits[i] ? 'true' : undefined}", to: "data-hit={i < rung ? 'true' : undefined}", checks: ['round-dots'] },
   { test: 'walkfix', what: 'dots for every round, however many', file: 'src/screens/ExerciseScreen.tsx',
     from: "        dots={sung && (rungs > 12 ? (", to: "        dots={sung && (rungs > 99 ? (", checks: ['round-dots'] },
+  /* Build 18, Part 3: the stricter button count, run by the picture tool on rows of the full screen list */
+  { test: 'screens', what: 'a second gradient button: Edit on your songs a main button', file: 'src/screens/SongList.tsx',
+    from: 'className="btn btn-quiet" id="songs-edit"', to: 'className="btn" id="songs-edit"', checks: ['songs-out'] },
+  { test: 'screens', what: "something under Ask Canta: an exercise's pinned Start sits behind it", file: 'src/ui/tokens.css',
+    from: '.pin-main { position: sticky; bottom: calc(var(--tabs-h) + var(--canta-room) + 8px);', to: '.pin-main { position: sticky; bottom: calc(var(--tabs-h) + 8px);',
+    and: { file: 'src/ui/tokens.css', from: '.pin-page { display: flex; flex-direction: column; min-height: calc(100dvh - var(--tabs-h) - var(--canta-room) - 40px); }',
+      to: '.pin-page { display: flex; flex-direction: column; min-height: calc(100dvh + 200px); }' }, checks: ['ex-mum-out'] },
+  { test: 'screens', what: "the main button below the first screen: a lesson's Next not pinned", file: 'src/screens/Learn.tsx',
+    from: '      return main && <div className="pin-main" id="pin-main">{main}</div>;', to: '      return main && <div id="pin-main">{main}</div>;', checks: ['lesson-notenames-q1-right-out'] },
 ];
 
 function edit(dir, { file, from, to }) {
@@ -2114,7 +2123,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs', session: 'tests/session.test.mjs', walkfix: 'tests/walkfix.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs', session: 'tests/session.test.mjs', walkfix: 'tests/walkfix.test.mjs', screens: 'tests/screen-all.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

@@ -144,10 +144,13 @@ export function Start() {
         </div>
       )}
       {note && <p className="line problem" role="status" id="start-note">{note}</p>}
+      {/* pinned above Ask Canta and the tab bar, so Next is on the first screen on every question (Build 18, Part 3) */}
       {step && (
-        <button type="button" className="btn" id="start-next" onClick={() => next(step)}>
-          {nextStartStep(step) ? copy.home.next : copy.home.done}
-        </button>
+        <div className="pin-main" id="pin-main">
+          <button type="button" className="btn" id="start-next" onClick={() => next(step)}>
+            {nextStartStep(step) ? copy.home.next : copy.home.done}
+          </button>
+        </div>
       )}
     </section>
   );

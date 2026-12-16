@@ -524,9 +524,12 @@ export function PartPractice(props: { id: string; part: string }) {
       </section>
       {making != null && <p className="line" role="status" id="part-making">{fill(copy.part.making, { n: Math.round(making * 100) })}</p>}
       {failed && <p className="line problem" role="status" id="part-failed">{copy.part.failed}</p>}
-      <button type="button" className="btn btn-start" id="part-sing" disabled={(playing && mode !== 'sing') || (!playing && !!want && !made)} onClick={(ev) => begin(ev, 'sing')}>
-        {playing && mode === 'sing' ? copy.part.stop : fill(copy.parts.sing, { name: part.name })}
-      </button>
+      {/* the one main button, pinned above Ask Canta and the tab bar so it is on the first screen (Build 18, Part 3) */}
+      <div className="pin-main" id="pin-main">
+        <button type="button" className="btn btn-start" id="part-sing" disabled={(playing && mode !== 'sing') || (!playing && !!want && !made)} onClick={(ev) => begin(ev, 'sing')}>
+          {playing && mode === 'sing' ? copy.part.stop : fill(copy.parts.sing, { name: part.name })}
+        </button>
+      </div>
       <button type="button" className="btn btn-quiet" id="part-repeat" disabled={(playing && mode !== 'repeat') || (!playing && !!want && !made)} onClick={(ev) => begin(ev, 'repeat')}>
         {playing && mode === 'repeat' ? copy.part.stop : copy.parts.repeat}
       </button>
@@ -535,7 +538,7 @@ export function PartPractice(props: { id: string; part: string }) {
       {rv && !keptNow && (
         <section className="card" id="part-take" data-pct={rv.pct ?? ''}>
           <p className="line" id="part-score">{rv.pct == null ? copy.parts.unscored : fill(copy.parts.score, { pct: rv.pct })}</p>
-          <button type="button" className="btn" id="part-keep" onClick={() => void keep()}>{copy.parts.keep}</button>
+          <button type="button" className="btn btn-quiet" id="part-keep" onClick={() => void keep()}>{copy.parts.keep}</button>
         </section>
       )}
       {keptNow && <p className="hint" role="status" id="part-kept">{copy.parts.kept}</p>}

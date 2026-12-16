@@ -1,0 +1,2564 @@
+[
+ {
+  "id": "home-in",
+  "who": "in",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 6,
+   "mains": [
+    "#go-coach \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 419,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "hello-in",
+  "who": "in",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 6,
+   "mains": [
+    "#go-coach \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 419,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "start-goals-in",
+  "who": "in",
+  "hash": "#/home/start",
+  "buttons": {
+   "shaped": 2,
+   "mains": [
+    "#start-next \"Next\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 490,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "home-range-in",
+  "who": "in",
+  "hash": "#/home/range",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 670,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "change-in",
+  "who": "in",
+  "hash": "#/home/change",
+  "buttons": {
+   "shaped": 3,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "perform-in",
+  "who": "in",
+  "hash": "#/home/perform",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "week-in",
+  "who": "in",
+  "hash": "#/home/week",
+  "buttons": {
+   "shaped": 13,
+   "mains": [
+    "#rate-save \"Save\""
+   ],
+   "under": [],
+   "firstScreen": false,
+   "mainAt": 1131,
+   "floor": 729
+  },
+  "fails": [
+   "MAIN BELOW THE FIRST SCREEN (1131 > 729)"
+  ]
+ },
+ {
+  "id": "session-in",
+  "who": "in",
+  "hash": "#/home/session",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "train-in",
+  "who": "in",
+  "hash": "#/train",
+  "buttons": {
+   "shaped": 7,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cat-warmup-in",
+  "who": "in",
+  "hash": "#/train",
+  "buttons": {
+   "shaped": 7,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cat-breath-in",
+  "who": "in",
+  "hash": "#/train/cat/breath",
+  "buttons": {
+   "shaped": 7,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cat-tone-in",
+  "who": "in",
+  "hash": "#/train/cat/tone",
+  "buttons": {
+   "shaped": 14,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cat-agility-in",
+  "who": "in",
+  "hash": "#/train/cat/agility",
+  "buttons": {
+   "shaped": 13,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cat-range-in",
+  "who": "in",
+  "hash": "#/train/cat/range",
+  "buttons": {
+   "shaped": 7,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cat-words-in",
+  "who": "in",
+  "hash": "#/train/cat/words",
+  "buttons": {
+   "shaped": 8,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cat-pitch-in",
+  "who": "in",
+  "hash": "#/train/cat/pitch",
+  "buttons": {
+   "shaped": 8,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "learn-in",
+  "who": "in",
+  "hash": "#/learn",
+  "buttons": {
+   "shaped": 7,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "learn-ear-in",
+  "who": "in",
+  "hash": "#/learn/ear",
+  "buttons": {
+   "shaped": 9,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "learn-theory-in",
+  "who": "in",
+  "hash": "#/learn/theory",
+  "buttons": {
+   "shaped": 25,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "learn-voice-in",
+  "who": "in",
+  "hash": "#/learn/voice",
+  "buttons": {
+   "shaped": 11,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "learn-care-in",
+  "who": "in",
+  "hash": "#/learn/care",
+  "buttons": {
+   "shaped": 9,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "learn-mind-in",
+  "who": "in",
+  "hash": "#/learn/mind",
+  "buttons": {
+   "shaped": 7,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "learn-practice-in",
+  "who": "in",
+  "hash": "#/learn/practice",
+  "buttons": {
+   "shaped": 8,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "sing-in",
+  "who": "in",
+  "hash": "#/sing",
+  "buttons": {
+   "shaped": 5,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "free-in",
+  "who": "in",
+  "hash": "#/sing/free",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#free-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 721,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "songs-in",
+  "who": "in",
+  "hash": "#/sing/learn",
+  "buttons": {
+   "shaped": 5,
+   "mains": [
+    "#add-song \"Add a song\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 179,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "add-song-in",
+  "who": "in",
+  "hash": "#/sing/learn/add",
+  "buttons": {
+   "shaped": 2,
+   "mains": [
+    "#save-song \"Save and split\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 338,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "parts-songs-in",
+  "who": "in",
+  "hash": "#/sing/part",
+  "buttons": {
+   "shaped": 2,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "parts-in",
+  "who": "in",
+  "hash": "#/sing/part/shot-a",
+  "buttons": {
+   "shaped": 5,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "parts-edit-in",
+  "who": "in",
+  "hash": "#/sing/part/shot-a/edit",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "part-in",
+  "who": "in",
+  "hash": "#/sing/part/shot-a/p/p1",
+  "buttons": {
+   "shaped": 5,
+   "mains": [
+    "#part-sing \"Sing the Part 1\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 721,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "song-in",
+  "who": "in",
+  "hash": "#/sing/learn/song/shot-a",
+  "buttons": {
+   "shaped": 9,
+   "mains": [
+    "#song-play \"Start\""
+   ],
+   "under": [],
+   "firstScreen": false,
+   "mainAt": 847,
+   "floor": 729
+  },
+  "fails": [
+   "MAIN BELOW THE FIRST SCREEN (847 > 729)"
+  ]
+ },
+ {
+  "id": "line-in",
+  "who": "in",
+  "hash": "#/sing/learn/song/shot-a/line",
+  "buttons": {
+   "shaped": 5,
+   "mains": [
+    "#line-sing \"Sing it twice\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 721,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "speak-in",
+  "who": "in",
+  "hash": "#/sing/learn/song/shot-a/speak",
+  "buttons": {
+   "shaped": 7,
+   "mains": [
+    "#speak-record \"Speak it\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 584,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "send-in",
+  "who": "in",
+  "hash": "#/sing/learn/song/shot-a/send",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "library-in",
+  "who": "in",
+  "hash": "#/library",
+  "buttons": {
+   "shaped": 8,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "library-takes-in",
+  "who": "in",
+  "hash": "#/library/takes",
+  "buttons": {
+   "shaped": 8,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "library-playlists-in",
+  "who": "in",
+  "hash": "#/library",
+  "buttons": {
+   "shaped": 6,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "takes-free-in",
+  "who": "in",
+  "hash": "#/library/takes/free",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "takes-learn-in",
+  "who": "in",
+  "hash": "#/library/takes/learn",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "takes-train-in",
+  "who": "in",
+  "hash": "#/library/takes/train",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "takes-speak-in",
+  "who": "in",
+  "hash": "#/library/takes/speak",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "playlist-in",
+  "who": "in",
+  "hash": "#/library/playlist/shot-pl",
+  "buttons": {
+   "shaped": 6,
+   "mains": [
+    "#playlist-play-all \"Play all\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 187,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "playlist-play-in",
+  "who": "in",
+  "hash": "#/library/playlist/shot-pl/play",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#run-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 292,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "lib-send-in",
+  "who": "in",
+  "hash": "#/library/send/none",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "profile-in",
+  "who": "in",
+  "hash": "#/profile",
+  "buttons": {
+   "shaped": 11,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "settings-in",
+  "who": "in",
+  "hash": "#/profile/settings",
+  "buttons": {
+   "shaped": 11,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "account-in",
+  "who": "in",
+  "hash": "#/profile/account",
+  "buttons": {
+   "shaped": 5,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "account-new-in",
+  "who": "in",
+  "hash": "#/profile/account/new",
+  "buttons": {
+   "shaped": 5,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "delete-in",
+  "who": "in",
+  "hash": "#/profile/account/delete",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#del-download \"Download my takes\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 578,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "setup-in",
+  "who": "in",
+  "hash": "#/profile/setup",
+  "buttons": {
+   "shaped": 20,
+   "mains": [
+    "#setup-done \"Done\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 721,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "look-in",
+  "who": "in",
+  "hash": "#/profile/look",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "sound-check-in",
+  "who": "in",
+  "hash": "#/profile/sound-check",
+  "buttons": {
+   "shaped": 5,
+   "mains": [
+    "#sound-check-go \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 179,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "xp-in",
+  "who": "in",
+  "hash": "#/profile/xp",
+  "buttons": {
+   "shaped": 17,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "level-2-in",
+  "who": "in",
+  "hash": "#/profile/level/2",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "level-3-in",
+  "who": "in",
+  "hash": "#/profile/level/3",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "progress-in",
+  "who": "in",
+  "hash": "#/profile/progress",
+  "buttons": {
+   "shaped": 3,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "weeks-in",
+  "who": "in",
+  "hash": "#/profile/progress/weeks",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "programs-in",
+  "who": "in",
+  "hash": "#/profile/programs",
+  "buttons": {
+   "shaped": 12,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "program-in",
+  "who": "in",
+  "hash": "#/profile/program",
+  "buttons": {
+   "shaped": 2,
+   "mains": [
+    "#go-pick \"Pick a program\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 179,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "coaches-in",
+  "who": "in",
+  "hash": "#/profile/coaches",
+  "buttons": {
+   "shaped": 3,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "coach-add-in",
+  "who": "in",
+  "hash": "#/profile/coaches/add",
+  "buttons": {
+   "shaped": 2,
+   "mains": [
+    "#coach-connect \"Connect\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 385,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "coach-in",
+  "who": "in",
+  "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#talk-send \"Send\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 320,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "coach-pause-in",
+  "who": "in",
+  "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928/pause",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#coach-act-yes \"Pause\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 286,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "coach-stop-in",
+  "who": "in",
+  "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928/stop",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#coach-act-yes \"Stop working together\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 338,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "help-in",
+  "who": "in",
+  "hash": "#/profile/help",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#help-send \"Ask\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 407,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "billing-in",
+  "who": "in",
+  "hash": "#/profile/billing",
+  "buttons": {
+   "shaped": 14,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "billing-cancel-in",
+  "who": "in",
+  "hash": "#/profile/billing/cancel",
+  "buttons": {
+   "shaped": 5,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "group-in",
+  "who": "in",
+  "hash": "#/profile/group",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#group-join \"Join\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 411,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "content-in",
+  "who": "in",
+  "hash": "#/profile/content",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#media-save \"Save\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 464,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "team-in",
+  "who": "in",
+  "hash": "#/profile/team",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-takes-in",
+  "who": "in",
+  "hash": "#/train/ex/mum/takes",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cs-in",
+  "who": "in",
+  "hash": "#/profile/coach-side",
+  "buttons": {
+   "shaped": 3,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cs-add-in",
+  "who": "in",
+  "hash": "#/profile/coach-side/add",
+  "buttons": {
+   "shaped": 2,
+   "mains": [
+    "#cs-invite \"Invite\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 468,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cs-student-in",
+  "who": "in",
+  "hash": "#/profile/coach-side/s/maya",
+  "buttons": {
+   "shaped": 8,
+   "mains": [
+    "#cs-to-hear \"New takes to hear (2)\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 297,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cs-student-takes-in",
+  "who": "in",
+  "hash": "#/profile/coach-side/s/maya/takes",
+  "buttons": {
+   "shaped": 7,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cs-student-work-in",
+  "who": "in",
+  "hash": "#/profile/coach-side/s/maya/work",
+  "buttons": {
+   "shaped": 8,
+   "mains": [
+    "#cs-assign-more \"Assign more\""
+   ],
+   "under": [],
+   "firstScreen": false,
+   "mainAt": 755,
+   "floor": 729
+  },
+  "fails": [
+   "MAIN BELOW THE FIRST SCREEN (755 > 729)"
+  ]
+ },
+ {
+  "id": "cs-student-stats-in",
+  "who": "in",
+  "hash": "#/profile/coach-side/s/maya/stats",
+  "buttons": {
+   "shaped": 8,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cs-take-in",
+  "who": "in",
+  "hash": "#/profile/coach-side/s/maya/take/m1",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#cs-take-save \"Save\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 525,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cs-assign-in",
+  "who": "in",
+  "hash": "#/profile/coach-side/s/maya/assign",
+  "buttons": {
+   "shaped": 10,
+   "mains": [
+    "#cs-review \"Review\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 562,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cs-message-in",
+  "who": "in",
+  "hash": "#/profile/coach-side/s/maya/message",
+  "buttons": {
+   "shaped": 2,
+   "mains": [
+    "#cs-msg-send \"Send\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 611,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cs-missing-in",
+  "who": "in",
+  "hash": "#/profile/coach-side/s/nobody",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cs-invite-in",
+  "who": "in",
+  "hash": "#/profile/coach-side/add",
+  "buttons": {
+   "shaped": 2,
+   "mains": [
+    "#cs-invite \"Invite\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 468,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cs-invited-in",
+  "who": "in",
+  "hash": "#/profile/coach-side/add",
+  "buttons": {
+   "shaped": 2,
+   "mains": [
+    "#cs-invite \"Invite\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 468,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cs-take-note-in",
+  "who": "in",
+  "hash": "#/profile/coach-side/s/maya/take/m1",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#cs-take-save \"Save\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 525,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "cs-groups-in",
+  "who": "in",
+  "hash": "#/profile/coach-side",
+  "buttons": {
+   "shaped": 3,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": [
+   "NOT REACHED: never came: !!document.querySelector('.cs-group-open')"
+  ]
+ },
+ {
+  "id": "ex-posture-in",
+  "who": "in",
+  "hash": "#/train/ex/posture",
+  "buttons": {
+   "shaped": 2,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 673,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-neckrelease-in",
+  "who": "in",
+  "hash": "#/train/ex/neckrelease",
+  "buttons": {
+   "shaped": 2,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 660,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-tensioncheck-in",
+  "who": "in",
+  "hash": "#/train/ex/tensioncheck",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 673,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-restnote-in",
+  "who": "in",
+  "hash": "#/train/ex/restnote",
+  "buttons": {
+   "shaped": 3,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-liptrill-in",
+  "who": "in",
+  "hash": "#/train/ex/liptrill",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 673,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-buzz-in",
+  "who": "in",
+  "hash": "#/train/ex/buzz",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-raspberry-in",
+  "who": "in",
+  "hash": "#/train/ex/raspberry",
+  "buttons": {
+   "shaped": 3,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-tonguetrill-in",
+  "who": "in",
+  "hash": "#/train/ex/tonguetrill",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-straw-in",
+  "who": "in",
+  "hash": "#/train/ex/straw",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 673,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-cheekpuffs-in",
+  "who": "in",
+  "hash": "#/train/ex/cheekpuffs",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-chewhum-in",
+  "who": "in",
+  "hash": "#/train/ex/chewhum",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 673,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-hum-in",
+  "who": "in",
+  "hash": "#/train/ex/hum",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-tonguefwd-in",
+  "who": "in",
+  "hash": "#/train/ex/tonguefwd",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-siren-in",
+  "who": "in",
+  "hash": "#/train/ex/siren",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 673,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-hiss-in",
+  "who": "in",
+  "hash": "#/train/ex/hiss",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 657,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-farinelli-in",
+  "who": "in",
+  "hash": "#/train/ex/farinelli",
+  "buttons": {
+   "shaped": 2,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 657,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-pulses-in",
+  "who": "in",
+  "hash": "#/train/ex/pulses",
+  "buttons": {
+   "shaped": 2,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 673,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-messa-in",
+  "who": "in",
+  "hash": "#/train/ex/messa",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-sustain-in",
+  "who": "in",
+  "hash": "#/train/ex/sustain",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 673,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-vfe-in",
+  "who": "in",
+  "hash": "#/train/ex/vfe",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 673,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-mum-in",
+  "who": "in",
+  "hash": "#/train/ex/mum",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 673,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-mee-in",
+  "who": "in",
+  "hash": "#/train/ex/mee",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-noo-in",
+  "who": "in",
+  "hash": "#/train/ex/noo",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-gee-in",
+  "who": "in",
+  "hash": "#/train/ex/gee",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-nay-in",
+  "who": "in",
+  "hash": "#/train/ex/nay",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-wah-in",
+  "who": "in",
+  "hash": "#/train/ex/wah",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-tongueout-in",
+  "who": "in",
+  "hash": "#/train/ex/tongueout",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-tonguecresc-in",
+  "who": "in",
+  "hash": "#/train/ex/tonguecresc",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-brighta-in",
+  "who": "in",
+  "hash": "#/train/ex/brighta",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-yawnsigh-in",
+  "who": "in",
+  "hash": "#/train/ex/yawnsigh",
+  "buttons": {
+   "shaped": 2,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-goo-in",
+  "who": "in",
+  "hash": "#/train/ex/goo",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-guh-in",
+  "who": "in",
+  "hash": "#/train/ex/guh",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-vibrato-in",
+  "who": "in",
+  "hash": "#/train/ex/vibrato",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-loo-in",
+  "who": "in",
+  "hash": "#/train/ex/loo",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-staccato-in",
+  "who": "in",
+  "hash": "#/train/ex/staccato",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-laga-in",
+  "who": "in",
+  "hash": "#/train/ex/laga",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-blah-in",
+  "who": "in",
+  "hash": "#/train/ex/blah",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-ninetone-in",
+  "who": "in",
+  "hash": "#/train/ex/ninetone",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-threerun-in",
+  "who": "in",
+  "hash": "#/train/ex/threerun",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-run5-in",
+  "who": "in",
+  "hash": "#/train/ex/run5",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-minor5-in",
+  "who": "in",
+  "hash": "#/train/ex/minor5",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-penta-in",
+  "who": "in",
+  "hash": "#/train/ex/penta",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-chrom-in",
+  "who": "in",
+  "hash": "#/train/ex/chrom",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-turns-in",
+  "who": "in",
+  "hash": "#/train/ex/turns",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-bends-in",
+  "who": "in",
+  "hash": "#/train/ex/bends",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-octleap-in",
+  "who": "in",
+  "hash": "#/train/ex/octleap",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-descend-in",
+  "who": "in",
+  "hash": "#/train/ex/descend",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-bwoop-in",
+  "who": "in",
+  "hash": "#/train/ex/bwoop",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-octrep-in",
+  "who": "in",
+  "hash": "#/train/ex/octrep",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-arp19-in",
+  "who": "in",
+  "hash": "#/train/ex/arp19",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-vowels-in",
+  "who": "in",
+  "hash": "#/train/ex/vowels",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-redleather-in",
+  "who": "in",
+  "hash": "#/train/ex/redleather",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-uniqueny-in",
+  "who": "in",
+  "hash": "#/train/ex/uniqueny",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-peterpiper-in",
+  "who": "in",
+  "hash": "#/train/ex/peterpiper",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-lipstongue-in",
+  "who": "in",
+  "hash": "#/train/ex/lipstongue",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-pops-in",
+  "who": "in",
+  "hash": "#/train/ex/pops",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-tonguetip-in",
+  "who": "in",
+  "hash": "#/train/ex/tonguetip",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-match-in",
+  "who": "in",
+  "hash": "#/train/ex/match",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 657,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-interval-in",
+  "who": "in",
+  "hash": "#/train/ex/interval",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-holdnote-in",
+  "who": "in",
+  "hash": "#/train/ex/holdnote",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 657,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-threestep-in",
+  "who": "in",
+  "hash": "#/train/ex/threestep",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 673,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-matchtone-in",
+  "who": "in",
+  "hash": "#/train/ex/matchtone",
+  "buttons": {
+   "shaped": 3,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-harm3-in",
+  "who": "in",
+  "hash": "#/train/ex/harm3",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-harm5-in",
+  "who": "in",
+  "hash": "#/train/ex/harm5",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-rangecheck-in",
+  "who": "in",
+  "hash": "#/train/ex/rangecheck",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#ex-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 670,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "send-not-sent-in",
+  "who": "in",
+  "hash": "#/sing/learn/song/shot-a/send",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "picture-menu-in",
+  "who": "in",
+  "hash": "#/profile",
+  "buttons": {
+   "shaped": 13,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "loading-in",
+  "who": "in",
+  "hash": "#/profile/coaches",
+  "buttons": {
+   "shaped": 3,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "canta-in",
+  "who": "in",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#go-coach \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 419,
+   "floor": 785
+  },
+  "fails": []
+ },
+ {
+  "id": "canta-off-in",
+  "who": "in",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#go-coach \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 419,
+   "floor": 785
+  },
+  "fails": []
+ },
+ {
+  "id": "home-free-in",
+  "who": "in",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 5,
+   "mains": [
+    "#go-coach \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 514,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "sing-free-in",
+  "who": "in",
+  "hash": "#/sing",
+  "buttons": {
+   "shaped": 7,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "perform-free-in",
+  "who": "in",
+  "hash": "#/home/perform",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "billing-free-in",
+  "who": "in",
+  "hash": "#/profile/billing",
+  "buttons": {
+   "shaped": 13,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "parts-free-in",
+  "who": "in",
+  "hash": "#/sing/part",
+  "buttons": {
+   "shaped": 2,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "home-planA-in",
+  "who": "in",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#go-coach \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 419,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "sing-planA-in",
+  "who": "in",
+  "hash": "#/sing",
+  "buttons": {
+   "shaped": 7,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "perform-planA-in",
+  "who": "in",
+  "hash": "#/home/perform",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "billing-planA-in",
+  "who": "in",
+  "hash": "#/profile/billing",
+  "buttons": {
+   "shaped": 14,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "parts-planA-in",
+  "who": "in",
+  "hash": "#/sing/part",
+  "buttons": {
+   "shaped": 2,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "home-planC-in",
+  "who": "in",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#go-coach \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 419,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "sing-planC-in",
+  "who": "in",
+  "hash": "#/sing",
+  "buttons": {
+   "shaped": 7,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "perform-planC-in",
+  "who": "in",
+  "hash": "#/home/perform",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#perform-build \"Build my plan\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 493,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "billing-planC-in",
+  "who": "in",
+  "hash": "#/profile/billing",
+  "buttons": {
+   "shaped": 14,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "parts-planC-in",
+  "who": "in",
+  "hash": "#/sing/part",
+  "buttons": {
+   "shaped": 2,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "part-locked-in",
+  "who": "in",
+  "hash": "#/sing/part",
+  "buttons": {
+   "shaped": 2,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "home-coach-card-in",
+  "who": "in",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#go-coach \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 419,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "week-ready-in",
+  "who": "in",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#go-coach \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 419,
+   "floor": 729
+  },
+  "fails": []
+ }
+]

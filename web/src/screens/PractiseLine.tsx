@@ -162,6 +162,9 @@ export function PractiseLine(props: { id: string }) {
 
   const here = run && run.step === step ? run : null;
   const stepId = STEPS[step];
+  /* once a step is sung through: the next step, or the next line, is the main button */
+  const nextMain: 'step' | 'line' | null = playing || !here?.finished || !lines || !chosen ? null
+    : step < STEPS.length - 1 ? 'step' : chosen.to < lines.length - 1 ? 'line' : null;
   const name = (s: SoundId) => (copy.ex[s] as { name: string; plain?: string }).plain ?? copy.ex[s].name;
   return (
     <>
@@ -205,9 +208,9 @@ export function PractiseLine(props: { id: string }) {
               </>
             )}
 
-            <button type="button" className="btn btn-start" id="line-sing" disabled={!parts} onClick={sing}>
-              {playing ? copy.line.stop : copy.line.sing}
-            </button>
+            {nextMain && (
+              <button type="button" className="btn btn-quiet" id="line-sing" disabled={!parts} onClick={sing}>{copy.line.sing}</button>
+            )}
             <p className="line" id="line-pass" role="status" style={{ minHeight: '1.5em' }}>
               {playing && snap.state === 'running' ? fill(copy.line.pass, { n: snap.step + 1 }) : ''}
             </p>
@@ -225,14 +228,8 @@ export function PractiseLine(props: { id: string }) {
             {here?.finished && step === STEPS.length - 1 && <p id="line-done">{copy.line.done}</p>}
             {!playing && (
               <div className="line-moves">
-                {here?.finished && step < STEPS.length - 1 && (
-                  <button type="button" className="btn" id="line-next-step" onClick={() => setStep(step + 1)}>{copy.line.nextStep}</button>
-                )}
                 {here?.finished && step === STEPS.length - 1 && chosen.to < lines.length - 1 && (
-                  <>
-                    <button type="button" className="btn" id="line-on" onClick={() => choose({ from: chosen.to + 1, to: chosen.to + 1 })}>{copy.line.next}</button>
-                    <button type="button" className="btn btn-quiet" id="line-on-longer" onClick={() => choose({ from: chosen.from, to: chosen.to + 1 })}>{copy.line.longer}</button>
-                  </>
+                  <button type="button" className="btn btn-quiet" id="line-on-longer" onClick={() => choose({ from: chosen.from, to: chosen.to + 1 })}>{copy.line.longer}</button>
                 )}
                 {here?.finished && step === STEPS.length - 1 && (
                   <button type="button" className="btn btn-quiet" id="line-restart" onClick={() => { setStep(0); setRun(null); }}>{copy.line.restart}</button>
@@ -243,6 +240,19 @@ export function PractiseLine(props: { id: string }) {
               </div>
             )}
           </section>
+          {/* the one main button, pinned above Ask Canta and the tab bar so it is on the first screen (Build 18, Part 3):
+              Sing (Stop while it plays), or, once a step is sung through, the next step or the next line */}
+          <div className="pin-main" id="pin-main">
+            {nextMain === 'step' ? (
+              <button type="button" className="btn" id="line-next-step" onClick={() => setStep(step + 1)}>{copy.line.nextStep}</button>
+            ) : nextMain === 'line' ? (
+              <button type="button" className="btn" id="line-on" onClick={() => choose({ from: chosen.to + 1, to: chosen.to + 1 })}>{copy.line.next}</button>
+            ) : (
+              <button type="button" className="btn btn-start" id="line-sing" disabled={!parts} onClick={sing}>
+                {playing ? copy.line.stop : copy.line.sing}
+              </button>
+            )}
+          </div>
         </>
       )}
 

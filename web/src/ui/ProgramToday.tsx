@@ -228,11 +228,35 @@ export function ProgramToday(props: { run: Run; label?: string; foot?: ReactNode
       <h2 id="today-name">{p.name}</h2>
       <p className="day-count" id="program-day">{fill(copy.program.dayOf, { n: plan.day, all: plan.of })}</p>
       <p className="hint" id="program-focus">{fill(copy.program.focus, { focus: plan.focus })}</p>
+      {/* the day's one main button (and the two questions before it), on the first screen, above the day's list (Build 18,
+          Part 3: the main button on the first screen without scrolling) */}
+      {asking === 'time' && (
+        <div className="choices" role="radiogroup" id="coach-mins" aria-label={copy.coachMe.time}>
+          <p className="line">{copy.coachMe.time}</p>
+          {MINUTES.map((m) => (
+            <button key={m} type="button" className="choice" role="radio" aria-checked={false} data-mins={m} onClick={() => setAsking(m)}>{fill(copy.coachMe.mins, { n: m })}</button>
+          ))}
+        </div>
+      )}
+      {asking !== null && asking !== 'time' && (
+        <div className="choices" role="radiogroup" id="coach-feel" aria-label={copy.coachMe.feel}>
+          <p className="line">{copy.coachMe.feel}</p>
+          {FEELS.map((f) => (
+            <button key={f} type="button" className="choice" role="radio" aria-checked={false} data-feel={f} onClick={() => answered(asking, f)}>{copy.coachMe.feels[f]}</button>
+          ))}
+        </div>
+      )}
+      {!allDone && asking === null && before.some((x) => !partDone(x)) && (
+        <button type="button" className="btn btn-start" id="today-start" onClick={() => (fit ? runFrom(before, 'today') : setAsking('time'))}>{copy.program.run}</button>
+      )}
+      {!allDone && asking === null && !before.some((x) => !partDone(x)) && cool.some((x) => !partDone(x)) && (
+        <button type="button" className="btn btn-start" id="today-cool" onClick={() => runFrom(cool, 'todaycool')}>{copy.program.runCool}</button>
+      )}
       {moved && <p role="status" id="program-moved">{moved}</p>}
       {offer && run.adjust === 'ask' && !moved && (
         <div className="card" id="program-offer">
           <p>{fill(copy.program.moveUp, { name: copy.ex[offer.id as keyof typeof copy.ex].name, level: copy.levels[Math.min(3, offer.level + 1) as Level] })}</p>
-          <button type="button" className="btn" id="offer-up" onClick={() => void moveUp(offer)}>{copy.program.moveYes}</button>
+          <button type="button" className="btn btn-quiet" id="offer-up" onClick={() => void moveUp(offer)}>{copy.program.moveYes}</button>
           <div className="gap" />
           <button type="button" className="btn btn-quiet" id="offer-keep" onClick={() => {
             const k = today + ':' + offer.id + ':' + offer.level;
@@ -270,28 +294,6 @@ export function ProgramToday(props: { run: Run; label?: string; foot?: ReactNode
             setAsking('time');
           }}>{copy.program.fitChange}</button>
         </p>
-      )}
-      {asking === 'time' && (
-        <div className="choices" role="radiogroup" id="coach-mins" aria-label={copy.coachMe.time}>
-          <p className="line">{copy.coachMe.time}</p>
-          {MINUTES.map((m) => (
-            <button key={m} type="button" className="choice" role="radio" aria-checked={false} data-mins={m} onClick={() => setAsking(m)}>{fill(copy.coachMe.mins, { n: m })}</button>
-          ))}
-        </div>
-      )}
-      {asking !== null && asking !== 'time' && (
-        <div className="choices" role="radiogroup" id="coach-feel" aria-label={copy.coachMe.feel}>
-          <p className="line">{copy.coachMe.feel}</p>
-          {FEELS.map((f) => (
-            <button key={f} type="button" className="choice" role="radio" aria-checked={false} data-feel={f} onClick={() => answered(asking, f)}>{copy.coachMe.feels[f]}</button>
-          ))}
-        </div>
-      )}
-      {!allDone && asking === null && before.some((x) => !partDone(x)) && (
-        <button type="button" className="btn btn-start" id="today-start" onClick={() => (fit ? runFrom(before, 'today') : setAsking('time'))}>{copy.program.run}</button>
-      )}
-      {!allDone && asking === null && !before.some((x) => !partDone(x)) && cool.some((x) => !partDone(x)) && (
-        <button type="button" className="btn btn-start" id="today-cool" onClick={() => runFrom(cool, 'todaycool')}>{copy.program.runCool}</button>
       )}
       {allDone && (
         <>

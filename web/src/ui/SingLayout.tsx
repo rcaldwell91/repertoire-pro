@@ -1,6 +1,6 @@
 import { WirelessNote } from './WirelessNote';
 import type { ReactNode, SyntheticEvent } from 'react';
-import { Pause, Play, RotateCcw, Settings, SkipForward, X } from 'lucide-react';
+import { Check, Pause, Play, RotateCcw, Settings, SkipForward, X } from 'lucide-react';
 import { copy } from '../core/copy';
 
 /* The singing screen's one layout (RULEBOOK 1b; Robert, 28 Oct). Every
@@ -21,6 +21,9 @@ export interface SingControls {
   readonly close: () => void;
   /** a step of the daily warm-up or a session: skip to the next one, at any moment (Robert, 10 Dec, Build 13) */
   readonly skip?: () => void;
+  /** a timed or guided exercise with nothing to hear: Done, when you have finished (a small icon button, so Pause stays the
+      one big control: Build 18, Part 3's button count) */
+  readonly done?: () => void;
 }
 
 export function SingLayout(props: {
@@ -62,7 +65,8 @@ export function SingLayout(props: {
             <span>{copy.train.resume}</span>
           </button>
         ) : (
-          <button type="button" className="btn sing-btn" id="ex-pause" disabled={!k.pause} onClick={k.pause}>
+          /* nothing to pause (a part waiting for its Next): Pause is quiet, so the Next on screen is the one main button */
+          <button type="button" className={k.pause ? 'btn sing-btn' : 'btn btn-quiet sing-btn'} id="ex-pause" disabled={!k.pause} onClick={k.pause}>
             <Pause size={22} strokeWidth={2} aria-hidden="true" />
             <span>{copy.train.pause}</span>
           </button>
@@ -72,6 +76,12 @@ export function SingLayout(props: {
           <RotateCcw size={22} strokeWidth={2} aria-hidden="true" />
           <span>{copy.train.restart}</span>
         </button>
+        {k.done && (
+          <button type="button" className="sing-icon" id="ex-done" onClick={k.done}>
+            <Check size={22} strokeWidth={2} aria-hidden="true" />
+            <span>{copy.train.done}</span>
+          </button>
+        )}
         {k.skip && (
           <button type="button" className="sing-icon" id="ex-skip-run" onClick={k.skip}>
             <SkipForward size={22} strokeWidth={2} aria-hidden="true" />

@@ -41,6 +41,7 @@ This is the single source for the rebuild. Copy it into the repo as web/RULEBOOK
   9. The least-experienced person: someone who has never seen the app knows at once what's going on and what to do.
   10. Speed: a screen loads only its own data; no blank screen while loading (show what the phone already knows, or a clear loading state); anything waiting on the server has a time limit, then "Not sent" with Try again.
   11. Typing with AI: one box and one Send. A quiet "Write it for me" under it where Canta can help. Canta's draft appears in that same box with one line, "Written by Canta. Read it, then send.", and Undo.
+- **"Every screen" means every row of the full screen list** (Robert, 15 Dec, Build 18, Part 3). web/docs/screen-list.md has a row for every screen and every state a person can see, written from web/tests/screen-list.mjs. A new address, screen file or state gets its row in the same change. tests/screen-all.mjs photographs every row at 390 by 844 into web/docs/screens/all/ and runs the stricter button count on it: anything tappable 36 or taller with a fill, an outline or a gradient counts; a screen fails with more than one main-looking button, anything tappable under Ask Canta at any scroll position, or its main button below the first screen. src/core/screenlist.test.ts fails when a row has no picture or an address or screen file has no row.
 - **Real coaches are blue** (Robert, 14 Dec, Build 16; this replaces Build 15's gold). Canta stays purple. Both colors live in one place.
 
 ## 1b. Design decisions (Robert, approved 3 Oct)
