@@ -1170,7 +1170,8 @@ try {
     const step1 = await text('#step-of');
     const label = await text('#step-label');
     /* Straw is sung now (Robert, 3 Nov), at the Cool-down's level, 1-2-3-2-1: sung through, then its result */
-    const strawLevel = await page.eval(`JSON.parse(document.querySelector('#pattern') ? JSON.stringify(document.querySelectorAll('#pattern .pdash').length) : '0')`);
+    /* a routine's step shows no pattern card (Build 18: nothing else on a step): its first round's notes, from Start */
+    const strawLevel = await page.eval(`Number(document.querySelector('#ex-start')?.dataset.pattern ?? 0)`);
     await noSinger();
     await page.tap('#ex-start');
     await result(60000);
@@ -1218,7 +1219,8 @@ try {
     await openEx('laga');
     await page.eval(`localStorage.removeItem('rp.level.laga'); localStorage.removeItem('rp.level.nay')`);
     await openEx('laga');
-    const dashes = () => page.eval(`document.querySelectorAll('#pattern .pdash').length`);
+    /* the first round's notes: the pattern card's dashes, or (a routine's step has no card: Build 18) Start's own count */
+    const dashes = () => page.eval(`document.querySelector('#pattern') ? document.querySelectorAll('#pattern .pdash').length : Number(document.querySelector('#ex-start')?.dataset.pattern ?? 0)`);
     const first = await dashes();
     await page.tap('#ex-gear');
     const options = await page.eval(`[...document.querySelectorAll('#jump-level [role=radio]')].map((b) => b.textContent)`);
@@ -1238,7 +1240,8 @@ try {
     await page.goto(URL_APP + '?load=' + ++loads + '#/train/routine/intermediate/' + ROUTINE_INTERMEDIATE.indexOf('laga'));
     await page.waitFor(`!!document.querySelector('#ex-start')`, 5000);
     const inRoutine = await dashes();
-    await page.tap('#ex-gear');
+    /* a routine's step has no gear on its page at all (Build 18): nothing to pick a level with */
+    if (await page.eval(`!!document.querySelector('#ex-gear')`)) await page.tap('#ex-gear');
     const noPicker = await page.eval(`!document.querySelector('#jump-level')`);
     await page.eval(`localStorage.removeItem('rp.level.laga')`);
     check('levels', first === 5 && JSON.stringify(options) === JSON.stringify([copy.levels[1], copy.levels[2], copy.levels[3]]) && top === 11 && kept === 11 &&
@@ -1443,7 +1446,7 @@ try {
     /* both stretches in it: from the first note to the last, in one take */
     const whole = t && t.songAt <= 0.6 && t.seconds >= exLength(MUM) - 1.5 && t.seconds <= exLength(MUM) + 1.5;
     if (want('ex-take')) {
-      check('ex-take', JSON.stringify(actions) === JSON.stringify(['ex-take-save', 'ex-again', 'ex-next']) && !!t && t.title === copy.ex.mum.name && whole &&
+      check('ex-take', JSON.stringify(actions) === JSON.stringify(['ex-take-save', 'ex-next', 'ex-again']) && !!t && t.title === copy.ex.mum.name && whole &&
         t.exercise?.id === 'mum' && t.exercise.notes.length === MUM.length && t.rightPct === Math.round((100 * s.hits) / s.n),
         `at the end: ${actions.join(', ')}; kept on the phone ${!!t}: "${t?.title}", ${t?.seconds.toFixed(1)} s from ${t?.songAt.toFixed(2)} s (the exercise is ${exLength(MUM).toFixed(1)} s) ${!!whole}; ` +
         `with its ${t?.exercise?.notes.length} piano notes, ${t?.rightPct}% right`);
