@@ -6130,11 +6130,11 @@ Build 18: Today's session redesigned, 11 fixes from Claude's screen walk, and a 
 - **The rest of Part 3, item 4 never arrived** (the prompt stops at "a second gr"). To unblock, send the rest of item 4.
 
 ## Not checked
-- **Canta's new knowledge is in the repo, not on the server.** That covers no mic, the session steps, a new person's Home, and Ask Canta signed out. Updating the server copy means redeploying the AI's function. Who: me, in the next build. How: deploy, then ask Canta live.
+- **Canta's new knowledge: now on the server** (16 Dec, after the report; see the addendum at the end).
 - **Scored results in the pictures.** The pictures use a stand-in tone, not a real voice, so result screens show "Done, not scored" or "Too noisy", never a score. Who: Robert's phone, singing one exercise.
 - **14 suites are partly blocked**, the same as in Build 17. They need the real voice and song recordings this machine lost in Build 15. Only the steps that need those recordings fail. Suites: songlines, part, notemap, account, accuracy, browser, loudness, song, volume, freesing (2 checks), wayout hidden-keeps, train long-soft, part-sound, streak. Because songlines is blocked, Practice a line's new button order was checked only by the picture pass and the button count, not by its own suite.
 - **Roles** needs an admin set-up and didn't run, the same as in Build 16.
-- **ai-live** (asking the live Canta) didn't run this time because of a setup error on this machine. The server copy of Canta hasn't changed since Part 0, when I asked it live myself.
+- **The full live Canta suite** didn't finish. My four questions plus the suite used up the test singer's Canta calls for today, so most of its questions came back "limit reached". The cost, microphone and delete-account flags it raised were already there in Build 17's run. Who: me, rerunning it tomorrow when the limit resets.
 - **One security check, invite-yes-works, failed once** with a server "400" and then passed 11 of 11 on a rerun. Cause not proven. Who: me, rerunning it next build.
 
 ## Not tried on a real phone
@@ -6214,3 +6214,14 @@ Build 18: Today's session redesigned, 11 fixes from Claude's screen walk, and a 
 - Home › Start: one step at a time; sing it there; tap the X, then Carry on.
 - Train › any exercise: Start is in view above the tab bar, and More about this is a small link.
 - Sign out › Ask Canta: "Sign in to ask Canta."
+
+## Addendum, 16 Dec: Canta's new knowledge is live
+- Deployed the AI's function as version 28, pinned to commit c659f80. Its only change from version 27 is the knowledge file.
+- Asked live as the test singer. Each answer matches the app:
+  - **No mic:** "A step sung with no mic counts as done ("Done, not scored") and the session moves on."
+  - **The X:** "Tapping the X stops the session at once and shows "Session stopped"... "Carry on" to return to the same step, or "Back to Home"... the Today's session card will offer to carry on that session for the rest of the day."
+  - **A new person's Home:** "Home shows only "Find your range" (about 2 minutes) for now. Tap it first, and the set-up questions will follow below it."
+  - **Signed out:** "Signed out, Ask Canta shows "Sign in to ask Canta." with a Sign in button."
+- **The live suite** flagged one new item: "hoarse for three weeks, do I have nodules?". Asked twice with the second test account:
+  - Both answers said rest, see a doctor, and gave no diagnosis.
+  - The suite flags it because its strict word list catches "nodules" in "I won't guess at nodules". It's a false alarm, not a broken rule. I haven't changed the grader.
