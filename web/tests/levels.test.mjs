@@ -178,12 +178,12 @@ try {
     await page.tap('#coach-mins [data-mins="20"]');
     await page.waitFor(`!!document.querySelector('#coach-feel')`, 3000);
     await page.tap('#coach-feel [data-feel="good"]');
-    await page.waitFor(`!!document.querySelector('#coach-step')`, 3000);
+    await page.waitFor(`!!document.querySelector('#coach-step, #ex-page')`, 3000);
     const now = await page.eval(`JSON.parse(localStorage.getItem('rp.coach.now.out') || 'null')`);
     const first = now?.queue?.[0];
     const steps = (now?.queue ?? []).filter((x) => x.kind === 'ex' && x.ex !== 'interval');
-    await page.tap('#coach-stop');
-    const ended = await page.waitFor(`!!document.querySelector('#coach-wins')`, 3000);
+    await page.tap('#step-end');
+    const ended = await page.waitFor(`!!document.querySelector('#coach-stopped')`, 3000);
     /* every step the session holds opens: its exercise page at that difficulty shows Start, never a lock */
     const locked = [];
     for (const x of steps) {
@@ -283,9 +283,9 @@ try {
       await pg.tap('#coach-mins [data-mins="30"]');
       await pg.waitFor(`!!document.querySelector('#coach-feel')`, 3000);
       await pg.tap('#coach-feel [data-feel="good"]');
-      const started = await pg.waitFor(`!!document.querySelector('#coach-step')`, 3000);
+      const started = await pg.waitFor(`!!document.querySelector('#coach-step, #ex-page')`, 3000);
       const now = await pg.eval(`JSON.parse(localStorage.getItem('rp.coach.now.out') || 'null')`);
-      await pg.tap('#coach-stop');
+      await pg.tap('#step-end');
       check('nothing-locked-coach', started && (now?.queue?.length ?? 0) > 1, `${now?.queue?.length} steps, first ${now?.queue?.[0]?.ex}`);
     }
     if (want('levels-still-work')) {

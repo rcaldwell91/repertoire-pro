@@ -110,11 +110,14 @@ export function Assistant(props: { route: string }) {
   if (singing) return null;
   if (!open) {
     return (
-      <button type="button" className="assistant-btn" id="assistant-open" onClick={() => setOpen(true)}>
-        <MessageCircle size={22} strokeWidth={2} aria-hidden="true" />
-        {/* the bubble reads "Ask Canta" (Robert, 13 Dec) */}
-        <span className="assistant-btn-name">{copy.ai.open}</span>
-      </button>
+      /* its own strip above the tab bar (Build 18, Part 2, item 1): nothing on a page ever sits under it */
+      <div className="canta-dock" id="canta-dock">
+        <button type="button" className="assistant-btn" id="assistant-open" onClick={() => setOpen(true)}>
+          <MessageCircle size={22} strokeWidth={2} aria-hidden="true" />
+          {/* the bubble reads "Ask Canta" (Robert, 13 Dec) */}
+          <span className="assistant-btn-name">{copy.ai.open}</span>
+        </button>
+      </div>
     );
   }
   return (

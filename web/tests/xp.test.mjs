@@ -323,14 +323,14 @@ try {
       takes: [{ ex: 'mum', difficulty: 1, pct: 82 }], day: ${JSON.stringify(day)} }))`);
     await seedSession();
     await go('/home/session', `!!document.querySelector('#coach-step')`);
-    await page.tap('#coach-next');
+    await page.tap('#skip-step');
     await page.waitFor(`!!document.querySelector('#coach-wins')`, 4000);
     await sleep(600);
     const done = await xp();
     /* a second session the same day, finished too: still once */
     await seedSession();
     await go('/home/session', `!!document.querySelector('#coach-step')`);
-    await page.tap('#coach-next');
+    await page.tap('#skip-step');
     await sleep(900);
     const twice = await xp();
     /* stopped early: none (on a phone with nothing earned) */
@@ -338,8 +338,8 @@ try {
     await page.eval(`localStorage.setItem('rp.coach.now.out', JSON.stringify({ mins: 10, feel: 'good', queue: [{ kind: 'lesson', id: 'howsound' }, { kind: 'lesson', id: 'support' }], at: 0,
       takes: [{ ex: 'mum', difficulty: 1, pct: 82 }], day: ${JSON.stringify(day)} }))`);
     await go('/home/session', `!!document.querySelector('#coach-step')`);
-    await page.tap('#coach-stop');
-    await page.waitFor(`!!document.querySelector('#coach-wins')`, 4000);
+    await page.tap('#step-end');
+    await page.waitFor(`!!document.querySelector('#coach-stopped')`, 4000);
     await sleep(600);
     const stopped = await xp();
     check('xp-session', done.length === 1 && done[0].item === 'session' && done[0].xp === 50 && twice.length === 1 && twice[0].xp === 50 && stopped.length === 0,

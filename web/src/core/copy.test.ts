@@ -22,6 +22,10 @@ export const HIS_WORDS = ['copy.train.restNone.0',
     (Build 17, 15 Dec: the Stop working together confirm) */
 export const HIS_EXACT: Record<string, string> = {
   'copy.coaches.stopLine': 'They stop seeing your takes and progress. Your takes stay yours. You can reconnect anytime.',
+  /* Build 18, Part 1 (15 Dec): the step line and the stopped line, in Robert's words ("Step N of M · [kind] · about N min",
+     "N of M steps done. Your takes are saved.") */
+  'copy.step.meta': 'Step {n} of {all} · {kind} · about {m} min',
+  'copy.step.stoppedLine': '{n} of {all} steps done. Your takes are saved.',
 };
 export const isHow = (at: string) => /^copy\.ex\.\w+\.(how|goal|need)$/.test(at) || HIS_WORDS.includes(at);
 
@@ -69,10 +73,12 @@ describe('copy-lint', () => {
     expect(copy.train.restNone[0]).toBe("That slide didn't come to rest on a note.");
   });
 
-  it("Robert's full Stop working together line is free of the cap only as he wrote it (it can fail)", () => {
+  it("Robert's full lines are free of the cap only as he wrote them (it can fail)", () => {
     expect(problems([{ at: 'copy.coaches.stopLine', text: HIS_EXACT['copy.coaches.stopLine'] }])).toEqual([]);
     expect(problems([{ at: 'copy.coaches.stopLine', text: HIS_EXACT['copy.coaches.stopLine'] + ' Really.' }])).toHaveLength(1);
-    expect(Object.keys(HIS_EXACT)).toEqual(['copy.coaches.stopLine']);
+    expect(problems([{ at: 'copy.step.stoppedLine', text: HIS_EXACT['copy.step.stoppedLine'] + ' Really.' }])).toHaveLength(1);
+    expect(Object.keys(HIS_EXACT)).toEqual(['copy.coaches.stopLine', 'copy.step.meta', 'copy.step.stoppedLine']);
+    expect(copy.step.stoppedLine).toBe(HIS_EXACT['copy.step.stoppedLine']);
   });
 
   it('a How line may run to 14 words, and no further (it can fail)', () => {

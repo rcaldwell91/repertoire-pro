@@ -67,20 +67,22 @@ export function SingLayout(props: {
             <span>{copy.train.pause}</span>
           </button>
         )}
-        <button type="button" className="btn btn-quiet sing-btn" id="ex-restart" onClick={k.restart}>
+        {/* Restart, Skip and the gear: small icon buttons, each with its name under it (Build 18, Part 1, item 10) */}
+        <button type="button" className="sing-icon" id="ex-restart" onClick={k.restart}>
           <RotateCcw size={22} strokeWidth={2} aria-hidden="true" />
           <span>{copy.train.restart}</span>
         </button>
         {k.skip && (
-          <button type="button" className="btn btn-quiet sing-btn" id="ex-skip-run" onClick={k.skip}>
+          <button type="button" className="sing-icon" id="ex-skip-run" onClick={k.skip}>
             <SkipForward size={22} strokeWidth={2} aria-hidden="true" />
             <span>{copy.train.skip}</span>
           </button>
         )}
         {k.gear && (
-          <button type="button" className="round gear" id="ex-gear-run" aria-label={copy.train.soundSheet} aria-expanded={k.gear.open}
+          <button type="button" className="sing-icon gear" id="ex-gear-run" aria-label={copy.train.soundSheet} aria-expanded={k.gear.open}
             onClick={k.gear.toggle}>
             <Settings size={22} strokeWidth={2} aria-hidden="true" />
+            <span aria-hidden="true">{copy.step.sound}</span>
           </button>
         )}
       </div>

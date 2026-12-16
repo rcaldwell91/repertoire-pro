@@ -6,6 +6,8 @@
    lines and fills. */
 :root {
   --tap: 48px;
+  /* Ask Canta's own strip above the tab bar: its height plus 8 (Build 18, Part 2): nothing on a page is ever under it */
+  --canta-room: 56px;
   /* the tab bar's height: always on screen (Robert, 13 Nov), so the singing screen sits above it */
   --tabs-h: calc(4px + 28px + 2px + 16px + 4px + 4px + 1px + env(safe-area-inset-bottom));
   --radius: 18px;
@@ -37,7 +39,7 @@ h1, h2, strong { font-weight: 700; }
   position: relative;
   flex: 1;
   /* room under the last thing on a screen for the tab bar and the assistant's button (Big build 5) */
-  padding: 16px 16px calc(var(--tabs-h) + 88px);
+  padding: 16px 16px calc(var(--tabs-h) + var(--canta-room) + 24px);
   max-width: 640px;
   width: 100%;
   margin: 0 auto;
@@ -746,7 +748,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 .assistant-btn {
   position: fixed;
   right: 16px;
-  bottom: calc(var(--tabs-h) + 12px);
+  bottom: calc(var(--tabs-h) + 4px);
   min-width: 56px;
   height: 48px;
   padding: 0 16px;
@@ -1054,7 +1056,7 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
 
 /* Build 16, Part 9 (screen test 8, the keyboard): while a box is being typed in, the tab bar and Ask Canta step
    aside, so nothing fixed to the bottom sits over the box above the phone keyboard */
-body:has(main :is(input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=button], [type=submit]), textarea):focus) :is(nav.tabs, #assistant-open) { display: none; }
+body:has(main :is(input:not([type=checkbox], [type=radio], [type=range], [type=file], [type=button], [type=submit]), textarea):focus) :is(nav.tabs, #assistant-open, #canta-dock) { display: none; }
 /* (screen test 3, one main action): a switch's chosen side is marked, not a second big gradient button */
 .seg-btn[aria-selected='true'] { background: var(--bg); color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent-line); }
 /* a row's words stack: the name, a hint, then its plan and price on a line of its own (Build 16, Part 9) */
@@ -1144,3 +1146,43 @@ main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); 
 /* a row that is a button (the daily warm-up, a group to open): a card like the others, not a purple outline */
 .btn-quiet.btn-row { color: var(--ink); border: 1px solid var(--line); background: var(--card); }
 .btn-quiet.btn-row svg { color: var(--accent); }
+
+/* Ask Canta's strip (Build 18, Part 2, item 1): a band of the page's own colour from the tab bar up to 8 above Ask
+   Canta, so no page ever has anything under it, at any scroll position; the page's last thing ends above it */
+.canta-dock { position: fixed; left: 0; right: 0; bottom: var(--tabs-h); height: var(--canta-room); background: var(--bg); z-index: 6; }
+
+/* the main button pinned above Ask Canta's strip (Build 18, Part 1 and Part 2, item 2): on the first screen without
+   scrolling, on every exercise page, every session and routine step, and Free sing. The page is at least a screen
+   tall, so the pin rests at the bottom even when there is little above it. */
+.pin-page { display: flex; flex-direction: column; min-height: calc(100dvh - var(--tabs-h) - var(--canta-room) - 40px); }
+.pin-main { position: sticky; bottom: calc(var(--tabs-h) + var(--canta-room) + 8px); margin-top: auto; padding-top: 12px; z-index: 4; background: var(--bg); }
+.pin-main .btn-start { margin: 0; }
+.pin-links { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: var(--tap); }
+.text-link { appearance: none; background: none; border: 0; padding: 10px 2px; min-height: var(--tap); font: inherit; font-weight: 700; color: var(--accent); cursor: pointer; }
+.text-link:disabled { opacity: 0.45; cursor: default; }
+.pin-links .text-link:only-child { margin-left: 0; }
+.pin-links .text-link.right { margin-left: auto; }
+
+/* a step of Today's session or a routine (Robert okayed the mockup, 15 Dec): its name on the left, the X in the
+   corner, the exercise as the title, "Step N of M", a bar for each step */
+.step-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--tap); }
+.step-label { font-weight: 700; color: var(--muted); }
+.step-end { flex: none; }
+.step-meta { margin: -8px 0 10px; color: var(--muted); font-weight: 600; }
+.step-bars { display: flex; gap: 4px; margin: 0 0 14px; }
+.step-bars span { flex: 1 1 0; height: 6px; border-radius: 3px; background: var(--track); }
+.step-bars span[data-done='true'] { background: var(--accent-line); }
+.step-bars span[data-now='true'] { background: var(--ink); }
+.how-to { margin: 8px 0; }
+.how-to > summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; font-weight: 700; color: var(--ink); list-style: none; }
+.how-to > summary::-webkit-details-marker { display: none; }
+.how-to > summary::after { content: '+'; margin-left: 8px; color: var(--accent); }
+.how-to[open] > summary::after { content: '\2212'; }
+
+/* while singing (Build 18, Part 1, item 10): Pause is the one big control; Restart, Skip and the sound gear are small
+   icon buttons, each with its name under it, so Pause is never squeezed */
+.sing-bar .sing-btn#ex-pause { flex: 1 1 auto; max-width: none; min-width: 8rem; }
+.sing-icon { appearance: none; flex: none; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-width: var(--tap); min-height: var(--tap); padding: 4px 6px; background: none; border: 0; font: inherit; font-size: 0.75rem; font-weight: 700; color: var(--accent); cursor: pointer; }
+.sing-icon span { line-height: 1.1; }
+

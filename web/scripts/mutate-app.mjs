@@ -715,7 +715,8 @@ const MUTATIONS = [
     from: '  --words: #fde047;', to: '  --words: #f472b6;',
     and: { file: 'src/ui/colors.css', from: '  --words: #8a5206;', to: '  --words: #be185d;' }, checks: ['train-tab'] },
   { test: 'train', what: 'the gear opens nothing', file: E,
-    from: "      {sheet && view === 'preview' && (\n        <SoundSheet", to: '      {false && (\n        <SoundSheet', checks: ['sound-sheet'] },
+    from: "      {sheet && view === 'preview' && !frame && (\n        <SoundSheet", to: '      {false && (\n        <SoundSheet', checks: ['sound-sheet'] },
+
   { test: 'train', what: 'Any octave is one switch for every exercise', file: 'src/shell/settings.ts',
     from: "  return localStore().get('rp.anyOctave.' + id) === '1';", to: "  return localStore().get('rp.anyOctave') === '1';",
     and: { file: 'src/shell/settings.ts', from: "  localStore().set('rp.anyOctave.' + id, on ? '1' : '0');", to: "  localStore().set('rp.anyOctave', on ? '1' : '0');" },
@@ -723,7 +724,8 @@ const MUTATIONS = [
   { test: 'train', what: 'Any octave starts on', file: 'src/shell/settings.ts',
     from: "  return localStore().get('rp.anyOctave.' + id) === '1';", to: "  return localStore().get('rp.anyOctave.' + id) !== '0';", checks: ['sound-sheet'] },
   { test: 'train', what: 'More about this shows nothing', file: E,
-    from: '          {about && more && (', to: '          {false && (', checks: ['more-about'] },
+    from: "      {view === 'preview' && about && more && (", to: '      {false && (', checks: ['more-about'] },
+
   { test: 'train', what: 'no count-in sound at all', file: 'src/audio/conductor/conductor.ts',
     from: '          if (beep) this.engine.play(beep, { gain: BEEP_GAIN });\n', to: '', checks: ['count-in-sound'] },
   { test: 'train', what: 'the count-in beeps when switched off', file: 'src/audio/conductor/conductor.ts',
@@ -795,7 +797,8 @@ const MUTATIONS = [
   /* Robert, 28 Oct: exercise takes */
   { test: "train", what: "the take keeps only the last stretch", file: E, from: "    const joined = joinTakes(segments.current);", to: "    const joined = joinTakes(segments.current.slice(-1));", checks: ["ex-take"] },
   { test: 'train', what: 'no Save take', file: E,
-    from: '            {take && (\n              <button type="button" className="btn" id="ex-take-save"', to: '            {false && (\n              <button type="button" className="btn" id="ex-take-save"', checks: ['ex-take'] },
+    from: '          {take && (\n            <button type="button" className="btn btn-quiet" id="ex-take-save"', to: '          {false && (\n            <button type="button" className="btn btn-quiet" id="ex-take-save"', checks: ['ex-take'] },
+
   { test: 'train', what: 'the take is heard without its piano notes', file: 'src/screens/ExerciseTakes.tsx',
     from: '    const notes = (t.exercise?.notes ?? []).map(', to: '    const notes = ([] as ReadonlyArray<readonly [number, number, number]>).map(', checks: ['ex-takes-page'] },
   { test: 'train', what: 'no "Your takes" on the exercise page', file: E,
@@ -823,7 +826,10 @@ const MUTATIONS = [
   /* Robert, 3 Nov: the Train update */
   { test: 'train', what: 'the controls run off a narrow phone', file: 'src/ui/tokens.css',
     from: '.sing-bar .sing-btn { flex: 1 1 0; min-width: 0; max-width: 11rem; padding-inline: 12px; }', to: '', checks: ['narrow-controls'] },
-  { test: "train", what: "the steps are not numbered", file: E, from: "          <ol className=\"ex-steps\" id=\"ex-how\">", to: "          <ul className=\"ex-steps\" id=\"ex-how\">", and: {"file":"src/screens/ExerciseScreen.tsx","from":"            {stepsFor(e.id, { cooldown: down, level: e.level }).map((t) => <li key={t}>{t}</li>)}\n          </ol>","to":"            {stepsFor(e.id, { cooldown: down, level: e.level }).map((t) => <li key={t}>{t}</li>)}\n          </ul>"}, checks: ["page-layout"] },
+  { test: "train", what: "the steps are not numbered", file: E,
+    from: "          <p className=\"ex-label\">{copy.train.howTo}</p>\n          <ol className=\"ex-steps\" id=\"ex-how\">\n            {howTo.map((t) => <li key={t}>{t}</li>)}\n          </ol>",
+    to: "          <p className=\"ex-label\">{copy.train.howTo}</p>\n          <ul className=\"ex-steps\" id=\"ex-how\">\n            {howTo.map((t) => <li key={t}>{t}</li>)}\n          </ul>", checks: ["page-layout"] },
+
   { test: 'train', what: 'why it helps comes first again', file: E,
     from: '              {rightFor(e.id, e.level) && (', to: '              <p className="ex-label">{copy.train.whyHelps}</p>\n              {rightFor(e.id, e.level) && (', checks: ['page-layout', 'more-about'] },
   { test: 'train', what: 'the care points dropped', file: E,
@@ -831,7 +837,8 @@ const MUTATIONS = [
   { test: "train", what: "only one How line, not the steps", file: "src/core/exercises.ts", from: "  const steps = (a?.steps ?? [copy.ex[id].how]).map((t, i) => own?.[i + 1] ?? t);", to: "  const steps = [copy.ex[id].how].map((t, i) => own?.[i + 1] ?? t);", checks: ["page-layout","preview"] },
   { test: 'train', what: 'the level picked is not remembered', file: 'src/shell/settings.ts',
     from: "  localStore().set('rp.level.' + id, String(v));", to: '  void id;\n  void v;', checks: ['levels'] },
-  { test: "train", what: "a routine uses the level picked on the page", file: E, from: "(routine ? stepLevel ?? 1 : levelFor(base.id) ?? base.level)", to: "(levelFor(base.id) ?? (routine ? stepLevel ?? 1 : base.level))", checks: ["levels"] },
+  { test: "train", what: "a routine uses the level picked on the page", file: E, from: "(routine || frame ? stepLevel ?? 1 : levelFor(base.id) ?? base.level)", to: "(levelFor(base.id) ?? (routine || frame ? stepLevel ?? 1 : base.level))", checks: ["levels"] },
+
   { test: 'train', what: 'the climb skips notes past 14 rounds', file: 'src/core/exercises.ts',
     from: '  if (roots.length > MAX_RUNGS && !e.everyStep) {', to: '  if (roots.length > MAX_RUNGS) {', checks: ['climb'] },
   { test: "train", what: "a line-only exercise fills its bubbles", file: E, from: " scored={!e.lineOnly && kind !== 'wobble'} reveal={plan.reveal} within={within} />", to: " scored={kind !== 'wobble'} reveal={plan.reveal} within={within} />", checks: ["line-only"] },
@@ -924,7 +931,8 @@ const MUTATIONS = [
   { test: 'train', what: 'no resting note named while singing', file: E, from: "        {resting && restLive.length > 0 && (() => {", to: "        {resting && restLive.length < 0 && (() => {", checks: ['rest-note'] },
   { test: 'train', what: 'the resting notes left out of the result', file: E, from: "            const notes = shown.rest.filter((x) => x.note != null).map((x) => keyName(x.note as number));", to: "            const notes: string[] = [];", checks: ['rest-note'] },
   { test: 'train', what: 'Find your resting note shows the Sirens line', file: E, from: "        {kind === 'glide' && !resting && <p className=\"hint\">{copy.train.glide}</p>}", to: "        {kind === 'glide' && <p className=\"hint\" id=\"ex-rest-now\">{copy.train.glide}</p>}", checks: ['rest-note'] },
-  { test: 'train', what: "the page's steps ignore the level", file: E, from: "            {stepsFor(e.id, { cooldown: down, level: e.level }).map((t) => <li key={t}>{t}</li>)}", to: "            {stepsFor(e.id, { cooldown: down }).map((t) => <li key={t}>{t}</li>)}", checks: ['trill-advanced'] },
+  { test: 'train', what: "the page's steps ignore the level", file: E, from: "  const howTo = stepsFor(e.id, { cooldown: down, level: e.level });", to: "  const howTo = stepsFor(e.id, { cooldown: down });", checks: ['trill-advanced'] },
+
   { test: 'train', what: "the doing-right line ignores the level", file: E, from: "                  <p id=\"ex-right\">{rightFor(e.id, e.level)}</p>", to: "                  <p id=\"ex-right\">{rightFor(e.id)}</p>", checks: ['trill-advanced'] },
   { test: 'train', what: 'Bwoop listed in Agility, not Range', file: 'src/core/exercises.ts', from: "climbing(ex('bwoop', 'range', 3, false", to: "climbing(ex('bwoop', 'agility', 3, false", checks: ['new-four', 'category'] },
   /* Robert, 21 Nov */
@@ -1428,7 +1436,8 @@ const MUTATIONS = [
   { test: 'levels', what: 'nothing ever locked', file: 'src/core/levels.ts',
     from: "  if (opensAt(id, difficulty) <= level) return true;", to: "  if (opensAt(id, difficulty) <= 99) return true;", checks: ['lock-line', 'lock-screen'] },
   { test: 'levels', what: 'a daily warm-up step is locked', file: 'src/screens/ExerciseScreen.tsx',
-    from: "const locked = !routine && !exerciseOpen(", to: "const locked = !exerciseOpen(", checks: ['daily-open'] },
+    from: "const locked = !routine && !frame && !exerciseOpen(", to: "const locked = !exerciseOpen(", checks: ['daily-open'] },
+
   { test: 'levels', what: 'an exercise opens at the wrong level', file: 'src/core/levels.ts',
     from: "  return Math.min(LEVEL_COUNT, first + 2 * rank) as SingerLevel;", to: "  return Math.min(LEVEL_COUNT, first + 2 * rank + 1) as SingerLevel;", checks: ['lock-line'] },
   { test: 'levels', what: 'a session opens at the wrong level', file: 'src/core/levels.ts',
@@ -1477,7 +1486,8 @@ const MUTATIONS = [
   { test: 'songlist', online: true, what: "a take renamed on another phone keeps its old name here", file: 'src/data/takes.ts',
     from: '    if (theirs !== mine.name) {', to: '    if (theirs !== mine.name && me === "") {', checks: ['take-rename-everywhere'] },
   { test: 'levels', what: 'the Draft tag is back on a draft exercise', file: 'src/screens/ExerciseScreen.tsx',
-    from: '        <span className="tag" data-colour={cat.colour}>{copy.cats[e.category]}</span>\n      </div>', to: '        <span className="tag" data-colour={cat.colour}>{copy.cats[e.category]}</span>\n        {base.draft && <span className="tag" id="ex-draft-tag">Draft</span>}\n      </div>', checks: ['harmony-draft'] },
+    from: '            <span className="tag" data-colour={cat.colour}>{copy.cats[e.category]}</span>\n          </div>', to: '            <span className="tag" data-colour={cat.colour}>{copy.cats[e.category]}</span>\n            {base.draft && <span className="tag" id="ex-draft-tag">Draft</span>}\n          </div>', checks: ['harmony-draft'] },
+
   { test: 'programs', online: true, what: 'the Draft tag is back on the preset programs', file: 'src/screens/Programs.tsx',
     from: '          {isAiProgram(x.id) && <p className="tag">{copy.ai.madeTag}</p>}', to: '          <p className="tag">{isAiProgram(x.id) ? copy.ai.madeTag : "Draft for review"}</p>', checks: ['pick-shows'] },
   /* Build 14, Part 3 (found walking the live app) */
@@ -1560,11 +1570,14 @@ const MUTATIONS = [
   { test: 'songlist', online: true, what: 'a new song is named by its raw file name', file: 'src/screens/AddSong.tsx',
     from: "useState(() => (file ? cleanSongName(file.name) : ''))", to: "useState(() => (file ? cleanSongName('') || file.name.replace(/\\.[a-z0-9]{1,5}$/i, '') : ''))", checks: ['add-clean-name'] },
   { test: 'wayout', what: 'a step of the daily warm-up cannot be skipped before it starts', file: 'src/screens/ExerciseScreen.tsx',
-    from: "          <button type=\"button\" className=\"btn btn-quiet\" id=\"skip-step\" onClick={skipStep}>{copy.train.skip}</button>", to: "", checks: ['skip-before', 'skip-last'] },
+    from: "            {frame && <button type=\"button\" className=\"text-link right\" id=\"skip-step\" onClick={skipStep}>{copy.step.skip}</button>}", to: "", checks: ['skip-before', 'skip-last'] },
+
   { test: 'wayout', what: 'a running step cannot be skipped', file: 'src/screens/ExerciseScreen.tsx',
-    from: "close, skip: routine ? skipStep : undefined,", to: "close, skip: undefined,", checks: ['skip-running'] },
+    from: "close, skip: frame ? skipStep : undefined,", to: "close, skip: undefined,", checks: ['skip-running'] },
+
   { test: 'wayout', what: 'a Coach me exercise step cannot be skipped', file: 'src/screens/CoachMe.tsx',
-    from: "            <button type=\"button\" className=\"btn btn-quiet\" id=\"coach-skip\" onClick={props.onSkip}>{copy.coachMe.skip}</button>", to: "", checks: ['coach-skip'] },
+    from: "onEnd: props.onStop, onSkip: props.onSkip,", to: "onEnd: props.onStop, onSkip: () => undefined,", checks: ['coach-skip'] },
+
   /* Build 13, Part 5 */
   { test: 'songlist', online: true, what: "another account's take on the phone is listed", file: 'src/data/takes.ts',
     from: '  return o ? o === me : !me;', to: '  return o ? true : !me;', checks: ['takes-own'] },
@@ -1668,7 +1681,8 @@ const MUTATIONS = [
   { test: 'home', what: 'the tour starts over when the app is opened again', file: 'src/data/start.ts',
     from: "    else localStorage.setItem(TOUR, String(at));", to: "    else localStorage.setItem(TOUR, '0');", checks: ['tour'] },
   { test: 'home', what: "Today's session has no Start that asks how much time", file: 'src/screens/HomePage.tsx',
-    from: "id=\"go-coach\" onClick={() => navigate('/home/session', 'screen')}", to: "id=\"go-coach\" onClick={() => navigate('/train', 'screen')}", checks: ['home-normal'] },
+    from: "              navigate('/home/session', 'screen');\n            }}>", to: "              navigate('/train', 'screen');\n            }}>", checks: ['home-normal'] },
+
   { test: 'home', what: 'Let Canta pick lasts past today', file: 'src/data/start.ts',
     from: "    return localStorage.getItem(CANTA(who())) === dayOf(Date.now());", to: "    return localStorage.getItem(CANTA(who())) !== null;", checks: ['home-program'] },
   /* Build 16, Part 1 (Robert, 14 Dec): the ready-made sessions came off; their address lands on Home */
@@ -1994,6 +2008,41 @@ const MUTATIONS = [
     from: '    swapRoute(csStudent(props.id, t));', to: '', checks: ['cp-tab-back'] },
   { test: 'coachpreview', what: 'new takes are not marked', file: 'src/screens/CoachSide.tsx',
     from: '                  {!t.heard && <span className="tag cs-new">{S.unheard}</span>}', to: '', checks: ['cp-takes'] },
+  /* Build 18, Part 1: Today's session and every routine in the one step layout (tests/session.test.mjs) */
+  { test: 'session', what: 'the "A question?" box back in the session', file: 'src/screens/CoachMe.tsx',
+    from: "        <ExerciseFor e={e} routine={null} step={at} steps={null} stepLevel={s.difficulty} frame={frame} />",
+    to: "        <ExerciseFor e={e} routine={null} step={at} steps={null} stepLevel={s.difficulty} frame={frame} />\n        <input type=\"text\" className=\"input\" id=\"coach-q\" />", checks: ['step-layout'] },
+  { test: 'session', what: 'Start opens the Train page again', file: 'src/screens/CoachMe.tsx',
+    from: "        <ExerciseFor e={e} routine={null} step={at} steps={null} stepLevel={s.difficulty} frame={frame} />",
+    to: "        <><button type=\"button\" className=\"btn btn-start\" id=\"ex-start\" onClick={() => navigate('/train/ex/' + s.ex, 'screen')}>Start</button><ExerciseFor e={e} routine={null} step={at} steps={null} stepLevel={s.difficulty} frame={undefined} /></>", checks: ['step-layout', 'inside-session'] },
+  { test: 'session', what: 'Start not pinned: it sits after everything, below the first screen', file: 'src/ui/tokens.css',
+    from: '.pin-page { display: flex; flex-direction: column; min-height: calc(100dvh - var(--tabs-h) - var(--canta-room) - 40px); }',
+    to: '.pin-page { display: flex; flex-direction: column; min-height: calc(100dvh + 400px); }\n.pin-main { position: static !important; }', checks: ['step-layout', 'routines'] },
+  { test: 'session', what: '"How to do it" always open', file: 'src/screens/ExerciseScreen.tsx',
+    from: '<details className="how-to" id="step-how" open={!doneBefore}>', to: '<details className="how-to" id="step-how" open>', checks: ['how-to-first'] },
+  { test: 'session', what: 'no mic keeps the step on "Sing it again"', file: 'src/data/coachme.ts',
+    from: "  const a = noMic ? { queue: [...c.queue], next: c.at + 1, said: 'next' as const } : adapt(c.queue, c.at, pct, openCtx().open);",
+    to: "  const a = adapt(c.queue, c.at, pct, openCtx().open);", checks: ['no-mic-done'] },
+  { test: 'session', what: 'after a step, Back to Today\'s session instead of Next', file: 'src/screens/ExerciseScreen.tsx',
+    from: "                {frame.nextName ? fill(copy.step.next, { name: frame.nextName }) : copy.step.finish}", to: "                {copy.coachMe.back}", checks: ['next-finish'] },
+  { test: 'session', what: 'Try again a second big button', file: 'src/screens/ExerciseScreen.tsx',
+    from: '<button type="button" className="text-link" id="ex-again" onClick={start}>', to: '<button type="button" className="btn btn-start" id="ex-again" onClick={start}>', checks: ['next-finish'] },
+  { test: 'session', what: 'the last step shows nothing to finish with', file: 'src/screens/CoachMe.tsx',
+    from: "  const stepOn = now && !now.stopped && viewAt != null ? now.queue[viewAt] ?? null : null;",
+    to: "  const stepOn = now && !now.over && !now.stopped && viewAt != null ? now.queue[viewAt] ?? null : null;", checks: ['next-finish'] },
+  { test: 'session', what: 'a step\'s message carried to the next step', file: 'src/screens/CoachMe.tsx',
+    from: "        <Step key={viewAt + ':' + JSON.stringify(stepOn)} now={now}", to: "        <Step now={now}", checks: ['message-cleared'] },
+  { test: 'session', what: 'the X asks first (a second tap to confirm)', file: 'src/screens/CoachMe.tsx',
+    from: "    keep({ ...now, stopped: true });", to: "    if (!(now as { asked?: boolean }).asked) { keep({ ...now, asked: true } as CoachNow); return; }\n    keep({ ...now, stopped: true });", checks: ['stop-x'] },
+  { test: 'session', what: 'Carry on starts the session over', file: 'src/screens/CoachMe.tsx',
+    from: "    keep({ ...now, stopped: false });\n    setViewAt(now.at);", to: "    keep({ ...now, stopped: false, at: 0 });\n    setViewAt(0);", checks: ['stop-x'] },
+  { test: 'session', what: 'Home says Done for today. while steps are left', file: 'src/screens/HomePage.tsx',
+    from: "            {session?.over && !session.stopped && <p className=\"line\" id=\"session-done\">{copy.coachMe.done}</p>}",
+    to: "            {session && <p className=\"line\" id=\"session-done\">{copy.coachMe.done}</p>}", checks: ['stop-x'] },
+  { test: 'session', what: 'a routine without the step layout (End session back as a button)', file: 'src/screens/ExerciseScreen.tsx',
+    from: "  const frame: StepFrame | undefined = routine && steps ? {", to: "  const frame: StepFrame | undefined = false && routine && steps ? {", checks: ['routines'] },
+  { test: 'session', what: 'Restart a big button again, squeezing Pause', file: 'src/ui/SingLayout.tsx',
+    from: '        <button type="button" className="sing-icon" id="ex-restart" onClick={k.restart}>', to: '        <button type="button" className="btn btn-quiet sing-btn" id="ex-restart" onClick={k.restart}>', checks: ['sing-controls'] },
 ];
 
 function edit(dir, { file, from, to }) {
@@ -2035,7 +2084,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs', session: 'tests/session.test.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

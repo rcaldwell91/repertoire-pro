@@ -76,6 +76,8 @@ try {
     }
     check('skip-last', (await hash()) === '#/train' && k > 1, `Skip through ${k} steps ended on ${await hash()}`);
   }
+  /* the step on screen: a lesson or part has its own step (#coach-step), an exercise runs inside the session (#ex-page) */
+  const STEP_KIND = `(document.querySelector('#coach-step')?.dataset.kind ?? (document.querySelector('#ex-page') ? 'ex' : null))`;
   if (want('coach-skip')) {
     await goHome();
     await page.eval(`localStorage.removeItem('rp.coach.now.out')`);
@@ -85,10 +87,10 @@ try {
     await page.tap('#coach-mins [data-mins="10"]');
     await page.waitFor(`!!document.querySelector('#coach-feel')`, 3000);
     await page.tap('#coach-feel [data-feel="good"]');
-    await page.waitFor(`!!document.querySelector('#coach-step')`, 3000);
-    const kind = await page.eval(`document.querySelector('#coach-step')?.dataset.kind`);
-    const had = await page.eval(`!!document.querySelector('#coach-skip')`);
-    if (had) await page.tap('#coach-skip');
+    await page.waitFor(`!!document.querySelector('#coach-step, #ex-page')`, 3000);
+    const kind = await page.eval(STEP_KIND);
+    const had = await page.eval(`!!document.querySelector('#skip-step')`);
+    if (had) await page.tap('#skip-step');
     await sleep(500);
     const at = await page.eval(`JSON.parse(localStorage.getItem('rp.coach.now.out') || 'null')?.at`);
     check('coach-skip', kind === 'ex' && had && at === 1, `first step a ${kind}; Skip shown ${had}; now at step ${at}`);
@@ -125,19 +127,19 @@ try {
     await page.tap('#coach-mins [data-mins="10"]');
     await page.waitFor(`!!document.querySelector('#coach-feel')`, 3000);
     await page.tap('#coach-feel [data-feel="good"]');
-    await page.waitFor(`!!document.querySelector('#coach-step')`, 3000);
-    await page.tap('#coach-skip');
+    await page.waitFor(`!!document.querySelector('#coach-step, #ex-page')`, 3000);
+    await page.tap('#skip-step');
     await sleep(500);
-    const before = await page.eval(`({ ex: document.querySelector('#coach-step')?.dataset.ex, kind: document.querySelector('#coach-step')?.dataset.kind })`);
+    const before = await page.eval(`({ ex: document.querySelector('#ex-name')?.textContent, kind: ${STEP_KIND} })`);
     await closeApp();
     await goHome();
     await page.tap('#go-coach');
-    const back = await page.waitFor(`!!document.querySelector('#coach-step')`, 5000);
-    const after = await page.eval(`({ ex: document.querySelector('#coach-step')?.dataset.ex, kind: document.querySelector('#coach-step')?.dataset.kind,
+    const back = await page.waitFor(`!!document.querySelector('#coach-step, #ex-page')`, 5000);
+    const after = await page.eval(`({ ex: document.querySelector('#ex-name')?.textContent, kind: ${STEP_KIND},
       at: JSON.parse(localStorage.getItem('rp.coach.now.out') || 'null')?.at })`);
     /* another day: a new session is planned */
     await page.eval(`(() => { const k = 'rp.coach.now.out'; const v = JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify({ ...v, day: '2000-01-01' })); })()`);
-    await go('/home/session', `!!document.querySelector('#coach-mins') || !!document.querySelector('#coach-step')`);
+    await go('/home/session', `!!document.querySelector('#coach-mins') || !!document.querySelector('#coach-step, #ex-page')`);
     const fresh = await page.eval(`!!document.querySelector('#coach-mins')`);
     check('coach-resume', back && after.at === 1 && after.ex === before.ex && after.kind === before.kind && fresh,
       `before closing ${JSON.stringify(before)}; reopened ${back}: ${JSON.stringify(after)}; another day's session left: new ${fresh}`);

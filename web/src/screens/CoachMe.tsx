@@ -1,15 +1,17 @@
 /* Goal: a guided session: the app picks each next step from how you sang. */
 import { useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
 import { copy, fill } from '../core/copy';
 import { buildSession, FEELS, MINUTES, type CoachStep, type Feel, type Minutes } from '../core/coach';
-import { EXERCISES, measures } from '../core/exercises';
+import { EXERCISES, exercise, measures } from '../core/exercises';
 import { LESSONS } from '../core/lessons';
 import { lessonDone } from '../data/lessondone';
 import { JUDGED, NEVER_LOCKED_EX, lessonOpen } from '../core/levels';
 import { dayOf } from '../core/streak';
 import { easesAfter, planFor, programById, dayIndex } from '../core/programs';
 import { askAi } from '../data/ai';
-import { coachBegan, coachBlocked, coachNow, setCoachNow, type CoachNow } from '../data/coachme';
+import { ExerciseFor, type StepFrame } from './ExerciseScreen';
+import { coachBegan, coachBlocked, coachHeard, coachNow, setCoachNow, type CoachNow } from '../data/coachme';
 import { usePlan } from '../data/billing';
 import { planWith } from '../core/billing';
 import { LockPrice } from '../ui/Locked';
@@ -19,17 +21,21 @@ import { checkinBefore, keptCheckins, keptRun } from '../data/programs';
 import { rangeNow } from '../data/range';
 import { keptResults } from '../data/results';
 import { useSongs, useUser } from '../shell/hooks';
-import { back, exRoute, lessonRoute, navigate } from '../shell/router';
-import { setJumpLevel, setLevelFor } from '../shell/settings';
+import { back, lessonRoute, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 import { CheckIn } from '../ui/ProgramToday';
 import { Streak } from '../ui/Streak';
 
 /* Coach me (Big build 8, Part 4; Robert, 7 Dec). Two taps: time, and how
    the voice feels. Then one step at a time, picked and adapted by the
-   app's own rules (core/coach, docs/coach.md). A question can be typed
-   between takes; the AI answers it. Stop is one tap: every take is already
-   saved. The end: wins first, the check-in, the streak. Draft words. */
+   app's own rules (core/coach, docs/coach.md). The end: wins first, the
+   check-in, the streak.
+   Build 18 (Robert okayed the mockup, 15 Dec): each step in the one step layout ("Today's session" and the X on top,
+   the exercise as the title, "Step N of M · kind · about N min", a bar a step, the plain line, "How to do it", one
+   big Start pinned, "More about this" and "Skip" under it). The exercise runs here, inside the session: it never
+   opens the Train page. After a step, "Next: [name]" (the last: "Finish") and a small "Try again". The X stops at
+   once (no confirm): "Session stopped", with Carry on (the same step) and Back to Home; Home offers Carry on too,
+   for the rest of the day. "A question?" is gone: Ask Canta is on every screen. */
 
 /** today, on the phone's calendar */
 function todayNow(): string {
@@ -72,30 +78,60 @@ export function CoachMe() {
     setCoachNow(v);
     setNow(v);
   };
-  const stop = () => {
-    if (!now) return;
-    /* stopped early: the session was not finished (no XP for finishing it; Build 15, Part 9) */
-    const v = { ...now, over: true, stopped: true };
+  /* the step on screen: it stays after its result until Next, while the session has already moved on */
+  const [viewAt, setViewAt] = useState<number | null>(() => (now && !now.over ? now.at : null));
+  if (now && viewAt == null && !now.over && !now.stopped) setViewAt(now.at);
+  const keep = (v: CoachNow | null) => {
     setCoachNow(v);
     setNow(v);
+  };
+  /* the X: stopped at once, no confirm (Build 18, Part 1, item 6); the session waits, for the rest of the day */
+  const stop = () => {
+    if (!now) return;
+    keep({ ...now, stopped: true });
+  };
+  const carryOn = () => {
+    if (!now) return;
+    keep({ ...now, stopped: false });
+    setViewAt(now.at);
   };
   const skip = () => {
     if (!now) return;
-    const at = now.at + 1;
-    const v = { ...now, at, over: at >= now.queue.length };
-    setCoachNow(v);
+    const at = Math.max(now.at, (viewAt ?? now.at)) + 1;
+    const v = { ...now, at, over: at >= now.queue.length, said: undefined };
+    keep(v);
+    setViewAt(v.over ? null : at);
+  };
+  const next = () => {
+    const v = coachNow();
+    if (!v) return;
     setNow(v);
+    setViewAt(v.over ? null : v.at);
   };
   const again = () => {
-    setCoachNow(null);
-    setNow(null);
+    keep(null);
+    setViewAt(null);
     setMins(null);
   };
+  /* a lesson or a song part: opened from here, and the step counts as done */
+  const openStep = (to: string) => {
+    if (!now) return;
+    const at = now.at + 1;
+    keep({ ...now, at, over: at >= now.queue.length });
+    navigate(to, 'screen');
+  };
 
+  /* the step on screen stays through its result, the last one too (its Finish), until Next or Finish is tapped */
+  const stepOn = now && !now.stopped && viewAt != null ? now.queue[viewAt] ?? null : null;
+  const showEnd = now && now.over && viewAt == null && !now.stopped;
   return (
     <section className="coach-me" id="coach-me">
-      <BackButton label={copy.tabs.home} onBack={() => back('/home')} />
-      <h1>{copy.coachMe.title}</h1>
+      {!now && (
+        <>
+          <BackButton label={copy.tabs.home} onBack={() => back('/home')} />
+          <h1>{copy.coachMe.title}</h1>
+        </>
+      )}
       {!now && coachBlocked(me) && <p className="line" id="coach-limit">{copy.billing.limitCoach} <LockPrice plan={planWith('coachMeEveryDay')} id="coach-limit-price" /></p>}
       {!now && !mins && !coachBlocked(me) && (
         <div className="choices" role="radiogroup" id="coach-mins" aria-label={copy.coachMe.time}>
@@ -113,80 +149,100 @@ export function CoachMe() {
           ))}
         </div>
       )}
-      {now && !now.over && <Step now={now} onSkip={skip} onStop={stop} />}
-      {now && now.over && <End now={now} me={me} onAgain={again} />}
+      {now && now.stopped && <Stopped now={now} onCarryOn={carryOn} />}
+      {now && stepOn && viewAt != null && (
+        <Step key={viewAt + ':' + JSON.stringify(stepOn)} now={now} at={viewAt} onSkip={skip} onStop={stop} onNext={next}
+          onHeard={() => setNow(coachNow())} onOpen={openStep} />
+      )}
+      {now && showEnd && (
+        <>
+          <BackButton label={copy.tabs.home} onBack={() => back('/home')} />
+          <h1>{copy.coachMe.title}</h1>
+          <End now={now} me={me} onAgain={again} />
+        </>
+      )}
     </section>
   );
 }
 
-function Step(props: { now: CoachNow; onSkip: () => void; onStop: () => void }) {
-  const { now } = props;
-  const s = now.queue[now.at] as CoachStep;
-  const last = now.takes.at(-1);
-  const sing = () => {
-    if (s.kind !== 'ex') return;
-    if (s.ex === 'interval') setJumpLevel(s.difficulty);
-    else setLevelFor(s.ex, s.difficulty);
-    navigate(exRoute(s.ex), 'screen');
-  };
+const stepName = (s: CoachStep | undefined): string | null =>
+  !s ? null : s.kind === 'ex' ? nameOf(s.ex) : s.kind === 'lesson' ? LESSONS.find((l) => l.id === s.id)?.title ?? '' : copy.coachMe.partGo;
+
+/* a step of the session (Build 18): an exercise runs right here; a lesson or a song part opens from here */
+function Step(props: { now: CoachNow; at: number; onSkip: () => void; onStop: () => void; onNext: () => void; onHeard: () => void; onOpen: (to: string) => void }) {
+  const { now, at } = props;
+  const s = now.queue[at] as CoachStep;
+  const moved = now.at > at || !!now.over;
+  if (s.kind === 'ex') {
+    const e = exercise(s.ex);
+    if (!e) return null;
+    const frame: StepFrame = {
+      label: copy.coachMe.title, at, of: now.queue.length, onEnd: props.onStop, onSkip: props.onSkip,
+      nextName: moved ? stepName(now.queue[now.at]) : stepName(now.queue[at + 1]), onNext: props.onNext,
+      onResult: (pct, noMic) => {
+        coachHeard(s.ex, s.difficulty, pct, noMic);
+        props.onHeard();
+      },
+      again: !moved,
+    };
+    return (
+      <>
+        {now.feel === 'sore' && <p className="hint" id="coach-gentle">{copy.coachMe.gentle}</p>}
+        <ExerciseFor e={e} routine={null} step={at} steps={null} stepLevel={s.difficulty} frame={frame} />
+      </>
+    );
+  }
+  const title = stepName(s) ?? '';
+  const to = s.kind === 'lesson' ? lessonRoute(s.id) : '/sing/part';
   return (
-    <>
-      {now.feel === 'sore' && <p className="line" id="coach-gentle">{copy.coachMe.gentle}</p>}
-      {last && last.pct == null && now.said === 'again' && <p className="hint" id="coach-again">{copy.singer.notScored}</p>}
-      <div className="card" id="coach-step" data-kind={s.kind} data-ex={s.kind === 'ex' ? s.ex : ''} data-d={s.kind === 'ex' ? s.difficulty : ''}>
-        <p className="hint">{fill(copy.coachMe.of, { n: now.at + 1, all: now.queue.length })}</p>
-        {s.kind === 'ex' && (
-          <>
-            <p className="line"><strong>{fill(copy.singer.step, { name: nameOf(s.ex), d: copy.levels[s.difficulty] })}</strong></p>
-            <button type="button" className="btn btn-start" id="coach-sing" onClick={sing}>{copy.singer.sing}</button>
-            <div className="gap" />
-            {/* every step can be skipped (Robert, 10 Dec, Build 13) */}
-            <button type="button" className="btn btn-quiet" id="coach-skip" onClick={props.onSkip}>{copy.coachMe.skip}</button>
-          </>
-        )}
-        {s.kind === 'lesson' && (
-          <>
-            <p className="line"><strong>{LESSONS.find((l) => l.id === s.id)?.title}</strong></p>
-            <button type="button" className="btn" id="coach-lesson" onClick={() => navigate(lessonRoute(s.id), 'screen')}>{copy.singer.open}</button>
-            <div className="gap" />
-            <button type="button" className="btn btn-quiet" id="coach-next" onClick={props.onSkip}>{copy.coachMe.next}</button>
-          </>
-        )}
-        {s.kind === 'part' && (
-          <>
-            <p className="line">{copy.coachMe.part}</p>
-            <button type="button" className="btn" id="coach-part" onClick={() => navigate('/sing/part', 'screen')}>{copy.coachMe.partGo}</button>
-            <div className="gap" />
-            <button type="button" className="btn btn-quiet" id="coach-next" onClick={props.onSkip}>{copy.coachMe.next}</button>
-          </>
-        )}
+    <div className="pin-page" id="coach-step" data-kind={s.kind}>
+      <StepTop onEnd={props.onStop} />
+      <h1 id="ex-name">{title}</h1>
+      <p className="step-meta" id="step-of">{fill(copy.step.metaNoTime, { n: at + 1, all: now.queue.length, kind: s.kind === 'lesson' ? copy.step.lesson : copy.step.song })}</p>
+      <StepBars at={at} of={now.queue.length} />
+      <p className="ex-plain" id="ex-plain">{s.kind === 'part' ? copy.coachMe.part : LESSONS.find((l) => l.id === s.id)?.line}</p>
+      <div className="pin-main" id="pin-main">
+        <button type="button" className="btn btn-start" id={s.kind === 'lesson' ? 'coach-lesson' : 'coach-part'} onClick={() => props.onOpen(to)}>{copy.train.start}</button>
+        <div className="pin-links">
+          <button type="button" className="text-link right" id="skip-step" onClick={props.onSkip}>{copy.step.skip}</button>
+        </div>
       </div>
-      <Ask />
-      <button type="button" className="btn btn-quiet" id="coach-stop" onClick={props.onStop}>{copy.coachMe.stop}</button>
-    </>
+    </div>
   );
 }
 
-/** a question typed between takes: the AI answers (the existing service and its limits) */
-function Ask() {
-  const [q, setQ] = useState('');
-  const [a, setA] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const ask = async () => {
-    if (!q.trim() || busy) return;
-    setBusy(true);
-    const r = await askAi<{ answer?: string }>({ kind: 'help', question: q.trim(), history: [] });
-    setA(r.ok && r.data.answer ? r.data.answer : copy.coachMe.noAnswer);
-    setBusy(false);
-  };
+function StepTop(props: { onEnd: () => void }) {
   return (
-    <div className="card" id="coach-ask">
-      <label>
-        <span className="hint">{copy.coachMe.ask}</span>
-        <input type="text" className="input" id="coach-q" maxLength={300} value={q} onChange={(ev) => setQ(ev.target.value)} />
-      </label>
-      <button type="button" className="btn btn-quiet" id="coach-ask-go" disabled={!q.trim() || busy} onClick={() => void ask()}>{copy.coachMe.askGo}</button>
-      {a && <p className="line" id="coach-answer" role="status">{a}</p>}
+    <div className="step-top">
+      <span className="step-label" id="step-label">{copy.coachMe.title}</span>
+      <button type="button" className="round step-end" id="step-end" aria-label={copy.step.end} onClick={props.onEnd}>
+        <X size={22} strokeWidth={2} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+function StepBars(props: { at: number; of: number }) {
+  return (
+    <div className="step-bars" id="step-bars" aria-hidden="true">
+      {Array.from({ length: props.of }, (_, i) => <span key={i} data-done={i < props.at ? 'true' : undefined} data-now={i === props.at ? 'true' : undefined} />)}
+    </div>
+  );
+}
+
+/* the X, at once (Build 18, Part 1, item 6): how far it got, and the way back in */
+function Stopped(props: { now: CoachNow; onCarryOn: () => void }) {
+  const doneN = Math.min(props.now.at, props.now.queue.length);
+  return (
+    <div className="pin-page" id="coach-stopped">
+      <h1>{copy.step.stopped}</h1>
+      <p className="line" id="stopped-line">{fill(copy.step.stoppedLine, { n: doneN, all: props.now.queue.length })}</p>
+      <div className="pin-main" id="pin-main">
+        <button type="button" className="btn btn-start" id="coach-carry-on" onClick={props.onCarryOn}>{copy.step.carryOn}</button>
+        <div className="pin-links">
+          <button type="button" className="text-link" id="coach-home" onClick={() => navigate('/home', 'screen')}>{copy.step.backHome}</button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -1599,6 +1599,28 @@ export const copy = {
     back: "Back to Today's session",
     another: 'Start another',
   },
+  /* a step of Today's session or a routine (Robert okayed the mockup, 15 Dec, Build 18): one layout for every step */
+  step: {
+    end: 'End session',
+    meta: 'Step {n} of {all} · {kind} · about {m} min',
+    /* a lesson or a song part: no measured length, so no time is guessed */
+    metaNoTime: 'Step {n} of {all} · {kind}',
+    done: 'Step {n} of {all} done',
+    doneNoScore: 'Done, not scored',
+    next: 'Next: {name}',
+    finish: 'Finish',
+    tryAgain: 'Try again',
+    more: 'More about this',
+    skip: 'Skip',
+    howTo: 'How to do it',
+    lesson: 'Lesson',
+    song: 'Your song',
+    stopped: 'Session stopped',
+    stoppedLine: '{n} of {all} steps done. Your takes are saved.',
+    carryOn: 'Carry on',
+    backHome: 'Back to Home',
+    sound: 'Sound',
+  },
   routineNames: {
     daily: 'Daily warm-up',
     intermediate: 'Intermediate warm-up',

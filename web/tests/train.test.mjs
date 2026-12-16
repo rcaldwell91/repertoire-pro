@@ -424,7 +424,7 @@ try {
     await page.waitFor(`!!document.querySelector('#ex-start')`, 5000);
     await sleep(800);
     const at = await page.eval('location.hash');
-    const quiet = await page.eval(`window.__probe.started === 0 && !!document.querySelector('#end-session')`);
+    const quiet = await page.eval(`window.__probe.started === 0 && !!document.querySelector('#step-end')`);
     check('routines-page', home && !list && label === copy.routineNames.daily && !onEx && at === '#/train/routine/daily/0' && quiet,
       `the old sessions address lands on Home ${home} (a list shown ${list}); Train's warm-ups: "${label}" (on Exercises too ${onEx}); it opened ${at}, paused ${quiet}`);
   }
@@ -1167,7 +1167,8 @@ try {
     await go('/train');
     await page.goto(URL_APP + '?load=' + ++loads + '#/train/routine/cooldown/0');
     await page.waitFor(`!!document.querySelector('#ex-start')`, 5000);
-    const step1 = await text('#routine-step');
+    const step1 = await text('#step-of');
+    const label = await text('#step-label');
     /* Straw is sung now (Robert, 3 Nov), at the Cool-down's level, 1-2-3-2-1: sung through, then its result */
     const strawLevel = await page.eval(`JSON.parse(document.querySelector('#pattern') ? JSON.stringify(document.querySelectorAll('#pattern .pdash').length) : '0')`);
     await noSinger();
@@ -1179,10 +1180,10 @@ try {
     await page.tap('#ex-next');
     await page.waitFor(`document.querySelector('#ex-name')?.textContent === ${JSON.stringify(copy.ex.hum.name)}`, 5000);
     await sleep(1500);
-    const paused = await page.eval(`({ s: window.__probe.started, live: window.__probe.live.size, start: !!document.querySelector('#ex-start'), end: !!document.querySelector('#end-session') })`);
-    await page.tap('#end-session');
+    const paused = await page.eval(`({ s: window.__probe.started, live: window.__probe.live.size, start: !!document.querySelector('#ex-start'), end: !!document.querySelector('#step-end') })`);
+    await page.tap('#step-end');
     const home = await page.waitFor(`location.hash === '#/train'`, 3000);
-    check('routine', step1 === fill(copy.train.step, { name: copy.routineNames.cooldown, i: 1, n: 3 }) && strawLevel === 5 && next === fill(copy.train.next, { name: copy.ex.hum.name }) &&
+    check('routine', label === copy.routineNames.cooldown && (step1 || '').startsWith('Step 1 of 3 · ') && strawLevel === 5 && next === fill(copy.step.next, { name: copy.ex.hum.name }) &&
       stayed === '#/train/routine/cooldown/0' && paused.live === 0 && paused.start && paused.end && home,
       `"${step1}", Straw at the Cool-down's level (${strawLevel} notes, 1-2-3-2-1); after it: "${next}", and three seconds later still on that step ${stayed === '#/train/routine/cooldown/0'}; ` +
       `the next step paused (playing ${paused.live}, Start ${paused.start}, End session ${paused.end}); End session back to Train ${home}`);
@@ -1430,8 +1431,8 @@ try {
         `quiet 1.5 s later ${still} (loudest at the speaker ${peak.toFixed(4)}); Resume counted in ${back.counted} and carried on at ${back.at.toFixed(2)} s (the second repeat's lead note at ${from} s); ` +
         `in the end "${await text('#ex-score')}" of ${MUM.length}`);
     }
-    /* Save take, next to the score with Try again and Next */
-    const actions = await page.eval(`[...document.querySelectorAll('#ex-result .ex-actions button')].map((b) => b.id)`);
+    /* Save take on the result (quiet), then the one big Next and a small Try again (Build 18, Part 2, item 4) */
+    const actions = await page.eval(`[...document.querySelectorAll('#ex-result button, #pin-main button')].map((b) => b.id)`);
     const before = (await exTakes('mum')).length;
     if (actions.includes('ex-take-save')) await page.tap('#ex-take-save');
     await page.waitFor(`document.querySelector('#ex-take-save')?.textContent === ${JSON.stringify(copy.train.takeSaved)}`, 3000);
@@ -2353,10 +2354,10 @@ try {
     await page.goto(URL_APP + '?load=' + ++loads + '#/train/routine/daily/1');
     await page.waitFor(`!!document.querySelector('#ex-start')`, 5000);
     const s1 = await text('#ex-name');
-    const of = await text('#routine-step');
+    const of = await text('#step-of');
     check('routine-review', cool[0] === 55 && cool.slice(1).every((r, k) => r === cool[k] - 1) && cool[cool.length - 1] === 46 && coolLast === copy.stepLines.stopAny &&
       JSON.stringify(straw) === JSON.stringify([46, 48, 50, 48, 46]) && s0 === copy.ex.tensioncheck.name && s1 === copy.ex.hiss.name && lens.length === 1 && /9 exercises/.test(card) &&
-      /of 9$/.test(of || ''),
+      /^Step 2 of 9 · /.test(of || ''),
       `Cool-down straw from ${cool[0]} down to ${cool[cool.length - 1]} a half step a round, its last step "${coolLast}"; the Advanced warm-up's straw sings ` +
       `${straw.join('-')}; never done the tension check: "${card}", step 1 "${s0}", and after it step 2 "${s1}" ("${of}")`);
   }

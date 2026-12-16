@@ -57,13 +57,15 @@ export function setCoachNow(v: CoachNow | null): void {
   }
 }
 
-/** an exercise's take, if Coach me is waiting on it: adapts the next step by the rules (core/coach); true if it was */
-export function coachHeard(ex: string, difficulty: Level, pct: number | null): boolean {
+/** an exercise's take, if Coach me is waiting on it: adapts the next step by the rules (core/coach); true if it was.
+    Sung through with no microphone at all, the step counts as done, not scored, and the session moves on (Build 18,
+    Part 1, item 7): it never waits on "Sing it again" for a mic that isn't there. */
+export function coachHeard(ex: string, difficulty: Level, pct: number | null, noMic = false): boolean {
   const c = coachNow();
-  if (!c || c.over) return false;
+  if (!c || c.over || c.stopped) return false;
   const s = c.queue[c.at];
   if (!s || s.kind !== 'ex' || s.ex !== ex || s.difficulty !== difficulty) return false;
-  const a = adapt(c.queue, c.at, pct, openCtx().open);
+  const a = noMic ? { queue: [...c.queue], next: c.at + 1, said: 'next' as const } : adapt(c.queue, c.at, pct, openCtx().open);
   setCoachNow({ ...c, queue: a.queue, at: a.next, takes: [...c.takes, { ex, difficulty, pct }], said: a.said, over: a.next >= a.queue.length });
   return true;
 }

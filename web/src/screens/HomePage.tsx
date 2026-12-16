@@ -1,6 +1,7 @@
 /* Goal: start today's session in one tap. */
 import { useEffect, useState } from 'react';
-import { copy } from '../core/copy';
+import { copy, fill } from '../core/copy';
+import { coachNow, setCoachNow } from '../data/coachme';
 import type { StartStep } from '../core/setup';
 import { checkUnderWay } from '../data/levels';
 import { keptRange, onRange, pullRange } from '../data/range';
@@ -60,6 +61,7 @@ export function HomePage() {
   const byCanta = !run || cantaToday();
   /* a performance ahead takes over Today's session until its date (Build 16, Part 4) */
   const perf = activePerformance(usePerformance());
+  const session = coachNow();
 
   if (!hasRange) {
     /* brand-new: only the one card */
@@ -93,7 +95,17 @@ export function HomePage() {
           <section className="card home-session" id="home-session" data-by="canta">
             <h2>{copy.home.session}</h2>
             <p className="hint canta-label" id="session-by">{copy.home.byCanta}</p>
-            <button type="button" className="btn btn-start" id="go-coach" onClick={() => navigate('/home/session', 'screen')}>{copy.home.start}</button>
+            {/* today's session under way (stopped by its X, or left): carried on from the same step, for the rest of the day;
+                "Done for today." only once every step is done or skipped (Build 18, Part 1, item 6) */}
+            {session && !session.over && <p className="line" id="session-so-far">{fill(copy.step.stoppedLine, { n: Math.min(session.at, session.queue.length), all: session.queue.length })}</p>}
+            {session?.over && !session.stopped && <p className="line" id="session-done">{copy.coachMe.done}</p>}
+            <button type="button" className="btn btn-start" id="go-coach" onClick={() => {
+              /* Carry on goes straight back to the step, not to the stopped screen */
+              if (session?.stopped && !session.over) setCoachNow({ ...session, stopped: false });
+              navigate('/home/session', 'screen');
+            }}>
+              {session && !session.over ? copy.step.carryOn : copy.home.start}
+            </button>
             {change}
           </section>
         ) : (

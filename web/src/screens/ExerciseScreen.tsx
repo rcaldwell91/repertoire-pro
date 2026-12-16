@@ -6,10 +6,10 @@ import { startNow } from '../data/start';
 import { PlanOffer } from '../ui/Locked';
 import { loadExperience } from '../data/setup';
 import type { SyntheticEvent } from 'react';
-import { Lock, Settings } from 'lucide-react';
+import { Lock, Settings, X } from 'lucide-react';
 import { copy, fill } from '../core/copy';
 import {
-  CATEGORIES, PLANNED, ROUTINES, atLevel, bandAt, bandOf, bubbleScore, exercise, firstRung, levelsOf, measures, nextInGroup, notesFor, rungAt, rungStarts,
+  CATEGORIES, PLANNED, ROUTINES, STEP_SECS, atLevel, exerciseSecs, bandAt, bandOf, bubbleScore, exercise, firstRung, levelsOf, measures, nextInGroup, notesFor, rungAt, rungStarts,
   rightFor, stepsFor, sylOf, wobbleHolds, type Exercise, type Level, type Note, type RoutineId,
 } from '../core/exercises';
 import { hold as wobbleHold, measures as wobbleMeasures, type Part as WobblePart } from '../core/vibrato';
@@ -33,7 +33,7 @@ import { restSlides, type Slide } from '../core/rest';
 import type { Plan, Take } from '../audio/conductor/conductor';
 import { joinTakes } from '../audio/recorder';
 import { keptRange, onRange, rangeNow, saveRange } from '../data/range';
-import { bestHiss, myResults, saveResult } from '../data/results';
+import { bestHiss, keptResults, myResults, saveResult } from '../data/results';
 import { exerciseKey, saveTake } from '../data/takes';
 import { keptSpots, saveSpots } from '../data/tension';
 import { useConductor, useSnapshot } from '../shell/conductor-context';
@@ -102,6 +102,26 @@ function andList(v: readonly string[]): string {
 /** Long soft notes' readout: on the note within half a semitone, as the old app's interval card (next.html 23146) */
 const READ_ON = 0.5;
 
+/** A step of Today's session or a routine (Robert okayed the mockup, 15 Dec, Build 18): the exercise runs inside it,
+    and its top, "Step N of M", the bars, Skip, the X and what comes after the result are the session's. */
+export interface StepFrame {
+  /** "Today's session", or the routine's name */
+  readonly label: string;
+  /** this step, from 0, and how many */
+  readonly at: number;
+  readonly of: number;
+  /** the X: ends it (no confirm) */
+  readonly onEnd: () => void;
+  readonly onSkip: () => void;
+  /** after the result: the next step's name, or null when this was the last (Finish) */
+  readonly nextName: string | null;
+  readonly onNext: () => void;
+  /** the take this step heard: its share right (null: not scored) and whether there was no mic at all */
+  readonly onResult?: (pct: number | null, noMic: boolean) => void;
+  /** this step still wants singing again (a session's take that heard nothing, with a mic) */
+  readonly again?: boolean;
+}
+
 export function ExerciseScreen(props: { id?: string; routine?: string; step?: number }) {
   const routine = props.routine && props.routine in ROUTINES ? (props.routine as RoutineId) : null;
   const step = props.step ?? 0;
@@ -117,12 +137,20 @@ export function ExerciseScreen(props: { id?: string; routine?: string; step?: nu
       </>
     );
   }
+  /* a routine's step in the step layout (Build 18, Part 1, item 9): a program's day ends on Home, the others on Train */
+  const endTo = routine && PLANNED.includes(routine) ? '/home' : '/train';
+  const nextStep = steps?.[step + 1];
+  const go = () => navigate(routine && steps && step + 1 < steps.length ? routineRoute(routine, step + 1) : endTo, 'screen');
+  const frame: StepFrame | undefined = routine && steps ? {
+    label: copy.routineNames[routine], at: step, of: steps.length, onEnd: () => navigate(endTo, 'screen'), onSkip: go,
+    nextName: nextStep ? copy.ex[nextStep.id].name : null, onNext: go,
+  } : undefined;
   return <ExerciseFor key={e.id + ':' + (routine ?? '') + ':' + step} e={e} routine={routine} step={step}
-    steps={steps ? steps.map((x) => x.id) : null} stepLevel={steps?.[step]?.level ?? null} />;
+    steps={steps ? steps.map((x) => x.id) : null} stepLevel={steps?.[step]?.level ?? null} frame={frame} />;
 }
 
-function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise; routine: RoutineId | null; step: number;
-  steps: ReadonlyArray<Exercise['id']> | null; stepLevel: Level | null }) {
+export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame }: { e: Exercise; routine: RoutineId | null; step: number;
+  steps: ReadonlyArray<Exercise['id']> | null; stepLevel: Level | null; frame?: StepFrame }) {
   /* the level inside it (Robert, 3 Nov): picked in the sound sheet and
      remembered for this exercise; in a routine, the step's own level
      (Robert, 4 Nov), capped at the exercise's top level */
@@ -138,7 +166,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
       live = false;
     };
   }, [base.id, me]);
-  const [exLevel, setExLevelNow] = useState<Level>(() => (routine ? stepLevel ?? 1 : levelFor(base.id) ?? base.level));
+  const [exLevel, setExLevelNow] = useState<Level>(() => (routine || frame ? stepLevel ?? 1 : levelFor(base.id) ?? base.level));
   /* the Cool-down steps down from the middle of the range (Robert, 4 Nov) */
   const down = !!routine && !!ROUTINES[routine].down;
   const setExLevel = (v: Level) => {
@@ -171,7 +199,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   useEffect(() => onRange(() => setRange(rangeNow())), []);
   /* Sing the interval's level, remembered; a round's notes drawn once a visit */
   /* in a program's day, the plan's own level for it (Robert, Big build 3: 1-3-5-8 is at the middle level) */
-  const [level, setLevelNow] = useState<JumpLevel>(() => (routine && PLANNED.includes(routine) && stepLevel ? (stepLevel as JumpLevel) : jumpLevel()));
+  const [level, setLevelNow] = useState<JumpLevel>(() => (((routine && PLANNED.includes(routine)) || (frame && !routine)) && stepLevel ? (stepLevel as JumpLevel) : jumpLevel()));
   const setLevel = (v: JumpLevel) => {
     setLevelNow(v);
     setJumpLevel(v);
@@ -184,10 +212,9 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   /* singer levels (Big build 8, Part 3): this difficulty open yet? Never locked inside a routine or a program */
   const singer = useSingerLevel();
   const opens = opensAt(base.id, sungLevel);
-  const locked = !routine && !exerciseOpen(base.id, sungLevel, singer.level, singer.kept);
+  const locked = !routine && !frame && !exerciseOpen(base.id, sungLevel, singer.level, singer.kept);
   /* a level check waiting on this exercise at this difficulty */
   const [forCheck, setForCheck] = useState<number | null>(null);
-  const [forCoach, setForCoach] = useState(false);
   const [seed] = useState(() => Math.random());
   /* the vowel, where there's a choice (Vibrato: "ah", "oh" or "ee"), remembered for this exercise */
   const [vowel, setVowelNow] = useState<string | undefined>(() => (e.vowels ? vowelFor(e.id, e.vowels) : undefined));
@@ -372,8 +399,10 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
       checkHeard(base.id, sungLevel, out.kind === 'pitch' && out.n > 0 ? Math.round((100 * out.hits) / out.n) : null);
       setForCheck(cn.to);
     }
-    /* Coach me waiting on this take: the next step adapts (core/coach) */
-    if (coachHeard(base.id, sungLevel, out.kind === 'pitch' && out.n > 0 ? Math.round((100 * out.hits) / out.n) : out.kind === 'none' ? null : 100)) setForCoach(true);
+    /* Coach me waiting on this take: the next step adapts (core/coach). Inside the session (Build 18) the session hears it. */
+    const pctNow = out.kind === 'pitch' && out.n > 0 ? Math.round((100 * out.hits) / out.n) : out.kind === 'none' ? null : 100;
+    if (frame?.onResult) frame.onResult(pctNow, noMic);
+    else coachHeard(base.id, sungLevel, pctNow, noMic);
     if (out.kind === 'pitch') {
       const rs = await myResults(base.id);
       setRecordBefore(recordOf(rs, base.id, sungLevel));
@@ -940,8 +969,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
   function skipStep() {
     if (playing) c.stop();
     c.dropTake();
-    if (!routine || !steps) return;
-    navigate(step + 1 < steps.length ? routineRoute(routine, step + 1) : '/train', 'screen');
+    frame?.onSkip();
   }
 
   function close() {
@@ -1077,7 +1105,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     const waiting = inParts && partDone;
     return (
       <SingLayout colour={cat.colour} title={name}
-        controls={{ paused, pause: waiting ? undefined : pause, resume, restart, close, skip: routine ? skipStep : undefined,
+        controls={{ paused, pause: waiting ? undefined : pause, resume, restart, close, skip: frame ? skipStep : undefined,
           gear: countsIn ? { open: sheet, toggle: () => setSheet((x) => !x) } : undefined }}
         status={mic && (
           <>
@@ -1211,31 +1239,66 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
     );
   }
 
+  /* the step layout (Build 18): "How to do it" open the first time this account meets the exercise, folded after */
+  const doneBefore = keptResults().some((r) => r.app_ex_id === base.id && (r.by ?? null) === (me?.id ?? null));
+  const mins = Math.max(1, Math.round((exerciseSecs(e, range, { down }) + STEP_SECS) / 60));
+  /* after the result, inside a session or routine: done (Next), or still to sing (a take that heard nothing, with a mic) */
+  const stepAgain = !!frame?.again;
+  const howTo = stepsFor(e.id, { cooldown: down, level: e.level });
+
   return (
-    <>
-      <div className="ex-top">
-        <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
-        {countsIn && view === 'preview' && (
-          <button type="button" className="round gear" id="ex-gear" aria-label={copy.train.soundSheet} aria-expanded={sheet}
-            onClick={() => setSheet((s) => !s)}>
-            <Settings size={22} strokeWidth={2} aria-hidden="true" />
+    <div className="pin-page" id="ex-page">
+      {frame ? (
+        <div className="step-top">
+          <span className="step-label" id="step-label">{frame.label}</span>
+          <button type="button" className="round step-end" id="step-end" aria-label={copy.step.end} onClick={() => {
+            if (playing) c.stop();
+            c.dropTake();
+            frame.onEnd();
+          }}>
+            <X size={22} strokeWidth={2} aria-hidden="true" />
           </button>
-        )}
-      </div>
-      {routine && steps && (
-        <p className="hint" id="routine-step">{fill(copy.train.step, { name: copy.routineNames[routine], i: step + 1, n: steps.length })}</p>
+        </div>
+      ) : (
+        <div className="ex-top">
+          <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+          {countsIn && view === 'preview' && (
+            <button type="button" className="round gear" id="ex-gear" aria-label={copy.train.soundSheet} aria-expanded={sheet}
+              onClick={() => setSheet((s) => !s)}>
+              <Settings size={22} strokeWidth={2} aria-hidden="true" />
+            </button>
+          )}
+        </div>
       )}
       <h1 id="ex-name">{name}</h1>
+      {frame && (
+        <>
+          <p className="step-meta" id="step-of">
+            {view === 'result' && !stepAgain ? fill(copy.step.done, { n: frame.at + 1, all: frame.of })
+              : fill(copy.step.meta, { n: frame.at + 1, all: frame.of, kind: copy.cats[e.category], m: mins })}
+          </p>
+          <div className="step-bars" id="step-bars" aria-hidden="true">
+            {Array.from({ length: frame.of }, (_, i) => (
+              <span key={i} data-done={i < frame.at || (i === frame.at && view === 'result' && !stepAgain) ? 'true' : undefined}
+                data-now={i === frame.at && !(view === 'result' && !stepAgain) ? 'true' : undefined} />
+            ))}
+          </div>
+        </>
+      )}
       {plain && <p className="ex-plain" id="ex-plain">{plain}</p>}
-      {/* the plain one-line description (Robert, 3 Nov) */}
-      <p className="ex-desc" id="ex-goal">{copy.ex[e.id].goal}</p>
-      {/* a teacher's demo and sung guide note, when added (Big build 8, Part 6) */}
-      {view === 'preview' && <ExMedia id={base.id} />}
-      <div className="tags" id="ex-tags">
-        <span className="tag" data-colour={cat.colour}>{copy.cats[e.category]}</span>
-      </div>
+      {!frame && (
+        <>
+          {/* the plain one-line description (Robert, 3 Nov) */}
+          <p className="ex-desc" id="ex-goal">{copy.ex[e.id].goal}</p>
+          {/* a teacher's demo and sung guide note, when added (Big build 8, Part 6) */}
+          {view === 'preview' && <ExMedia id={base.id} />}
+          <div className="tags" id="ex-tags">
+            <span className="tag" data-colour={cat.colour}>{copy.cats[e.category]}</span>
+          </div>
+        </>
+      )}
 
-      {sheet && view === 'preview' && (
+      {sheet && view === 'preview' && !frame && (
         <SoundSheet {...sheetRows}
           vowel={e.vowels && vowel ? { value: vowel, set: setVowel, options: e.vowels } : undefined}
           level={kind === 'interval' ? { value: level, set: setLevel, label: copy.train.jumpLevel, options: [1, 2, 3] }
@@ -1246,6 +1309,8 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
         <section className="card ex-result" id="ex-result"
           data-hit={sung && line.t.length ? bubbleScore(plan.notes, line.t, line.m, HOP, anyOctave, within).hit.map((h) => (h ? 1 : 0)).join('') : undefined}
           data-quiet={quiet.current ? `${quiet.current.notes}/${quiet.current.n}` : undefined}>
+          {/* no mic inside a session or routine: the step counts as done, not scored, and it moves on (Build 18, Part 1, item 7) */}
+          {frame && shown.noMic && <p className="hint" id="step-no-score">{copy.step.doneNoScore}</p>}
           {shown.o.kind === 'pitch' && hasLevels(e) && <p className="hint" id="ex-level" data-level={sungLevel}>{fill(copy.train.sungAt, { level: copy.levels[sungLevel] })}</p>}
           {shown.o.kind === 'pitch' && (
             <>
@@ -1266,9 +1331,6 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
           )}
           {forCheck != null && (
             <button type="button" className="btn" id="ex-back-check" onClick={() => navigate(levelRoute(forCheck), 'screen')}>{copy.singer.backToCheck}</button>
-          )}
-          {forCoach && (
-            <button type="button" className="btn" id="ex-back-coach" onClick={() => navigate('/home/session', 'screen')}>{copy.coachMe.back}</button>
           )}
           {shown.o.kind === 'wobble' && <Wobbles o={shown.o} last={lastWobble} />}
           {shown.o.kind === 'time' && e.engine.kind === 'timed' && (
@@ -1334,22 +1396,11 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
             </fieldset>
           )}
           {shown.where && <p className="hint" id="ex-saved">{shown.where === 'online' ? copy.train.saved : copy.train.savedPhone}</p>}
-          <div className="ex-actions">
-            {take && (
-              <button type="button" className="btn" id="ex-take-save" disabled={takeSaved} onClick={saveIt}>
-                {takeSaved ? copy.train.takeSaved : copy.train.saveTake}
-              </button>
-            )}
-            <button type="button" className="btn btn-quiet" id="ex-again" onClick={start}>{copy.train.tryAgain}</button>
-            {nextId ? (
-              <button type="button" className="btn" id="ex-next"
-                onClick={() => navigate(afterRange ?? (routine ? routineRoute(routine, step + 1) : exRoute(nextId)), 'screen')}>
-                {routine ? fill(copy.train.next, { name: copy.ex[nextId].name }) : copy.train.nextOne}
-              </button>
-            ) : (
-              <p className="hint" id="routine-done">{copy.train.routineDone}</p>
-            )}
-          </div>
+          {take && (
+            <button type="button" className="btn btn-quiet" id="ex-take-save" disabled={takeSaved} onClick={saveIt}>
+              {takeSaved ? copy.train.takeSaved : copy.train.saveTake}
+            </button>
+          )}
           {/* a plan offered after the range test (Build 13): on the result, never while singing; nothing with billing off */}
           {e.id === 'rangecheck' && <PlanOffer moment="afterRange" />}
         </section>
@@ -1357,7 +1408,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
 
       <SoundTrouble sound={trouble} onCheck={() => navigate('/profile/sound-check', 'screen')} />
 
-      {view === 'preview' && (
+      {view === 'preview' && !frame && (
         <>
           {need && (
             <>
@@ -1370,7 +1421,7 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
           )}
           <p className="ex-label">{copy.train.howTo}</p>
           <ol className="ex-steps" id="ex-how">
-            {stepsFor(e.id, { cooldown: down, level: e.level }).map((t) => <li key={t}>{t}</li>)}
+            {howTo.map((t) => <li key={t}>{t}</li>)}
           </ol>
           {/* nothing locked (LOCKS_ON off): the singer level this opens at, as a plain label */}
           {!LOCKS_ON && !routine && levelLabelOf(base.id, sungLevel) != null && <p className="hint ex-level-label" data-level={levelLabelOf(base.id, sungLevel)!}><LevelTag n={levelLabelOf(base.id, sungLevel)!} id="ex-level-label" /></p>}
@@ -1381,21 +1432,11 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
               <p className="hint" id="ex-get-there">{copy.xp.getThere}</p>
             </div>
           )}
-          {!locked && <button type="button" className="btn btn-start" id="ex-start" onClick={start}
-            data-round={sung ? JSON.stringify(plan.notes.map((n) => [n.m, n.t, n.d])) : undefined}
-            data-syls={kind === 'wobble' ? JSON.stringify([...new Set(plan.notes.map((n) => sylOf(n)))]) : undefined}
-            data-rounds={kind === 'ladder' || kind === 'wobble' ? JSON.stringify(rungStarts(plan.notes).map((i) => plan.notes[i].m)) : undefined}
-            data-played={kind === 'interval' || kind === 'match' ? JSON.stringify(plan.played.map((n) => [n.m, n.t])) : undefined}
-            data-piano={kind === 'ladder' || kind === 'hold' || kind === 'wobble' ? JSON.stringify(plan.played.map((n) => [n.m, n.t, n.d, n.lead ? 1 : 0])) : undefined}
-            data-shapes={plan.shapes ? JSON.stringify(plan.shapes) : undefined}
-            data-parts={inParts ? JSON.stringify(parts.map((p) => (p.kind === 'slide' ? null : p.m))) : undefined}>
-            {copy.train.start}
-          </button>}
-          {/* a take left unsaved (3 Dec): under Start, so its late arrival never moves Start under a finger */}
+          {/* a take left unsaved (3 Dec) */}
           {draft && (
             <div className="card" id="ex-draft">
               <p className="line">{copy.train.draftWaiting}</p>
-              <button type="button" className="btn" id="ex-draft-save" onClick={saveDraft}>{copy.train.saveTake}</button>
+              <button type="button" className="btn btn-quiet" id="ex-draft-save" onClick={saveDraft}>{copy.train.saveTake}</button>
               <div className="gap" />
               <button type="button" className="btn btn-quiet" id="ex-draft-throw" onClick={throwDraft}>{copy.train.draftThrow}</button>
             </div>
@@ -1406,12 +1447,18 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
               {copy.train.yourTakes}
             </button>
           )}
-          {about && (
-            <button type="button" className="btn btn-quiet btn-link" id="ex-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
-              {copy.train.moreAbout}
-            </button>
-          )}
-          {about && more && (
+        </>
+      )}
+      {view === 'preview' && frame && (
+        /* the step: the plain line (above), then "How to do it", then Start; nothing else (Robert's mockup, 15 Dec) */
+        <details className="how-to" id="step-how" open={!doneBefore}>
+          <summary>{copy.step.howTo}</summary>
+          <ol className="ex-steps" id="ex-how">
+            {howTo.map((t) => <li key={t}>{t}</li>)}
+          </ol>
+        </details>
+      )}
+      {view === 'preview' && about && more && (
             <section className="card about" id="ex-about">
               {/* Robert, 3 Nov: doing it right, then watch out (care points at its end, so nothing is lost), then why */}
               {rightFor(e.id, e.level) && (
@@ -1430,16 +1477,58 @@ function ExerciseFor({ e: base, routine, step, steps, stepLevel }: { e: Exercise
               <p className="ex-label">{copy.train.whyHelps}</p>
               <p>{about.why}</p>
             </section>
-          )}
-        </>
       )}
-      {routine && (
-        <>
-          <button type="button" className="btn btn-quiet" id="skip-step" onClick={skipStep}>{copy.train.skip}</button>
-          <button type="button" className="btn btn-quiet" id="end-session" onClick={() => navigate('/train', 'screen')}>{copy.train.endSession}</button>
-        </>
+
+      {/* the one main button, pinned above Ask Canta's strip, with its small links under it (Build 18) */}
+      {view === 'preview' && !locked && (
+        <div className="pin-main" id="pin-main">
+          <button type="button" className="btn btn-start" id="ex-start" onClick={start}
+              data-round={sung ? JSON.stringify(plan.notes.map((n) => [n.m, n.t, n.d])) : undefined}
+              data-syls={kind === 'wobble' ? JSON.stringify([...new Set(plan.notes.map((n) => sylOf(n)))]) : undefined}
+              data-rounds={kind === 'ladder' || kind === 'wobble' ? JSON.stringify(rungStarts(plan.notes).map((i) => plan.notes[i].m)) : undefined}
+              data-played={kind === 'interval' || kind === 'match' ? JSON.stringify(plan.played.map((n) => [n.m, n.t])) : undefined}
+              data-piano={kind === 'ladder' || kind === 'hold' || kind === 'wobble' ? JSON.stringify(plan.played.map((n) => [n.m, n.t, n.d, n.lead ? 1 : 0])) : undefined}
+              data-shapes={plan.shapes ? JSON.stringify(plan.shapes) : undefined}
+              data-parts={inParts ? JSON.stringify(parts.map((p) => (p.kind === 'slide' ? null : p.m))) : undefined}>
+              {copy.train.start}
+            </button>
+          <div className="pin-links">
+            {about && (
+              <button type="button" className="text-link" id="ex-more" aria-expanded={more} onClick={() => setMore((m) => !m)}>
+                {copy.step.more}
+              </button>
+            )}
+            {frame && <button type="button" className="text-link right" id="skip-step" onClick={skipStep}>{copy.step.skip}</button>}
+          </div>
+        </div>
       )}
-    </>
+      {view === 'result' && shown && (
+        <div className="pin-main" id="pin-main">
+          {frame ? (
+            stepAgain ? (
+              <button type="button" className="btn btn-start" id="ex-again-big" onClick={start}>{copy.step.tryAgain}</button>
+            ) : (
+              <button type="button" className="btn btn-start" id="ex-next" onClick={frame.onNext}>
+                {frame.nextName ? fill(copy.step.next, { name: frame.nextName }) : copy.step.finish}
+              </button>
+            )
+          ) : forCheck != null ? (
+            <button type="button" className="btn btn-start" id="ex-back-check" onClick={() => navigate(levelRoute(forCheck), 'screen')}>{copy.singer.backToCheck}</button>
+          ) : afterRange ? (
+            <button type="button" className="btn btn-start" id="ex-next" onClick={() => navigate(afterRange, 'screen')}>{copy.train.nextOne}</button>
+          ) : nextId ? (
+            /* one big "Next: [name]" and a small "Try again" (Build 18, Part 2, item 4) */
+            <button type="button" className="btn btn-start" id="ex-next" onClick={() => navigate(exRoute(nextId), 'screen')}>
+              {fill(copy.step.next, { name: copy.ex[nextId].name })}
+            </button>
+          ) : null}
+          <div className="pin-links">
+            {!(frame && stepAgain) && <button type="button" className="text-link" id="ex-again" onClick={start}>{copy.step.tryAgain}</button>}
+            {frame && stepAgain && <button type="button" className="text-link right" id="skip-step" onClick={skipStep}>{copy.step.skip}</button>}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
