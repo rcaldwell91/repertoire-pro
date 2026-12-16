@@ -9,8 +9,10 @@
 --   a singer, coach, admin, owner,       nothing: refused unless the caller is one of the three test accounts
 --   content designer
 --   the test accounts                    their own dates, today and yesterday only
--- NOT APPLIED (14 Dec): the database tool asked for Robert's yes before the dry run and no answer came. Predicted: rp-test 2
--- dates removed (13 and 14 Dec), rp-test2 0, a non-test account and a signed-out caller refused, 0 other dates touched.
+-- APPLIED on 15 Dec (by Claude from the planning chat, with Robert's yes), after its dry run matched every prediction.
+-- Read back by the builder on 16 Dec: the function in the database matches this script word for word.
+-- (Before 15 Dec: NOT APPLIED. Predicted then: rp-test 2 dates removed (13 and 14 Dec), rp-test2 0, a non-test account and a
+-- signed-out caller refused, 0 other dates touched.)
 -- Dry run: 2026-12-14-test-practice-days.dryrun.sql (ends by raising an error, so it is always rolled back).
 create or replace function public.clear_my_test_practice_days()
 returns integer

@@ -1,13 +1,16 @@
 -- Build 16, Part 7: coaches, the student's side (Robert, 14 Dec).
--- NOT APPLIED (14 Dec, checked live 14 Dec: no paused_at or edited_at columns). The dry run (31 predictions, test accounts
--- only, rolled back) waited on Robert's yes in the database tool; no answer came, so nothing ran. The app shows these as a labelled preview.
+-- APPLIED on 15 Dec (by Claude from the planning chat, with Robert's yes): the dry run rerun first, 25 of 25 matched, and a
+-- second for Pause and editing messages, 13 of 13; both rolled back, then this script applied and read back. Read back again
+-- by the builder on 16 Dec: every column, table, function (word for word) and rule below is in the database. The app uses
+-- them for real since Build 18; tests/coachlink.test.mjs checks them live on the test accounts.
+-- (Before 15 Dec: NOT APPLIED; the app showed these as a labelled preview.)
 --  * Pause: the singer pauses a coach. Everything is kept; new assignments and messages (both ways) are refused
 --    by the server until the singer resumes.
 --  * Stop working together: the singer ends the link. Build 17 (Robert, 15 Dec: "people control their data"):
 --    that coach loses access to everything of the singer's (sent takes, progress, the notes the singer can see,
 --    and the messages between them). The singer keeps all of it. Reconnecting gives the coach access again.
 --    Nothing is deleted but the link itself: the rows stay, the coach just can't read them.
--- Build 17: still NOT APPLIED, waiting on Robert with the rest of this script. Its dry run is
+-- Build 17's stop rule is part of this script (applied 15 Dec with the rest). Its dry run is
 -- 2026-12-14-coach-student.dryrun.sql (one block that always rolls back).
 --  * The singer edits or deletes their own messages, and only their own.
 -- Assignment ticks need nothing new: the singer may already set done_at on their own assignments (as_upd, done_at only).

@@ -182,6 +182,8 @@ export interface Message {
   readonly body: string;
   readonly at: string;
   readonly read: boolean;
+  /** changed by its writer after it was sent */
+  readonly edited: boolean;
 }
 
 /** the messages between this singer and one coach, oldest first; null when signed out or unreachable */
@@ -189,10 +191,10 @@ export async function messagesWith(coachId: string): Promise<Message[] | null> {
   const me = user()?.id;
   if (!me) return null;
   try {
-    const r = await supabase.from('messages').select('id, from_id, to_id, body, created_at, read_at')
+    const r = await supabase.from('messages').select('id, from_id, to_id, body, created_at, read_at, edited_at')
       .or(`and(from_id.eq.${me},to_id.eq.${coachId}),and(from_id.eq.${coachId},to_id.eq.${me})`).order('created_at', { ascending: true }).limit(200);
     if (r.error) return null;
-    return (r.data ?? []).map((m) => ({ id: String(m.id), mine: m.from_id === me, body: (m.body as string) || '', at: m.created_at as string, read: !!m.read_at }));
+    return (r.data ?? []).map((m) => ({ id: String(m.id), mine: m.from_id === me, body: (m.body as string) || '', at: m.created_at as string, read: !!m.read_at, edited: !!m.edited_at }));
   } catch {
     return null;
   }
@@ -336,9 +338,9 @@ export async function answerInvite(id: string, yes: boolean): Promise<boolean> {
   }
 }
 
-/* Pause, Stop working together, and editing or deleting your own message (Build 16, Part 7). The server decides
-   all of it (scripts/db/2026-12-14-coach-student.sql): only the singer's own coach, only the singer's own
-   message. Until that is applied these are not called (settings: COACH_LINK_TOOLS_LIVE). */
+/* Pause, Stop working together, and editing or deleting your own message (Build 16, Part 7; real since Build 18,
+   the database change applied 15 Dec). The server decides all of it (scripts/db/2026-12-14-coach-student.sql): only
+   the singer's own coach, only the singer's own message; while paused, nothing new either way. */
 const rpcOk = async (fn: string, args: Record<string, unknown>): Promise<boolean> => {
   if (!user()) return false;
   try {

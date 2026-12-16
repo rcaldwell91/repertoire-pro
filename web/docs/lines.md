@@ -2315,8 +2315,8 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Profile › Your coaches | Delete this message? | stays |  | a question the person answers here (Build 16) | coaches.deleteSure |
 | Profile › Your coaches | Edited | stays |  | a label or a button (Build 16) | coaches.edited |
 | Profile › Your coaches | Deleted. | stays |  | a status or the line that decides the next tap (Build 16) | coaches.deleted |
-| Profile › Your coaches | Preview | stays |  | a label or a button (Build 16) | coaches.preview |
-| Profile › Your coaches | Nothing was changed. | stays |  | a status or the line that decides the next tap (Build 16) | coaches.previewDone |
+| Profile › Your coaches | Preview | goes | Build 18: Pause, Stop and editing a message are real now | a label or a button (Build 16) | coaches.preview |
+| Profile › Your coaches | Nothing was changed. | goes | Build 18: Pause, Stop and editing a message are real now | a status or the line that decides the next tap (Build 16) | coaches.previewDone |
 | Profile › Your coaches | New message | stays |  | a label or a button (Build 16) | coaches.newMessages |
 | Settings › Preview the coach side | Preview the coach side | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.go |
 | Settings › Preview the coach side | Sample data | stays |  | the coach-side preview on sample data, as Robert listed it (Part 8) (Build 16) | coachSide.sample |

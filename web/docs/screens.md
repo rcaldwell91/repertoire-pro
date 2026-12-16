@@ -247,3 +247,60 @@ Check every screen against all 11 screen tests again (contrast at least 4.5 to 1
 PART 2. TWO COACH FIXES
 1. The coach-side preview (Settings › Preview the coach side) uses purple accents. Coaches are blue. Every coach-side screen uses the coach blue from the colors file for its accents: badges, the add-student button, Check in, quiet buttons, the switch outline. Its one main button keeps the main-button style. Canta's parts ("Canta's read", "Build it with Canta", "Write it for me") stay purple.
 2. "Stop working together" currently lets the coach keep the takes the singer already sent. Robert's rule: people control their data. When a singer stops working with a coach, that coach loses access to everything of the singer's (sent takes, progress, the notes the singer can see). The singer keeps all of it. The confirm reads: "They stop seeing your takes and progress. Your takes stay yours. You can reconnect anytime." Fold the database side into the coach database change that's waiting on Robert (dry run only, not applied), keep the preview honest until it's applied, and say what you did.
+
+# Build 18 (15 Dec)
+
+(The prompt that reached the builder stops partway through Part 3, item 4, at "a second gr". Everything it carried is copied below word for word. Anything after that point never arrived.)
+
+Repertoire (rcaldwell91/repertoire-pro). Build 18: the session redesign, the fixes from Claude's screen walk, and a full screen list so "every screen" means every screen.
+
+Robert decided all of this on 15 Dec ("Yes to everything"). Copy this prompt word for word into web/docs/screens.md under a new heading "Build 18 (15 Dec)". Where it disagrees with anything earlier, this wins. Never wait on Robert: if a step needs his approval or account, skip it, finish everything else, and list it under "Skipped, waiting on Robert" with the fewest steps to unblock it.
+
+PART 0. THE TWO DATABASE CHANGES ARE APPLIED (done by Claude from the planning chat, 15 Dec)
+- The coach database change (2026-12-14-coach-student.sql, with Build 17's stop rule) is applied. Your dry run was rerun first: 25 of 25 matched (N = 72 results). A second dry run for Pause and editing messages matched 13 of 13. Both were rolled back, then the script was applied and read back.
+- The practice-date clean-up (2026-12-14-test-practice-days.sql) is applied. Its dry run matched every prediction first.
+- Do this: read both back yourself. Change each script's header from NOT APPLIED to applied on 15 Dec. Switch Pause, Stop working together, and editing or deleting your own message from "Preview" to real, with checks and broken builds. Rerun the streak checks (streak-lesson-day must now pass). Update what Canta knows (Pause and Stop are real now).
+- Not proven yet; prove it with a check: while paused, a coach's new assignment is refused BECAUSE of the pause. The same assignment must go through once the singer resumes.
+
+PART 1. TODAY'S SESSION (Robert okayed the mockup, 15 Dec)
+1. A session step: at the top, "Today's session" on the left and an X in the top corner (End session). Then the exercise name as the title, then "Step N of M · [kind] · about N min", then a row of progress bars, one per step. Then the plain line, then "How to do it". One big Start, pinned above the tab bar. Under it, two small text links: "More about this" on the left and "Skip" on the right. Nothing else.
+2. Remove the "A question?" box and its Ask button from the session. Ask Canta is already on the screen.
+3. "How to do it" is open the first time a singer meets that exercise. After they've done it once (on this account), it starts folded and opens with one tap.
+4. The exercise runs INSIDE the session. Start sings it right there. It never opens the Train page: the back link, the lit tab and "Step N of M" stay the session's. Leaving by a tab stops the sound and mic as now.
+5. After a step: the title stays, "Step N of M done", the score as now, then one big "Next: [next step's name]" and a small "Try again" link. After the last step, the big button is "Finish". Remove "Back to Today's session", and the "Next" that went to Train.
+6. The X: no confirm. It shows "Session stopped", then "N of M steps done. Your takes are saved.", with one big "Carry on" (back to the same step) and a small "Back to Home". Home's Today's session card also offers to carry on that same session for the rest of the day. "Done for today." shows only when every step is done or skipped.
+7. No microphone: a step sung through with no mic counts as done ("Done, not scored") and the session moves on. It must never get stuck on "Sing it again".
+8. Clear the step's message when the step changes. Today, after Skip, "Not scored. Sing it again." still shows on the next step.
+9. Every routine with steps (the daily warm-up, the quiet session, the cool-down, and a program's day) uses this same layout. Today the daily warm-up step has Start, More about this, Skip and End session as four buttons.
+10. While singing inside a session or routine: Pause is the one big control. Restart, Skip and the sound gear are small icon buttons, each with its name under it. Pause is never squeezed.
+
+PART 2. FIXES FROM CLAUDE'S WALK (exact words where given)
+1. Ask Canta never covers anything tappable. Every page leaves room at the bottom equal to Ask Canta's height plus 8, so nothing sits under it at any scroll position. Today it covers the main button or a choice on 21 screens at 390 by 844.
+2. Pin the main button above the tab bar on every exercise page, every session and routine step, and Free sing, so it shows on the first screen without scrolling. Today it starts below the first screen on 39 screens, including Free sing, where a first-timer sees only an empty note map.
+3. "More about this" on every exercise page is a small text link, not a full-width button.
+4. The exercise result outside a session: one big "Next: [next exercise's name]" and a small "Try again" link. Never two big buttons.
+5. Find your range opened from Home stays under Home: the back link reads "Home", the Home tab stays lit, and set-up carries on after it as decided in Build 15. It must not open as a Train page.
+6. The profile signed out: Sign in is the one main button; Find your range is a quiet button.
+7. Prepare for a performance with no songs in Library: under "Add songs to your Library first.", add a quiet button "Add a song" that opens the add-a-song screen. While Build my plan can't run, show one line under it: "Pick a date and add a song to build your plan." The date box shows "Pick a date" in the app's own box style, never the browser's "mm/dd/yyyy".
+8. Ask Canta signed out: "Sign in to ask Canta." with a Sign in button.
+9. In an exercise with no mic: "No microphone found. The notes still play." Once the exercise is carrying on without the mic, the "Carry on without it" button goes away.
+10. The tour's first step matches what's on screen. For a new person, whose Home shows only Find your range, it reads "Start here: find your range."
+11. Progress dots: green only for a round with a hit note. With no mic, a sung round is white. With more than 12 rounds, show "Round N of M" and a thin bar instead of dots.
+
+PART 3. THE FULL SCREEN LIST (so a pass means every screen)
+1. Write web/docs/screen-list.md. One row for every screen AND every state a person can see:
+   - every address, signed out and signed in
+   - every step of every flow: the start, range, set-up, the tour's steps, Today's session's questions, each step, mid-sing, paused, the sound sheet, result, stopped and finished; the same for the routines, Level-up tests, lessons with their quick checks (each question, right, wrong and done), Practice a part, Speak it, Send, playlists' Play all
+   - every menu, long-press menu and confirm screen
+   - every empty, loading, "Not sent" and error state
+   - locks on and off, each plan preview where it changes the screen, the coach card on Home, a week ready, a performance countdown, a program's day
+   - the coach-side preview's screens and states
+   - the result screen of every exercise
+   Each row: an id, how to reach it (taps from Home), signed in or out, and the picture's file name.
+2. The picture tool photographs every row at 390 by 844 into web/docs/screens/all/.
+3. A check fails if any row has no picture, or if any address or screen file in the app has no row. Plant a broken build with a screen missing from the list, and show the check catching it.
+4. The screen tests' button count gets stricter. It counts every button-shaped thing: anything tappable at least 36 tall with a fill, an outline or a gradient, list rows included. It fails a screen when:
+   - more than one thing looks like a main button (gradient, or full-width and filled)
+   - anything tappable sits under Ask Canta at any scroll position
+   - the main button isn't on the first screen without scrolling
+   Run it on every row. Plant broken builds for each of the three: a second gr

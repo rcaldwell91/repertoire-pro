@@ -14,13 +14,14 @@
      code, both filled, or not an email each say so and ask nothing; a code connects at once (join_with_code), an
      email asks (request_coach_by_email); two quick taps connect once; the boxes sit in the top half, above the keyboard
    - coach-pause: the coach's page ends with Pause and Stop working together; Pause opens its own confirm; "Not now"
-     goes back; Pause (a labelled preview until the database has it) shows "Paused." and changes nothing on the server,
-     then goes back to the coach's page
+     goes back and sends nothing; Pause (real since Build 18) sends it once for two quick taps, says "Paused.", and the
+     coach's page then has no message box and offers Resume, which sends it back once
    - coach-stop: Stop working together: its own confirm with Robert's words (Build 17: the coach stops seeing your
-     takes and progress), a preview the same way, nothing sent
-   - message-edit: long-press your own message: Edit, Delete, Cancel (marked Preview); Edit puts it in the box with
-     Save; Save shows it edited, then resets; the coach's messages have no menu; nothing is sent
-   - message-delete: Delete asks first; Cancel keeps it; Delete shows "Deleted.", then resets; nothing is sent
+     takes and progress), sent once, then Your coaches without that coach
+   - coach-refused: when the server says no, Pause and an edit each say "Not sent" on that screen and change nothing
+   - message-edit: long-press your own message: Edit, Delete, Cancel; Edit puts it in the box with Save; Save sends it
+     once and shows the new words marked Edited; the coach's messages have no menu
+   - message-delete: Delete asks first; Cancel keeps it and sends nothing; Delete sends it once and the message is gone
    - pages-360, no-page-errors
    Prints one line per check; exits 1 if any fails. ONLY=name,name runs some. */
 import { resolve } from 'node:path';
@@ -69,7 +70,7 @@ const fresh = () => page.eval(`localStorage.clear(); sessionStorage.clear(); loc
   localStorage.setItem('rp.start.out', JSON.stringify({ done: true })); ${AUTH}`);
 
 /* the account, answered here */
-let work, msgs, calls, offline;
+let work, msgs, calls, offline, paused, linked, refuse;
 const reset = () => {
   const now = Date.now();
   work = [
@@ -84,16 +85,30 @@ const reset = () => {
   ];
   calls = [];
   offline = false;
+  paused = null;
+  linked = true;
+  refuse = false;
 };
 const param = (url, k) => new URL(url).searchParams.get(k);
 const answer = (r) => {
   const u = r.url;
   if (u.includes('/auth/v1/user')) return { body: USER };
   if (u.includes('/rpc/')) {
-    calls.push({ fn: u.split('/rpc/')[1].split('?')[0], body: r.body });
+    const fn = u.split('/rpc/')[1].split('?')[0];
+    calls.push({ fn, body: r.body });
+    /* the server says no (Build 18): the app must say so, and change nothing on screen */
+    if (refuse && ['pause_coach', 'stop_coach', 'edit_my_message', 'delete_my_message'].includes(fn)) return { status: 400, body: { code: 'P0001', message: 'That is not one of your coaches.' } };
+    /* the real server's answers (scripts/db/2026-12-14-coach-student.sql, applied 15 Dec) */
+    if (fn === 'pause_coach') return { body: (paused = r.body?.p_pause ? paused ?? iso(Date.now()) : null) };
+    if (fn === 'stop_coach') linked = false;
+    if (fn === 'edit_my_message') msgs = msgs.map((m) => (m.id === r.body?.p_id && m.from_id === 'u-x' ? { ...m, body: r.body.p_body, edited_at: iso(Date.now()) } : m));
+    if (fn === 'delete_my_message') msgs = msgs.filter((m) => !(m.id === r.body?.p_id && m.from_id === 'u-x'));
     return { body: null };
   }
-  if (u.includes('/rest/v1/coach_students')) return { body: [{ coach_id: 'c1', created_at: '2026-11-01T00:00:00Z' }] };
+  if (u.includes('/rest/v1/coach_students')) {
+    const link = { coach_id: 'c1', created_at: '2026-11-01T00:00:00Z', paused_at: paused };
+    return { body: linked ? [link] : [] };
+  }
   if (u.includes('/rest/v1/profiles') && u.includes('display_name') && u.includes('c1')) return { body: [{ id: 'c1', display_name: 'Dana Coach' }] };
   if (u.includes('/rest/v1/assignments')) {
     if (r.method === 'PATCH') {
@@ -292,6 +307,15 @@ try {
       `"${short}" / "${both}" / "${notEmail}", asked ${askedNone}; code shown as ${upper}; two quick taps: "${joined}", joined ${joins.length} time(s) ${JSON.stringify(joins[0]?.body)}; an email: "${asked}" ${JSON.stringify(asks[0]?.body)}`);
   }
 
+  const hold = async (sel) => {
+    const b = await page.eval(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
+    await page.c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: b.x, y: b.y });
+    await page.c.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: b.x, y: b.y, button: 'left', clickCount: 1 });
+    await sleep(800);
+    await page.c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: b.x, y: b.y, button: 'left', clickCount: 1 });
+    await sleep(300);
+  };
+
   const leave = async (act) => {
     reset();
     await go('/profile/coach/c1', `!!document.querySelector('#coach-pause') && document.querySelectorAll('.talk-msg').length === 2`, 12000);
@@ -308,41 +332,71 @@ try {
     await page.tap('#coach-act-no');
     const backed = await page.waitFor(`location.hash === '#/profile/coach/c1' && !!document.querySelector('#coach-pause')`, 6000);
     await sleep(300);
+    const sentAfterNo = calls.filter((c) => ['pause_coach', 'stop_coach'].includes(c.fn)).length;
     await page.tap(act === 'pause' ? '#coach-pause' : '#coach-stop');
     if (!(await page.waitFor(`!!document.querySelector('#coach-act-yes')`, 8000))) throw new Error('the confirm did not open again');
     await page.eval(`(() => { const b = document.querySelector('#coach-act-yes'); b.click(); b.click(); })()`);
     await page.waitFor(`!!document.querySelector('#coach-act-done')`, 3000);
     const done = await text('#coach-act-done');
-    const home = await page.waitFor(`location.hash === '#/profile/coach/c1'`, 6000);
-    return { order, conf, backed, done, home, sent: calls.filter((c) => ['pause_coach', 'stop_coach'].includes(c.fn)).length };
+    const sent = calls.filter((c) => ['pause_coach', 'stop_coach'].includes(c.fn));
+    return { order, conf, backed, done, sentAfterNo, sent };
   };
 
+  /* Build 18 (database applied 15 Dec): Pause is real. Two quick taps pause once; the coach's page then has no message
+     box, says so, and offers Resume; Resume sends it back once and the box returns */
   if (want('coach-pause')) {
     const r = await leave('pause');
+    const home = await page.waitFor(`location.hash === '#/profile/coach/c1' && document.querySelector('#coach-pause')?.textContent === ${JSON.stringify(copy.coaches.resume)}`, 8000);
+    const shut = await page.eval(`({ box: !!document.querySelector('#talk-text'), line: document.querySelector('#talk-paused')?.textContent ?? null })`);
+    await page.tap('#coach-pause');
+    const open = await page.waitFor(`!!document.querySelector('#talk-text') && document.querySelector('#coach-pause')?.textContent === ${JSON.stringify(copy.coaches.pause)}`, 6000);
+    const resumes = calls.filter((c) => c.fn === 'pause_coach' && c.body?.p_pause === false);
     check('coach-pause', r.order.pause === copy.coaches.pause && r.order.stop === copy.coaches.stop && r.order.below && r.order.last && r.conf.h1 === fill(copy.coaches.pauseTitle, { name: 'Dana Coach' })
-      && r.conf.yes === copy.coaches.pause && r.conf.no === copy.coaches.keep && r.conf.tag === copy.coaches.preview && r.backed && r.done.startsWith(copy.coaches.paused) && r.done.includes(copy.coaches.previewDone) && r.home && r.sent === 0,
-      `at the bottom of the coach's page: "${r.order.pause}", "${r.order.stop}" (below the message box ${r.order.below}, last ${r.order.last}); its own confirm "${r.conf.h1}": "${r.conf.yes}" / "${r.conf.no}" (${r.conf.tag}); ` +
-      `"Not now" goes back ${r.backed}; two quick taps: "${r.done}", then back on the coach's page ${r.home}; sent to the server ${r.sent}`);
+      && r.conf.yes === copy.coaches.pause && r.conf.no === copy.coaches.keep && r.conf.tag === null && r.backed && r.sentAfterNo === 0 && r.done === copy.coaches.paused
+      && r.sent.length === 1 && r.sent[0].body?.p_coach === 'c1' && r.sent[0].body?.p_pause === true && home && !shut.box && !!shut.line && open && resumes.length === 1,
+      `at the bottom of the coach's page: "${r.order.pause}", "${r.order.stop}" (below the message box ${r.order.below}, last ${r.order.last}); its own confirm "${r.conf.h1}": "${r.conf.yes}" / "${r.conf.no}" (a Preview label: ${r.conf.tag}); ` +
+      `"Not now" goes back ${r.backed}, sending ${r.sentAfterNo}; two quick taps: "${r.done}", sent ${r.sent.length} ${JSON.stringify(r.sent[0]?.body)}; back on the coach's page with Resume ${home}: the message box ${shut.box}, "${shut.line}"; ` +
+      `Resume sent ${resumes.length} and the box is back ${open}`);
   }
 
+  /* Build 18: Stop working together is real. Two quick taps stop once; it lands on Your coaches, where that coach is gone */
   if (want('coach-stop')) {
     const r = await leave('stop');
     /* Robert's words, 15 Dec (Build 17): when a singer stops, the coach loses access to everything of theirs */
     const STOP_WORDS = 'They stop seeing your takes and progress. Your takes stay yours. You can reconnect anytime.';
-    check('coach-stop', r.conf.said === STOP_WORDS && r.conf.h1 === fill(copy.coaches.stopTitle, { name: 'Dana Coach' }) && r.conf.yes === copy.coaches.stop && r.conf.no === copy.coaches.keep && r.conf.tag === copy.coaches.preview && r.conf.plainRed
-      && r.backed && r.done.startsWith(copy.coaches.stopped) && r.done.includes(copy.coaches.previewDone) && r.home && r.sent === 0,
-      `its own confirm "${r.conf.h1}", "${r.conf.said}": "${r.conf.yes}" / "${r.conf.no}" (${r.conf.tag}); "Not now" goes back ${r.backed}; "${r.done}", then back on the coach's page ${r.home}; sent to the server ${r.sent}`);
+    const landed = await page.waitFor(`location.hash === '#/profile/coaches'`, 8000);
+    await sleep(800);
+    const listed = await page.eval(`document.body.innerText.includes('Dana Coach')`);
+    check('coach-stop', r.conf.said === STOP_WORDS && r.conf.h1 === fill(copy.coaches.stopTitle, { name: 'Dana Coach' }) && r.conf.yes === copy.coaches.stop && r.conf.no === copy.coaches.keep && r.conf.tag === null && r.conf.plainRed
+      && r.backed && r.sentAfterNo === 0 && r.done === copy.coaches.stopped && r.sent.length === 1 && r.sent[0].fn === 'stop_coach' && r.sent[0].body?.p_coach === 'c1' && landed && !listed,
+      `its own confirm "${r.conf.h1}", "${r.conf.said}": "${r.conf.yes}" / "${r.conf.no}" (a Preview label: ${r.conf.tag}); "Not now" goes back ${r.backed}, sending ${r.sentAfterNo}; ` +
+      `two quick taps: "${r.done}", sent ${r.sent.length} ${JSON.stringify(r.sent[0]?.body)}; then on Your coaches ${landed}, Dana Coach still listed ${listed}`);
   }
 
-  const hold = async (sel) => {
-    const b = await page.eval(`(() => { const r = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`);
-    await page.c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: b.x, y: b.y });
-    await page.c.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: b.x, y: b.y, button: 'left', clickCount: 1 });
-    await sleep(800);
-    await page.c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: b.x, y: b.y, button: 'left', clickCount: 1 });
-    await sleep(300);
-  };
+  /* Build 18: when the server says no, the app says so on that screen and nothing changes (standard 24) */
+  if (want('coach-refused')) {
+    reset();
+    refuse = true;
+    await go('/profile/coach/c1/pause', `!!document.querySelector('#coach-act-yes')`, 12000);
+    await sleep(400);
+    await page.tap('#coach-act-yes');
+    const failed = await page.waitFor(`!!document.querySelector('#coach-act-failed')`, 5000);
+    const said = await text('#coach-act-failed');
+    await sleep(1500);
+    const stayed = await page.eval(`location.hash === '#/profile/coach/c1/pause' && !document.querySelector('#coach-act-done') && !!document.querySelector('#coach-act-yes')`);
+    await go('/profile/coach/c1', `document.querySelectorAll('.talk-msg').length === 2`, 12000);
+    await hold('.talk-msg[data-msg="m2"]');
+    await page.tap('.talk-msg[data-msg="m2"] .talk-edit');
+    await page.eval(`(() => { const t = document.querySelector('#talk-text'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(t, 'Thank you so much!'); t.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await page.tap('#talk-save');
+    const editFailed = await page.waitFor(`!!document.querySelector('#talk-failed')`, 5000);
+    const after = await page.eval(`({ body: document.querySelector('.talk-msg[data-msg="m2"] .talk-body').textContent, box: document.querySelector('#talk-text').value, save: !!document.querySelector('#talk-save') })`);
+    refuse = false;
+    check('coach-refused', failed && said === copy.coaches.notSent && stayed && editFailed && after.body === 'Thank you!' && after.box === 'Thank you so much!' && after.save,
+      `Pause refused by the server: "${said}", stays on the confirm ${stayed}; an edit refused: "Not sent" ${editFailed}, the message still "${after.body}", the words kept in the box "${after.box}" with Save ${after.save}`);
+  }
 
+  /* Build 18: editing your own message is real: Save sends it once, the message shows the new words marked Edited */
   if (want('message-edit')) {
     reset();
     await go('/profile/coach/c1', `document.querySelectorAll('.talk-msg').length === 2`, 12000);
@@ -350,24 +404,29 @@ try {
     const theirs = await has('.talk-menu');
     await hold('.talk-msg[data-msg="m2"]');
     const menu = await page.eval(`[...document.querySelectorAll('.talk-msg[data-msg="m2"] .talk-menu .btn')].map((b) => b.textContent)`);
-    const tag = await text('.talk-msg[data-msg="m2"] .preview-tag');
+    const tag = await has('.talk-msg[data-msg="m2"] .preview-tag');
     await fits('a message menu');
     await page.tap('.talk-msg[data-msg="m2"] .talk-edit');
     const inBox = await page.eval(`document.querySelector('#talk-text').value`);
     const save = await has('#talk-save');
     await page.eval(`(() => { const t = document.querySelector('#talk-text'); const set = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set; set.call(t, 'Thank you so much!'); t.dispatchEvent(new Event('input', { bubbles: true })); })()`);
-    await page.tap('#talk-save');
+    await page.eval(`(() => { const b = document.querySelector('#talk-save'); b.click(); b.click(); })()`);
+    await page.waitFor(`document.querySelector('.talk-msg[data-msg="m2"] .talk-body')?.textContent === 'Thank you so much!'`, 5000);
     await sleep(300);
     const shown = await page.eval(`({ body: document.querySelector('.talk-msg[data-msg="m2"] .talk-body').textContent, edited: document.querySelector('.talk-msg[data-msg="m2"] .talk-edited')?.textContent ?? null,
-      line: document.querySelector('#talk-preview')?.textContent ?? null, box: document.querySelector('#talk-text').value, send: !!document.querySelector('#talk-send') })`);
-    await page.waitFor(`document.querySelector('.talk-msg[data-msg="m2"] .talk-body')?.textContent === 'Thank you!'`, 5000);
-    const reset1 = await text('.talk-msg[data-msg="m2"] .talk-body');
-    const sent = calls.filter((c) => c.fn.startsWith('message-') || c.fn === 'edit_my_message').length;
-    check('message-edit', !theirs && JSON.stringify(menu) === JSON.stringify([copy.coaches.edit, copy.coaches.delete, copy.coaches.cancel]) && tag === copy.coaches.preview && inBox === 'Thank you!' && save
-      && shown.body === 'Thank you so much!' && shown.edited === copy.coaches.edited && shown.line?.includes(copy.coaches.previewDone) && shown.box === '' && shown.send && reset1 === 'Thank you!' && sent === 0,
-      `the coach's message has no menu ${!theirs}; yours: ${menu.join(', ')} (${tag}); Edit puts "${inBox}" in the box with Save ${save}; Save shows "${shown.body}" (${shown.edited}), "${shown.line}", the box empty, Send back ${shown.send}; then resets to "${reset1}"; sent ${sent}`);
+      box: document.querySelector('#talk-text').value, send: !!document.querySelector('#talk-send') })`);
+    await sleep(3500);
+    const stays = await text('.talk-msg[data-msg="m2"] .talk-body');
+    const sent = calls.filter((c) => c.fn === 'edit_my_message');
+    const other = calls.filter((c) => c.fn.startsWith('message-')).length;
+    check('message-edit', !theirs && JSON.stringify(menu) === JSON.stringify([copy.coaches.edit, copy.coaches.delete, copy.coaches.cancel]) && !tag && inBox === 'Thank you!' && save
+      && shown.body === 'Thank you so much!' && shown.edited === copy.coaches.edited && shown.box === '' && shown.send && stays === 'Thank you so much!'
+      && sent.length === 1 && sent[0].body?.p_id === 'm2' && sent[0].body?.p_body === 'Thank you so much!' && other === 0,
+      `the coach's message has no menu ${!theirs}; yours: ${menu.join(', ')} (a Preview label: ${tag}); Edit puts "${inBox}" in the box with Save ${save}; two quick taps on Save: "${shown.body}" (${shown.edited}), the box empty, Send back ${shown.send}; ` +
+      `still "${stays}" later; sent ${sent.length} ${JSON.stringify(sent[0]?.body)}; sent as a new message ${other}`);
   }
 
+  /* Build 18: deleting your own message is real: it asks first; Delete sends it once and the message is gone */
   if (want('message-delete')) {
     reset();
     await go('/profile/coach/c1', `document.querySelectorAll('.talk-msg').length === 2`, 12000);
@@ -376,16 +435,15 @@ try {
     const sure = await text('.talk-sure .line');
     await page.tap('.talk-sure-no');
     const kept = (await text('.talk-msg[data-msg="m2"] .talk-body')) === 'Thank you!' && !(await has('.talk-sure'));
+    const sentNo = calls.filter((c) => c.fn === 'delete_my_message').length;
     await hold('.talk-msg[data-msg="m2"]');
     await page.tap('.talk-msg[data-msg="m2"] .talk-delete');
     await page.tap('.talk-sure-yes');
-    await sleep(300);
-    const gone = await text('.talk-msg[data-msg="m2"] .talk-body');
-    await page.waitFor(`document.querySelector('.talk-msg[data-msg="m2"] .talk-body')?.textContent === 'Thank you!'`, 5000);
-    const back = await text('.talk-msg[data-msg="m2"] .talk-body');
-    const sent = calls.filter((c) => c.fn.startsWith('message-') || c.fn === 'delete_my_message').length;
-    check('message-delete', sure === copy.coaches.deleteSure && kept && gone === copy.coaches.deleted && back === 'Thank you!' && sent === 0,
-      `asks "${sure}"; Cancel keeps it ${kept}; Delete shows "${gone}", then resets to "${back}"; sent ${sent}`);
+    const gone = await page.waitFor(`!document.querySelector('.talk-msg[data-msg="m2"]') && document.querySelectorAll('.talk-msg').length === 1`, 5000);
+    const said = await text('#talk-said');
+    const sent = calls.filter((c) => c.fn === 'delete_my_message');
+    check('message-delete', sure === copy.coaches.deleteSure && kept && sentNo === 0 && gone && said === copy.coaches.deleted && sent.length === 1 && sent[0].body?.p_id === 'm2',
+      `asks "${sure}"; Cancel keeps it ${kept}, sending ${sentNo}; Delete: gone ${gone}, "${said}"; sent ${sent.length} ${JSON.stringify(sent[0]?.body)}`);
   }
 
   /* Send your best to your coach (Build 16, Part 3; its own check from Build 17): a part's takes, with a coach, offer it;
@@ -441,7 +499,7 @@ try {
 }
 await env.close();
 server.close();
-const ALL = ['coach-blue', 'coach-ticks', 'coach-ticks-quick', 'coach-tick-no-signal', 'coach-auto-tick', 'coach-new-message', 'add-coach', 'coach-pause', 'coach-stop', 'message-edit', 'message-delete', 'part-send-best', 'part-handles', 'pages-360', 'no-page-errors'];
+const ALL = ['coach-blue', 'coach-ticks', 'coach-ticks-quick', 'coach-tick-no-signal', 'coach-auto-tick', 'coach-new-message', 'add-coach', 'coach-pause', 'coach-stop', 'coach-refused', 'message-edit', 'message-delete', 'part-send-best', 'part-handles', 'pages-360', 'no-page-errors'];
 const missing = ALL.filter((n) => want(n) && !results.some((r) => r.name === n));
 missing.forEach((n) => check(n, false, 'did not run'));
 const bad = results.filter((r) => !r.ok);

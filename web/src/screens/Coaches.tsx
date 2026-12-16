@@ -1,7 +1,6 @@
 /* Goal: see what each of your coaches gave you, write to them, see what you sent them, and add a coach. */
 import { useEffect, useRef, useState } from 'react';
 import { copy, fill } from '../core/copy';
-import { COACH_LINK_TOOLS_LIVE } from '../core/settings';
 import { answerInvite, askCoach, coachAsks, deleteMessage, editMessage, joinWithCode, markRead, messagesWith, pauseCoach, pausedWith, sendMessage, stopCoach, unreadFrom, type CoachAsk, type Message } from '../data/coach';
 import { kindOf, myCoaches, onTakes, takeName, takesOfKind, type Coach, type StoredTake } from '../data/takes';
 import { useUser } from '../shell/hooks';
@@ -247,24 +246,20 @@ function Talk(props: { me: string; id: string }) {
   const [menu, setMenu] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [sure, setSure] = useState<string | null>(null);
-  /* a preview's result shows, then resets (settings: COACH_LINK_TOOLS_LIVE) */
-  const [shown, setShown] = useState<{ id: string; body: string | null } | null>(null);
-  const [previewLine, setPreviewLine] = useState(false);
+  /* a short line after a delete ("Deleted."), gone after a moment */
+  const [said, setSaid] = useState<string | null>(null);
   const [paused, setPaused] = useState(false);
   /* only your own messages get the long press (below), so only they open this menu */
   const press = useLongPress((id) => setMenu(id));
   useEffect(() => {
-    if (!shown) return;
-    const t = window.setTimeout(() => {
-      setShown(null);
-      setPreviewLine(false);
-    }, 3000);
+    if (!said) return;
+    const t = window.setTimeout(() => setSaid(null), 3000);
     return () => window.clearTimeout(t);
-  }, [shown]);
+  }, [said]);
   useEffect(() => {
     let live = true;
     void myCoaches().then((c) => live && setCoach(c ? c.find((x) => x.id === props.id) ?? null : null));
-    if (COACH_LINK_TOOLS_LIVE) void pausedWith(props.id).then((p) => live && setPaused(!!p));
+    void pausedWith(props.id).then((p) => live && setPaused(!!p));
     const load = () => void messagesWith(props.id).then((m) => {
       if (!live || !m) return;
       setList(m);
@@ -317,30 +312,19 @@ function Talk(props: { me: string; id: string }) {
   const saveEdit = async (id: string, body: string) => {
     sending.current = true;
     setBusy(true);
-    if (COACH_LINK_TOOLS_LIVE) {
-      const ok = await editMessage(id, body);
-      sending.current = false;
-      setBusy(false);
-      if (!ok) return setFailed(true);
-      await reload();
-    } else {
-      sending.current = false;
-      setBusy(false);
-      setShown({ id, body });
-      setPreviewLine(true);
-    }
+    const ok = await editMessage(id, body);
+    sending.current = false;
+    setBusy(false);
+    if (!ok) return setFailed(true);              /* the words stay in the box, to save again */
+    await reload();
     setEditing(null);
     write('');
   };
   const remove = async (id: string) => {
     setSure(null);
-    if (COACH_LINK_TOOLS_LIVE) {
-      if (!(await deleteMessage(id))) return setFailed(true);
-      await reload();
-    } else {
-      setShown({ id, body: null });
-      setPreviewLine(true);
-    }
+    if (!(await deleteMessage(id))) return setFailed(true);
+    await reload();
+    setSaid(copy.coaches.deleted);
   };
   const gone = coach === null;
   const editingMsg = editing ? list?.find((m) => m.id === editing) : null;
@@ -352,13 +336,10 @@ function Talk(props: { me: string; id: string }) {
           <h1 className="coach-who">{coach && <><CoachFace name={coach.name} size={40} /> <span data-user="name">{coach.name}</span></>}</h1>
           <ol className="talk" id="talk">
             {(list ?? []).map((m) => {
-              const p = shown?.id === m.id ? shown : null;
               return (
                 <li key={m.id} className="talk-msg" data-mine={m.mine ? '1' : '0'} data-msg={m.id} {...(m.mine ? press(m.id) : {})}>
-                  {p && p.body === null ? <p className="talk-body talk-deleted">{copy.coaches.deleted}</p> : (
-                    <p className="talk-body" data-user="message">{p ? p.body : m.body}</p>
-                  )}
-                  {p && p.body !== null && <p className="hint talk-edited">{copy.coaches.edited}</p>}
+                  <p className="talk-body" data-user="message">{m.body}</p>
+                  {m.edited && <p className="hint talk-edited">{copy.coaches.edited}</p>}
                   {menu === m.id && (
                     <div className="talk-menu" role="menu">
                       <button type="button" className="btn btn-quiet talk-edit" role="menuitem" onClick={() => {
@@ -372,7 +353,6 @@ function Talk(props: { me: string; id: string }) {
                         setSure(m.id);
                       }}>{copy.coaches.delete}</button>
                       <button type="button" className="btn btn-quiet talk-menu-close" role="menuitem" onClick={() => setMenu(null)}>{copy.coaches.cancel}</button>
-                      {!COACH_LINK_TOOLS_LIVE && <span className="tag preview-tag">{copy.coaches.preview}</span>}
                     </div>
                   )}
                   {sure === m.id && (
@@ -387,7 +367,7 @@ function Talk(props: { me: string; id: string }) {
             })}
           </ol>
           <div ref={end} />
-          {previewLine && <p className="line" id="talk-preview" role="status"><span className="tag preview-tag">{copy.coaches.preview}</span> {copy.coaches.previewDone}</p>}
+          {said && <p className="line" id="talk-said" role="status">{said}</p>}
           {!paused && <form className="talk-write" onSubmit={(e) => {
             e.preventDefault();
             void send();
@@ -412,7 +392,7 @@ function Talk(props: { me: string; id: string }) {
           {paused && <p className="line" id="talk-paused">{copy.coaches.paused}</p>}
           <div className="coach-leave">
             <button type="button" className="btn btn-quiet" id="coach-pause" onClick={() => {
-              if (paused) void pauseCoach(props.id, false).then((ok) => ok && setPaused(false));
+              if (paused) void pauseCoach(props.id, false).then((ok) => (ok ? setPaused(false) : setFailed(true)));
               else navigate(coachActRoute(props.id, 'pause'), 'screen');
             }}>{paused ? copy.coaches.resume : copy.coaches.pause}</button>
             <button type="button" className="btn btn-quiet" id="coach-stop" onClick={() => navigate(coachActRoute(props.id, 'stop'), 'screen')}>{copy.coaches.stop}</button>
@@ -423,9 +403,8 @@ function Talk(props: { me: string; id: string }) {
   );
 }
 
-/* Pause, or Stop working together: each its own confirm, one thing per screen (Build 16, Part 7). Until the
-   database has them (settings: COACH_LINK_TOOLS_LIVE) this is a labelled preview: the result shows, nothing
-   changes, and it goes back to the coach's page. */
+/* Pause, or Stop working together: each its own confirm, one thing per screen (Build 16, Part 7; real since Build 18).
+   The server does it; only then does it say so, and go back (Pause: to the coach's page; Stop: to Your coaches). */
 export function CoachAct(props: { id: string; act: 'pause' | 'stop' }) {
   const [coach, setCoach] = useState<Coach | null | undefined>(undefined);
   const [done, setDone] = useState<'ok' | 'failed' | null>(null);
@@ -439,7 +418,7 @@ export function CoachAct(props: { id: string; act: 'pause' | 'stop' }) {
   }, [props.id]);
   useEffect(() => {
     if (done !== 'ok') return;
-    const t = window.setTimeout(() => navigate(props.act === 'stop' && COACH_LINK_TOOLS_LIVE ? '/profile/coaches' : coachRoute(props.id), 'screen'), COACH_LINK_TOOLS_LIVE ? 1200 : 3000);
+    const t = window.setTimeout(() => navigate(props.act === 'stop' ? '/profile/coaches' : coachRoute(props.id), 'screen'), 1200);
     return () => window.clearTimeout(t);
   }, [done, props.act, props.id]);
   const name = coach?.name ?? '';
@@ -447,7 +426,7 @@ export function CoachAct(props: { id: string; act: 'pause' | 'stop' }) {
   const yes = async () => {
     if (going.current || done === 'ok') return;   /* two quick taps do it once */
     going.current = true;
-    const ok = !COACH_LINK_TOOLS_LIVE || (pause ? await pauseCoach(props.id, true) : await stopCoach(props.id));
+    const ok = pause ? await pauseCoach(props.id, true) : await stopCoach(props.id);
     going.current = false;
     setDone(ok ? 'ok' : 'failed');
   };
@@ -460,14 +439,12 @@ export function CoachAct(props: { id: string; act: 'pause' | 'stop' }) {
           {done === 'ok' ? (
             <p className="line" id="coach-act-done" role="status">
               {pause ? copy.coaches.paused : copy.coaches.stopped}
-              {!COACH_LINK_TOOLS_LIVE && <> <span className="tag preview-tag">{copy.coaches.preview}</span> {copy.coaches.previewDone}</>}
             </p>
           ) : (
             <>
               <p className="line">{pause ? copy.coaches.pauseLine : copy.coaches.stopLine}</p>
               <button type="button" className={'btn' + (pause ? '' : ' btn-danger')} id="coach-act-yes" onClick={() => void yes()}>{pause ? copy.coaches.pause : copy.coaches.stop}</button>
               <button type="button" className="btn btn-quiet" id="coach-act-no" onClick={() => back(coachRoute(props.id))}>{copy.coaches.keep}</button>
-              {!COACH_LINK_TOOLS_LIVE && <p className="hint"><span className="tag preview-tag">{copy.coaches.preview}</span></p>}
               {done === 'failed' && <p className="line" id="coach-act-failed" role="status">{copy.coaches.notSent}</p>}
             </>
           )}

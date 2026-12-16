@@ -14,7 +14,7 @@
 --   rows of anyone else changed: 0
 -- Second run, 15 Dec (Build 17): all 25 results matched their predictions (N = 53 results). Rolled back by the error
 -- at the end; read back after: no coach_ended table, none of the new functions or columns, tk_read as before, the
--- test link still there, no dry-run take or message left. NOT APPLIED: waiting on Robert.
+-- test link still there, no dry-run take or message left. The script it tests was applied on 15 Dec.
 do $dry$
 declare
   me uuid := '662f56dd-298e-4003-8a14-bd14cb9e4e53';     -- rp-test

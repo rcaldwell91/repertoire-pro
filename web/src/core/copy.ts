@@ -149,8 +149,6 @@ export const copy = {
     deleteSure: 'Delete this message?',
     edited: 'Edited',
     deleted: 'Deleted.',
-    preview: 'Preview',
-    previewDone: 'Nothing was changed.',
     newMessages: 'New message',
   },
   // draft words (14 Dec, Build 16, Part 8): the coach side, a preview on sample data for the pitch
