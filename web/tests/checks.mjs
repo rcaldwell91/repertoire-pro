@@ -193,7 +193,12 @@ export const LOOK = '(' + LOOK_SRC.toString() + ')()';
 
 /* The stricter button count (Build 18, Part 3, item 4), run inside the page. Every button-shaped thing counts: anything
    tappable at least 36 tall with a fill, an outline or a gradient, list rows included. A screen fails when:
-     - main: more than one thing looks like a main button (a gradient, or full width and filled with a colour)
+     - main: more than one thing looks like a main button (a gradient, or full width and filled). Build 19, Part 3:
+       "filled" is a fill that shows against what is behind it (a colour, or at least 1.25 to 1 from the background
+       behind it), not only a colour; and a list of choices may repeat: a full-width filled row is a choice, not a main
+       button, when it sits in a marked list (ul, ol, or role list, listbox, radiogroup or menu) beside at least one
+       alike row (the same kind of element, the same first class, the same width). Anything else full width and filled
+       is a main button, and a gradient always is, in a list or not.
      - underCanta: anything tappable sits under Ask Canta at any scroll position: seen beside it in its strip (the strip
        is not solid), pinned (sticky or fixed) behind its strip, or still behind it at the bottom of the page (the room
        left at the bottom is too small)
@@ -218,7 +223,18 @@ async function BUTTONS_SRC() {
   const name = (e) => (e.id ? '#' + e.id : '') + ' "' + (e.textContent || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 30) + '"';
   const all = tappable();
   const shaped = all.filter((e) => { const s = shape(e); return s.h >= 36 && (s.grad || s.fill || s.outline); });
-  const mains = shaped.filter((e) => { const s = shape(e); return s.grad || (s.colour && s.w >= 0.8 * width); });
+  /* what is behind a thing: the first fill under it, up to the page's own */
+  const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+  const lum = (v) => 0.2126 * lin(v.r) + 0.7152 * lin(v.g) + 0.0722 * lin(v.b);
+  const behind = (e) => { for (let n = e.parentElement; n; n = n.parentElement) { const v = rgba(getComputedStyle(n).backgroundColor); if (v && v.a > 0.5) return v; }
+    return rgba(getComputedStyle(document.documentElement).backgroundColor) || rgba(getComputedStyle(document.body).backgroundColor) || { r: 0, g: 0, b: 0, a: 1 }; };
+  const shows = (e) => { const cs = getComputedStyle(e); if (colourful(cs.backgroundColor)) return true; const v = rgba(cs.backgroundColor); if (!v || v.a < 0.5) return false;
+    const [x, y] = [lum(v), lum(behind(e))].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) >= 1.25; };
+  /* a list of choices (Build 19, Part 3): a marked list, and an alike row beside this one in it */
+  const LIST = 'ul, ol, [role="list"], [role="listbox"], [role="radiogroup"], [role="menu"]';
+  const choice = (e, among) => { const l = e.parentElement?.closest(LIST); if (!l || !main.contains(l)) return false; const w = e.getBoundingClientRect().width;
+    return among.some((x) => x !== e && l.contains(x) && x.tagName === e.tagName && x.classList[0] === e.classList[0] && Math.abs(x.getBoundingClientRect().width - w) <= 2); };
+  const mains = shaped.filter((e) => { const s = shape(e); return s.grad || (s.w >= 0.8 * width && shows(e) && !choice(e, shaped)); });
   /* Ask Canta: its button, and the strip it sits in */
   const canta = document.querySelector('#assistant-open');
   const tabs = document.querySelector('nav');

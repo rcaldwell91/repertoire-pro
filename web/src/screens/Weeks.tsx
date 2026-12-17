@@ -103,6 +103,9 @@ function Rate(props: { week: Span; had: Rating | null; onSaved: (r: Rating, wher
   const [confidence, setConfidence] = useState<number | null>(props.had?.confidence ?? null);
   const [note, setNote] = useState(props.had?.note ?? '');
   const [busy, setBusy] = useState(false);
+  /* saved as it stands: Save is quiet again, nothing left to do here (Build 19, Part 3's button count: the saved
+     wrap-up had its gradient Save below the first screen) */
+  const saved = !!props.had && props.had.comfort === comfort && props.had.confidence === confidence && (props.had.note ?? '') === note;
   const save = async () => {
     if (!comfort || !confidence) return;
     setBusy(true);
@@ -133,7 +136,7 @@ function Rate(props: { week: Span; had: Rating | null; onSaved: (r: Rating, wher
       </label>
       {(!comfort || !confidence) && <p className="hint" id="rate-pick">{copy.week.pickBoth}</p>}
       {/* quiet until both are picked: until then nothing on the wrap-up is the next step (Build 18, Part 3's button count) */}
-      <button type="button" className={!comfort || !confidence ? 'btn btn-quiet' : 'btn'} id="rate-save" disabled={!comfort || !confidence || busy} onClick={() => void save()}>{copy.week.save}</button>
+      <button type="button" className={!comfort || !confidence || saved ? 'btn btn-quiet' : 'btn'} id="rate-save" disabled={!comfort || !confidence || busy} onClick={() => void save()}>{copy.week.save}</button>
     </div>
   );
 }

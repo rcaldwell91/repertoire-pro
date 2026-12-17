@@ -1185,6 +1185,7 @@ main[data-screen^='/profile/coach-side'] { --accent: var(--coach); --accent-line
 main[data-screen^='/profile/coach-side'] .seg-btn[aria-selected='true']::after { background: var(--coach); }
 main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); border-color: var(--canta); }
 /* a row that is a button (the daily warm-up, a group to open): a card like the others, not a purple outline */
+.mine-list { display: flex; flex-direction: column; margin: 12px 0; }
 .btn-quiet.btn-row { color: var(--ink); border: 1px solid var(--line); background: var(--card); }
 .btn-quiet.btn-row svg { color: var(--accent); }
 

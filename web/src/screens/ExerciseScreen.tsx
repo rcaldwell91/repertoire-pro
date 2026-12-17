@@ -8,9 +8,10 @@ import { loadExperience } from '../data/setup';
 import type { SyntheticEvent } from 'react';
 import { Lock, Settings, X } from 'lucide-react';
 import { copy, fill } from '../core/copy';
+import { loadMine, mineLoaded, onMine } from '../data/mine';
 import {
   CATEGORIES, PLANNED, ROUTINES, STEP_SECS, atLevel, exerciseSecs, bandAt, bandOf, bubbleScore, exercise, firstRung, levelsOf, measures, nextInGroup, notesFor, rungAt, rungStarts,
-  rightFor, stepsFor, sylOf, wobbleHolds, type Exercise, type Level, type Note, type RoutineId,
+  isMine, rightFor, stepsFor, sylOf, wobbleHolds, type Exercise, type Level, type Note, type RoutineId,
 } from '../core/exercises';
 import { hold as wobbleHold, measures as wobbleMeasures, type Part as WobblePart } from '../core/vibrato';
 import { keepWobble, lastWobbleNow, overall } from '../data/wobble';
@@ -122,6 +123,22 @@ export interface StepFrame {
   readonly again?: boolean;
 }
 
+function MineWait() {
+  const [, redo] = useState(0);
+  useEffect(() => {
+    const off = onMine(() => redo((n) => n + 1));
+    if (!mineLoaded()) void loadMine();
+    return off;
+  }, []);
+  if (!mineLoaded()) return <><BackButton label={copy.tabs.train} onBack={() => back('/train')} /><p className="hint" role="status">{copy.train.mineLoading}</p></>;
+  return (
+    <>
+      <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+      <p className="problem">{copy.train.missing}</p>
+    </>
+  );
+}
+
 export function ExerciseScreen(props: { id?: string; routine?: string; step?: number; home?: boolean }) {
   const routine = props.routine && props.routine in ROUTINES ? (props.routine as RoutineId) : null;
   const step = props.step ?? 0;
@@ -129,6 +146,8 @@ export function ExerciseScreen(props: { id?: string; routine?: string; step?: nu
   const steps = routine ? routineNow(routine) : null;
   const id = steps ? steps[step]?.id : props.id;
   const e = id ? exercise(id) : undefined;
+  /* one of Your exercises, opened before the list came from the server: wait for it (Build 19, Part 5) */
+  if (!e && id && isMine(id)) return <MineWait />;
   if (!e) {
     return (
       <>
@@ -1313,10 +1332,17 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
         <>
           {/* the plain one-line description (Robert, 3 Nov) */}
           <p className="ex-desc" id="ex-goal">{copy.ex[e.id].goal}</p>
+          {/* where one of Your exercises came from, a link only when one is kept (Build 19, Part 5) */}
+          {e.credit && (
+            <p className="hint" id="ex-credit">
+              {e.credit.label}
+              {e.credit.link && /^https:\/\//.test(e.credit.link) && <> · <a href={e.credit.link} target="_blank" rel="noopener noreferrer" id="ex-credit-link">{copy.train.mineLink}</a></>}
+            </p>
+          )}
           {/* a teacher's demo and sung guide note, when added (Big build 8, Part 6) */}
           {view === 'preview' && <ExMedia id={base.id} />}
           <div className="tags" id="ex-tags">
-            <span className="tag" data-colour={cat.colour}>{copy.cats[e.category]}</span>
+            <span className="tag" data-colour={cat.colour}>{e.arrangements ? copy.train.mine : copy.cats[e.category]}</span>
           </div>
         </>
       )}

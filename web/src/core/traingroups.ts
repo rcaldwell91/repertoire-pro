@@ -11,7 +11,8 @@ export const WARM_GROUPS: ReadonlyArray<{ readonly id: WarmGroupId; readonly ite
 ];
 export const EXERCISE_GROUPS: ReadonlyArray<Exclude<CategoryId, 'warmup'>> = ['breath', 'tone', 'pitch', 'range', 'agility', 'words'];
 
-export type TrainSide = 'warm' | 'ex';
+/* 'mine': Your exercises (Build 19, Part 5), shown only to an account that has some */
+export type TrainSide = 'warm' | 'ex' | 'mine';
 export type TrainGroupId = WarmGroupId | Exclude<CategoryId, 'warmup'>;
 export interface TrainGroup {
   readonly id: TrainGroupId;

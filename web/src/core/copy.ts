@@ -1311,6 +1311,14 @@ export const copy = {
     /* Train's switch and its warm-up groups (Robert, 13 Dec, Build 15). The three group names are placeholders, kept here only. */
     warmups: 'Warm-ups',
     exercises: 'Exercises',
+    /* Your exercises (Build 19, Part 5): a person's own, read from a video they added; only Robert's account has any for now */
+    mine: 'Your exercises',
+    mineWarm: 'A warm-up of your own.',
+    mineEx: 'An exercise of your own.',
+    mineHow: 'Sing with the piano. Each round goes up.',
+    mineHowBack: 'Sing along. Rounds go up, then down.',
+    mineLink: 'See where it came from',
+    mineLoading: 'Loading…',
     warmGroups: { body: 'Body', lips: 'Lips and tongue', hum: 'Hum and slide' },
     quietOnly: 'Quiet only',
     pickOne: 'Pick an exercise.',

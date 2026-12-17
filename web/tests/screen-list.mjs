@@ -8,7 +8,12 @@
    shows, the address, and the steps the picture tool takes to get there. The picture's file is the id + .jpg.
    Steps: ['go', address], ['tap', selector], ['wait', condition, ms], ['js', code], ['sleep', ms], ['voice'] (a
    singer holding one steady note into the mic, so a take is heard), ['fail', url pattern] (that server unreachable),
-   ['plan', 'planC'] (the plan previewed), ['new'] (a brand-new person: no range, no set-up). */
+   ['plan', 'planC'] (the plan previewed), ['new'] (a brand-new person: no range, no set-up), ['hold', selector] (a long
+   press), ['fake', url pattern, { answer, pass }] (that server answered here for the picture only: a matching answer is
+   given, reads and the pass list go through, anything that would write gets no answer).
+   Build 19, Part 3: a row may also have after (steps run once it is pictured and checked, while its cut-off or answers
+   still hold: whatever it left waiting to be sent is taken off the phone, so nothing reaches the account), and
+   locks: 'off' (signed in on a build with the locks off, as everyone sees the live app today). */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -267,6 +272,120 @@ for (const p of ['free', 'planA', 'planC']) {
 row('part-locked-in', "A song's Practice a part, locked (previewing free, locks on)", 'in', 'SongParts', '/sing/part/' + SONG, [['plan', 'free'], ['go', '/sing/part/' + SONG], ['wait', `!!document.querySelector('#parts-locked')`, 60000]]);
 row('home-coach-card-in', 'Home with a coach who assigned work (the coach card; the assignment is a sample, given to the picture only)', 'in', 'HomePage', '/home', [['plan', 'planC'], ['coachwork', COACH], ['go', '/home'], ['wait', `!!document.querySelector('.coach-card')`, 8000]]);
 row('week-ready-in', 'Home with a week ready (its wrap-up card)', 'in', 'HomePage', '/home', [['js', `localStorage.removeItem('rp.week.seen')`], ['go', '/home'], ['sleep', 2000]]);
+
+/* ---------------- Build 19, Part 3: every Undo bar, confirm and menu, Not sent and no signal, plan and locks off ---------------- */
+const UID = '662f56dd-298e-4003-8a14-bd14cb9e4e53';
+const IDB = `new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; })`;
+/* a take kept on this phone (a Free sing take, or a song's), put straight into its store; signed in, it is the test
+   singer's, never sent: the rows that have one cut the server off or answer it here first */
+const seedTake = (id, o = {}) => ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('takes', 'readwrite');
+  t.objectStore('takes').put({ id: '${id}', songId: '${o.song ?? 'free'}', songTitle: '${o.title ?? 'Picture take'}', created: Date.now() - 3600e3, audio: new Blob([new Uint8Array(2048)], { type: 'audio/wav' }),
+    seconds: 4, songAt: 0, line: { t: new Float32Array(0), m: new Float32Array(0) }, anyOctave: false, rightPct: null, sendTo: [], sent: []${o.song ? '' : ', free: true'}${o.owner ? `, owner: '${o.owner}'` : ''} });
+  t.oncomplete = ok; }); db.close(); })()`];
+const dropTake = (id) => ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('takes', 'readwrite'); t.objectStore('takes').delete('${id}'); t.oncomplete = ok; }); db.close(); })()`];
+/* a Speak it pair (the line spoken, then sung) on this phone, signed out */
+const seedPair = ['js', `(async () => { const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-speak', 2);
+  q.onupgradeneeded = () => { if (!q.result.objectStoreNames.contains('pairs2')) q.result.createObjectStore('pairs2', { keyPath: 'key' }); }; q.onsuccess = () => ok(q.result); q.onerror = no; });
+  const said = (s) => ({ rate: 8000, samples: new Int16Array(8000 * s), seconds: s, made: Date.now() - 3600e3 });
+  await new Promise((ok) => { const t = db.transaction('pairs2', 'readwrite'); t.objectStore('pairs2').put({ key: '|${SONG}', songId: '${SONG}', start: 0, end: 6, spoken: said(3), sung: said(4) }); t.oncomplete = ok; }); db.close(); })()`];
+/* the server answered here for the picture only (tests/screen-all.mjs 'fake'): nothing that writes gets through */
+const NOW = new Date().toISOString();
+const talk = ['fake', '*rest/v1/messages*', { answer: [['messages\\?select=id', [
+  { id: 'shot-m1', from_id: COACH, to_id: UID, body: 'Lovely work this week. Try the lip trills again.', created_at: NOW, read_at: NOW, edited_at: null },
+  { id: 'shot-m2', from_id: UID, to_id: COACH, body: 'Thank you! I will.', created_at: NOW, read_at: null, edited_at: null }], 'GET']] }];
+const coachPage = [talk, ['go', '/profile/coach/' + COACH], ready('.talk-msg[data-mine="1"]', 12000)];
+const asked = ['fake', '*rest/v1/*', { answer: [['help_requests\\?select', [{ id: 'shot-q', question: 'How do I warm up before a show?', status: 'open', reply: null, created_at: NOW }], 'GET']] }];
+const madePlan = { id: 'ai-shot', name: 'Higher notes, gently', line: 'Reach a little higher without pushing.', draft: true, days: 15,
+  goals: [{ id: 'top', line: 'By the end, you can sing a higher top note in Find your range.', test: { ex: 'rangecheck', level: 1, by: 'top' } },
+    { id: 'notes', line: 'By the end, you can hit more notes in Match the note, at the same level.', test: { ex: 'match', level: 1, by: 'pct' } },
+    { id: 'hold', line: 'By the end, you can hold a note steadier in Hold the note.', test: { ex: 'holdnote', level: 1, by: 'pct' } }], blocks: [], lessons: [] };
+const plans = ['fake', '*rest/v1/ai_plans*', { answer: [['ai_plans\\?select', [{ id: 'shot', plan: { program: madePlan, coach: '' }, research: [], version: 1 }], 'GET']] }];
+const group = (payer) => ['fake', '*rest/v1/rpc/*', { pass: ['rpc/my_plan', 'rpc/billing_overview'], answer: [['rpc/my_shares', []],
+  ['rpc/my_group', { id: 'shot-g', kind: payer ? 'family' : 'duo', payer, size: payer ? 4 : 2, members: [{ id: UID, name: 'Test Singer', me: true, payer }, { id: 'shot-p', name: 'Sam', me: false, payer: !payer }] }]] }];
+/* a split under way: a song with no parts yet, its job on the separator answered here (still splitting), never sent */
+const splitting = [['fake', '*modal.run*', { answer: [['/jobs/shot-job$', { stage: 'separating', progress: 0.35, ready_s: 70, seconds: 200, first30_ready: false, ready: [] }, 'GET'], ['/jobs/shot-job$', {}, 'DELETE']] }],
+  ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('songs', 'readwrite');
+    t.objectStore('songs').put({ id: 'shot-split', title: 'Song being split', created: Date.now(), fileName: 'split.mp3', file: new Blob([new Uint8Array(4096)], { type: 'audio/mpeg' }), seconds: 200,
+      state: 'splitting', job: { id: 'shot-job', at: Date.now() }, owner: '${UID}' }); t.oncomplete = ok; }); db.close(); })()`],
+  ['go', '/sing/learn/song/shot-split'], ['wait', `!!document.querySelector('#line-finish, #line-split, #line-stop')`, 10000],
+  ['js', `void (document.querySelector('#line-stop') || document.querySelector('#line-finish, #line-split')?.click())`], ready('#line-stop', 10000), ['sleep', 1200]];
+const dropSplit = ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('songs', 'readwrite'); t.objectStore('songs').delete('shot-split'); t.oncomplete = ok; }); db.close(); })()`];
+const pic = ['js', `(async () => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#a78bfa'; g.fillRect(0, 0, 64, 64);
+  const b = await new Promise((ok) => c.toBlob(ok, 'image/png')); const i = document.querySelector('#picture-choose-file'); const dt = new DataTransfer(); dt.items.add(new File([b], 'me.png', { type: 'image/png' }));
+  i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); })()`];
+const plus = (r, o) => Object.assign(rows[rows.length - 1], o);
+
+/* Undo bars: a song removed, a take deleted, a playlist deleted, a part removed */
+both('library-song-removed', "Library › a song's ⋯ › Remove (Undo)", 'LibraryHome', '/library', [['go', '/library'], ['tap', '#library-switch-songs'], ready('.lib-more', 6000), ['tap', '.lib-more'], ['tap', '.song-remove'], ready('#song-undo', 4000)]);
+both('songs-song-removed', 'Sing › Learn a song › Edit the list › Remove (Undo)', 'SongList', '/sing/learn', [['go', '/sing/learn'], ready('#songs-edit', 6000), ['tap', '#songs-edit'], ['tap', `#remove-${SONG}`], ready('#song-undo', 4000)]);
+both('library-playlist-deleted', "Library › Playlists › a playlist's ⋯ › Delete playlist (Undo)", 'LibraryHome', '/library', [['go', '/library'], ['tap', '#library-switch button:nth-child(3)'], ready('.lib-more', 6000), ['tap', '.lib-more'], ['tap', '.playlist-delete'], ready('#playlist-undo', 4000)]);
+both('part-removed', 'Practice a part › a song › Edit parts › a part › Remove (Undo)', 'SongParts', '/sing/part/' + SONG + '/edit', [['go', '/sing/part/' + SONG + '/edit'], ready('#parts-strip .part-box', 240000), ['tap', '#parts-strip .part-box'], ready('#part-remove', 4000), ['tap', '#part-remove'], ready('#part-undo', 4000)]);
+row('take-delete-sure-out', "Library › Your takes › Free sing › a take's ⋯ › Delete (asks first)", 'out', 'Library', '/library/takes/free', [seedTake('shot-t1'), ['go', '/library/takes/free'], ready('.take-more', 6000), ['tap', '.take-more'], ['tap', '.take-delete'], ready('.take-delete-yes', 4000)]);
+row('take-deleted-out', 'Library › Your takes › a take › Delete › Delete (Undo)', 'out', 'Library', '/library/takes/free', [seedTake('shot-t1'), ['go', '/library/takes/free'], ready('.take-more', 6000), ['tap', '.take-more'], ['tap', '.take-delete'], ['tap', '.take-delete-yes'], ready('#library-undo', 4000)]);
+row('free-take-deleted-out', "Free sing › Your takes › a take's ⋯ › Delete (Undo)", 'out', 'FreeSing', '/sing/free', [seedTake('shot-t1'), ['go', '/sing/free'], ready('#free-open-takes', 6000), ['tap', '#free-open-takes'], ready('#your-takes .take-more', 6000), ['tap', '#your-takes .take-more'], ['tap', '#your-takes .take-delete'], ready('#undo-delete', 4000)]);
+row('free-thrown-out', 'Free sing › your take › Throw away (Undo)', 'out', 'FreeSing', '/sing/free', [['voice'], ['go', '/sing/free'], ready('#free-start'), ['tap', '#free-start'], ['sleep', 4000], ['tap', '#free-start'], ready('#free-throw', 8000), ['tap', '#free-throw'], ready('#free-undo', 4000)]);
+row('song-take-removed-out', 'A song › Play (sung) › Stop › Try again (the take thrown away, Undo)', 'out', 'SongScreen', '/sing/learn/song/' + SONG,
+  [['voice'], ['go', '/sing/learn/song/' + SONG], ['wait', `!!document.querySelector('#song-play:not([disabled])')`, 8000], ['tap', '#song-play'], ['sleep', 10000], ['tap', '#song-play'], ready('#take-again', 8000), ['tap', '#take-again'], ready('#undo-remove', 4000)]);
+
+/* confirms and menus */
+row('takes-hidden-out', 'Library › Your takes › Hidden (1) › opened (Show)', 'out', 'LibraryHome', '/library/takes', [seedTake('shot-t1'), ['js', `localStorage.setItem('rp.takes.hidden.out', JSON.stringify(['shot-t1']))`], ['go', '/library/takes'], ready('#takes-hidden', 6000), ['tap', '#takes-hidden'], ready('.take-show', 4000)]);
+row('speak-delete-sure-out', "Library › Your takes › Speak it › a pair's ⋯ › Delete (Delete both recordings?)", 'out', 'Library', '/library/takes/speak', [seedPair, ['go', '/library/takes/speak'], ready('.take-more', 6000), ['tap', '.take-more'], ['tap', '.take-delete'], ready('.take-delete-yes', 4000)]);
+row('speak-deleted-out', 'Library › Your takes › Speak it › a pair › Delete › Delete (Deleted.)', 'out', 'Library', '/library/takes/speak', [seedPair, ['go', '/library/takes/speak'], ready('.take-more', 6000), ['tap', '.take-more'], ['tap', '.take-delete'], ['tap', '.take-delete-yes'], ['sleep', 600]]);
+row('plan-delete-sure-in', 'Profile › Programs › a plan Canta built › Delete (Delete this plan?)', 'in', 'Programs', '/profile/programs', [plans, ['go', '/profile/programs'], ready('#made-delete', 10000), ['tap', '#made-delete'], ready('#made-delete-sure', 4000)],);
+plus(0, { after: [['js', `for (const k of Object.keys(localStorage)) if (k.startsWith('rp.aiplans')) localStorage.removeItem(k)`]] });
+row('talk-menu-in', 'Your coaches › your coach › hold your own message (Edit, Delete)', 'in', 'Coaches', '/profile/coach/' + COACH, [...coachPage, ['hold', '.talk-msg[data-mine="1"] .talk-body'], ready('.talk-menu', 4000)]);
+row('talk-editing-in', 'Your coach › hold your message › Edit (the words back in the box, Save)', 'in', 'Coaches', '/profile/coach/' + COACH, [...coachPage, ['hold', '.talk-msg[data-mine="1"] .talk-body'], ready('.talk-edit', 4000), ['tap', '.talk-edit'], ready('#talk-save', 4000)]);
+row('talk-delete-sure-in', 'Your coach › hold your message › Delete (Delete this message?)', 'in', 'Coaches', '/profile/coach/' + COACH, [...coachPage, ['hold', '.talk-msg[data-mine="1"] .talk-body'], ready('.talk-delete', 4000), ['tap', '.talk-delete'], ready('.talk-sure-yes', 4000)]);
+row('talk-not-sent-in', 'Your coach › a message › Send, with no signal (Not sent)', 'in', 'Coaches', '/profile/coach/' + COACH, [...coachPage, ['fail', '*supabase.co*'], ['tap', '#talk-text'], ['type', 'See you on Tuesday.'], ['tap', '#talk-send'], ready('#talk-failed', 8000)]);
+plus(0, { after: [['js', `localStorage.removeItem('rp.coach-draft.${UID}.${COACH}')`]] });
+row('help-question-in', 'Profile › Help › your question, waiting (Withdraw)', 'in', 'Help', '/profile/help', [asked, ['go', '/profile/help'], ready('.help-withdraw', 10000), ['js', `document.querySelector('#help-mine').scrollIntoView({ block: 'center' })`], ['sleep', 300]]);
+row('help-withdraw-failed-in', 'Profile › Help › your question › Withdraw, with no signal (Not sent. Try again.)', 'in', 'Help', '/profile/help', [asked, ['go', '/profile/help'], ready('.help-withdraw', 10000), ['tap', '.help-withdraw'], ready('#help-mine .problem', 8000)]);
+row('help-withdrawn-in', 'Profile › Help › your question › Withdraw (withdrawn)', 'in', 'Help', '/profile/help',
+  [['fake', '*rest/v1/*', { answer: [...asked[2].answer, ['rpc/withdraw_help', null, 'POST']] }], ['go', '/profile/help'], ready('.help-withdraw', 10000), ['tap', '.help-withdraw'], ready('.help-closed', 8000)]);
+row('split-stop-in', 'A song being split (Stop)', 'in', 'SongScreen', '/sing/learn/song/shot-split', splitting);
+plus(0, { after: [dropSplit, ['go', '/home']] });
+row('split-stopped-in', 'A song being split › Stop (stopped)', 'in', 'SongScreen', '/sing/learn/song/shot-split', [...splitting, ['tap', '#line-stop'], ['sleep', 1200]]);
+plus(0, { after: [dropSplit, ['go', '/home']] });
+row('group-leave-sure-in', 'Profile › Plan › your duo › Leave the group (asks first)', 'in', 'GroupPage', '/profile/group', [group(false), ['go', '/profile/group'], ready('#group-leave', 10000), ['tap', '#group-leave'], ready('#group-leave-sure', 4000)]);
+row('group-end-sure-in', 'Profile › Plan › your family (you pay) › End the group (asks first)', 'in', 'GroupPage', '/profile/group', [group(true), ['go', '/profile/group'], ready('#group-leave', 10000), ['tap', '#group-leave'], ready('#group-leave-sure', 4000)]);
+row('group-remove-sure-in', 'Profile › Plan › your family (you pay) › Remove someone (asks first)', 'in', 'GroupPage', '/profile/group', [group(true), ['go', '/profile/group'], ready('#remove-shot-p', 10000), ['tap', '#remove-shot-p'], ready('#remove-yes-shot-p', 4000)]);
+
+/* Not sent, and no signal, for everything that sends */
+row('send-offline-in', 'Library › a take › Send, with no signal (the coaches not reached)', 'in', 'SendTake', '/library/send/shot-send', [['fail', '*supabase.co*'], seedTake('shot-send', { owner: UID }), ['go', '/library/send/shot-send'], ready('main .line.problem', 20000)]);
+plus(0, { after: [dropTake('shot-send'), ['go', '/home']] });
+row('send-waiting-in', 'Library › a take › Send › a coach › Send, with no signal (Sending, waits for the signal)', 'in', 'Library', '/library/takes/free',
+  [['fake', '*supabase.co*', { pass: ['rpc/my_plan'] }], seedTake('shot-send', { owner: UID }), ['go', '/library/send/shot-send'], ready('.coach-pick input', 10000), ['tap', '.coach-pick input'], ['tap', '#send-go'],
+    ['wait', `location.hash === '#/library/takes'`, 8000], ['go', '/library/takes/free'], ready('.take-row[data-take="shot-send"]', 6000), ['sleep', 800]]);
+plus(0, { after: [dropTake('shot-send'), ['go', '/home']] });
+row('picture-failed-in', 'Profile › your picture › Choose a photo, with no signal (Not sent, Try again)', 'in', 'ProfilePage', '/profile', [['go', '/profile'], ready('#picture-open', 6000), ['tap', '#picture-open'], ['fail', '*supabase.co*'], pic, ready('#picture-failed', 8000)]);
+row('help-person-offline-in', 'Profile › Help › a question › Ask a person, with no signal', 'in', 'Help', '/profile/help', [['go', '/profile/help'], ready('#help-question', 8000), ['fail', '*supabase.co*'], ['tap', '#help-question'], ['type', 'How do I warm up before a show?'],
+  ['tap', '#help-send'], ready('.help-to-person', 10000), ['tap', '.help-to-person'], ['sleep', 1500]]);
+row('week-rate-unsent-in', "Home › the week's wrap-up › rated › Save, with no signal (Not sent yet)", 'in', 'Weeks', '/home/week', [['go', '/home/week'], ready('#rate-save', 10000), ['fail', '*supabase.co*'], ['tap', '#rate-comfort [data-val="5"]'], ['tap', '#rate-confidence [data-val="5"]'],
+  ['tap', '#rate-save'], ready('#rate-saved', 8000)]);
+plus(0, { after: [['js', `localStorage.removeItem('rp.ratings.${UID}')`], ['go', '/home']] });
+row('checkin-unsent-in', "Today's session finished › the check-in › Save, with no signal (kept on this phone)", 'in', 'CoachMe', '/home/session',
+  [['fail', '*supabase.co*'], ['js', `localStorage.removeItem('rp.checkins.${UID}'); localStorage.setItem('rp.coach.now.${UID}', JSON.stringify({ mins: 10, feel: 'good', queue: ${JSON.stringify(Q)}, at: 4, over: true, takes: [{ ex: 'mum', difficulty: 1, pct: 80 }], day: ${DAY} }))`],
+    ['go', '/home/session'], ready('#checkin', 10000), ['tap', '#checkin-felt [data-val="good"]'], ['tap', '#checkin-throat [data-val="fine"]'], ['tap', '#checkin-save'], ready('#checkin-saved [role="status"]', 20000)]);
+plus(0, { after: [['js', `for (const k of Object.keys(localStorage)) if (/^rp\\.(checkins|coach\\.now|xp|singer|results|streak|program)/.test(k)) localStorage.removeItem(k)`], ['go', '/home']] });
+
+/* plan previews that change a screen (free, Plan A and Plan C, beside Plan B's own rows): only where the screen looks
+   different on that plan (measured, Build 19 Part 3: Your coaches and Speak it look the same on every plan; Train,
+   Learn and Library's takes differ on free only; a song and a part differ on free and Plan A, where Practice a part is
+   locked; the profile names the plan on every one) */
+const PREVIEW = [['train', 'Train', ['free']], ['learn', 'Learn', ['free']], ['profile', 'Profile', ['free', 'planA', 'planC']],
+  ['library-takes', 'Library › Your takes', ['free']], ['song', 'A song', ['free', 'planA']], ['part', 'Practice a part › a song › a part', ['free', 'planA']]];
+for (const [k, name, plans] of PREVIEW) {
+  const b = rows.find((r) => r.id === k + '-in');
+  for (const p of plans) row(k + '-' + p + '-in', `${name}, previewing ${p}`, 'in', b.screen, b.route, [['plan', p], ...b.steps, ['sleep', 800]]);
+}
+/* signed in with the locks off: what everyone sees on the live app today */
+const OFF = [['home', 'Home'], ['train', 'Train'], ['learn', 'Learn'], ['sing', 'Sing'], ['profile', 'Profile'], ['settings', 'Settings'], ['billing', 'Plan'], ['library', 'Library'],
+  ['song', 'A song'], ['parts', 'Practice a part › a song'], ['part', 'Practice a part › a song › a part'], ['speak', 'A song › Speak it'], ['coaches', 'Your coaches'], ['coach', 'Your coach']];
+for (const [k, name] of OFF) {
+  const b = rows.find((r) => r.id === k + '-in');
+  row(k + '-off-in', `${name}, signed in with the locks off (as the live app is today)`, 'in', b.screen, b.route, b.steps);
+  plus(0, { locks: 'off' });
+}
 
 /* held: the Learn a song player itself, which Robert's rule keeps as it is (Build 17: "change nothing else in it"); its
    main button starting below the first screen is reported as HELD, waiting on Robert, not fixed here */

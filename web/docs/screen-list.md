@@ -4,7 +4,7 @@ Written from `web/tests/screen-list.mjs` (`node tests/screen-list.mjs > docs/scr
 Each row is a screen or a state a person can see. Its picture, at 390 by 844, is in `web/docs/screens/all/`, named in the last column.
 "out" is signed out (a singer set up on this phone); "in" is signed in as the test singer, previewing Plan B with the locks shown unless the row names another plan.
 
-1062 rows.
+1121 rows.
 
 | id | how to reach it (taps from Home) | signed | screen | picture |
 |---|---|---|---|---|
@@ -1070,3 +1070,62 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | part-locked-in | A song's Practice a part, locked (previewing free, locks on) | in | SongParts | part-locked-in.jpg |
 | home-coach-card-in | Home with a coach who assigned work (the coach card; the assignment is a sample, given to the picture only) | in | HomePage | home-coach-card-in.jpg |
 | week-ready-in | Home with a week ready (its wrap-up card) | in | HomePage | week-ready-in.jpg |
+| library-song-removed-out | Library › a song's ⋯ › Remove (Undo) | out | LibraryHome | library-song-removed-out.jpg |
+| library-song-removed-in | Library › a song's ⋯ › Remove (Undo) | in | LibraryHome | library-song-removed-in.jpg |
+| songs-song-removed-out | Sing › Learn a song › Edit the list › Remove (Undo) | out | SongList | songs-song-removed-out.jpg |
+| songs-song-removed-in | Sing › Learn a song › Edit the list › Remove (Undo) | in | SongList | songs-song-removed-in.jpg |
+| library-playlist-deleted-out | Library › Playlists › a playlist's ⋯ › Delete playlist (Undo) | out | LibraryHome | library-playlist-deleted-out.jpg |
+| library-playlist-deleted-in | Library › Playlists › a playlist's ⋯ › Delete playlist (Undo) | in | LibraryHome | library-playlist-deleted-in.jpg |
+| part-removed-out | Practice a part › a song › Edit parts › a part › Remove (Undo) | out | SongParts | part-removed-out.jpg |
+| part-removed-in | Practice a part › a song › Edit parts › a part › Remove (Undo) | in | SongParts | part-removed-in.jpg |
+| take-delete-sure-out | Library › Your takes › Free sing › a take's ⋯ › Delete (asks first) | out | Library | take-delete-sure-out.jpg |
+| take-deleted-out | Library › Your takes › a take › Delete › Delete (Undo) | out | Library | take-deleted-out.jpg |
+| free-take-deleted-out | Free sing › Your takes › a take's ⋯ › Delete (Undo) | out | FreeSing | free-take-deleted-out.jpg |
+| free-thrown-out | Free sing › your take › Throw away (Undo) | out | FreeSing | free-thrown-out.jpg |
+| song-take-removed-out | A song › Play (sung) › Stop › Try again (the take thrown away, Undo) | out | SongScreen | song-take-removed-out.jpg |
+| takes-hidden-out | Library › Your takes › Hidden (1) › opened (Show) | out | LibraryHome | takes-hidden-out.jpg |
+| speak-delete-sure-out | Library › Your takes › Speak it › a pair's ⋯ › Delete (Delete both recordings?) | out | Library | speak-delete-sure-out.jpg |
+| speak-deleted-out | Library › Your takes › Speak it › a pair › Delete › Delete (Deleted.) | out | Library | speak-deleted-out.jpg |
+| plan-delete-sure-in | Profile › Programs › a plan Canta built › Delete (Delete this plan?) | in | Programs | plan-delete-sure-in.jpg |
+| talk-menu-in | Your coaches › your coach › hold your own message (Edit, Delete) | in | Coaches | talk-menu-in.jpg |
+| talk-editing-in | Your coach › hold your message › Edit (the words back in the box, Save) | in | Coaches | talk-editing-in.jpg |
+| talk-delete-sure-in | Your coach › hold your message › Delete (Delete this message?) | in | Coaches | talk-delete-sure-in.jpg |
+| talk-not-sent-in | Your coach › a message › Send, with no signal (Not sent) | in | Coaches | talk-not-sent-in.jpg |
+| help-question-in | Profile › Help › your question, waiting (Withdraw) | in | Help | help-question-in.jpg |
+| help-withdraw-failed-in | Profile › Help › your question › Withdraw, with no signal (Not sent. Try again.) | in | Help | help-withdraw-failed-in.jpg |
+| help-withdrawn-in | Profile › Help › your question › Withdraw (withdrawn) | in | Help | help-withdrawn-in.jpg |
+| split-stop-in | A song being split (Stop) | in | SongScreen | split-stop-in.jpg |
+| split-stopped-in | A song being split › Stop (stopped) | in | SongScreen | split-stopped-in.jpg |
+| group-leave-sure-in | Profile › Plan › your duo › Leave the group (asks first) | in | GroupPage | group-leave-sure-in.jpg |
+| group-end-sure-in | Profile › Plan › your family (you pay) › End the group (asks first) | in | GroupPage | group-end-sure-in.jpg |
+| group-remove-sure-in | Profile › Plan › your family (you pay) › Remove someone (asks first) | in | GroupPage | group-remove-sure-in.jpg |
+| send-offline-in | Library › a take › Send, with no signal (the coaches not reached) | in | SendTake | send-offline-in.jpg |
+| send-waiting-in | Library › a take › Send › a coach › Send, with no signal (Sending, waits for the signal) | in | Library | send-waiting-in.jpg |
+| picture-failed-in | Profile › your picture › Choose a photo, with no signal (Not sent, Try again) | in | ProfilePage | picture-failed-in.jpg |
+| help-person-offline-in | Profile › Help › a question › Ask a person, with no signal | in | Help | help-person-offline-in.jpg |
+| week-rate-unsent-in | Home › the week's wrap-up › rated › Save, with no signal (Not sent yet) | in | Weeks | week-rate-unsent-in.jpg |
+| checkin-unsent-in | Today's session finished › the check-in › Save, with no signal (kept on this phone) | in | CoachMe | checkin-unsent-in.jpg |
+| train-free-in | Train, previewing free | in | TrainPage | train-free-in.jpg |
+| learn-free-in | Learn, previewing free | in | Learn | learn-free-in.jpg |
+| profile-free-in | Profile, previewing free | in | ProfilePage | profile-free-in.jpg |
+| profile-planA-in | Profile, previewing planA | in | ProfilePage | profile-planA-in.jpg |
+| profile-planC-in | Profile, previewing planC | in | ProfilePage | profile-planC-in.jpg |
+| library-takes-free-in | Library › Your takes, previewing free | in | LibraryHome | library-takes-free-in.jpg |
+| song-free-in | A song, previewing free | in | SongScreen | song-free-in.jpg |
+| song-planA-in | A song, previewing planA | in | SongScreen | song-planA-in.jpg |
+| part-free-in | Practice a part › a song › a part, previewing free | in | PractisePart | part-free-in.jpg |
+| part-planA-in | Practice a part › a song › a part, previewing planA | in | PractisePart | part-planA-in.jpg |
+| home-off-in | Home, signed in with the locks off (as the live app is today) | in | HomePage | home-off-in.jpg |
+| train-off-in | Train, signed in with the locks off (as the live app is today) | in | TrainPage | train-off-in.jpg |
+| learn-off-in | Learn, signed in with the locks off (as the live app is today) | in | Learn | learn-off-in.jpg |
+| sing-off-in | Sing, signed in with the locks off (as the live app is today) | in | SingPage | sing-off-in.jpg |
+| profile-off-in | Profile, signed in with the locks off (as the live app is today) | in | ProfilePage | profile-off-in.jpg |
+| settings-off-in | Settings, signed in with the locks off (as the live app is today) | in | Settings | settings-off-in.jpg |
+| billing-off-in | Plan, signed in with the locks off (as the live app is today) | in | Billing | billing-off-in.jpg |
+| library-off-in | Library, signed in with the locks off (as the live app is today) | in | LibraryHome | library-off-in.jpg |
+| song-off-in | A song, signed in with the locks off (as the live app is today) | in | SongScreen | song-off-in.jpg |
+| parts-off-in | Practice a part › a song, signed in with the locks off (as the live app is today) | in | SongParts | parts-off-in.jpg |
+| part-off-in | Practice a part › a song › a part, signed in with the locks off (as the live app is today) | in | PractisePart | part-off-in.jpg |
+| speak-off-in | A song › Speak it, signed in with the locks off (as the live app is today) | in | SpeakSing | speak-off-in.jpg |
+| coaches-off-in | Your coaches, signed in with the locks off (as the live app is today) | in | Coaches | coaches-off-in.jpg |
+| coach-off-in | Your coach, signed in with the locks off (as the live app is today) | in | Coaches | coach-off-in.jpg |

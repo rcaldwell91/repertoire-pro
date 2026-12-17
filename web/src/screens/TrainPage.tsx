@@ -10,7 +10,8 @@ import { DAILY, routineMins, routineSteps } from '../core/exercises';
 import { rangeNow } from '../data/range';
 import { tensionEverDone } from '../data/tension';
 import { beginRoutine } from '../shell/routine-session';
-import { catRoute, navigate, routineRoute } from '../shell/router';
+import { catRoute, exRoute, navigate, routineRoute } from '../shell/router';
+import { loadMine, mineList, onMine } from '../data/mine';
 import { QuickRun } from '../ui/icons';
 import { LevelCard } from '../ui/LevelCard';
 import { QuietOnly, useQuietOnly } from '../ui/QuietOnly';
@@ -31,15 +32,21 @@ export const groupName = (id: TrainGroupId): string => (id === 'body' || id === 
 export function TrainPage() {
   const [side, setSide] = useState<TrainSide>(trainSide);
   const quiet = useQuietOnly();
+  /* Your exercises (Build 19, Part 5): a third side, only for an account the server returns some for */
+  const [mine, setMine] = useState(mineList);
   useEffect(() => {
     /* the tension check's ticks, on a new phone, from the account */
     void pullSpots();
+    const off = onMine(() => setMine(mineList()));
+    void loadMine();
+    return off;
   }, []);
   const pick = (s: TrainSide) => {
     setTrainSide(s);
     setSide(s);
   };
-  const groups = groupsOn(side).filter((g) => !quiet || g.items.some(isQuiet));
+  const shown: TrainSide = side === 'mine' && !mine.length ? 'warm' : side;
+  const groups = shown === 'mine' ? [] : groupsOn(shown).filter((g) => !quiet || g.items.some(isQuiet));
   /* the daily warm-up's steps: it opens with the tension check for anyone who has never done it (Robert, 4 Nov) */
   const daily = routineSteps(DAILY, tensionEverDone());
   return (
@@ -47,12 +54,26 @@ export function TrainPage() {
       <h1>{copy.tabs.train}</h1>
       {/* your level and the XP bar (Build 15, Part 9) */}
       <LevelCard where="train" />
-      <Seg id="train-switch" label={copy.tabs.train} value={side} onPick={pick}
-        options={[{ id: 'warm', label: copy.train.warmups }, { id: 'ex', label: copy.train.exercises }]} />
-      <QuietOnly />
+      <Seg id="train-switch" label={copy.tabs.train} value={shown} onPick={pick}
+        options={[{ id: 'warm', label: copy.train.warmups }, { id: 'ex', label: copy.train.exercises },
+          ...(mine.length ? [{ id: 'mine' as const, label: copy.train.mine }] : [])]} />
+      {shown !== 'mine' && <QuietOnly />}
+      {shown === 'mine' && (
+        <div className="mine-list" id="mine-list" role="list">
+          {mine.map((e) => (
+            <button key={e.id} type="button" role="listitem" className="btn btn-quiet btn-row" data-mine={e.id} onClick={() => navigate(exRoute(e.id), 'screen')}>
+              <span className="row-text">
+                <strong>{copy.ex[e.id].name}</strong>
+                {e.credit && <span className="hint">{e.credit.label}</span>}
+              </span>
+              <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      )}
       {/* the daily warm-up, open to everyone on every plan (the ready-made sessions list came off: Robert, 14 Dec,
           Build 16; this is where the daily warm-up lives now) */}
-      {side === 'warm' && !quiet && (
+      {shown === 'warm' && !quiet && (
         <button type="button" className="btn btn-quiet btn-row" id="train-daily" onClick={() => {
           beginRoutine(DAILY);
           navigate(routineRoute(DAILY, 0), 'screen');
@@ -64,7 +85,7 @@ export function TrainPage() {
           <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
         </button>
       )}
-      <div className="cat-cards" id="cat-cards" data-side={side}>
+      <div className="cat-cards" id="cat-cards" data-side={shown}>
         {groups.map((g) => {
           const Picture = PICTURE[g.id];
           return (

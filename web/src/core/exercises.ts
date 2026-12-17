@@ -2,6 +2,7 @@ import { copy } from './copy';
 import { keyName, type Range } from './notemap';
 import { isRight, RIGHT_WITHIN } from './takes';
 import { TONE_LEAD, TONE_NOTES, TONE_SECS } from './pitch';
+import { buildArrangements, type Arrangement } from './arrangement';
 
 /* The Train tab's exercises, as data (RULEBOOK 2.6: the old app is the
    checklist). Every exercise of the old app's library (next.html
@@ -173,6 +174,10 @@ export interface Exercise {
       was listed at (the old app's, where it had one). The list shows it
       beside the level span (Robert, 22 Nov) */
   readonly own: Level;
+  /** a person's own exercise (Your exercises, Build 19, Part 5): what it sings, as arrangements of the six
+      elements (core/arrangement), in place of an engine's pattern; and where it came from */
+  readonly arrangements?: readonly Arrangement[];
+  readonly credit?: { readonly label: string; readonly link?: string | null };
 }
 
 const ex = (id: Exercise['id'], category: CategoryId, level: Level, quiet: boolean, engine: Engine, sylsBy: SylsBy = 'note'): Exercise =>
@@ -327,15 +332,23 @@ export function listed(id: string): Exercise | undefined {
   return LISTED.find((e) => e.id === id);
 }
 
+/* a person's own exercises (Your exercises, Build 19, Part 5), from the server (data/mine): found like any other */
+let MINE: readonly Exercise[] = [];
+export function setMineExercises(list: readonly Exercise[]): void {
+  MINE = list;
+}
+export const mineExercises = (): readonly Exercise[] => MINE;
+export const isMine = (id: string): boolean => id.startsWith('mine-');
+
 export function exercise(id: string): Exercise | undefined {
-  return EXERCISES.find((e) => e.id === id);
+  return EXERCISES.find((e) => e.id === id) ?? MINE.find((e) => e.id === id);
 }
 
 /** the exercise after this one in its group's list, round to the first after the last */
 export function nextInGroup(id: Exercise['id']): Exercise['id'] {
   const e = exercise(id);
   if (!e) return id;
-  const list = EXERCISES.filter((x) => x.category === e.category);
+  const list = isMine(id) ? MINE : EXERCISES.filter((x) => x.category === e.category);
   return list[(list.findIndex((x) => x.id === id) + 1) % list.length].id;
 }
 
@@ -613,6 +626,7 @@ export function wobbleHolds(notes: readonly Note[]): Note[] {
 
 /** the notes an exercise sings, in your range (stepping down in the Cool-down) */
 export function notesFor(e: Exercise, range: Range, opts: { down?: boolean; vowel?: string } = {}): Sung {
+  if (e.arrangements?.length) return buildArrangements(e.arrangements, range, opts);
   if (e.engine.kind === 'wobble') return wobbleNotes(e, range, opts.vowel);
   return e.engine.kind === 'hold' ? holdNotes(e, range) : ladderNotes(e, range, opts);
 }

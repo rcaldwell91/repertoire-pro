@@ -166,13 +166,8 @@ for (const group of ['out', 'in', 'in-off']) {
     await pickAt(state === 'right' ? right : right === 0 ? 1 : 0);
     return true;
   };
-  for (const r of rows) {
-    let reached = true;
-    let why = '';
-    try {
-      await reset(r);
-      if (page.fakeOn) await page.fake(null);
-      for (const s of r.steps) {
+  /* one step of a row (tests/screen-list.mjs, its top comment) */
+  const step = async (r, s) => {
         const [op, a, b] = s;
         if (op === 'go') await go(a);
         else if (op === 'tap') {
@@ -191,6 +186,24 @@ for (const group of ['out', 'in', 'in-off']) {
         else if (op === 'new') await page.eval(`localStorage.removeItem('rp.range'); localStorage.removeItem('rp.start.out')`);
         else if (op === 'nosongs') { /* done in reset */ }
         else if (op === 'fail') await page.cutOff(a);
+        /* a long press (a real finger held down), for the menus that open that way */
+        else if (op === 'hold') {
+          if (!(await page.waitFor(`!!document.querySelector(${JSON.stringify(a)})`, 6000))) throw new Error('nothing to hold: ' + a);
+          const box = await page.eval(`(() => { const el = document.querySelector(${JSON.stringify(a)}); el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return { x: r.left + Math.min(40, r.width / 2), y: r.top + r.height / 2 }; })()`);
+          await page.c.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: box.x, y: box.y, button: 'left', clickCount: 1 });
+          await sleep(b ?? 800);
+          await page.c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: box.x, y: box.y, button: 'left', clickCount: 1 });
+          await sleep(250);
+        }
+        /* the server's answers given here, for this picture only (Build 19, Part 3): a request matching one of
+           answer's patterns gets that answer; one matching pass (and any read: GET or HEAD) goes to the real server;
+           every other one (anything that would write) gets no answer, as with no signal. Nothing is written anywhere. */
+        else if (op === 'fake') await page.fake(a, (q) => {
+          const hit = (b.answer ?? []).find(([re, , method]) => new RegExp(re).test(q.url) && (!method || method === q.method));
+          if (hit) return { status: hit[3] ?? 200, body: hit[1] };
+          if ((b.pass ?? []).some((re) => new RegExp(re).test(q.url)) || q.method === 'GET' || q.method === 'HEAD') return { pass: true };
+          return { fail: true };
+        });
         else if (op === 'plan') await page.eval(`localStorage.setItem('rp.billing.preview', ${JSON.stringify(a)})`);
         else if (op === 'result') { if (!(await toResult())) throw new Error('no result'); }
         else if (op === 'lessonq') { if (!(await lessonAt(r, a, b))) throw new Error('no quick check'); }
@@ -208,7 +221,14 @@ for (const group of ['out', 'in', 'in-off']) {
           if (!(await page.waitFor(`!!document.querySelector('#check-score')`, 3000))) throw new Error('never finished');
           await page.eval(`document.querySelector('#lesson-check').scrollIntoView({ block: 'start' })`);
         } else throw new Error('unknown step ' + op);
-      }
+  };
+  for (const r of rows) {
+    let reached = true;
+    let why = '';
+    try {
+      await reset(r);
+      if (page.fakeOn) await page.fake(null);
+      for (const s of r.steps) await step(r, s);
     } catch (e) {
       reached = false;
       why = String(e?.message || e).slice(0, 160);
@@ -228,6 +248,9 @@ for (const group of ['out', 'in', 'in-off']) {
     const fails = [...(reached ? [] : ['NOT REACHED: ' + why]), ...buttonFails(b), wide && 'TOO WIDE', look.low.length && 'LOW CONTRAST: ' + look.low.slice(0, 3).map((x) => x.text ?? x).join('; '),
       look.grads.some((g) => g.kind === 'other') && 'GRADIENT ON ' + look.grads.filter((g) => g.kind === 'other').map((g) => g.what).join('; '),
       look.switches.some((x) => x.gradientFill) && 'SWITCH FILLED', page.errors.length && 'PAGE ERROR: ' + page.errors.splice(0).join(' | ').slice(0, 160)].filter(Boolean);
+    /* a row's tidying, done while its cut-off or its answers still hold: anything it left waiting to be sent is taken
+       off the phone, so nothing reaches the account once the signal is back (Build 19, Part 3) */
+    for (const s of r.after ?? []) await step(r, s).catch((e) => fails.push('AFTER: ' + String(e?.message || e).slice(0, 120)));
     measured.push({ id: r.id, who, locks: group === 'in-off' ? 'off' : who === 'in' ? 'on' : undefined, hash: await page.eval('location.hash'), buttons: b, fails });
     /* a row held by Robert's rule (the Learn a song player): its main button below the first screen is said, not failed */
     const held = !!r.held && fails.length > 0 && fails.every((f) => /^MAIN BELOW THE FIRST SCREEN/.test(f));

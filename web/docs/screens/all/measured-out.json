@@ -546,8 +546,8 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 721,
-   "floor": 729
+   "mainAt": 778,
+   "floor": 785
   },
   "fails": []
  },
@@ -600,7 +600,7 @@
   "who": "out",
   "hash": "#/sing/part/shot-a",
   "buttons": {
-   "shaped": 5,
+   "shaped": 16,
    "mains": [],
    "under": [],
    "firstScreen": true,
@@ -614,7 +614,7 @@
   "who": "out",
   "hash": "#/sing/part/shot-a/edit",
   "buttons": {
-   "shaped": 4,
+   "shaped": 15,
    "mains": [],
    "under": [],
    "firstScreen": true,
@@ -630,12 +630,12 @@
   "buttons": {
    "shaped": 5,
    "mains": [
-    "#part-sing \"Sing the Part 1\""
+    "#part-sing \"Sing the Verse 1\""
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 721,
-   "floor": 729
+   "mainAt": 778,
+   "floor": 785
   },
   "fails": []
  },
@@ -649,13 +649,11 @@
     "#song-play \"Start\""
    ],
    "under": [],
-   "firstScreen": false,
-   "mainAt": 847,
-   "floor": 729
+   "firstScreen": true,
+   "mainAt": 777,
+   "floor": 785
   },
-  "fails": [
-   "MAIN BELOW THE FIRST SCREEN (847 > 729)"
-  ]
+  "fails": []
  },
  {
   "id": "line-out",
@@ -668,8 +666,8 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 721,
-   "floor": 729
+   "mainAt": 778,
+   "floor": 785
   },
   "fails": []
  },
@@ -1790,66 +1788,72 @@
  {
   "id": "ex-straw-result-out",
   "who": "out",
-  "hash": "#/train/ex/straw",
+  "hash": "#/profile/account",
   "buttons": {
-   "shaped": 3,
+   "shaped": 4,
    "mains": [
-    "#ex-next \"Next: Cheek puffs\""
+    "#sign-in \"Sign in\""
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 657,
+   "mainAt": 369,
    "floor": 729
   },
-  "fails": []
+  "fails": [
+   "NOT REACHED: TypeError: Cannot set properties of undefined (setting 'voice')\n    at <anonymous>:1:25"
+  ]
  },
  {
   "id": "ex-cheekpuffs-out",
   "who": "out",
-  "hash": "#/train/ex/cheekpuffs",
+  "hash": "#/profile/account",
   "buttons": {
    "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
-  "fails": []
+  "fails": [
+   "NOT REACHED: TypeError: Failed to execute 'createObjectURL' on 'URL': Overload resolution failed.\n    at secs (<anonymous>:3:72)\n    at new Promise (<anonymous>)\n    at <ano"
+  ]
  },
  {
   "id": "ex-cheekpuffs-sing-out",
   "who": "out",
-  "hash": "#/train/ex/cheekpuffs",
+  "hash": "#/home",
   "buttons": {
-   "shaped": 2,
+   "shaped": 3,
    "mains": [
-    "#ex-pause \"Pause\""
+    "#go-coach \"Start\""
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 777,
-   "floor": 785
+   "mainAt": 374,
+   "floor": 729
   },
-  "fails": []
+  "fails": [
+   "NOT REACHED: TypeError: Cannot set properties of undefined (setting 'music')\n    at <anonymous>:1:25"
+  ]
  },
  {
   "id": "ex-cheekpuffs-result-out",
   "who": "out",
-  "hash": "#/train/ex/cheekpuffs",
+  "hash": "#/sing/part/shot-a/p/p1",
   "buttons": {
-   "shaped": 3,
+   "shaped": 5,
    "mains": [
-    "#ex-next \"Next: Chew and hum\""
+    "#part-sing \"Sing the Verse 1\""
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 657,
-   "floor": 729
+   "mainAt": 778,
+   "floor": 785
   },
-  "fails": []
+  "fails": [
+   "NOT REACHED: no result"
+  ]
  },
  {
   "id": "ex-chewhum-out",
@@ -1862,8 +1866,8 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
+   "mainAt": 209,
+   "floor": 265
   },
   "fails": []
  },
@@ -4192,13 +4196,13 @@
   "who": "out",
   "hash": "#/train/ex/interval",
   "buttons": {
-   "shaped": 3,
+   "shaped": 4,
    "mains": [
     "#ex-next \"Next: Hold the note\""
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 657,
+   "mainAt": 673,
    "floor": 729
   },
   "fails": []
@@ -4914,7 +4918,7 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 668,
+   "mainAt": 673,
    "floor": 729
   },
   "fails": []
@@ -4930,7 +4934,7 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 668,
+   "mainAt": 673,
    "floor": 729
   },
   "fails": []
@@ -5074,7 +5078,7 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 657,
+   "mainAt": 672,
    "floor": 729
   },
   "fails": []
@@ -5090,7 +5094,7 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 668,
+   "mainAt": 673,
    "floor": 729
   },
   "fails": []
@@ -5218,7 +5222,7 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 666,
+   "mainAt": 673,
    "floor": 729
   },
   "fails": []
@@ -5234,7 +5238,7 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 666,
+   "mainAt": 673,
    "floor": 729
   },
   "fails": []
@@ -5298,7 +5302,7 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 657,
+   "mainAt": 672,
    "floor": 729
   },
   "fails": []
@@ -5330,7 +5334,7 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 668,
+   "mainAt": 673,
    "floor": 729
   },
   "fails": []
@@ -5426,7 +5430,7 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 666,
+   "mainAt": 673,
    "floor": 729
   },
   "fails": []
@@ -5442,7 +5446,7 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 666,
+   "mainAt": 673,
    "floor": 729
   },
   "fails": []
@@ -5554,7 +5558,7 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 657,
+   "mainAt": 672,
    "floor": 729
   },
   "fails": []
@@ -5570,7 +5574,7 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 668,
+   "mainAt": 673,
    "floor": 729
   },
   "fails": []
@@ -5602,7 +5606,7 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 668,
+   "mainAt": 673,
    "floor": 729
   },
   "fails": []
@@ -13388,8 +13392,8 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 721,
-   "floor": 729
+   "mainAt": 778,
+   "floor": 785
   },
   "fails": []
  },
@@ -13404,8 +13408,8 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 721,
-   "floor": 729
+   "mainAt": 778,
+   "floor": 785
   },
   "fails": []
  },
@@ -13420,8 +13424,8 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 721,
-   "floor": 729
+   "mainAt": 778,
+   "floor": 785
   },
   "fails": []
  },
@@ -13436,7 +13440,7 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 721,
+   "mainAt": 778,
    "floor": 785
   },
   "fails": []
@@ -13479,13 +13483,11 @@
     "#song-play \"Pause\""
    ],
    "under": [],
-   "firstScreen": false,
-   "mainAt": 847,
+   "firstScreen": true,
+   "mainAt": 777,
    "floor": 785
   },
-  "fails": [
-   "MAIN BELOW THE FIRST SCREEN (847 > 785)"
-  ]
+  "fails": []
  },
  {
   "id": "library-empty-out",
@@ -13654,6 +13656,184 @@
    "firstScreen": true,
    "mainAt": 374,
    "floor": 785
+  },
+  "fails": []
+ },
+ {
+  "id": "library-song-removed-out",
+  "who": "out",
+  "hash": "#/library",
+  "buttons": {
+   "shaped": 8,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": [
+   "NOT REACHED: never came: !!document.querySelector(\".lib-more\")"
+  ]
+ },
+ {
+  "id": "songs-song-removed-out",
+  "who": "out",
+  "hash": "#/sing/learn",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#songs-sign-in \"Sign in\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 239,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "library-playlist-deleted-out",
+  "who": "out",
+  "hash": "#/library",
+  "buttons": {
+   "shaped": 6,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "part-removed-out",
+  "who": "out",
+  "hash": "#/sing/part/shot-a/edit",
+  "buttons": {
+   "shaped": 15,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "take-delete-sure-out",
+  "who": "out",
+  "hash": "#/library/takes/free",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "take-deleted-out",
+  "who": "out",
+  "hash": "#/library/takes/free",
+  "buttons": {
+   "shaped": 2,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "free-take-deleted-out",
+  "who": "out",
+  "hash": "#/sing/free",
+  "buttons": {
+   "shaped": 5,
+   "mains": [
+    "#free-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 778,
+   "floor": 785
+  },
+  "fails": []
+ },
+ {
+  "id": "free-thrown-out",
+  "who": "out",
+  "hash": "#/sing/free",
+  "buttons": {
+   "shaped": 5,
+   "mains": [
+    "#free-start \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 778,
+   "floor": 785
+  },
+  "fails": []
+ },
+ {
+  "id": "song-take-removed-out",
+  "who": "out",
+  "hash": "#/sing/learn/song/shot-a",
+  "buttons": {
+   "shaped": 10,
+   "mains": [
+    "#song-play \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 777,
+   "floor": 785
+  },
+  "fails": []
+ },
+ {
+  "id": "takes-hidden-out",
+  "who": "out",
+  "hash": "#/library/takes",
+  "buttons": {
+   "shaped": 10,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "speak-delete-sure-out",
+  "who": "out",
+  "hash": "#/library/takes/speak",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "speak-deleted-out",
+  "who": "out",
+  "hash": "#/library/takes/speak",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
   },
   "fails": []
  }

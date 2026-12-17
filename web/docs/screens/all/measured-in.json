@@ -2,6 +2,7 @@
  {
   "id": "home-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home",
   "buttons": {
    "shaped": 6,
@@ -18,6 +19,7 @@
  {
   "id": "hello-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home",
   "buttons": {
    "shaped": 6,
@@ -34,6 +36,7 @@
  {
   "id": "start-goals-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home/start",
   "buttons": {
    "shaped": 2,
@@ -50,6 +53,7 @@
  {
   "id": "home-range-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home/range",
   "buttons": {
    "shaped": 3,
@@ -66,6 +70,7 @@
  {
   "id": "change-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home/change",
   "buttons": {
    "shaped": 3,
@@ -80,15 +85,14 @@
  {
   "id": "perform-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home/perform",
   "buttons": {
-   "shaped": 3,
-   "mains": [
-    "#perform-build \"Build my plan\""
-   ],
+   "shaped": 1,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 493,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -96,6 +100,7 @@
  {
   "id": "week-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home/week",
   "buttons": {
    "shaped": 14,
@@ -110,6 +115,7 @@
  {
   "id": "session-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home/session",
   "buttons": {
    "shaped": 4,
@@ -124,6 +130,7 @@
  {
   "id": "train-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train",
   "buttons": {
    "shaped": 7,
@@ -138,6 +145,7 @@
  {
   "id": "cat-warmup-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train",
   "buttons": {
    "shaped": 7,
@@ -152,6 +160,7 @@
  {
   "id": "cat-breath-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/cat/breath",
   "buttons": {
    "shaped": 7,
@@ -166,6 +175,7 @@
  {
   "id": "cat-tone-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/cat/tone",
   "buttons": {
    "shaped": 14,
@@ -180,6 +190,7 @@
  {
   "id": "cat-agility-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/cat/agility",
   "buttons": {
    "shaped": 13,
@@ -194,6 +205,7 @@
  {
   "id": "cat-range-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/cat/range",
   "buttons": {
    "shaped": 7,
@@ -208,6 +220,7 @@
  {
   "id": "cat-words-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/cat/words",
   "buttons": {
    "shaped": 8,
@@ -222,6 +235,7 @@
  {
   "id": "cat-pitch-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/cat/pitch",
   "buttons": {
    "shaped": 8,
@@ -236,6 +250,7 @@
  {
   "id": "learn-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/learn",
   "buttons": {
    "shaped": 7,
@@ -250,6 +265,7 @@
  {
   "id": "learn-ear-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/learn/ear",
   "buttons": {
    "shaped": 9,
@@ -264,6 +280,7 @@
  {
   "id": "learn-theory-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/learn/theory",
   "buttons": {
    "shaped": 25,
@@ -278,6 +295,7 @@
  {
   "id": "learn-voice-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/learn/voice",
   "buttons": {
    "shaped": 11,
@@ -292,6 +310,7 @@
  {
   "id": "learn-care-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/learn/care",
   "buttons": {
    "shaped": 9,
@@ -306,6 +325,7 @@
  {
   "id": "learn-mind-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/learn/mind",
   "buttons": {
    "shaped": 7,
@@ -320,6 +340,7 @@
  {
   "id": "learn-practice-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/learn/practice",
   "buttons": {
    "shaped": 8,
@@ -334,6 +355,7 @@
  {
   "id": "sing-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing",
   "buttons": {
    "shaped": 5,
@@ -348,6 +370,7 @@
  {
   "id": "free-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/free",
   "buttons": {
    "shaped": 4,
@@ -356,14 +379,15 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 721,
-   "floor": 729
+   "mainAt": 778,
+   "floor": 785
   },
   "fails": []
  },
  {
   "id": "songs-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/learn",
   "buttons": {
    "shaped": 5,
@@ -380,6 +404,7 @@
  {
   "id": "add-song-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/learn/add",
   "buttons": {
    "shaped": 2,
@@ -396,6 +421,7 @@
  {
   "id": "parts-songs-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/part",
   "buttons": {
    "shaped": 2,
@@ -410,9 +436,10 @@
  {
   "id": "parts-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/part/shot-a",
   "buttons": {
-   "shaped": 5,
+   "shaped": 16,
    "mains": [],
    "under": [],
    "firstScreen": true,
@@ -424,9 +451,10 @@
  {
   "id": "parts-edit-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/part/shot-a/edit",
   "buttons": {
-   "shaped": 4,
+   "shaped": 15,
    "mains": [],
    "under": [],
    "firstScreen": true,
@@ -438,22 +466,24 @@
  {
   "id": "part-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/part/shot-a/p/p1",
   "buttons": {
    "shaped": 5,
    "mains": [
-    "#part-sing \"Sing the Part 1\""
+    "#part-sing \"Sing the Verse 1\""
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 721,
-   "floor": 729
+   "mainAt": 778,
+   "floor": 785
   },
   "fails": []
  },
  {
   "id": "song-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/learn/song/shot-a",
   "buttons": {
    "shaped": 9,
@@ -461,17 +491,16 @@
     "#song-play \"Start\""
    ],
    "under": [],
-   "firstScreen": false,
-   "mainAt": 847,
-   "floor": 729
+   "firstScreen": true,
+   "mainAt": 777,
+   "floor": 785
   },
-  "fails": [
-   "MAIN BELOW THE FIRST SCREEN (847 > 729)"
-  ]
+  "fails": []
  },
  {
   "id": "line-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/learn/song/shot-a/line",
   "buttons": {
    "shaped": 5,
@@ -480,14 +509,15 @@
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 721,
-   "floor": 729
+   "mainAt": 778,
+   "floor": 785
   },
   "fails": []
  },
  {
   "id": "speak-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/learn/song/shot-a/speak",
   "buttons": {
    "shaped": 7,
@@ -504,6 +534,7 @@
  {
   "id": "send-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/learn/song/shot-a/send",
   "buttons": {
    "shaped": 1,
@@ -518,6 +549,7 @@
  {
   "id": "library-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/library",
   "buttons": {
    "shaped": 8,
@@ -532,6 +564,7 @@
  {
   "id": "library-takes-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/library/takes",
   "buttons": {
    "shaped": 8,
@@ -546,6 +579,7 @@
  {
   "id": "library-playlists-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/library",
   "buttons": {
    "shaped": 6,
@@ -560,6 +594,7 @@
  {
   "id": "takes-free-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/library/takes/free",
   "buttons": {
    "shaped": 1,
@@ -574,6 +609,7 @@
  {
   "id": "takes-learn-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/library/takes/learn",
   "buttons": {
    "shaped": 1,
@@ -588,6 +624,7 @@
  {
   "id": "takes-train-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/library/takes/train",
   "buttons": {
    "shaped": 1,
@@ -602,6 +639,7 @@
  {
   "id": "takes-speak-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/library/takes/speak",
   "buttons": {
    "shaped": 1,
@@ -616,6 +654,7 @@
  {
   "id": "playlist-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/library/playlist/shot-pl",
   "buttons": {
    "shaped": 6,
@@ -632,6 +671,7 @@
  {
   "id": "playlist-play-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/library/playlist/shot-pl/play",
   "buttons": {
    "shaped": 4,
@@ -648,6 +688,7 @@
  {
   "id": "lib-send-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/library/send/none",
   "buttons": {
    "shaped": 1,
@@ -662,6 +703,7 @@
  {
   "id": "profile-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile",
   "buttons": {
    "shaped": 11,
@@ -676,6 +718,7 @@
  {
   "id": "settings-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/settings",
   "buttons": {
    "shaped": 11,
@@ -690,6 +733,7 @@
  {
   "id": "account-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/account",
   "buttons": {
    "shaped": 5,
@@ -704,6 +748,7 @@
  {
   "id": "account-new-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/account/new",
   "buttons": {
    "shaped": 5,
@@ -718,6 +763,7 @@
  {
   "id": "delete-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/account/delete",
   "buttons": {
    "shaped": 3,
@@ -734,6 +780,7 @@
  {
   "id": "setup-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/setup",
   "buttons": {
    "shaped": 20,
@@ -750,6 +797,7 @@
  {
   "id": "look-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/look",
   "buttons": {
    "shaped": 4,
@@ -764,6 +812,7 @@
  {
   "id": "sound-check-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/sound-check",
   "buttons": {
    "shaped": 5,
@@ -780,6 +829,7 @@
  {
   "id": "xp-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/xp",
   "buttons": {
    "shaped": 17,
@@ -794,6 +844,7 @@
  {
   "id": "level-2-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/level/2",
   "buttons": {
    "shaped": 1,
@@ -808,6 +859,7 @@
  {
   "id": "level-3-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/level/3",
   "buttons": {
    "shaped": 1,
@@ -822,6 +874,7 @@
  {
   "id": "progress-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/progress",
   "buttons": {
    "shaped": 3,
@@ -836,6 +889,7 @@
  {
   "id": "weeks-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/progress/weeks",
   "buttons": {
    "shaped": 1,
@@ -850,6 +904,7 @@
  {
   "id": "programs-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/programs",
   "buttons": {
    "shaped": 11,
@@ -864,6 +919,7 @@
  {
   "id": "program-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/program",
   "buttons": {
    "shaped": 2,
@@ -880,6 +936,7 @@
  {
   "id": "coaches-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coaches",
   "buttons": {
    "shaped": 3,
@@ -894,6 +951,7 @@
  {
   "id": "coach-add-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coaches/add",
   "buttons": {
    "shaped": 2,
@@ -910,6 +968,7 @@
  {
   "id": "coach-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928",
   "buttons": {
    "shaped": 4,
@@ -926,6 +985,7 @@
  {
   "id": "coach-pause-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928/pause",
   "buttons": {
    "shaped": 3,
@@ -942,6 +1002,7 @@
  {
   "id": "coach-stop-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928/stop",
   "buttons": {
    "shaped": 3,
@@ -958,9 +1019,10 @@
  {
   "id": "help-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/help",
   "buttons": {
-   "shaped": 3,
+   "shaped": 23,
    "mains": [
     "#help-send \"Ask\""
    ],
@@ -974,6 +1036,7 @@
  {
   "id": "billing-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/billing",
   "buttons": {
    "shaped": 14,
@@ -988,6 +1051,7 @@
  {
   "id": "billing-cancel-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/billing/cancel",
   "buttons": {
    "shaped": 5,
@@ -1002,6 +1066,7 @@
  {
   "id": "group-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/group",
   "buttons": {
    "shaped": 4,
@@ -1018,6 +1083,7 @@
  {
   "id": "content-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/content",
   "buttons": {
    "shaped": 3,
@@ -1034,6 +1100,7 @@
  {
   "id": "team-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/team",
   "buttons": {
    "shaped": 1,
@@ -1048,6 +1115,7 @@
  {
   "id": "ex-takes-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/mum/takes",
   "buttons": {
    "shaped": 1,
@@ -1062,6 +1130,7 @@
  {
   "id": "cs-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach-side",
   "buttons": {
    "shaped": 3,
@@ -1076,6 +1145,7 @@
  {
   "id": "cs-add-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach-side/add",
   "buttons": {
    "shaped": 2,
@@ -1092,6 +1162,7 @@
  {
   "id": "cs-student-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach-side/s/maya",
   "buttons": {
    "shaped": 8,
@@ -1108,6 +1179,7 @@
  {
   "id": "cs-student-takes-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach-side/s/maya/takes",
   "buttons": {
    "shaped": 7,
@@ -1122,6 +1194,7 @@
  {
   "id": "cs-student-work-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach-side/s/maya/work",
   "buttons": {
    "shaped": 8,
@@ -1138,6 +1211,7 @@
  {
   "id": "cs-student-stats-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach-side/s/maya/stats",
   "buttons": {
    "shaped": 8,
@@ -1152,6 +1226,7 @@
  {
   "id": "cs-take-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach-side/s/maya/take/m1",
   "buttons": {
    "shaped": 3,
@@ -1168,6 +1243,7 @@
  {
   "id": "cs-assign-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach-side/s/maya/assign",
   "buttons": {
    "shaped": 10,
@@ -1184,6 +1260,7 @@
  {
   "id": "cs-message-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach-side/s/maya/message",
   "buttons": {
    "shaped": 2,
@@ -1200,6 +1277,7 @@
  {
   "id": "cs-missing-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach-side/s/nobody",
   "buttons": {
    "shaped": 1,
@@ -1214,6 +1292,7 @@
  {
   "id": "cs-invite-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach-side/add",
   "buttons": {
    "shaped": 2,
@@ -1230,6 +1309,7 @@
  {
   "id": "cs-invited-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach-side/add",
   "buttons": {
    "shaped": 2,
@@ -1246,6 +1326,7 @@
  {
   "id": "cs-take-note-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach-side/s/maya/take/m1",
   "buttons": {
    "shaped": 4,
@@ -1262,6 +1343,7 @@
  {
   "id": "cs-groups-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coach-side/s/maya/assign",
   "buttons": {
    "shaped": 10,
@@ -1278,9 +1360,10 @@
  {
   "id": "ex-posture-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/posture",
   "buttons": {
-   "shaped": 3,
+   "shaped": 2,
    "mains": [
     "#ex-start \"Start\""
    ],
@@ -1294,15 +1377,16 @@
  {
   "id": "ex-neckrelease-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/neckrelease",
   "buttons": {
-   "shaped": 3,
+   "shaped": 2,
    "mains": [
     "#ex-start \"Start\""
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": 660,
    "floor": 729
   },
   "fails": []
@@ -1310,9 +1394,10 @@
  {
   "id": "ex-tensioncheck-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/tensioncheck",
   "buttons": {
-   "shaped": 5,
+   "shaped": 4,
    "mains": [
     "#ex-start \"Start\""
    ],
@@ -1326,15 +1411,14 @@
  {
   "id": "ex-restnote-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/restnote",
   "buttons": {
-   "shaped": 4,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 3,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1342,9 +1426,10 @@
  {
   "id": "ex-liptrill-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/liptrill",
   "buttons": {
-   "shaped": 5,
+   "shaped": 4,
    "mains": [
     "#ex-start \"Start\""
    ],
@@ -1358,15 +1443,14 @@
  {
   "id": "ex-buzz-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/buzz",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1374,15 +1458,14 @@
  {
   "id": "ex-raspberry-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/raspberry",
   "buttons": {
-   "shaped": 4,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 3,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 657,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1390,15 +1473,14 @@
  {
   "id": "ex-tonguetrill-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/tonguetrill",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1406,9 +1488,10 @@
  {
   "id": "ex-straw-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/straw",
   "buttons": {
-   "shaped": 5,
+   "shaped": 4,
    "mains": [
     "#ex-start \"Start\""
    ],
@@ -1422,15 +1505,14 @@
  {
   "id": "ex-cheekpuffs-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/cheekpuffs",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1438,9 +1520,10 @@
  {
   "id": "ex-chewhum-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/chewhum",
   "buttons": {
-   "shaped": 5,
+   "shaped": 4,
    "mains": [
     "#ex-start \"Start\""
    ],
@@ -1454,15 +1537,14 @@
  {
   "id": "ex-hum-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/hum",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1470,15 +1552,14 @@
  {
   "id": "ex-tonguefwd-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/tonguefwd",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1486,9 +1567,10 @@
  {
   "id": "ex-siren-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/siren",
   "buttons": {
-   "shaped": 4,
+   "shaped": 3,
    "mains": [
     "#ex-start \"Start\""
    ],
@@ -1502,15 +1584,16 @@
  {
   "id": "ex-hiss-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/hiss",
   "buttons": {
-   "shaped": 4,
+   "shaped": 3,
    "mains": [
     "#ex-start \"Start\""
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 665,
+   "mainAt": 657,
    "floor": 729
   },
   "fails": []
@@ -1518,15 +1601,16 @@
  {
   "id": "ex-farinelli-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/farinelli",
   "buttons": {
-   "shaped": 3,
+   "shaped": 2,
    "mains": [
     "#ex-start \"Start\""
    ],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": 657,
    "floor": 729
   },
   "fails": []
@@ -1534,9 +1618,10 @@
  {
   "id": "ex-pulses-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/pulses",
   "buttons": {
-   "shaped": 3,
+   "shaped": 2,
    "mains": [
     "#ex-start \"Start\""
    ],
@@ -1550,15 +1635,14 @@
  {
   "id": "ex-messa-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/messa",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1566,9 +1650,10 @@
  {
   "id": "ex-sustain-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/sustain",
   "buttons": {
-   "shaped": 5,
+   "shaped": 4,
    "mains": [
     "#ex-start \"Start\""
    ],
@@ -1582,9 +1667,10 @@
  {
   "id": "ex-vfe-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/vfe",
   "buttons": {
-   "shaped": 4,
+   "shaped": 3,
    "mains": [
     "#ex-start \"Start\""
    ],
@@ -1598,9 +1684,10 @@
  {
   "id": "ex-mum-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/mum",
   "buttons": {
-   "shaped": 5,
+   "shaped": 4,
    "mains": [
     "#ex-start \"Start\""
    ],
@@ -1614,15 +1701,14 @@
  {
   "id": "ex-mee-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/mee",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1630,15 +1716,14 @@
  {
   "id": "ex-noo-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/noo",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1646,15 +1731,14 @@
  {
   "id": "ex-gee-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/gee",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1662,15 +1746,14 @@
  {
   "id": "ex-nay-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/nay",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1678,15 +1761,14 @@
  {
   "id": "ex-wah-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/wah",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1694,15 +1776,14 @@
  {
   "id": "ex-tongueout-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/tongueout",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1710,15 +1791,14 @@
  {
   "id": "ex-tonguecresc-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/tonguecresc",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1726,15 +1806,14 @@
  {
   "id": "ex-brighta-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/brighta",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -1742,7 +1821,428 @@
  {
   "id": "ex-yawnsigh-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/yawnsigh",
+  "buttons": {
+   "shaped": 2,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-goo-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/goo",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-guh-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/guh",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-vibrato-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/vibrato",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-loo-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/loo",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-staccato-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/staccato",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-laga-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/laga",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-blah-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/blah",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-ninetone-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/ninetone",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-threerun-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/threerun",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-run5-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/run5",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-minor5-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/minor5",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-penta-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/penta",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-chrom-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/chrom",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-turns-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/turns",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-bends-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/bends",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-octleap-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/octleap",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-descend-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/descend",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-bwoop-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/bwoop",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-octrep-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/octrep",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-arp19-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/arp19",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-vowels-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/vowels",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-redleather-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/redleather",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-uniqueny-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/uniqueny",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-peterpiper-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/peterpiper",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-lipstongue-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/lipstongue",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-pops-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/pops",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-tonguetip-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/tonguetip",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-match-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/match",
   "buttons": {
    "shaped": 3,
    "mains": [
@@ -1756,465 +2256,16 @@
   "fails": []
  },
  {
-  "id": "ex-goo-in",
-  "who": "in",
-  "hash": "#/train/ex/goo",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-guh-in",
-  "who": "in",
-  "hash": "#/train/ex/guh",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-vibrato-in",
-  "who": "in",
-  "hash": "#/train/ex/vibrato",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-loo-in",
-  "who": "in",
-  "hash": "#/train/ex/loo",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-staccato-in",
-  "who": "in",
-  "hash": "#/train/ex/staccato",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-laga-in",
-  "who": "in",
-  "hash": "#/train/ex/laga",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-blah-in",
-  "who": "in",
-  "hash": "#/train/ex/blah",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-ninetone-in",
-  "who": "in",
-  "hash": "#/train/ex/ninetone",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-threerun-in",
-  "who": "in",
-  "hash": "#/train/ex/threerun",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-run5-in",
-  "who": "in",
-  "hash": "#/train/ex/run5",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-minor5-in",
-  "who": "in",
-  "hash": "#/train/ex/minor5",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-penta-in",
-  "who": "in",
-  "hash": "#/train/ex/penta",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-chrom-in",
-  "who": "in",
-  "hash": "#/train/ex/chrom",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-turns-in",
-  "who": "in",
-  "hash": "#/train/ex/turns",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-bends-in",
-  "who": "in",
-  "hash": "#/train/ex/bends",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-octleap-in",
-  "who": "in",
-  "hash": "#/train/ex/octleap",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-descend-in",
-  "who": "in",
-  "hash": "#/train/ex/descend",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-bwoop-in",
-  "who": "in",
-  "hash": "#/train/ex/bwoop",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-octrep-in",
-  "who": "in",
-  "hash": "#/train/ex/octrep",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-arp19-in",
-  "who": "in",
-  "hash": "#/train/ex/arp19",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-vowels-in",
-  "who": "in",
-  "hash": "#/train/ex/vowels",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-redleather-in",
-  "who": "in",
-  "hash": "#/train/ex/redleather",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-uniqueny-in",
-  "who": "in",
-  "hash": "#/train/ex/uniqueny",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-peterpiper-in",
-  "who": "in",
-  "hash": "#/train/ex/peterpiper",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-lipstongue-in",
-  "who": "in",
-  "hash": "#/train/ex/lipstongue",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-pops-in",
-  "who": "in",
-  "hash": "#/train/ex/pops",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-tonguetip-in",
-  "who": "in",
-  "hash": "#/train/ex/tonguetip",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-match-in",
-  "who": "in",
-  "hash": "#/train/ex/match",
-  "buttons": {
-   "shaped": 4,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 669,
-   "floor": 729
-  },
-  "fails": []
- },
- {
   "id": "ex-interval-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/interval",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -2222,9 +2273,10 @@
  {
   "id": "ex-holdnote-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/holdnote",
   "buttons": {
-   "shaped": 4,
+   "shaped": 3,
    "mains": [
     "#ex-start \"Start\""
    ],
@@ -2238,23 +2290,8 @@
  {
   "id": "ex-threestep-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/threestep",
-  "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
-   "under": [],
-   "firstScreen": true,
-   "mainAt": 673,
-   "floor": 729
-  },
-  "fails": []
- },
- {
-  "id": "ex-matchtone-in",
-  "who": "in",
-  "hash": "#/train/ex/matchtone",
   "buttons": {
    "shaped": 4,
    "mains": [
@@ -2268,17 +2305,31 @@
   "fails": []
  },
  {
-  "id": "ex-harm3-in",
+  "id": "ex-matchtone-in",
   "who": "in",
-  "hash": "#/train/ex/harm3",
+  "locks": "on",
+  "hash": "#/train/ex/matchtone",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 3,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "ex-harm3-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train/ex/harm3",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -2286,15 +2337,14 @@
  {
   "id": "ex-harm5-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/harm5",
   "buttons": {
-   "shaped": 5,
-   "mains": [
-    "#ex-start \"Start\""
-   ],
+   "shaped": 4,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 673,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -2302,6 +2352,7 @@
  {
   "id": "ex-rangecheck-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/train/ex/rangecheck",
   "buttons": {
    "shaped": 3,
@@ -2318,6 +2369,7 @@
  {
   "id": "send-not-sent-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/learn/song/shot-a/send",
   "buttons": {
    "shaped": 1,
@@ -2332,6 +2384,7 @@
  {
   "id": "picture-menu-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile",
   "buttons": {
    "shaped": 13,
@@ -2346,6 +2399,7 @@
  {
   "id": "loading-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/coaches",
   "buttons": {
    "shaped": 3,
@@ -2360,6 +2414,7 @@
  {
   "id": "canta-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home",
   "buttons": {
    "shaped": 4,
@@ -2376,6 +2431,7 @@
  {
   "id": "canta-off-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home",
   "buttons": {
    "shaped": 4,
@@ -2392,6 +2448,7 @@
  {
   "id": "home-free-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home",
   "buttons": {
    "shaped": 5,
@@ -2408,6 +2465,7 @@
  {
   "id": "sing-free-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing",
   "buttons": {
    "shaped": 7,
@@ -2422,15 +2480,14 @@
  {
   "id": "perform-free-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home/perform",
   "buttons": {
-   "shaped": 3,
-   "mains": [
-    "#perform-build \"Build my plan\""
-   ],
+   "shaped": 1,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 493,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -2438,6 +2495,7 @@
  {
   "id": "billing-free-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/billing",
   "buttons": {
    "shaped": 13,
@@ -2452,6 +2510,7 @@
  {
   "id": "parts-free-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/part",
   "buttons": {
    "shaped": 2,
@@ -2466,6 +2525,7 @@
  {
   "id": "home-planA-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home",
   "buttons": {
    "shaped": 4,
@@ -2482,6 +2542,7 @@
  {
   "id": "sing-planA-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing",
   "buttons": {
    "shaped": 7,
@@ -2496,15 +2557,14 @@
  {
   "id": "perform-planA-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home/perform",
   "buttons": {
-   "shaped": 3,
-   "mains": [
-    "#perform-build \"Build my plan\""
-   ],
+   "shaped": 1,
+   "mains": [],
    "under": [],
    "firstScreen": true,
-   "mainAt": 493,
+   "mainAt": null,
    "floor": 729
   },
   "fails": []
@@ -2512,6 +2572,7 @@
  {
   "id": "billing-planA-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/billing",
   "buttons": {
    "shaped": 14,
@@ -2526,6 +2587,7 @@
  {
   "id": "parts-planA-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/part",
   "buttons": {
    "shaped": 2,
@@ -2540,6 +2602,7 @@
  {
   "id": "home-planC-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home",
   "buttons": {
    "shaped": 4,
@@ -2556,6 +2619,7 @@
  {
   "id": "sing-planC-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing",
   "buttons": {
    "shaped": 7,
@@ -2570,6 +2634,7 @@
  {
   "id": "perform-planC-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home/perform",
   "buttons": {
    "shaped": 3,
@@ -2586,6 +2651,7 @@
  {
   "id": "billing-planC-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/profile/billing",
   "buttons": {
    "shaped": 14,
@@ -2600,6 +2666,7 @@
  {
   "id": "parts-planC-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/sing/part",
   "buttons": {
    "shaped": 2,
@@ -2612,8 +2679,24 @@
   "fails": []
  },
  {
+  "id": "part-locked-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/sing/part/shot-a",
+  "buttons": {
+   "shaped": 3,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
   "id": "home-coach-card-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home",
   "buttons": {
    "shaped": 5,
@@ -2630,6 +2713,7 @@
  {
   "id": "week-ready-in",
   "who": "in",
+  "locks": "on",
   "hash": "#/home",
   "buttons": {
    "shaped": 4,
@@ -2639,6 +2723,750 @@
    "under": [],
    "firstScreen": true,
    "mainAt": 419,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "library-song-removed-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/library",
+  "buttons": {
+   "shaped": 6,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "songs-song-removed-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/sing/learn",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#add-song \"Add a song\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 179,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "library-playlist-deleted-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/library",
+  "buttons": {
+   "shaped": 6,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "part-removed-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/sing/part/shot-a/edit",
+  "buttons": {
+   "shaped": 15,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "plan-delete-sure-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile/programs",
+  "buttons": {
+   "shaped": 15,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "talk-menu-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928",
+  "buttons": {
+   "shaped": 7,
+   "mains": [
+    "#talk-send \"Send\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 619,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "talk-editing-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928",
+  "buttons": {
+   "shaped": 5,
+   "mains": [
+    "#talk-save \"Save\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 449,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "talk-delete-sure-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928",
+  "buttons": {
+   "shaped": 6,
+   "mains": [
+    "#talk-send \"Send\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 640,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "talk-not-sent-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#talk-send \"Send\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 447,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "help-question-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile/help",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#help-send \"Ask\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 407,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "help-withdraw-failed-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile/help",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#help-send \"Ask\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 407,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "help-withdrawn-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile/help",
+  "buttons": {
+   "shaped": 3,
+   "mains": [
+    "#help-send \"Ask\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 407,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "split-stop-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 8,
+   "mains": [
+    "#song-play \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 411,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "split-stopped-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 8,
+   "mains": [
+    "#line-split \"Split this song\"",
+    "#song-play \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 274,
+   "floor": 729
+  },
+  "fails": [
+   "TWO MAIN BUTTONS: #line-split \"Split this song\", #song-play \"Start\""
+  ]
+ },
+ {
+  "id": "group-leave-sure-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile/group",
+  "buttons": {
+   "shaped": 6,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "group-end-sure-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile/group",
+  "buttons": {
+   "shaped": 8,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "group-remove-sure-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile/group",
+  "buttons": {
+   "shaped": 8,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "send-offline-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 1,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "send-waiting-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "picture-failed-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile",
+  "buttons": {
+   "shaped": 14,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "help-person-offline-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile/help",
+  "buttons": {
+   "shaped": 24,
+   "mains": [
+    "#help-send \"Ask\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 642,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "week-rate-unsent-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 14,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "checkin-unsent-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 2,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "train-free-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/train",
+  "buttons": {
+   "shaped": 8,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "learn-free-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/learn",
+  "buttons": {
+   "shaped": 8,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "profile-free-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile",
+  "buttons": {
+   "shaped": 12,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "profile-planA-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile",
+  "buttons": {
+   "shaped": 11,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "profile-planC-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/profile",
+  "buttons": {
+   "shaped": 11,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "library-takes-free-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/library/takes",
+  "buttons": {
+   "shaped": 4,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "song-free-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/sing/learn/song/shot-a",
+  "buttons": {
+   "shaped": 9,
+   "mains": [
+    "#song-play \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 777,
+   "floor": 785
+  },
+  "fails": []
+ },
+ {
+  "id": "song-planA-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/sing/learn/song/shot-a",
+  "buttons": {
+   "shaped": 9,
+   "mains": [
+    "#song-play \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 777,
+   "floor": 785
+  },
+  "fails": []
+ },
+ {
+  "id": "part-free-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/sing/part/shot-a",
+  "buttons": {
+   "shaped": 3,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "part-planA-in",
+  "who": "in",
+  "locks": "on",
+  "hash": "#/sing/part/shot-a",
+  "buttons": {
+   "shaped": 3,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "home-off-in",
+  "who": "in",
+  "locks": "off",
+  "hash": "#/home",
+  "buttons": {
+   "shaped": 6,
+   "mains": [
+    "#go-coach \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 419,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "train-off-in",
+  "who": "in",
+  "locks": "off",
+  "hash": "#/train",
+  "buttons": {
+   "shaped": 7,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "learn-off-in",
+  "who": "in",
+  "locks": "off",
+  "hash": "#/learn",
+  "buttons": {
+   "shaped": 7,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "sing-off-in",
+  "who": "in",
+  "locks": "off",
+  "hash": "#/sing",
+  "buttons": {
+   "shaped": 5,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "profile-off-in",
+  "who": "in",
+  "locks": "off",
+  "hash": "#/profile",
+  "buttons": {
+   "shaped": 11,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "settings-off-in",
+  "who": "in",
+  "locks": "off",
+  "hash": "#/profile/settings",
+  "buttons": {
+   "shaped": 11,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "billing-off-in",
+  "who": "in",
+  "locks": "off",
+  "hash": "#/profile/billing",
+  "buttons": {
+   "shaped": 14,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "library-off-in",
+  "who": "in",
+  "locks": "off",
+  "hash": "#/library",
+  "buttons": {
+   "shaped": 8,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "song-off-in",
+  "who": "in",
+  "locks": "off",
+  "hash": "#/sing/learn/song/shot-a",
+  "buttons": {
+   "shaped": 9,
+   "mains": [
+    "#song-play \"Start\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 777,
+   "floor": 785
+  },
+  "fails": []
+ },
+ {
+  "id": "parts-off-in",
+  "who": "in",
+  "locks": "off",
+  "hash": "#/sing/part/shot-a",
+  "buttons": {
+   "shaped": 16,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "part-off-in",
+  "who": "in",
+  "locks": "off",
+  "hash": "#/sing/part/shot-a/p/p1",
+  "buttons": {
+   "shaped": 5,
+   "mains": [
+    "#part-sing \"Sing the Verse 1\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 778,
+   "floor": 785
+  },
+  "fails": []
+ },
+ {
+  "id": "speak-off-in",
+  "who": "in",
+  "locks": "off",
+  "hash": "#/sing/learn/song/shot-a/speak",
+  "buttons": {
+   "shaped": 7,
+   "mains": [
+    "#speak-record \"Speak it\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 584,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "coaches-off-in",
+  "who": "in",
+  "locks": "off",
+  "hash": "#/profile/coaches",
+  "buttons": {
+   "shaped": 3,
+   "mains": [],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": null,
+   "floor": 729
+  },
+  "fails": []
+ },
+ {
+  "id": "coach-off-in",
+  "who": "in",
+  "locks": "off",
+  "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928",
+  "buttons": {
+   "shaped": 4,
+   "mains": [
+    "#talk-send \"Send\""
+   ],
+   "under": [],
+   "firstScreen": true,
+   "mainAt": 320,
    "floor": 729
   },
   "fails": []

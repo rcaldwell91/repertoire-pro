@@ -8,7 +8,8 @@ const listeners = new Set<() => void>();
 
 export function trainSide(): TrainSide {
   try {
-    return sessionStorage.getItem(SIDE) === 'ex' ? 'ex' : 'warm';
+    const v = sessionStorage.getItem(SIDE);
+    return v === 'ex' || v === 'mine' ? v : 'warm';
   } catch {
     return 'warm';
   }
