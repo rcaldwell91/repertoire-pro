@@ -85,9 +85,15 @@ function CONTRAST_SRC() {
   if (meter && shown(meter)) {
     pairs.push({ what: 'voice bar on its track', ratio: ratio(parse(getComputedStyle(meter.firstElementChild).backgroundColor), parse(getComputedStyle(meter).backgroundColor)) });
   }
+  /* a text link (Build 18: "More about this" and Skip are small links, not buttons) is drawn as words on the page:
+     its words are held to the contrast line against the page, and it needs no fill of its own */
+  for (const b of document.querySelectorAll('button.text-link')) {
+    if (!shown(b)) continue;
+    pairs.push({ what: b.textContent.trim(), ratio: ratio(parse(getComputedStyle(b).color), parse(getComputedStyle(document.body).backgroundColor)) });
+  }
   const unsetButtons = [...document.querySelectorAll('button')]
     .filter((b) => {
-      if (!shown(b)) return false;
+      if (!shown(b) || b.classList.contains('text-link')) return false;
       const cs = getComputedStyle(b);
       return parse(cs.backgroundColor)[3] < 1 && !cs.backgroundImage.includes('gradient');
     })

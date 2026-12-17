@@ -2104,6 +2104,9 @@ const MUTATIONS = [
       to: '.pin-page { display: flex; flex-direction: column; min-height: calc(100dvh + 200px); }' }, checks: ['ex-mum-out'] },
   { test: 'screens', what: "the main button below the first screen: a lesson's Next not pinned", file: 'src/screens/Learn.tsx',
     from: '      return main && <div className="pin-main" id="pin-main">{main}</div>;', to: '      return main && <div id="pin-main">{main}</div>;', checks: ['lesson-notenames-q1-right-out'] },
+  /* Build 19, Part 8: a text link is held to the contrast line as words on the page */
+  { test: 'browser', what: 'a text link too faint to read', file: 'src/ui/tokens.css',
+    from: 'font: inherit; font-weight: 700; color: var(--accent); cursor: pointer; }', to: 'font: inherit; font-weight: 700; color: #2a2838; cursor: pointer; }', checks: ['contrast'] },
   /* Build 19, Part 5: Your exercises, seen only by the account the server returns them for */
   { test: 'mine', what: 'signed out, the app asks for Your exercises and shows them', file: 'src/data/mine.ts',
     from: "      if (!data.session) return set([]);\n    } else if (!user()) return set([]);", to: '    }', checks: ['mine-out'] },
