@@ -1304,6 +1304,8 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
                 data-now={i === frame.at && !(view === 'result' && !stepAgain) ? 'true' : undefined} />
             ))}
           </div>
+          {/* the exercise's one plain line, under the step line and the bars (Build 19, Part 1, item 1) */}
+          <p className="ex-desc" id="ex-goal">{copy.ex[e.id].goal}</p>
         </>
       )}
       {plain && <p className="ex-plain" id="ex-plain">{plain}</p>}
@@ -1331,7 +1333,8 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
           data-hit={sung && line.t.length ? bubbleScore(plan.notes, line.t, line.m, HOP, anyOctave, within).hit.map((h) => (h ? 1 : 0)).join('') : undefined}
           data-quiet={quiet.current ? `${quiet.current.notes}/${quiet.current.n}` : undefined}>
           {/* no mic inside a session or routine: the step counts as done, not scored, and it moves on (Build 18, Part 1, item 7) */}
-          {frame && shown.noMic && <p className="hint" id="step-no-score">{copy.step.doneNoScore}</p>}
+          {/* no mic, in a session and in Train: one line only (Build 19, Part 1, item 2) */}
+          {shown.noMic && <p className="hint" id="step-no-score">{copy.step.doneNoScore}</p>}
           {shown.o.kind === 'pitch' && hasLevels(e) && <p className="hint" id="ex-level" data-level={sungLevel}>{fill(copy.train.sungAt, { level: copy.levels[sungLevel] })}</p>}
           {shown.o.kind === 'pitch' && (
             <>
@@ -1398,9 +1401,9 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
               </p>
             );
           })()}
-          {shown.o.kind === 'none' && !shown.range && !shown.rest && (
+          {shown.o.kind === 'none' && !shown.range && !shown.rest && !shown.noMic && (
             <p className="hint" id="ex-unscored">
-              {shown.noMic ? copy.train.noMicScore : e.lineOnly ? copy.train.lineOnly : measures(e) === 'none' ? copy.train.notScored
+              {e.lineOnly ? copy.train.lineOnly : measures(e) === 'none' ? copy.train.notScored
                 : quiet.current && tooNoisy(quiet.current) ? copy.train.noisy : tooQuietNow.current ? copy.train.tooQuiet : copy.train.nothingSung}
             </p>
           )}
@@ -1416,7 +1419,7 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
               {ticksWhere && ticks.length > 0 && <p className="hint" id="tension-saved">{copy.train.tensionSaved}</p>}
             </fieldset>
           )}
-          {shown.where && <p className="hint" id="ex-saved">{shown.where === 'online' ? copy.train.saved : copy.train.savedPhone}</p>}
+          {shown.where && !shown.noMic && <p className="hint" id="ex-saved">{shown.where === 'online' ? copy.train.saved : copy.train.savedPhone}</p>}
           {take && (
             <button type="button" className="btn btn-quiet" id="ex-take-save" disabled={takeSaved} onClick={saveIt}>
               {takeSaved ? copy.train.takeSaved : copy.train.saveTake}

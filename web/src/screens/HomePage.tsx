@@ -1,7 +1,7 @@
 /* Goal: start today's session in one tap. */
 import { useEffect, useState } from 'react';
-import { copy, fill } from '../core/copy';
-import { coachNow, setCoachNow } from '../data/coachme';
+import { copy } from '../core/copy';
+import { coachNow, sessionSoFar, setCoachNow } from '../data/coachme';
 import type { StartStep } from '../core/setup';
 import { checkUnderWay } from '../data/levels';
 import { keptRange, onRange, pullRange } from '../data/range';
@@ -97,7 +97,7 @@ export function HomePage() {
             <p className="hint canta-label" id="session-by">{copy.home.byCanta}</p>
             {/* today's session under way (stopped by its X, or left): carried on from the same step, for the rest of the day;
                 "Done for today." only once every step is done or skipped (Build 18, Part 1, item 6) */}
-            {session && !session.over && <p className="line" id="session-so-far">{fill(copy.step.stoppedLine, { n: Math.min(session.at, session.queue.length), all: session.queue.length })}</p>}
+            {session && !session.over && <p className="line" id="session-so-far">{sessionSoFar(session)}</p>}
             {session?.over && !session.stopped && <p className="line" id="session-done">{copy.coachMe.done}</p>}
             <button type="button" className="btn btn-start" id="go-coach" onClick={() => {
               /* Carry on goes straight back to the step, not to the stopped screen */

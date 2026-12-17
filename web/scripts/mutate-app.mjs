@@ -2043,6 +2043,20 @@ const MUTATIONS = [
     from: "  const frame: StepFrame | undefined = routine && steps ? {", to: "  const frame: StepFrame | undefined = false && routine && steps ? {", checks: ['routines'] },
   { test: 'session', what: 'Restart a big button again, squeezing Pause', file: 'src/ui/SingLayout.tsx',
     from: '        <button type="button" className="sing-icon" id="ex-restart" onClick={k.restart}>', to: '        <button type="button" className="btn btn-quiet sing-btn" id="ex-restart" onClick={k.restart}>', checks: ['sing-controls'] },
+  /* Build 19, Part 1: the plain line on a step, one no-mic line, and a stopped session said as it happened */
+  { test: 'session', what: 'a step without its plain line', file: 'src/screens/ExerciseScreen.tsx',
+    from: `          <p className="ex-desc" id="ex-goal">{copy.ex[e.id].goal}</p>
+        </>
+      )}
+      {plain && `, to: `        </>
+      )}
+      {plain && `, checks: ['step-plain'] },
+  { test: 'session', what: 'no mic: "Saved on this phone" back under "Done, not scored: no microphone."', file: 'src/screens/ExerciseScreen.tsx',
+    from: '{shown.where && !shown.noMic && <p className="hint" id="ex-saved">', to: '{shown.where && <p className="hint" id="ex-saved">', checks: ['stopped-counts'] },
+  { test: 'session', what: 'a skipped step counted as done', file: 'src/screens/CoachMe.tsx',
+    from: ", skipped: (now.skipped ?? 0) + 1 };", to: " };", checks: ['stopped-counts'] },
+  { test: 'session', what: '"Your takes are saved." said with no take kept', file: 'src/data/coachme.ts',
+    from: 'return kept ? line + \' \' + copy.step.takesSaved : line;', to: 'return kept || true ? line + \' \' + copy.step.takesSaved : line;', checks: ['stopped-counts'] },
   /* Build 18, Part 2: the fixes from Claude's walk (tests/walkfix.test.mjs) */
   { test: 'walkfix', what: 'Ask Canta floating again: its strip see-through', file: 'src/ui/tokens.css',
     from: '.canta-dock { position: fixed; left: 0; right: 0; bottom: var(--tabs-h); height: var(--canta-room); background: var(--bg); z-index: 6; }',

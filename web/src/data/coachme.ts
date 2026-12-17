@@ -1,4 +1,5 @@
 import { adapt, type AdaptSaid, type CoachStep, type Feel, type Minutes } from '../core/coach';
+import { copy, fill } from '../core/copy';
 import type { Level } from '../core/exercises';
 import { weekKey } from '../core/billing';
 import { givesNow } from './billing';
@@ -16,6 +17,8 @@ export interface CoachTake {
   readonly ex: string;
   readonly difficulty: Level;
   readonly pct: number | null;
+  /** sung with no microphone: done, not scored, and no take kept (Build 19, Part 1, item 3) */
+  readonly noMic?: boolean;
 }
 export interface CoachNow {
   readonly mins: Minutes;
@@ -25,6 +28,8 @@ export interface CoachNow {
   readonly takes: readonly CoachTake[];
   readonly said?: AdaptSaid;
   readonly over?: boolean;
+  /** steps skipped (Build 19, Part 1, item 3: they never count as done) */
+  readonly skipped?: number;
   /** ended by Stop, before its last step */
   readonly stopped?: boolean;
   /** the day it began, on the phone's calendar: a session is planned for its day */
@@ -66,7 +71,7 @@ export function coachHeard(ex: string, difficulty: Level, pct: number | null, no
   const s = c.queue[c.at];
   if (!s || s.kind !== 'ex' || s.ex !== ex || s.difficulty !== difficulty) return false;
   const a = noMic ? { queue: [...c.queue], next: c.at + 1, said: 'next' as const } : adapt(c.queue, c.at, pct, openCtx().open);
-  setCoachNow({ ...c, queue: a.queue, at: a.next, takes: [...c.takes, { ex, difficulty, pct }], said: a.said, over: a.next >= a.queue.length });
+  setCoachNow({ ...c, queue: a.queue, at: a.next, takes: [...c.takes, { ex, difficulty, pct, ...(noMic ? { noMic: true } : {}) }], said: a.said, over: a.next >= a.queue.length });
   return true;
 }
 
@@ -93,4 +98,16 @@ export function coachBegan(who: string | null, now = Date.now()): void {
 export function coachBlocked(who: string | null, now = Date.now()): boolean {
   const cap = givesNow()?.coachMePerWeek ?? null;
   return cap !== null && coachWeekUsed(who, now) >= cap;
+}
+
+/** How far a session got, said as it really happened (Build 19, Part 1, item 3): only steps sung (or a lesson or song
+    opened) count as done; skips are said apart; "Your takes are saved." only when this session kept a take. Used on
+    "Session stopped" and on Home's Carry on card. */
+export function sessionSoFar(c: CoachNow): string {
+  const all = c.queue.length;
+  const skipped = Math.max(0, c.skipped ?? 0);
+  const done = Math.max(0, Math.min(c.at, all) - skipped);
+  const line = skipped > 0 ? fill(copy.step.soFarSkips, { n: done, k: skipped, all }) : fill(copy.step.soFar, { n: done, all });
+  const kept = c.takes.some((t) => !t.noMic);
+  return kept ? line + ' ' + copy.step.takesSaved : line;
 }

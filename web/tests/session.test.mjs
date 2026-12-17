@@ -228,11 +228,56 @@ try {
     await plan([TRILL, BUZZ], { at: 2, over: true });
     await go('/home', `!!document.querySelector('#go-coach')`);
     const doneLine = await text('#session-done');
-    check('stop-x', stopped && !s.confirm && s.h1 === copy.step.stopped && s.line === fill(copy.step.stoppedLine, { n: 1, all: 3 }) && s.carry === copy.step.carryOn && s.carryBig
-      && s.home === copy.step.backHome && s.homeSmall && same && home.go === copy.step.carryOn && home.so === fill(copy.step.stoppedLine, { n: 1, all: 3 }) && !home.done && straight
+    check('stop-x', stopped && !s.confirm && s.h1 === copy.step.stopped && s.line === fill(copy.step.soFar, { n: 1, all: 3 }) && s.carry === copy.step.carryOn && s.carryBig
+      && s.home === copy.step.backHome && s.homeSmall && same && home.go === copy.step.carryOn && home.so === fill(copy.step.soFar, { n: 1, all: 3 }) && !home.done && straight
       && doneLine === copy.coachMe.done,
       `the X: a confirm ${s.confirm}; "${s.h1}", "${s.line}", big "${s.carry}" ${s.carryBig}, small "${s.home}" ${s.homeSmall}; Carry on back to the same step ${same}; ` +
       `Home's card: "${home.go}", "${home.so}", "Done for today." ${home.done}; its Carry on straight to that step ${straight}; every step done: "${doneLine}"`);
+  }
+
+  /* Build 19, Part 1, item 1: each step shows the exercise's one plain line under the step line and the bars */
+  if (want('step-plain')) {
+    await plan([TRILL, HISS]);
+    await go('/home/session', `!!document.querySelector('#ex-start')`);
+    const r = await page.eval(`(() => { const g = document.querySelector('#ex-goal'), b = document.querySelector('#step-bars');
+      return { goal: g?.textContent ?? null, under: !!g && !!b && g.getBoundingClientRect().top >= b.getBoundingClientRect().bottom }; })()`);
+    await go('/train/routine/daily/0', `!!document.querySelector('#step-of')`);
+    const daily = await page.eval(`({ goal: document.querySelector('#ex-goal')?.textContent ?? null, h1: document.querySelector('main h1')?.textContent })`);
+    const dailyId = Object.keys(copy.ex).find((id) => copy.ex[id].name === daily.h1);
+    check('step-plain', r.goal === copy.ex.liptrill.goal && r.goal === 'Add your voice to a lip flutter.' && r.under && !!dailyId && daily.goal === copy.ex[dailyId].goal,
+      `Today's session, Lip trills: "${r.goal}" under the bars ${r.under}; the daily warm-up's first step (${daily.h1}): "${daily.goal}"`);
+  }
+
+  /* Build 19, Part 1, items 2 and 3: no mic is one line; "Session stopped" counts only steps sung, says skips apart,
+     and says "Your takes are saved." only when this session kept a take; Home's Carry on card says the same */
+  if (want('stopped-counts')) {
+    await plan([HISS, TRILL, BUZZ]);
+    await go('/home/session', `!!document.querySelector('#ex-start')`);
+    await singHissNoMic();
+    await sleep(400);
+    const lines = await page.eval(`[...document.querySelectorAll('#ex-result p')].filter((p) => p.offsetParent !== null).map((p) => p.textContent)`);
+    await page.tap('#ex-next');
+    await page.waitFor(`document.querySelector('main h1')?.textContent === ${JSON.stringify(name('liptrill'))}`, 5000);
+    await page.tap('#skip-step');
+    await page.waitFor(`document.querySelector('main h1')?.textContent === ${JSON.stringify(name('buzz'))}`, 5000);
+    await page.tap('#step-end');
+    await page.waitFor(`!!document.querySelector('#stopped-line')`, 3000);
+    const noTake = await text('#stopped-line');
+    await page.tap('#coach-home');
+    await page.waitFor(`!!document.querySelector('#session-so-far')`, 5000);
+    const homeNoTake = await text('#session-so-far');
+    /* a step sung with a mic kept a take: then, and only then, the takes line */
+    await plan([TRILL, BUZZ, HISS], { at: 2, skipped: 1, takes: [{ ex: 'liptrill', difficulty: 1, pct: 80 }], stopped: true });
+    await go('/home/session', `!!document.querySelector('#stopped-line')`);
+    const withTake = await text('#stopped-line');
+    await go('/home', `!!document.querySelector('#session-so-far')`);
+    const homeWithTake = await text('#session-so-far');
+    const want1 = fill(copy.step.soFarSkips, { n: 1, k: 1, all: 3 });
+    const want2 = want1 + ' ' + copy.step.takesSaved;
+    check('stopped-counts', JSON.stringify(lines) === JSON.stringify([copy.step.doneNoScore]) && lines[0] === 'Done, not scored: no microphone.'
+      && noTake === want1 && homeNoTake === want1 && withTake === want2 && homeWithTake === want2 && want1 === '1 done, 1 skipped, of 3.',
+      `no mic, the result's lines: ${JSON.stringify(lines)}; sung with no mic, one skipped, then the X: "${noTake}", Home "${homeNoTake}"; ` +
+      `one take kept, one skipped: "${withTake}", Home "${homeWithTake}"`);
   }
 
   if (want('routines')) {
@@ -273,7 +318,7 @@ try {
   await env.close();
   server.close();
 }
-const ALL = ['step-layout', 'how-to-first', 'inside-session', 'no-mic-done', 'next-finish', 'message-cleared', 'stop-x', 'routines', 'sing-controls', 'no-page-errors'];
+const ALL = ['step-layout', 'how-to-first', 'inside-session', 'no-mic-done', 'next-finish', 'message-cleared', 'stop-x', 'step-plain', 'stopped-counts', 'routines', 'sing-controls', 'no-page-errors'];
 ALL.filter((n) => want(n) && !results.some((r) => r.name === n)).forEach((n) => check(n, false, 'did not run'));
 const bad = results.filter((r) => !r.ok);
 console.log(bad.length ? `${bad.length} checks FAILED` : `all ${results.length} checks passed`);

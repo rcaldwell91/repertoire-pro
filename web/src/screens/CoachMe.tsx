@@ -11,7 +11,7 @@ import { dayOf } from '../core/streak';
 import { easesAfter, planFor, programById, dayIndex } from '../core/programs';
 import { askAi } from '../data/ai';
 import { ExerciseFor, type StepFrame } from './ExerciseScreen';
-import { coachBegan, coachBlocked, coachHeard, coachNow, setCoachNow, type CoachNow } from '../data/coachme';
+import { coachBegan, coachBlocked, coachHeard, coachNow, sessionSoFar, setCoachNow, type CoachNow } from '../data/coachme';
 import { usePlan } from '../data/billing';
 import { planWith } from '../core/billing';
 import { LockPrice } from '../ui/Locked';
@@ -98,7 +98,7 @@ export function CoachMe() {
   const skip = () => {
     if (!now) return;
     const at = Math.max(now.at, (viewAt ?? now.at)) + 1;
-    const v = { ...now, at, over: at >= now.queue.length, said: undefined };
+    const v = { ...now, at, over: at >= now.queue.length, said: undefined, skipped: (now.skipped ?? 0) + 1 };
     keep(v);
     setViewAt(v.over ? null : at);
   };
@@ -232,11 +232,10 @@ function StepBars(props: { at: number; of: number }) {
 
 /* the X, at once (Build 18, Part 1, item 6): how far it got, and the way back in */
 function Stopped(props: { now: CoachNow; onCarryOn: () => void }) {
-  const doneN = Math.min(props.now.at, props.now.queue.length);
   return (
     <div className="pin-page" id="coach-stopped">
       <h1>{copy.step.stopped}</h1>
-      <p className="line" id="stopped-line">{fill(copy.step.stoppedLine, { n: doneN, all: props.now.queue.length })}</p>
+      <p className="line" id="stopped-line">{sessionSoFar(props.now)}</p>
       <div className="pin-main" id="pin-main">
         <button type="button" className="btn btn-start" id="coach-carry-on" onClick={props.onCarryOn}>{copy.step.carryOn}</button>
         <div className="pin-links">

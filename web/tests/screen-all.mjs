@@ -48,14 +48,19 @@ const SEEDED = `(() => { const s = sessionStorage.getItem('rp.test.seed'); if (!
 
 const results = [];
 const measured = [];
-for (const who of ['out', 'in']) {
-  const rows = want.filter((r) => r.who === who);
+/* three phones: signed out; signed in on the build with the locks shown (the rows' default); and signed in with the
+   locks off, as everyone sees the live app today (rows with locks: 'off', Build 19 Part 3). Build 19: the locks-on build
+   is always made here, even when APP_DIR names a build (Build 18's last signed-in pass used APP_DIR, so its locks were
+   off: found in Build 19) */
+for (const group of ['out', 'in', 'in-off']) {
+  const who = group === 'out' ? 'out' : 'in';
+  const rows = want.filter((r) => r.who === who && (group === 'in-off') === (r.locks === 'off'));
   if (!rows.length) continue;
   if (who === 'in' && process.env.RP_ONLINE !== '1') {
     for (const r of rows) { results.push({ id: r.id, ok: false }); console.log('FAIL ' + r.id + ' - signed in rows need RP_ONLINE=1'); }
     continue;
   }
-  const APP = process.env.APP_DIR ? resolve(process.env.APP_DIR) : who === 'in' ? buildLocksOn() : resolve(REPO, 'app');
+  const APP = group === 'in' ? buildLocksOn() : process.env.APP_DIR ? resolve(process.env.APP_DIR) : resolve(REPO, 'app');
   const { server, URL_APP } = await serve(REPO, APP);
   const env = await launch({ allowMic: true, online: who === 'in', locks: true });
   const { page } = env;
@@ -223,7 +228,7 @@ for (const who of ['out', 'in']) {
     const fails = [...(reached ? [] : ['NOT REACHED: ' + why]), ...buttonFails(b), wide && 'TOO WIDE', look.low.length && 'LOW CONTRAST: ' + look.low.slice(0, 3).map((x) => x.text ?? x).join('; '),
       look.grads.some((g) => g.kind === 'other') && 'GRADIENT ON ' + look.grads.filter((g) => g.kind === 'other').map((g) => g.what).join('; '),
       look.switches.some((x) => x.gradientFill) && 'SWITCH FILLED', page.errors.length && 'PAGE ERROR: ' + page.errors.splice(0).join(' | ').slice(0, 160)].filter(Boolean);
-    measured.push({ id: r.id, who, hash: await page.eval('location.hash'), buttons: b, fails });
+    measured.push({ id: r.id, who, locks: group === 'in-off' ? 'off' : who === 'in' ? 'on' : undefined, hash: await page.eval('location.hash'), buttons: b, fails });
     /* a row held by Robert's rule (the Learn a song player): its main button below the first screen is said, not failed */
     const held = !!r.held && fails.length > 0 && fails.every((f) => /^MAIN BELOW THE FIRST SCREEN/.test(f));
     results.push({ id: r.id, ok: !fails.length || held });

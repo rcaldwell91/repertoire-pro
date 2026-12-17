@@ -4,7 +4,7 @@ Written from `web/tests/screen-list.mjs` (`node tests/screen-list.mjs > docs/scr
 Each row is a screen or a state a person can see. Its picture, at 390 by 844, is in `web/docs/screens/all/`, named in the last column.
 "out" is signed out (a singer set up on this phone); "in" is signed in as the test singer, previewing Plan B with the locks shown unless the row names another plan.
 
-1061 rows.
+1062 rows.
 
 | id | how to reach it (taps from Home) | signed | screen | picture |
 |---|---|---|---|---|
@@ -1067,5 +1067,6 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | perform-planC-in | Prepare for a performance, previewing planC | in | Performance | perform-planC-in.jpg |
 | billing-planC-in | Plan, previewing planC | in | Billing | billing-planC-in.jpg |
 | parts-planC-in | Practice a part, previewing planC | in | SongParts | parts-planC-in.jpg |
+| part-locked-in | A song's Practice a part, locked (previewing free, locks on) | in | SongParts | part-locked-in.jpg |
 | home-coach-card-in | Home with a coach who assigned work (the coach card; the assignment is a sample, given to the picture only) | in | HomePage | home-coach-card-in.jpg |
 | week-ready-in | Home with a week ready (its wrap-up card) | in | HomePage | week-ready-in.jpg |

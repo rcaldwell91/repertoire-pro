@@ -263,6 +263,8 @@ for (const p of ['free', 'planA', 'planC']) {
   row('billing-' + p + '-in', `Plan, previewing ${p}`, 'in', 'Billing', '/profile/billing', [['plan', p], ['go', '/profile/billing'], ['sleep', 1200]]);
   row('parts-' + p + '-in', `Practice a part, previewing ${p}`, 'in', 'SongParts', '/sing/part', [['plan', p], ['go', '/sing/part'], ['sleep', 1200]]);
 }
+/* Build 19, Part 1, item 4: Practice a part's locked screen, with locks on (the free plan has no Practice a part) */
+row('part-locked-in', "A song's Practice a part, locked (previewing free, locks on)", 'in', 'SongParts', '/sing/part/' + SONG, [['plan', 'free'], ['go', '/sing/part/' + SONG], ['wait', `!!document.querySelector('#parts-locked')`, 60000]]);
 row('home-coach-card-in', 'Home with a coach who assigned work (the coach card; the assignment is a sample, given to the picture only)', 'in', 'HomePage', '/home', [['plan', 'planC'], ['coachwork', COACH], ['go', '/home'], ['wait', `!!document.querySelector('.coach-card')`, 8000]]);
 row('week-ready-in', 'Home with a week ready (its wrap-up card)', 'in', 'HomePage', '/home', [['js', `localStorage.removeItem('rp.week.seen')`], ['go', '/home'], ['sleep', 2000]]);
 

@@ -304,3 +304,109 @@ PART 3. THE FULL SCREEN LIST (so a pass means every screen)
    - anything tappable sits under Ask Canta at any scroll position
    - the main button isn't on the first screen without scrolling
    Run it on every row. Plant broken builds for each of the three: a second gr
+
+# Build 19 (16 Dec)
+
+Repertoire (rcaldwell91/repertoire-pro). Build 19: a long overnight round. Robert is asleep. Work through every part in order and never stop to wait for him: skip anything that needs his approval, finish everything else, and list each skipped item under "Skipped, waiting on Robert" with the fewest steps to unblock it.
+
+FIRST: this prompt ends with the line "END OF BUILD 19 PROMPT". If you can't see that line, say so at the very top of your report and quote the last words you received. Build 18's prompt reached you cut off; don't let that happen silently again.
+
+Copy this prompt word for word into web/docs/screens.md under "Build 19 (16 Dec)". Where it disagrees with anything earlier, this wins.
+
+PART 0. GET THE TEST RECORDINGS BACK (the real-voice tests need them)
+- Your machine lost the test recordings. They are still in Robert's Drive, in the folder Code has used before (Drive folder id 17a0Vgipfvt8WAaOLA4F1n6nVDHc0Fqcd):
+  - "YTDown.com_YouTube_Media_QfgJQUiQFes_John-Legend-All-of-Me-Lyrics_009_128k.mp3"
+  - "YTDown.com_YouTube_Media_5082NM1H-io_SoMo-Ride_009_128k.mp3"
+  - "YTDown.com_YouTube_John-Legend-All-Of-Me-Vocals-Only-Acapel_Media_lDtqxocMOdQ_009_128k.mp3"
+  - "YTDown.com_YouTube_SoMo-Ride-acapella-115-bpm_Media_4BirC0sJ6jk_006_128k.mp3"
+- Fetch them, set them up as web/docs/test-recordings.md says, and keep them out of the repo.
+- Rerun every real-voice suite: singer, learnsong, score, placement, reading, train, loudness. Report each one's numbers.
+- If you can't reach Drive, say exactly what refused you. Don't work around it.
+
+PART 1. FIXES FROM CLAUDE'S LIVE WALK OF BUILD 18 (decided, not choices)
+1. Session and routine step: under "Step N of M · [kind] · about N min" and the bars, show the exercise's one plain line (for Lip trills, "Add your voice to a lip flutter."). Build 18 left it out.
+2. A result with no mic, in a session and in Train, shows one line only: "Done, not scored: no microphone." Remove the extra "Not scored: no microphone." and "Saved on this phone".
+3. Session stopped: count only steps actually sung as done. With skips, the line reads "N done, N skipped, of M." Add "Your takes are saved." only when this session saved a take. The same rule applies to Home's Carry on card. (Your Build 18 choice of counting skips as done goes against "says what really happened".)
+4. Add Practice a part's locked row back to the screen list, with locks on.
+
+PART 2. ONE NOTE MAP, THE SAME EVERYWHERE (Robert, 16 Dec, standing rule)
+Every note map must have the same size, zoom and position on screen, so singers only ever judge where they are on it, never a change of look. That covers exercises, routines, sessions, Free sing, Learn a song, a part, a line, Use it in a song, and the new page in Part 5. Never shrink a map to fit a button.
+1. Claude measured your 390 by 844 pictures. The zoom already matches (30 points per half step). The height doesn't: about 533 on an exercise, 510 on Free sing and 510 on the song player. Where the map starts also differs. Make every map the exercise's size, starting at the same height.
+2. Learn a song's player: its Start goes in the same bottom row where Pause sits on an exercise, so Start is always on the first screen without shrinking the map.
+3. Add a measured check that fails if any note map differs in height, zoom or top position from the exercise map, at 390 by 844 and at 360 by 740. Plant a broken build with one map 20 points shorter, and show the check catching it.
+
+PART 3. THE SCREEN LIST: MISSING ROWS (each one with a picture and the button count)
+- Every Undo bar: song removed, take deleted, playlist deleted, part removed.
+- Every confirm and menu: delete a plan built by Canta; long-press your own message (Edit, Delete) and editing it; Withdraw a question; Stop a split under way; Hidden takes and Show; Sign out; leave or end a duo or family; Speak it's delete.
+- Every "Not sent" with Try again, and every no-signal state, for everything that sends: a message, a take sent to a coach, a picture, a question, an assignment, a check-in, a week's ratings.
+- Previews that change a screen: free, Plan A and Plan C, as well as Plan B. Plus the signed-in view with locks OFF, which is what everyone sees on the live app today.
+- Rerun the coverage check and say how many rows you added.
+- From Build 18, which never reached you: list rows that are choices (Train rows, lesson answers, settings rows, Today's session's time and voice answers) may repeat. The button count must tell a list of choices from a stack of main buttons. Say how it does. Plant a broken build with two stacked main buttons that look like rows, and show it caught.
+
+PART 4. WARM-UPS AND EXERCISES ARE BUILT FROM SIX ELEMENTS (Robert, 16 Dec: new words, used inside the app's workings and docs)
+- The six ELEMENTS:
+  1. Pattern: the order of notes in one round, as scale numbers, e.g. 1 2 3 4 5 5 6 5 6 5 6 5 4 3 2 1. A jump inside a round (1 up to 8 and back) is part of the pattern.
+  2. Sound / syllable / words: what is sung on it, e.g. a lip trill, a hum, "me may ma mo mu", or a line of words.
+  3. Key: the note it starts on.
+  4. Climb: how the key moves between rounds, e.g. up a half step each round, up then back down, any size, and how far it goes.
+  5. Rhythm: which notes are long or short, the holds (e.g. the last "mu" held for 2 counts), the lead note before each round, and the gap before the round starts.
+  6. Tempo: how fast.
+- One specific combination of the six is an ARRANGEMENT. A warm-up or an exercise is one or more arrangements (a warm-up might have two, a tough exercise six).
+- A rep is one note sung; a set is one round.
+- A warm-up gets the voice ready: gentle, in the easy range, nothing pushed. An exercise builds a skill and asks for more.
+Do this:
+1. Write web/docs/elements.md with the words above, and a data shape for an arrangement holding all six elements, with rhythm exact enough to rebuild the piano and the bubbles.
+2. Map EVERY warm-up and exercise already in the app into arrangements and elements, as a data file: one row per arrangement, all six elements filled in from the app's own exercise data. List any exercise that doesn't fit the shape, and say why.
+3. Add a check that rebuilds each mapped exercise from its arrangements and compares it with the app's own, note by note. They must match. Report any that don't.
+
+PART 5. YOUR EXERCISES: A HIDDEN TEST PAGE ONLY ROBERT SEES
+Goal: recreate a 10-minute vocal workout video (about 1 warm-up and 3 exercises) as our own exercises, built from its elements with our piano and our bubbles, on the standard note map, scored like every exercise. Her recording is never stored, played or shipped by the app; only the elements we read from it are kept.
+1. The source file: "Vocal workout test file (10 min, Robert's copy).m4a" in the same Drive folder as Part 0. It may not be there yet. If it isn't, build everything that doesn't need it, then check again at the very end.
+2. Read the file into arrangements, all six elements for each warm-up and exercise:
+   - Notes: work out which notes are sounding through the whole file. Lay each exercise's rounds on top of each other (each round is the same pattern moved up), so what repeats is the pattern and talking and breaths drop out. Claude's rough first pass found the first exercise's rounds last about 6.07 seconds and climb a half step each round; check that, don't trust it.
+   - Run it through our separator (services/separator) to get the voice alone, if that helps the notes or the words.
+   - Words: read what is sung and said from the separated voice with the free open speech-to-text model (Whisper or similar) run on your own machine. No paid service, and nothing that spends money.
+   - The person never has to type the sound or words; the app works them out, and the person only corrects them.
+   - Robert's own notes on one of them, from a lesson: lip trills in C major, 1 2 3 4 5 5 6 5 6 5 6 5 4 3 2 1 1 2 3 4 5 5 4 3 2 1, climbing a half step each round. One exercise has "me may ma mo mu" with the last "mu" held 2 counts. One is sung on words (something like "everybody likes to party"). Check all of these against the file.
+   - Save what you read as data outside the repo's public files (see 4), with every element, how sure you are of each, and timestamps in the file.
+3. The page: Train gets a third list, "Your exercises", next to Warm-ups and Exercises. Only Robert's account sees it for now: lyonxdewitt@gmail.com (user id b611ce13-02ff-4352-9f0a-cbb73f3b6733). Check that on the server, not only on the phone. Each entry opens a normal exercise page, then runs on the standard note map with our piano, a lead note per round, bubbles and scoring, exactly like every other exercise. It uses the app's own exercise player; don't fork it. Nothing else in the app changes for anyone else.
+4. Where it's stored: a new table holding each person's own exercises, owner-only for read, add, edit and delete, and closed to signed-out people. Claude dry-ran this shape on 16 Dec, and every check passed (owner reads own 1; others read, edit and delete 0; adding for someone else refused; signed out refused):
+   create table public.my_exercises (id uuid primary key default gen_random_uuid(), owner_id uuid not null references auth.users(id) on delete cascade, title text not null check (length(btrim(title)) between 1 and 120), kind text not null check (kind in ('warmup','exercise')), arrangements jsonb not null default '[]'::jsonb, source_label text, source_link text, hidden boolean not null default false, created_at timestamptz not null default now(), updated_at timestamptz not null default now());
+   With row security on: read, insert, update and delete each where owner_id = auth.uid(); everything revoked from anon.
+   Write it as a script, NOT APPLIED, with its own dry run, the way you did the coach change. Don't apply it. Robert will approve applying it in the morning. Build and test the page against a rolled-back copy so it works the moment the table exists, and seed Robert's arrangements in the same script.
+5. Credit: each entry shows where it came from ("From a video Robert added") with a link only if a link is stored. Never a coach's name as ours.
+6. Checks: interruption checks (leave partway, the phone sleeps, no signal, come back later, tap twice), and broken builds the checks catch (someone else can't see it; signed out can't see it; a missing table shows nothing broken).
+
+PART 6. RHYTHM REPORT (a report only: change nothing in our exercises from it)
+1. From the video file: for each exercise, measure the lead note's length, the gap before each round starts, each note's length, the holds, and the tempo.
+2. Measure ours the same way, from what our piano actually plays (record the app's own output, not the data), for every warm-up and exercise.
+3. Robert says the lead note before each round, and the rhythm in general, "still feels kind of off". Find out whether what our piano plays differs from what our data says (late notes, uneven gaps, clipped or overlapping notes). Any place where what's played differs from our own data is a bug: fix it with a check that catches it. Anything that's a matter of taste goes in the report as a finding, unfixed.
+4. Report: a table per exercise, ours and hers side by side where there's a match, with numbers.
+
+PART 7. CANTA AND CHECKS FROM BUILD 18
+- Redeploy Canta's function so it knows Builds 18 and 19. Ask it live about no mic, the session's X, and Ask Canta signed out.
+- Fix the ai-live setup error and run it.
+- Rerun invite-yes-works 5 times. If it fails again, find the cause and prove it.
+
+PART 8. CHECK IT, THEN THE LIVE WALK
+- Every change: its checks, the interruption checks (leave partway, phone sleeps, no signal, come back later, tap twice), and broken builds the checks catch.
+- Run every suite. Update actions.md, lines.md, the reach check, what Canta knows, and the screen list with pictures of every new screen and state.
+- Live walk at phone size, signed out and signed in as the test singer:
+  - Today's session start to finish: a step with no mic, Skip, the X, Carry on, and Home's Carry on card.
+  - A daily warm-up step, and a Train exercise with its result.
+  - Free sing and Learn a song: the note map matches an exercise's.
+  - Pause and Stop working together for real on the test coach. Then reconnect and resume, so the test link ends as it was.
+
+REPORT, in this order:
+- Whether you saw "END OF BUILD 19 PROMPT".
+- "X of Y screens checked", where Y is the rows in screen-list.md.
+- NOT CHECKED BY ME: every row not opened, by name, each with who will check it and how.
+- Skipped, waiting on Robert (expected: applying the my_exercises script; the video file, if it wasn't in Drive).
+- What I checked myself, with proof for each part.
+- The arrangements read from the video: every warm-up and exercise, all six elements, how sure you are of each.
+- The rhythm report table.
+- The real-voice test numbers.
+- The counts.
+- My choices, one line each.
+
+END OF BUILD 19 PROMPT

@@ -25,7 +25,11 @@ export const HIS_EXACT: Record<string, string> = {
   /* Build 18, Part 1 (15 Dec): the step line and the stopped line, in Robert's words ("Step N of M · [kind] · about N min",
      "N of M steps done. Your takes are saved.") */
   'copy.step.meta': 'Step {n} of {all} · {kind} · about {m} min',
-  'copy.step.stoppedLine': '{n} of {all} steps done. Your takes are saved.',
+  /* Build 19, Part 1 (16 Dec): only steps sung count as done; skips said apart; the takes line only when a take was kept;
+     no mic, one line */
+  'copy.step.soFarSkips': '{n} done, {k} skipped, of {all}.',
+  'copy.step.takesSaved': 'Your takes are saved.',
+  'copy.step.doneNoScore': 'Done, not scored: no microphone.',
   /* Build 18, Part 2, item 7 (15 Dec): under Build my plan while it can't run */
   'copy.perform.needs': 'Pick a date and add a song to build your plan.',
 };
@@ -78,9 +82,10 @@ describe('copy-lint', () => {
   it("Robert's full lines are free of the cap only as he wrote them (it can fail)", () => {
     expect(problems([{ at: 'copy.coaches.stopLine', text: HIS_EXACT['copy.coaches.stopLine'] }])).toEqual([]);
     expect(problems([{ at: 'copy.coaches.stopLine', text: HIS_EXACT['copy.coaches.stopLine'] + ' Really.' }])).toHaveLength(1);
-    expect(problems([{ at: 'copy.step.stoppedLine', text: HIS_EXACT['copy.step.stoppedLine'] + ' Really.' }])).toHaveLength(1);
-    expect(Object.keys(HIS_EXACT)).toEqual(['copy.coaches.stopLine', 'copy.step.meta', 'copy.step.stoppedLine', 'copy.perform.needs']);
-    expect(copy.step.stoppedLine).toBe(HIS_EXACT['copy.step.stoppedLine']);
+    expect(Object.keys(HIS_EXACT)).toEqual(['copy.coaches.stopLine', 'copy.step.meta', 'copy.step.soFarSkips', 'copy.step.takesSaved', 'copy.step.doneNoScore', 'copy.perform.needs']);
+    expect(copy.step.soFarSkips).toBe(HIS_EXACT['copy.step.soFarSkips']);
+    expect(copy.step.takesSaved).toBe(HIS_EXACT['copy.step.takesSaved']);
+    expect(copy.step.doneNoScore).toBe(HIS_EXACT['copy.step.doneNoScore']);
   });
 
   it('a How line may run to 14 words, and no further (it can fail)', () => {

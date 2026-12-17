@@ -1139,10 +1139,12 @@ try {
       const carry = await p.eval(`!!document.querySelector('#carry-on')`);
       const plays = await p.waitFor(`window.__probe.started > 0`, 6000);
       await p.waitFor(`!!document.querySelector('#ex-result')`, exLength(MUM) * 1000 + 12000);
-      const un = await p.eval(`document.querySelector('#ex-unscored')?.textContent ?? null`);
+      await sleep(1500);
+      /* Build 19, Part 1, item 2: the result with no mic is one line only, "Done, not scored: no microphone." */
+      const lines = await p.eval(`[...document.querySelectorAll('#ex-result p')].filter((x) => x.offsetParent !== null).map((x) => x.textContent)`);
       /* a sung exercise carries on by itself with the notes playing: no "Carry on without it" to tap (Build 18, Part 2, item 9) */
-      check('mic-refused', said && !carry && plays && un === copy.train.noMicScore && p.errors.length === 0,
-        `said ${said}, "Carry on without it" shown ${carry} (none: it carries on by itself); the notes played ${plays}; after: "${un}"`);
+      check('mic-refused', said && !carry && plays && JSON.stringify(lines) === JSON.stringify([copy.step.doneNoScore]) && p.errors.length === 0,
+        `said ${said}, "Carry on without it" shown ${carry} (none: it carries on by itself); the notes played ${plays}; the result's lines: ${JSON.stringify(lines)}`);
     } finally {
       await no.close();
     }

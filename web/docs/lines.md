@@ -1305,7 +1305,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise | Next: {name} | stays |  | shows data the singer reads | train.next |
 | Train › exercise | Next | stays |  | button, label or value | train.nextOne |
 | Train › exercise | Do Steady hiss once to set your goal. | stays |  | tells what to do or what happened | train.noGoal |
-| Train › exercise | Not scored: no microphone. | stays |  | error / why it failed, with fix | train.noMicScore |
+| Train › exercise | Not scored: no microphone. | goes | Build 19: with no mic the result says one line, "Done, not scored: no microphone." (step.doneNoScore) | error / why it failed, with fix | train.noMicScore |
 | Train › exercise | no wobble | stays |  | button, label or value | train.noPart |
 | Train › exercise | No regular wobble on the held notes. | stays |  | tells what to do or what happened | train.noWobble |
 | Train › exercise | Too noisy to score. Try somewhere quieter. | stays |  | error / why it failed, with fix | train.noisy |
@@ -2222,7 +2222,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › exercise / Home › Sessions +1 more | Today's cool-down | stays |  | button, label or value | routineNames.todaycool |
 | Train › exercise / Learn | Back to the test | stays |  | button, label or value; Build 15: was "Back to the check" (Robert's names, 13 Dec) | singer.backToCheck |
 | Train › exercise / Learn a song › Practice a line | Saved | stays |  | result of the tap | train.saved |
-| Train › exercise / Learn a song › Practice a line | Saved on this phone | stays |  | result of the tap | train.savedPhone |
+| Train › exercise / Learn a song › Practice a line | Saved on this phone | stays | Build 19: not shown on a result with no mic | result of the tap | train.savedPhone |
 | Train › exercise / Learn a song › Practice a line +2 more | Carry on without it | stays |  | button, label or value | song.carryOn |
 | Train › exercise / Sing › Free sing | A bit high | stays |  | button, label or value | train.readHigh |
 | Train › exercise / Sing › Free sing | A bit low | stays |  | button, label or value | train.readLow |
@@ -2542,3 +2542,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Help › Your questions | Withdraw | stays |  | a label or a button (Build 16) | ai.withdraw |
 | Help › Your questions | Not sent. Try again. | stays |  | a problem, with its next step (Build 16) | ai.withdrawFailed |
 | Help › Your questions | Closed. | stays |  | a status or the line that decides the next tap (Build 16) | ai.closed |
+| Today's session, a routine, Train › exercise result (no mic) | Done, not scored: no microphone. | stays | Build 19: the one line a result with no mic shows (Robert, 16 Dec) | a status or the line that decides the next tap | step.doneNoScore |
+| Today's session › Session stopped; Home › Today's session | {n} of {all} steps done. | stays | Build 19: only steps sung count as done | a status or the line that decides the next tap | step.soFar |
+| Today's session › Session stopped; Home › Today's session | {n} done, {k} skipped, of {all}. | stays | Build 19: skips said apart, in Robert's words | a status or the line that decides the next tap | step.soFarSkips |
+| Today's session › Session stopped; Home › Today's session | Your takes are saved. | stays | Build 19: only when this session kept a take | a status or the line that decides the next tap | step.takesSaved |

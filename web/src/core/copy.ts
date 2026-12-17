@@ -1398,7 +1398,6 @@ export const copy = {
     onPitch: '{pct}% of the notes on pitch',
     held: '{s} seconds',
     notScored: 'Not scored. Nothing here can be measured.',
-    noMicScore: 'Not scored: no microphone.',
     // Build 18, Part 2, item 9 (Robert's words): an exercise with no mic carries on, the notes playing
     micMissing: 'No microphone found. The notes still play.',
     micMissingTimed: 'No microphone found.',
@@ -1617,7 +1616,7 @@ export const copy = {
     /* a lesson or a song part: no measured length, so no time is guessed */
     metaNoTime: 'Step {n} of {all} · {kind}',
     done: 'Step {n} of {all} done',
-    doneNoScore: 'Done, not scored',
+    doneNoScore: 'Done, not scored: no microphone.',
     next: 'Next: {name}',
     finish: 'Finish',
     tryAgain: 'Try again',
@@ -1627,7 +1626,9 @@ export const copy = {
     lesson: 'Lesson',
     song: 'Your song',
     stopped: 'Session stopped',
-    stoppedLine: '{n} of {all} steps done. Your takes are saved.',
+    soFar: '{n} of {all} steps done.',
+    soFarSkips: '{n} done, {k} skipped, of {all}.',
+    takesSaved: 'Your takes are saved.',
     carryOn: 'Carry on',
     backHome: 'Back to Home',
     sound: 'Sound',
