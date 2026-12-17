@@ -63,3 +63,10 @@ describe('names and words (Build 15, Part 2)', () => {
     expect(know).not.toMatch(/Coach me is one guided session/);
   });
 });
+
+describe('what Canta knows has no unfilled blanks (Build 19, Part 7)', () => {
+  it('no {n}, {all} or any other {name} from the app\'s lines reaches Canta', () => {
+    const know = readFileSync(new URL('../../supabase/functions/ai/knowledge.ts', import.meta.url), 'utf8');
+    expect(know.match(/\{[a-zA-Z]+\}/g) ?? []).toEqual([]);
+  });
+});
