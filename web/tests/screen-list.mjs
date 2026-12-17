@@ -81,6 +81,17 @@ both('week', 'Home › the week\'s wrap-up', 'Weeks', '/home/week');
 both('session', "Home › Today's session › Start (how much time)", 'CoachMe', '/home/session', [['js', `localStorage.removeItem('rp.coach.now.out')`], ['go', '/home/session'], ['sleep', 800]]);
 both('train', 'Train tab', 'TrainPage', '/train');
 row('train-exercises-out', 'Train › Exercises', 'out', 'TrainPage', '/train', [['go', '/train'], ['tap', '#train-switch-ex'], ['sleep', 400]]);
+/* Your exercises (Build 19, Part 5): only an account the server returns some for sees them; the server's answer is
+   given here for the picture (no account has any yet but Robert's, once his are added) */
+const MINE_ROW = { id: '00000000-0000-4000-8000-0000000000a1', title: 'Me me ma-ma mo run', kind: 'exercise', source_label: 'From a video Robert added', source_link: null,
+  arrangements: [{ id: 'video-4', pattern: { steps: [0, 0, 7, 5, 3, 5, 3, 0, 2, 3, 5, 7, 5, 3, 0] }, sound: { syls: ['me', 'me', 'ma', 'ma', 'mo'], by: 'note' },
+    key: { from: 'fixed', above: 0, note: 55 }, climb: { step: 1, below: 0, up: 4, back: true }, rhythm: { beats: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 1, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 2], lead: 1, gap: 1 }, tempo: 146 }] };
+const MINE_WARM = { ...MINE_ROW, id: '00000000-0000-4000-8000-0000000000a2', title: 'Lip trill run', kind: 'warmup' };
+const mineAnswer = ['fake', '*rest/v1/*', { answer: [['my_exercises\\?select', [MINE_ROW, MINE_WARM], 'GET']] }];
+const MINE_EX = '/train/ex/mine-' + MINE_ROW.id;
+row('train-mine-in', 'Train › Your exercises (only an account that has some)', 'in', 'TrainPage', '/train', [mineAnswer, ['go', '/train'], ready('#train-switch-mine'), ['tap', '#train-switch-mine'], ready('#mine-list')]);
+row('ex-mine-in', 'Train › Your exercises › one of them', 'in', 'ExerciseScreen', MINE_EX, [mineAnswer, ['go', MINE_EX], ready('#ex-start')]);
+row('ex-mine-offline-in', 'Train › Your exercises › one of them, opened with no signal', 'in', 'ExerciseScreen', MINE_EX, [['fail', '*rest/v1/my_exercises*'], ['go', MINE_EX], ready('#mine-offline')]);
 for (const c of CATS) both('cat-' + c, `Train › ${CAT_DOOR[c]}`, 'TrainCategory', '/train/cat/' + c);
 both('learn', 'Learn tab', 'Learn', '/learn');
 for (const a of AREAS) both('learn-' + a, 'Learn › ' + a, 'Learn', '/learn/' + a);

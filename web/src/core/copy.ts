@@ -1319,6 +1319,7 @@ export const copy = {
     mineHowBack: 'Sing along. Rounds go up, then down.',
     mineLink: 'See where it came from',
     mineLoading: 'Loading…',
+    mineOffline: "Can't reach your exercises. Try again soon.",
     warmGroups: { body: 'Body', lips: 'Lips and tongue', hum: 'Hum and slide' },
     quietOnly: 'Quiet only',
     pickOne: 'Pick an exercise.',

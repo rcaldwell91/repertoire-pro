@@ -80,9 +80,10 @@ export const ROUTES = [
 export type Route = string;
 export const SONG_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)$/;
 /** an exercise's own screen: its preview, then singing it, then its result */
-export const EX_ROUTE = /^\/train\/ex\/([a-z0-9]+)$/;
+/* one of Your exercises is 'mine-' and its row's id (Build 19, Part 5) */
+export const EX_ROUTE = /^\/train\/ex\/([a-z0-9]+|mine-[0-9a-f-]{36})$/;
 /** an exercise's takes (Robert, 28 Oct) */
-export const EX_TAKES_ROUTE = /^\/train\/ex\/([a-z0-9]+)\/takes$/;
+export const EX_TAKES_ROUTE = /^\/train\/ex\/([a-z0-9]+|mine-[0-9a-f-]{36})\/takes$/;
 /** one group of exercises (Warm-up, Breath...), its list */
 export const CAT_ROUTE = /^\/train\/cat\/([a-z]+)$/;
 /** a step of a routine, on the same screen */

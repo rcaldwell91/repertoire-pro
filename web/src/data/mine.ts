@@ -1,4 +1,4 @@
-import { supabase, user, onUser } from './auth';
+import { supabase, user, userKnown, onUser } from './auth';
 import { copy } from '../core/copy';
 import { setMineExercises, type Exercise } from '../core/exercises';
 import type { Arrangement } from '../core/arrangement';
@@ -20,6 +20,8 @@ export interface MineRow {
 const listeners = new Set<() => void>();
 let rows: readonly Exercise[] = [];
 let loaded = false;
+/* the server couldn't be reached (no signal): said so, with Try again, never "not found" */
+let failed = false;
 let asked: Promise<void> | null = null;
 
 const num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
@@ -52,7 +54,8 @@ export function exerciseOf(r: MineRow): Exercise | null {
     credit: r.source_label ? { label: r.source_label, link: r.source_link } : undefined,
   };
 }
-function set(list: readonly Exercise[]) {
+function set(list: readonly Exercise[], unreached = false) {
+  failed = unreached;
   rows = list;
   setMineExercises(list);
   loaded = true;
@@ -62,14 +65,20 @@ function set(list: readonly Exercise[]) {
 export function loadMine(): Promise<void> {
   if (asked) return asked;
   asked = (async () => {
-    if (!user()) return set([]);
+    /* who is signed in, asked of the saved sign-in itself, so a screen opened as the app starts doesn't wait on it */
+    if (!userKnown()) {
+      const { data } = await supabase.auth.getSession();
+      if (!data.session) return set([]);
+    } else if (!user()) return set([]);
     try {
       const { data, error } = await supabase.from('my_exercises').select('id,title,kind,arrangements,source_label,source_link')
         .eq('hidden', false).order('created_at', { ascending: true });
-      if (error || !Array.isArray(data)) return set([]);
+      /* a missing table or a refusal answers with a code: nothing to show. No answer at all: no signal */
+      if (error) return set([], !(error as { code?: string }).code);
+      if (!Array.isArray(data)) return set([]);
       set((data as MineRow[]).map(exerciseOf).filter((e): e is Exercise => !!e));
     } catch {
-      set([]);
+      set([], true);
     }
   })().finally(() => {
     asked = null;
@@ -78,6 +87,7 @@ export function loadMine(): Promise<void> {
 }
 export const mineList = (): readonly Exercise[] => rows;
 export const mineLoaded = (): boolean => loaded;
+export const mineFailed = (): boolean => failed;
 export function onMine(fn: () => void): () => void {
   listeners.add(fn);
   return () => {
@@ -86,7 +96,10 @@ export function onMine(fn: () => void): () => void {
 }
 /* a new account on this phone: its own list, never the last one's */
 onUser(() => {
-  set([]);
+  rows = [];
+  setMineExercises([]);
   loaded = false;
+  failed = false;
+  listeners.forEach((f) => f());
   void loadMine();
 });

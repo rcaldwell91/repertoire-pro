@@ -1730,7 +1730,7 @@ const MUTATIONS = [
   { test: 'levels', what: 'with locks off, a lesson is still locked', file: 'src/core/levels.ts',
     from: "export function lessonOpen(l: Pick<Lesson, 'id' | 'area'>, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = everyLevelOpen(), locksOn = LOCKS_ON): boolean {\n  if (!locksOn) return true;", to: "export function lessonOpen(l: Pick<Lesson, 'id' | 'area'>, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = everyLevelOpen(), locksOn = LOCKS_ON): boolean {", checks: ['nothing-locked-lesson'] },
   { test: 'levels', what: 'with locks on, an exercise is open to everyone', file: 'src/core/levels.ts',
-    from: "  if (!locksOn) return true;\n  if (PAID_PLAN_OPENS_ALL && paid) return true;\n  if (!NEVER_LOCKED_EX.has(id)) {", to: "  if (true) return true;\n  if (PAID_PLAN_OPENS_ALL && paid) return true;\n  if (!NEVER_LOCKED_EX.has(id)) {", checks: ['lock-line', 'lock-screen'] },
+    from: "  if (!locksOn || own(id)) return true;\n  if (PAID_PLAN_OPENS_ALL && paid) return true;\n  if (!NEVER_LOCKED_EX.has(id)) {", to: "  if (true) return true;\n  if (PAID_PLAN_OPENS_ALL && paid) return true;\n  if (!NEVER_LOCKED_EX.has(id)) {", checks: ['lock-line', 'lock-screen'] },
   { test: 'levels', what: 'the level label is missing from the exercise list', file: 'src/screens/TrainCategory.tsx',
     from: "              {(harder || locked) && opens != null && (", to: "              {locked && opens != null && (", checks: ['nothing-locked-list'] },
   /* Build 15, Part 8: the profile page, Settings, Your coaches and a coach's messages */
@@ -2104,6 +2104,20 @@ const MUTATIONS = [
       to: '.pin-page { display: flex; flex-direction: column; min-height: calc(100dvh + 200px); }' }, checks: ['ex-mum-out'] },
   { test: 'screens', what: "the main button below the first screen: a lesson's Next not pinned", file: 'src/screens/Learn.tsx',
     from: '      return main && <div className="pin-main" id="pin-main">{main}</div>;', to: '      return main && <div id="pin-main">{main}</div>;', checks: ['lesson-notenames-q1-right-out'] },
+  /* Build 19, Part 5: Your exercises, seen only by the account the server returns them for */
+  { test: 'mine', what: 'signed out, the app asks for Your exercises and shows them', file: 'src/data/mine.ts',
+    from: "      if (!data.session) return set([]);\n    } else if (!user()) return set([]);", to: '    }', checks: ['mine-out'] },
+  { test: 'mine', what: "the next person on the phone sees the last one's exercises (the list kept when the account changes)", file: 'src/data/mine.ts',
+    from: "onUser(() => {\n  rows = [];\n  setMineExercises([]);\n  loaded = false;\n  failed = false;\n  listeners.forEach((f) => f());\n  void loadMine();\n});",
+    to: "onUser(() => {\n  void loadMine();\n});",
+    and: { file: 'src/data/mine.ts', from: '  if (asked) return asked;\n', to: '  if (asked || loaded) return asked ?? Promise.resolve();\n' }, checks: ['mine-switch'] },
+  { test: 'mine', what: 'a missing table taken for no signal', file: 'src/data/mine.ts',
+    from: "      if (error) return set([], !(error as { code?: string }).code);\n      if (!Array.isArray(data)) return set([]);\n", to: '', checks: ['mine-missing'] },
+  { test: 'mine', what: "an address of one of Your exercises opens Home (the dash not allowed)", file: 'src/shell/router.ts',
+    from: 'export const EX_ROUTE = /^\\/train\\/ex\\/([a-z0-9]+|mine-[0-9a-f-]{36})$/;', to: 'export const EX_ROUTE = /^\\/train\\/ex\\/([a-z0-9]+)$/;', checks: ['mine-open', 'mine-reload'] },
+  { test: 'mine', what: 'no signal shown as "not here"', file: 'src/data/mine.ts',
+    from: '      if (error) return set([], !(error as { code?: string }).code);', to: '      if (error) return set([]);',
+    and: { file: 'src/data/mine.ts', from: '    } catch {\n      set([], true);', to: '    } catch {\n      set([]);' }, checks: ['mine-offline'] },
   /* Build 19, Part 3: a list of choices may repeat, a stack of main buttons may not. An exercise's result with its Next and
      Try again both made full-width filled rows (a plain light fill, no colour, no gradient, outside any list): two main
      buttons that look like rows */
@@ -2153,7 +2167,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs', session: 'tests/session.test.mjs', walkfix: 'tests/walkfix.test.mjs', mapsame: 'tests/mapsame.test.mjs', screens: 'tests/screen-all.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs', session: 'tests/session.test.mjs', walkfix: 'tests/walkfix.test.mjs', mapsame: 'tests/mapsame.test.mjs', mine: 'tests/mine.test.mjs', screens: 'tests/screen-all.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

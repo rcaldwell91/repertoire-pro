@@ -4,7 +4,7 @@ Written from `web/tests/screen-list.mjs` (`node tests/screen-list.mjs > docs/scr
 Each row is a screen or a state a person can see. Its picture, at 390 by 844, is in `web/docs/screens/all/`, named in the last column.
 "out" is signed out (a singer set up on this phone); "in" is signed in as the test singer, previewing Plan B with the locks shown unless the row names another plan.
 
-1121 rows.
+1124 rows.
 
 | id | how to reach it (taps from Home) | signed | screen | picture |
 |---|---|---|---|---|
@@ -38,6 +38,9 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | train-out | Train tab | out | TrainPage | train-out.jpg |
 | train-in | Train tab | in | TrainPage | train-in.jpg |
 | train-exercises-out | Train › Exercises | out | TrainPage | train-exercises-out.jpg |
+| train-mine-in | Train › Your exercises (only an account that has some) | in | TrainPage | train-mine-in.jpg |
+| ex-mine-in | Train › Your exercises › one of them | in | ExerciseScreen | ex-mine-in.jpg |
+| ex-mine-offline-in | Train › Your exercises › one of them, opened with no signal | in | ExerciseScreen | ex-mine-offline-in.jpg |
 | cat-warmup-out | Train › Warm-ups | out | TrainCategory | cat-warmup-out.jpg |
 | cat-warmup-in | Train › Warm-ups | in | TrainCategory | cat-warmup-in.jpg |
 | cat-breath-out | Train › Breathing | out | TrainCategory | cat-breath-out.jpg |

@@ -8,7 +8,7 @@ import { loadExperience } from '../data/setup';
 import type { SyntheticEvent } from 'react';
 import { Lock, Settings, X } from 'lucide-react';
 import { copy, fill } from '../core/copy';
-import { loadMine, mineLoaded, onMine } from '../data/mine';
+import { loadMine, mineFailed, mineLoaded, onMine } from '../data/mine';
 import {
   CATEGORIES, PLANNED, ROUTINES, STEP_SECS, atLevel, exerciseSecs, bandAt, bandOf, bubbleScore, exercise, firstRung, levelsOf, measures, nextInGroup, notesFor, rungAt, rungStarts,
   isMine, rightFor, stepsFor, sylOf, wobbleHolds, type Exercise, type Level, type Note, type RoutineId,
@@ -131,6 +131,16 @@ function MineWait() {
     return off;
   }, []);
   if (!mineLoaded()) return <><BackButton label={copy.tabs.train} onBack={() => back('/train')} /><p className="hint" role="status">{copy.train.mineLoading}</p></>;
+  /* no signal: said so, with one way to ask again (never "not found" for something that is there) */
+  if (mineFailed()) {
+    return (
+      <>
+        <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
+        <p className="problem" id="mine-offline" role="status">{copy.train.mineOffline}</p>
+        <button type="button" className="btn btn-start" id="mine-retry" onClick={() => void loadMine()}>{copy.train.tryAgain}</button>
+      </>
+    );
+  }
   return (
     <>
       <BackButton label={copy.tabs.train} onBack={() => back('/train')} />
@@ -145,6 +155,9 @@ export function ExerciseScreen(props: { id?: string; routine?: string; step?: nu
   /* a routine's steps, fixed when it started (the daily one may open with the tension check) */
   const steps = routine ? routineNow(routine) : null;
   const id = steps ? steps[step]?.id : props.id;
+  /* one of Your exercises: the screen looks again each time the list changes (it may arrive after the screen opens) */
+  const [, mineTick] = useState(0);
+  useEffect(() => (id && isMine(id) ? onMine(() => mineTick((n) => n + 1)) : undefined), [id]);
   const e = id ? exercise(id) : undefined;
   /* one of Your exercises, opened before the list came from the server: wait for it (Build 19, Part 5) */
   if (!e && id && isMine(id)) return <MineWait />;

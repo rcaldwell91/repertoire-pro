@@ -175,8 +175,10 @@ export function freeCounts(): { exercises: { free: number; all: number }; lesson
 }
 
 /** The level an item is labelled with while nothing is locked: where it opens, or null for what is never locked. */
+/* a person's own exercise (Your exercises, Build 19, Part 5) is theirs: never locked, no level tag */
+const own = (id: string): boolean => id.startsWith('mine-');
 export function levelLabelOf(id: string, difficulty: Level): SingerLevel | null {
-  return NEVER_LOCKED_EX.has(id) ? null : opensAt(id, difficulty);
+  return NEVER_LOCKED_EX.has(id) || own(id) ? null : opensAt(id, difficulty);
 }
 export function lessonLabelOf(l: Pick<Lesson, 'id' | 'area'>): SingerLevel | null {
   return NEVER_LOCKED_AREAS.has(l.area) ? null : lessonOpensAt(l);
@@ -196,7 +198,7 @@ export const NOTHING_KEPT: Kept = { ex: new Map(), lessons: new Set() };
 
 /** With LOCKS_ON off (the setting, core/settings), nothing is locked for anyone. `locksOn` is a parameter so both ways can be tested. */
 export function exerciseOpen(id: string, difficulty: Level, level: SingerLevel, kept: Kept = NOTHING_KEPT, paid = everyLevelOpen(), locksOn = LOCKS_ON): boolean {
-  if (!locksOn) return true;
+  if (!locksOn || own(id)) return true;
   if (PAID_PLAN_OPENS_ALL && paid) return true;
   if (!NEVER_LOCKED_EX.has(id)) {
     const free = inFreeSet('exercise', id);

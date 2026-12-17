@@ -87,3 +87,12 @@ describe('warm-ups and exercises as arrangements (docs/elements.md)', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('your exercises are never locked', () => {
+  it('a person\'s own exercise opens at any level with locks on, and has no level tag', async () => {
+    const { exerciseOpen, levelLabelOf } = await import('./levels');
+    const id = 'mine-00000000-0000-4000-8000-000000000001';
+    expect(exerciseOpen(id, 1, 1, undefined, false, true)).toBe(true);
+    expect(levelLabelOf(id, 1)).toBe(null);
+  });
+});
