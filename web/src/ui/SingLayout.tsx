@@ -52,12 +52,18 @@ export function SingLayout(props: {
           <X size={24} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
-      <div className="sing-status mic-line" id="mic-line">{props.status}</div>
-      {props.sheet && <div className="sing-sheet">{props.sheet}</div>}
-      {props.prompt != null && <div className="sing-prompt">{props.prompt}</div>}
+      {/* above the map: always the same height when there is a map, so every map starts at the same place (Build 19, Part 2) */}
+      <div className="sing-head">
+        <div className="sing-status mic-line" id="mic-line">{props.status}</div>
+        {props.prompt != null && <div className="sing-prompt">{props.prompt}</div>}
+      </div>
       {props.map && <div className="sing-map">{props.map}</div>}
-      {props.dots}
-      <div className="sing-body"><WirelessNote />{props.children}</div>
+      {/* with a map, the sound sheet and what the exercise shows sit over the map's edges; the map never shrinks for them */}
+      {props.sheet && <div className="sing-sheet">{props.sheet}</div>}
+      <div className="sing-over">
+        <div className="sing-body"><WirelessNote />{props.children}</div>
+        {props.dots}
+      </div>
       <div className="sing-bar" role="toolbar" aria-label={copy.train.controls}>
         {k.paused ? (
           <button type="button" className="btn sing-btn" id="ex-pause" onClick={k.resume}>

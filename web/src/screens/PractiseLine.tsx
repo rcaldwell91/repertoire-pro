@@ -18,6 +18,7 @@ import { hearOn, hearVolume, lineFor, lineSound, setHearOn, setLineFor, setLineS
 import { back, navigate, songRoute } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 import { LinePicker } from '../ui/LinePicker';
+import { MapBar, MapHead, MapSlot } from '../ui/MapFrame';
 import { NoteMap } from '../ui/NoteMap';
 import { Slider } from '../ui/Slider';
 import { SoundTrouble } from '../ui/SoundTrouble';
@@ -168,22 +169,41 @@ export function PractiseLine(props: { id: string }) {
   const name = (s: SoundId) => (copy.ex[s] as { name: string; plain?: string }).plain ?? copy.ex[s].name;
   return (
     <>
-      <BackButton label={copy.line.back} onBack={toSong} />
-      <h1>{copy.line.title}</h1>
-      <p className="sub" data-user="title">{song.title}</p>
-
-      {!parts && <p className="line">{copy.songs.needsSplit}</p>}
-      {parts && !lines && singer?.reading && (
-        <p className="line" role="status" id="line-reading">{fill(copy.song.reading, { at: clock(singer.readTo), of: clock(singer.seconds) })}</p>
-      )}
-      {lines && !lines.length && <p className="line" id="line-none">{copy.line.noSinging}</p>}
-
-      {lines && chosen && stretch && (
+      {lines && chosen && stretch ? (
         <>
+          {/* the one note map, the same as an exercise's (Build 19, Part 2); the main button in the bottom row */}
+          <MapHead>
+          <BackButton label={copy.line.back} onBack={toSong} />
+          <h1>{copy.line.title}</h1>
+          <p className="sub" data-user="title">{song.title}</p>
+          </MapHead>
+          <MapSlot over={
+            <>
+              <p className="line" id="line-pass" role="status">{playing && snap.state === 'running' ? fill(copy.line.pass, { n: snap.step + 1 }) : ''}</p>
+              <div className="mic-line" id="mic-line">
+                {mic && <p className="problem" role="status">{mic}</p>}
+                {mic && (
+                  <button type="button" className="btn btn-quiet" id="carry-on" onClick={() => setWithMic(false)}>{copy.song.carryOn}</button>
+                )}
+              </div>
+            </>
+          }>
+            <NoteMap lines={lineView} range={singer?.range ?? null} now={now} live={playing} anyOctave={anyOctave} label={copy.song.map}
+              count={playing && snap.state === 'counting-in' ? snap.count : null} />
+          </MapSlot>
+          {/* Sing (Stop while it plays), or, once a step is sung through, the next step or the next line */}
+          <MapBar>
+            {nextMain === 'step' ? (
+              <button type="button" className="btn" id="line-next-step" onClick={() => setStep(step + 1)}>{copy.line.nextStep}</button>
+            ) : nextMain === 'line' ? (
+              <button type="button" className="btn" id="line-on" onClick={() => choose({ from: chosen.to + 1, to: chosen.to + 1 })}>{copy.line.next}</button>
+            ) : (
+              <button type="button" className="btn btn-start" id="line-sing" disabled={!parts} onClick={sing}>
+                {playing ? copy.line.stop : copy.line.sing}
+              </button>
+            )}
+          </MapBar>
           <LinePicker lines={lines} chosen={chosen} total={total} disabled={playing} onChange={choose} />
-          <NoteMap lines={lineView} range={singer?.range ?? null} now={now} live={playing} anyOctave={anyOctave} label={copy.song.map}
-            count={playing && snap.state === 'counting-in' ? snap.count : null} />
-
           <section className="card line-step" id="line-step" data-step={stepId} aria-label={copy.line.title}>
             <p className="sub" id="line-step-n">{fill(copy.line.step, { n: step + 1 })}</p>
             <h2 id="line-step-title">{stepId === 'notes' ? copy.line.notes : stepId === 'sound' ? copy.line.sound : copy.line.words}</h2>
@@ -211,9 +231,6 @@ export function PractiseLine(props: { id: string }) {
             {nextMain && (
               <button type="button" className="btn btn-quiet" id="line-sing" disabled={!parts} onClick={sing}>{copy.line.sing}</button>
             )}
-            <p className="line" id="line-pass" role="status" style={{ minHeight: '1.5em' }}>
-              {playing && snap.state === 'running' ? fill(copy.line.pass, { n: snap.step + 1 }) : ''}
-            </p>
             {here && (
               <ul className="line-scores" id="line-scores">
                 {Array.from({ length: PASSES }, (_, i) => {
@@ -240,29 +257,23 @@ export function PractiseLine(props: { id: string }) {
               </div>
             )}
           </section>
-          {/* the one main button, pinned above Ask Canta and the tab bar so it is on the first screen (Build 18, Part 3):
-              Sing (Stop while it plays), or, once a step is sung through, the next step or the next line */}
-          <div className="pin-main" id="pin-main">
-            {nextMain === 'step' ? (
-              <button type="button" className="btn" id="line-next-step" onClick={() => setStep(step + 1)}>{copy.line.nextStep}</button>
-            ) : nextMain === 'line' ? (
-              <button type="button" className="btn" id="line-on" onClick={() => choose({ from: chosen.to + 1, to: chosen.to + 1 })}>{copy.line.next}</button>
-            ) : (
-              <button type="button" className="btn btn-start" id="line-sing" disabled={!parts} onClick={sing}>
-                {playing ? copy.line.stop : copy.line.sing}
-              </button>
-            )}
-          </div>
+        </>
+      ) : (
+        <>
+          <BackButton label={copy.line.back} onBack={toSong} />
+          <h1>{copy.line.title}</h1>
+          <p className="sub" data-user="title">{song.title}</p>
+
+      {!parts && <p className="line">{copy.songs.needsSplit}</p>}
+      {parts && !lines && singer?.reading && (
+        <p className="line" role="status" id="line-reading">{fill(copy.song.reading, { at: clock(singer.readTo), of: clock(singer.seconds) })}</p>
+      )}
+      {lines && !lines.length && <p className="line" id="line-none">{copy.line.noSinging}</p>}
+
         </>
       )}
 
       <SoundTrouble sound={trouble} onCheck={() => navigate('/profile/sound-check', 'screen')} />
-      <div className="mic-line" id="mic-line">
-        {mic && <p className="problem" role="status">{mic}</p>}
-        {mic && (
-          <button type="button" className="btn btn-quiet" id="carry-on" onClick={() => setWithMic(false)}>{copy.song.carryOn}</button>
-        )}
-      </div>
 
       <section className="card" aria-label={copy.song.sound}>
         <Slider id="voice-volume" label={copy.song.voice} value={voice} max={SONG_TOP}

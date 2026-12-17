@@ -8,6 +8,11 @@
   --tap: 48px;
   /* Ask Canta's own strip above the tab bar: its height plus 8 (Build 18, Part 2): nothing on a page is ever under it */
   --canta-room: 56px;
+  /* one note map, the same everywhere (Robert, 16 Dec, Build 19 Part 2): where every map starts, how tall it is, and the
+     bottom row under it (Pause on an exercise, the main button on a page with a map), right above the tab bar */
+  --bar-h: 64px;
+  --map-top: calc(env(safe-area-inset-top) + 160px);
+  --map-h: calc(100dvh - var(--map-top) - var(--tabs-h) - var(--bar-h));
   /* the tab bar's height: always on screen (Robert, 13 Nov), so the singing screen sits above it */
   --tabs-h: calc(4px + 28px + 2px + 16px + 4px + 4px + 1px + env(safe-area-inset-bottom));
   --radius: 18px;
@@ -562,6 +567,18 @@ h1 + .ex-plain { margin: -6px 0 6px; }
   padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
 }
 .sing:not(:has(.sing-map)) { grid-template-rows: auto auto auto auto auto auto minmax(0, 1fr) auto; }
+/* with a map (Build 19, Part 2): the head (the mic's line and the prompt) takes what is left above the map, which is
+   always --map-top less the top row; the map is always --map-h; the sound sheet and the exercise's own lines and dots
+   sit over the map's edges. So every map starts at the same place and is the same size, whatever the exercise shows */
+.sing:has(.sing-map) { grid-template-rows: auto minmax(0, 1fr) 0 0 var(--map-h) 0 0 auto; }
+.sing-head { display: contents; }
+.sing:has(.sing-map) .sing-head { display: flex; flex-direction: column; justify-content: flex-end; grid-area: status; min-height: 0; overflow-y: auto; }
+.sing:has(.sing-map) .sing-sheet { grid-area: map; align-self: start; z-index: 3; max-height: 75%; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+.sing-over { display: contents; }
+.sing:has(.sing-map) .sing-over { display: flex; flex-direction: column; grid-area: map; align-self: end; z-index: 2; min-height: 0; max-height: 100%; padding: 0 8px 8px; pointer-events: none; }
+.sing:has(.sing-map) .sing-over > * { pointer-events: auto; }
+.sing:has(.sing-map) .sing-body { overflow: visible; }
+.sing:has(.sing-map) .sing-body:has(> :not(:empty)) { background: var(--card); border-radius: var(--radius); padding: 4px 8px; }
 .sing-top { grid-area: top; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .sing-status { grid-area: status; }
 .sing-sheet { grid-area: sheet; max-height: 45vh; overflow: auto; }
@@ -572,6 +589,25 @@ h1 + .ex-plain { margin: -6px 0 6px; }
 .sing .dots { grid-area: dots; }
 .sing-body { grid-area: body; min-height: 0; overflow: auto; }
 .sing-bar { grid-area: bar; display: flex; align-items: center; justify-content: center; gap: 10px; padding-top: 8px; }
+/* a page with a map (Free sing, Learn a song, a part, a line: Build 19, Part 2): a head of fixed height, the map at the
+   one size, and the bottom row where an exercise's Pause sits; Ask Canta stays off these screens, as on every singing one */
+.map-head { height: calc(var(--map-top) - 16px); overflow: hidden; display: flex; flex-direction: column; }
+.map-head h1 { margin: 4px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-head > .sub, .map-head > p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-slot { position: relative; height: var(--map-h); margin: 0 -4px; }
+.map-slot .notemap { margin: 0; height: 100%; }
+.map-slot .notemap canvas, main:has(#song-line) .map-slot .notemap canvas { height: 100%; }
+.map-over, .map-over-top { position: absolute; left: 8px; right: 8px; z-index: 2; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.map-over { bottom: 8px; }
+.map-over-top { top: 8px; }
+.map-over > *, .map-over-top > * { pointer-events: auto; background: var(--card); border-radius: var(--radius); padding: 4px 8px; margin: 0; }
+.map-over > :empty, .map-over-top > :empty { display: none; }
+.map-bar { position: sticky; bottom: var(--tabs-h); height: var(--bar-h); box-sizing: border-box; padding: 8px 0; margin: 0 -4px; display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--bg); z-index: 4; }
+.map-bar > .btn { margin: 0; flex: 1 1 auto; min-height: 48px; }
+.map-bar > .round { flex: none; }
+/* the song player's Start in the bottom row: a wide pill the height of Pause, never taller than the row (Build 19, Part 2) */
+.map-bar > .round.play { flex: 1 1 auto; width: auto; height: 48px; min-height: 48px; border-radius: 24px; padding: 0 20px; }
+body:has(.map-slot) #canta-dock { display: none; }
 .sing-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 /* on a narrow phone the two buttons share the width, so the gear never runs off the edge */
 .sing-bar .sing-btn { flex: 1 1 0; min-width: 0; max-width: 11rem; padding-inline: 12px; }

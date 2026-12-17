@@ -27,6 +27,7 @@ import { BackButton } from '../ui/BackButton';
 import { NoteMap } from '../ui/NoteMap';
 import { Slider } from '../ui/Slider';
 import { SoundTrouble } from '../ui/SoundTrouble';
+import { MapBar, MapHead, MapSlot } from '../ui/MapFrame';
 import { WirelessNote } from '../ui/WirelessNote';
 import { TakesList } from './TakesList';
 
@@ -286,10 +287,40 @@ export function FreeSing() {
 
   return (
     <>
-      <BackButton label={copy.free.back} onBack={() => back('/sing')} />
-      <h1>{copy.free.title}</h1>
-      <WirelessNote />
+      <MapHead>
+        <BackButton label={copy.free.back} onBack={() => back('/sing')} />
+        <h1>{copy.free.title}</h1>
+      </MapHead>
 
+      {/* the one note map, the same as an exercise's (Build 19, Part 2): your note reads on its lower edge */}
+      <MapSlot over={
+        <>
+          <div className="free-read" id="free-read" data-note={read?.note ?? ''} data-d={read?.d != null ? read.d.toFixed(3) : ''} data-close={close ?? ''}>
+            <span className="sub">{copy.free.yourNote}</span>
+            <strong id="free-note">{read ? keyName(read.note) : copy.free.noNote}</strong>
+            <span id="free-close" className={close ? 'free-close' : 'free-close none'}>
+              {read ? (close === 'on' ? copy.train.readOn : close === 'high' ? copy.train.readHigh : close === 'low' ? copy.train.readLow : '')
+                : listening ? copy.free.readNone : ''}
+            </span>
+            <div className="free-meter" aria-hidden="true">
+              <i data-on={close === 'on'} style={{ left: `${50 + Math.max(-50, Math.min(50, (read?.d ?? 0) * 100))}%`, opacity: read?.d != null ? 1 : 0 }} />
+            </div>
+          </div>
+          <div className="mic-line" id="mic-line">
+            {mic && <p className="problem" role="status">{mic}</p>}
+          </div>
+        </>
+      }>
+        <NoteMap lines={lines} range={null} now={now} live={playing} anyOctave={false} label={copy.song.map} view={view} />
+      </MapSlot>
+
+      {/* Start in the bottom row, where an exercise's Pause sits: on the first screen (Build 18, Part 2, item 2; Build 19, Part 2) */}
+      <MapBar>
+        <button type="button" className="btn btn-start" id="free-start" onClick={start}>
+          {singing ? copy.free.stop : copy.free.start}
+        </button>
+      </MapBar>
+      <WirelessNote />
       {over && (
         <div className="free-over" id="free-over">
           <p className="line">{fill(copy.free.overNow, { name: over.take.songTitle })}</p>
@@ -300,31 +331,7 @@ export function FreeSing() {
         </div>
       )}
 
-      <NoteMap lines={lines} range={null} now={now} live={playing} anyOctave={false} label={copy.song.map} view={view} />
-
-      <div className="free-read" id="free-read" data-note={read?.note ?? ''} data-d={read?.d != null ? read.d.toFixed(3) : ''} data-close={close ?? ''}>
-        <span className="sub">{copy.free.yourNote}</span>
-        <strong id="free-note">{read ? keyName(read.note) : copy.free.noNote}</strong>
-        <span id="free-close" className={close ? 'free-close' : 'free-close none'}>
-          {read ? (close === 'on' ? copy.train.readOn : close === 'high' ? copy.train.readHigh : close === 'low' ? copy.train.readLow : '')
-            : listening ? copy.free.readNone : ''}
-        </span>
-        <div className="free-meter" aria-hidden="true">
-          <i data-on={close === 'on'} style={{ left: `${50 + Math.max(-50, Math.min(50, (read?.d ?? 0) * 100))}%`, opacity: read?.d != null ? 1 : 0 }} />
-        </div>
-      </div>
-
-      {/* pinned above the tab bar, so a first-timer sees Start on the first screen (Build 18, Part 2, item 2) */}
-      <div className="pin-main" id="pin-main">
-        <button type="button" className="btn btn-start" id="free-start" onClick={start}>
-          {singing ? copy.free.stop : copy.free.start}
-        </button>
-      </div>
-
       <SoundTrouble sound={trouble} onCheck={() => navigate('/profile/sound-check', 'screen')} />
-      <div className="mic-line" id="mic-line">
-        {mic && <p className="problem" role="status">{mic}</p>}
-      </div>
 
       <div className="undo-line" role="status" id="free-status">
         {status && <span>{status}</span>}

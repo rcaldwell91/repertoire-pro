@@ -200,7 +200,7 @@ try {
     sliders: ['#part-voice', '#part-music', '#part-mine'].map((s) => !!document.querySelector(s)),
     sing: document.querySelector('#part-sing').textContent,
     order: [...document.querySelectorAll('#part-strip, main .notemap, #part-voice, #part-sing, #part-takes')].map((e) => e.id || e.className) })`);
-  check('part-screen', screen.boxed === 1 && screen.order.join() === 'part-strip,notemap,part-voice,part-sing,part-takes' && screen.map && screen.sliders.every(Boolean) && screen.sing === fill(copy.parts.sing, { name: pick.name }),
+  check('part-screen', screen.boxed === 1 && screen.order.join() === 'notemap,part-sing,part-strip,part-voice,part-takes' /* Build 19, Part 2: the map first, where an exercise's is, Sing in the bottom row, then the strip */ && screen.map && screen.sliders.every(Boolean) && screen.sing === fill(copy.parts.sing, { name: pick.name }),
     JSON.stringify(screen));
 
   /* Play it on repeat: the part loops between its start and end, at full speed */

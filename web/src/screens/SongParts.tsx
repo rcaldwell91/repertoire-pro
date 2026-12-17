@@ -30,6 +30,7 @@ import { hearVolume, setHearVolume } from '../shell/settings';
 import { back, navigate, partEditRoute, partPracticeRoute, partRoute, sendRoute, songRoute } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 import { LockedNote, LockPrice, useLocked } from '../ui/Locked';
+import { MapBar, MapHead, MapSlot } from '../ui/MapFrame';
 import { NoteMap } from '../ui/NoteMap';
 import { PartStrip } from '../ui/PartStrip';
 import { Seg } from '../ui/Seg';
@@ -445,14 +446,32 @@ export function PartPractice(props: { id: string; part: string }) {
   };
   return (
     <>
-      <BackButton label={copy.parts.parts} onBack={() => back(partRoute(props.id))} />
-      <div className="part-head">
-        <h1 data-user="part">{part.name}</h1>
-        <button type="button" className="round" id="part-more" aria-label={copy.parts.more} aria-expanded={more} onClick={() => setMore(!more)}>
-          <MoreHorizontal size={22} aria-hidden="true" />
+      {/* the one note map, the same as an exercise's (Build 19, Part 2); Sing in the bottom row, where Pause sits */}
+      <MapHead>
+        <BackButton label={copy.parts.parts} onBack={() => back(partRoute(props.id))} />
+        <div className="part-head">
+          <h1 data-user="part">{part.name}</h1>
+          <button type="button" className="round" id="part-more" aria-label={copy.parts.more} aria-expanded={more} onClick={() => setMore(!more)}>
+            <MoreHorizontal size={22} aria-hidden="true" />
+          </button>
+        </div>
+        <p className="sub" data-user="title">{song.title}</p>
+      </MapHead>
+      <MapSlot over={
+        <>
+            {making != null && <p className="line" role="status" id="part-making">{fill(copy.part.making, { n: Math.round(making * 100) })}</p>}
+            {failed && <p className="line problem" role="status" id="part-failed">{copy.part.failed}</p>}
+          {mic && <p className="problem" role="status" id="part-mic">{mic}</p>}
+        </>
+      }>
+        <NoteMap lines={lineView} range={range} now={now} live={playing} anyOctave={false} label={copy.song.map}
+          count={playing && snap.state === 'counting-in' ? snap.count : null} />
+      </MapSlot>
+      <MapBar>
+        <button type="button" className="btn btn-start" id="part-sing" disabled={(playing && mode !== 'sing') || (!playing && !!want && !made)} onClick={(ev) => begin(ev, 'sing')}>
+          {playing && mode === 'sing' ? copy.part.stop : fill(copy.parts.sing, { name: part.name })}
         </button>
-      </div>
-      <p className="sub" data-user="title">{song.title}</p>
+      </MapBar>
       {more && (
         <section className="card" id="part-more-panel">
           <p className="hint">{copy.part.speed}</p>
@@ -505,8 +524,6 @@ export function PartPractice(props: { id: string; part: string }) {
           keepParts(props.id, { ...kept, parts: moveEdge(parts, id, which, t, total) });
         }} />
       <p className="hint" id="part-edges">{fill(copy.parts.times, { from: clock(part.start), to: clock(part.end) })}</p>
-      <NoteMap lines={lineView} range={range} now={now} live={playing} anyOctave={false} label={copy.song.map}
-        count={playing && snap.state === 'counting-in' ? snap.count : null} />
       <section className="card" aria-label={copy.song.sound}>
         <Slider id="part-voice" label={copy.parts.songVoice} value={voice} max={SONG_TOP} onChange={(v) => {
           setVoice(v);
@@ -522,18 +539,9 @@ export function PartPractice(props: { id: string; part: string }) {
           if (playing && mode === 'sing') c.setMonitor(monitorOf(v));
         }} />
       </section>
-      {making != null && <p className="line" role="status" id="part-making">{fill(copy.part.making, { n: Math.round(making * 100) })}</p>}
-      {failed && <p className="line problem" role="status" id="part-failed">{copy.part.failed}</p>}
-      {/* the one main button, pinned above Ask Canta and the tab bar so it is on the first screen (Build 18, Part 3) */}
-      <div className="pin-main" id="pin-main">
-        <button type="button" className="btn btn-start" id="part-sing" disabled={(playing && mode !== 'sing') || (!playing && !!want && !made)} onClick={(ev) => begin(ev, 'sing')}>
-          {playing && mode === 'sing' ? copy.part.stop : fill(copy.parts.sing, { name: part.name })}
-        </button>
-      </div>
       <button type="button" className="btn btn-quiet" id="part-repeat" disabled={(playing && mode !== 'repeat') || (!playing && !!want && !made)} onClick={(ev) => begin(ev, 'repeat')}>
         {playing && mode === 'repeat' ? copy.part.stop : copy.parts.repeat}
       </button>
-      {mic && <p className="problem" role="status" id="part-mic">{mic}</p>}
       <SoundTrouble sound={trouble} />
       {rv && !keptNow && (
         <section className="card" id="part-take" data-pct={rv.pct ?? ''}>

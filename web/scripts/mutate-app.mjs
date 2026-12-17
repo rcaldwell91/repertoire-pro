@@ -2057,6 +2057,13 @@ const MUTATIONS = [
     from: ", skipped: (now.skipped ?? 0) + 1 };", to: " };", checks: ['stopped-counts'] },
   { test: 'session', what: '"Your takes are saved." said with no take kept', file: 'src/data/coachme.ts',
     from: 'return kept ? line + \' \' + copy.step.takesSaved : line;', to: 'return kept || true ? line + \' \' + copy.step.takesSaved : line;', checks: ['stopped-counts'] },
+  /* Build 19, Part 2: one note map everywhere (tests/mapsame.test.mjs) */
+  { test: 'mapsame', what: 'one note map 20 points shorter (the song player, a part, a line, Free sing)', file: 'src/ui/tokens.css',
+    from: '.map-slot { position: relative; height: var(--map-h); margin: 0 -4px; }', to: '.map-slot { position: relative; height: calc(var(--map-h) - 20px); margin: 0 -4px; }', checks: ['map-song', 'map-part', 'map-line', 'map-free-before'] },
+  { test: 'mapsame', what: "the song player's map starting lower than the exercise's", file: 'src/ui/tokens.css',
+    from: '.map-head { height: calc(var(--map-top) - 16px);', to: '.map-head { height: calc(var(--map-top) + 4px);', checks: ['map-song'] },
+  { test: 'mapsame', what: "the song player's Start a big round button again, off the exercise's Pause line", file: 'src/ui/tokens.css',
+    from: '.map-bar > .round.play { flex: 1 1 auto; width: auto; height: 48px; min-height: 48px;', to: '.map-bar > .round.play { flex: 0 0 auto; width: 80px; height: 80px; min-height: 80px;', checks: ['song-start'] },
   /* Build 18, Part 2: the fixes from Claude's walk (tests/walkfix.test.mjs) */
   { test: 'walkfix', what: 'Ask Canta floating again: its strip see-through', file: 'src/ui/tokens.css',
     from: '.canta-dock { position: fixed; left: 0; right: 0; bottom: var(--tabs-h); height: var(--canta-room); background: var(--bg); z-index: 6; }',
@@ -2064,7 +2071,8 @@ const MUTATIONS = [
   { test: 'walkfix', what: 'no room for Ask Canta at the bottom of a page', file: 'src/ui/tokens.css',
     from: '  padding: 16px 16px calc(var(--tabs-h) + var(--canta-room) + 24px);', to: '  padding: 16px 16px calc(var(--tabs-h) + 8px);', checks: ['canta-room'] },
   { test: 'walkfix', what: "Free sing's Start below the first screen", file: 'src/screens/FreeSing.tsx',
-    from: '      <div className="pin-main" id="pin-main">\n        <button type="button" className="btn btn-start" id="free-start"', to: '      <div id="pin-main">\n        <button type="button" className="btn btn-start" id="free-start"', checks: ['main-first-screen'] },
+    from: '      <MapBar>\n        <button type="button" className="btn btn-start" id="free-start"', to: '      <div style={{ marginTop: \'100vh\' }}>\n        <button type="button" className="btn btn-start" id="free-start"', checks: ['main-first-screen'],
+    and: { file: 'src/screens/FreeSing.tsx', from: '        </button>\n      </MapBar>\n      <WirelessNote />', to: '        </button>\n      </div>\n      <WirelessNote />' } },
   { test: 'walkfix', what: 'More about this a full-width button again', file: 'src/screens/ExerciseScreen.tsx',
     from: 'className="text-link" id="ex-more"', to: 'className="btn btn-quiet" id="ex-more"', checks: ['more-link'] },
   { test: 'walkfix', what: "the result outside a session: Next without the next exercise's name", file: 'src/screens/ExerciseScreen.tsx',
@@ -2137,7 +2145,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs', session: 'tests/session.test.mjs', walkfix: 'tests/walkfix.test.mjs', screens: 'tests/screen-all.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs', session: 'tests/session.test.mjs', walkfix: 'tests/walkfix.test.mjs', mapsame: 'tests/mapsame.test.mjs', screens: 'tests/screen-all.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',
