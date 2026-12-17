@@ -256,6 +256,10 @@ export const REACH: readonly Reach[] = [
   { thing: 'Playlists', action: 'Play all', own: 'playlists:pl-run', why: 'needs a playlist with items' },
   { thing: 'Playlists', action: 'Search', own: 'playlists:pl-search', why: 'the search box shows only past 8 items' },
   { thing: 'Playlists', action: 'Send a takes playlist to your coach', own: 'playlists:pl-send', why: 'needs a coach and kept takes' },
+  /* Your exercises (Build 19, Part 5) */
+  { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees)', action: 'Open the list', own: 'mine:mine-shows', why: 'shows only for an account the server returns exercises for; the test singer has none' },
+  { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees)', action: 'Sing one', own: 'mine:mine-runs', why: 'as above' },
+  { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees)', action: 'See where it came from', own: 'mine:mine-open', why: 'as above' },
   /* Help requests to a person */
   { thing: 'Help requests to a person', action: 'Ask, see the answer', who: 'in', taps: [PROFILE, '#go-help', '#help-question', { type: 'A walk, not sent' }], see: '#help-send' },
   { thing: 'Help requests to a person', action: 'Withdraw', own: 'small:withdraw', why: 'shows only on a question still waiting' },

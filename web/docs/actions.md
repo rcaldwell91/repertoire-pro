@@ -12,7 +12,7 @@ tap at the end. Its list is `src/core/reach.ts`, held to this file both ways by 
 does by itself has nothing to tap; its row names the check that proves it. What moved is listed at the end.
 
 Marks: **there** (it works today) · **built tonight** (Build 13, with its check) · **built (Build 14)** ·
-**built (Build 15)** · **built (Build 16)** · **missing** (not built; the reason, and it is listed for Robert in REPORTS/latest.md) ·
+**built (Build 15)** · **built (Build 16)** · **built (Build 19)** · **missing** (not built; the reason, and it is listed for Robert in REPORTS/latest.md) ·
 **not wanted** (left out on purpose; whose decision).
 
 Roles: singer, test account (a singer, plus clean-up and the plan previews), owner, admin (by power), content designer.
@@ -332,6 +332,15 @@ real coach workflow yet: Robert has not walked it end to end.
 | Ask, see the answer | there | your picture › Help | signed in |
 | Withdraw | built (Build 16) | your picture › Help › Your questions › Withdraw | on a question still waiting; closed on the account, nothing deleted (`small:withdraw`) |
 | Close (staff) | built (Build 16) | Team › a request › Close | the owner, or an admin with "help users"; logged (`small:staff-close`) |
+
+## Your exercises (Build 19, Part 5: a hidden page only Robert's account sees)
+
+| Action | Mark | Where it is now | Note |
+|---|---|---|---|
+| Open the list | built (Build 19) | Train › Your exercises (the third side shows only for an account the server returns exercises for) | no account has any until Robert's are added (`mine:mine-shows`, `mine-none`, `mine-out`) |
+| Sing one | built (Build 19) | Train › Your exercises › one › Start | the app's own player, on the standard note map, with a lead note per round and scoring (`mine:mine-runs`) |
+| See where it came from | built (Build 19) | the exercise page, under its line | "From a video Robert added", a link only when one is stored (`mine:mine-open`) |
+| Make, rename, correct, reorder or delete one | missing | | not built: Build 19 asked for a page to try the exercises read from the video; the screen to correct what was read is listed for Robert |
 
 ## What moved in Build 15, and where it lives now
 

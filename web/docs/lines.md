@@ -2546,3 +2546,11 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Today's session › Session stopped; Home › Today's session | {n} of {all} steps done. | stays | Build 19: only steps sung count as done | a status or the line that decides the next tap | step.soFar |
 | Today's session › Session stopped; Home › Today's session | {n} done, {k} skipped, of {all}. | stays | Build 19: skips said apart, in Robert's words | a status or the line that decides the next tap | step.soFarSkips |
 | Today's session › Session stopped; Home › Today's session | Your takes are saved. | stays | Build 19: only when this session kept a take | a status or the line that decides the next tap | step.takesSaved |
+| Train | Your exercises | stays | Build 19: Your exercises (only an account with its own) | a label or a button | train.mine |
+| Train › Your exercises › one | A warm-up of your own. | stays | Build 19: Your exercises (only an account with its own) | a status or the line that decides the next tap | train.mineWarm |
+| Train › Your exercises › one | An exercise of your own. | stays | Build 19: Your exercises (only an account with its own) | a status or the line that decides the next tap | train.mineEx |
+| Train › Your exercises › one | Sing with the piano. Each round goes up. | stays | Build 19: Your exercises (only an account with its own) | a status or the line that decides the next tap | train.mineHow |
+| Train › Your exercises › one | Sing along. Rounds go up, then down. | stays | Build 19: Your exercises (only an account with its own) | a status or the line that decides the next tap | train.mineHowBack |
+| Train › Your exercises › one | See where it came from | stays | Build 19: Your exercises (only an account with its own) | a label or a button | train.mineLink |
+| Train › Your exercises › one, opened straight | Loading… | stays | Build 19: Your exercises (only an account with its own) | a status or the line that decides the next tap | train.mineLoading |
+| Train › Your exercises › one, no signal | Can't reach your exercises. Try again soon. | stays | Build 19: Your exercises (only an account with its own) | a problem, with its next step | train.mineOffline |
