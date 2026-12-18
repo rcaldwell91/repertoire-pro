@@ -1,4 +1,4 @@
-# Report, 18 Dec 2026, commit 1fa813b
+# Report, 18 Dec 2026, commit 5632a72
 
 Build 19: the test recordings back, Build 18's walk fixes, one note map everywhere, the missing screen-list rows, the six elements, Your exercises (hidden), the rhythm report, Canta, and the full check. Robert's prompt is copied word for word into `web/docs/screens.md` under "Build 19 (16 Dec)".
 
