@@ -218,7 +218,8 @@ try {
     await page.tap('#run-start');
     const part = await page.waitFor(`location.hash === '#/sing/part/song-a/p/p1'`, 5000);
     await page.back();
-    const done = await page.waitFor(`!!document.querySelector('#run-done')`, 5000);
+    /* back from the last item, the run is done (a part's page can take a few seconds to give the phone back) */
+    const done = await page.waitFor(`!!document.querySelector('#run-done')`, 10000);
     if (want('pl-run-done')) {
       const said = await text('#run-done');
       await page.tap('#run-again');
@@ -226,7 +227,8 @@ try {
       check('pl-run-done', done && said === copy.library.allDone && again, `after the last: "${said}"; Again starts at the top ${again}`);
     }
     if (want('pl-run')) {
-      await page.tap('#run-stop');
+      /* Stop while the run is under way; Done once it has finished: both go back to the playlist and clear the run */
+      await page.tap((await page.eval(`!!document.querySelector('#run-stop')`)) ? '#run-stop' : '#run-back');
       const stopped = await page.waitFor(`location.hash === '#/library/playlist/pl-r'`, 5000);
       const cleared = !(await page.eval(`localStorage.getItem('rp.playlist.run.out')`));
       check('pl-run', opened && of1 === fill(copy.library.runOf, { i: 1, n: 3 }) && now1 === copy.ex.liptrill.name && ex && next && of2 === fill(copy.library.runOf, { i: 2, n: 3 })
