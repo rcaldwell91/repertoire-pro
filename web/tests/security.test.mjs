@@ -65,7 +65,9 @@ try {
       check('link-direct-refused', !ok2(ins) && after.length === 0, `the same coach writing the link itself: ${ins.status}; linked ${after.length}`);
     }
     if (want('coach-cant-accept-own', 'invite-yes-works')) {
-      const inv = rest('GET', `/rest/v1/coach_requests?select=id,status,from_coach&coach_id=eq.${O.id}&student_id=eq.${S.id}`, S.token).json ?? [];
+      /* the invite just sent: older answered ones between the same two can still be there (the coachlink suite's), and
+         the app lists only the pending one, so that is the one answered here */
+      const inv = rest('GET', `/rest/v1/coach_requests?select=id,status,from_coach&coach_id=eq.${O.id}&student_id=eq.${S.id}&status=eq.pending&order=created_at.desc`, S.token).json ?? [];
       const own = inv[0] ? rest('POST', '/rest/v1/rpc/answer_request', O.token, { p_id: inv[0].id, p_yes: true }) : { status: 0 };
       const l1 = rest('GET', `/rest/v1/coach_students?select=id&coach_id=eq.${O.id}&student_id=eq.${S.id}`, O.token).json ?? [];
       if (want('coach-cant-accept-own')) check('coach-cant-accept-own', !!inv[0] && inv[0].from_coach === true && !ok2(own) && l1.length === 0,
@@ -74,7 +76,7 @@ try {
         const yes = rest('POST', '/rest/v1/rpc/answer_invite', S.token, { p_id: inv[0].id, p_yes: true });
         const l2 = rest('GET', `/rest/v1/coach_students?select=id&coach_id=eq.${O.id}&student_id=eq.${S.id}`, O.token).json ?? [];
         const sees2 = rest('GET', `/rest/v1/profiles?select=id&id=eq.${S.id}`, O.token).json ?? [];
-        check('invite-yes-works', ok2(yes) && l2.length === 1 && sees2.length === 1, `the singer says yes: ${yes.status}; linked ${l2.length}; the coach now sees the singer ${sees2.length}`);
+        check('invite-yes-works', ok2(yes) && l2.length === 1 && sees2.length === 1, `the singer says yes: ${yes.status}${ok2(yes) ? '' : ' "' + (yes.json?.message ?? '') + '"'}; linked ${l2.length}; the coach now sees the singer ${sees2.length}`);
       } else if (want('invite-yes-works')) check('invite-yes-works', false, 'no invite to answer');
     }
   }
