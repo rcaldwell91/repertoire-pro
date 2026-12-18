@@ -40,6 +40,7 @@ function signIn(email) {
   return { token: r.json.access_token, id: r.json.user.id };
 }
 
+const rows = (path, token) => { const r = rest('GET', path, token); return Array.isArray(r.json) ? r.json : []; };
 const T0 = new Date(Date.now() - 1000).toISOString();
 const S = signIn(EMAIL), C = signIn(COACH_EMAIL), O = signIn(OUTSIDER_EMAIL);
 const FAKE = 'lookup-check@example.invalid';
@@ -158,6 +159,30 @@ try {
     const after = new Set(left().map((m) => m.id)).size;
     check('messages-cleared', !ok2(anon) && !ok2(tooOld) && ok2(byC) && ok2(byS) && after === 0 && (!want('message-text-fixed') || before >= 1),
       `test messages from this check: ${before} before, removed ${byC.json} by the coach and ${byS.json} by the singer, ${after} after; signed out: ${anon.status}; older than six hours: ${tooOld.status}`);
+  }
+  /* 6. Your exercises (Build 19, Part 5): each person's own, on the server. The singer adds one; its coach, an
+     outsider and a signed-out person can't read, change, delete or add for it; the singer then deletes its own. */
+  if (want('my-exercises-owner-only')) {
+    const T = 'owner check exercise';
+    const add = rest('POST', '/rest/v1/my_exercises', S.token, { owner_id: S.id, title: T, kind: 'warmup', arrangements: [] }, 'return=representation');
+    const id = add.json?.[0]?.id;
+    undo.push(() => id && rest('DELETE', `/rest/v1/my_exercises?id=eq.${id}`, S.token));
+    const own = rows(`/rest/v1/my_exercises?select=id&id=eq.${id}`, S.token).length;
+    const reads = { coach: rows(`/rest/v1/my_exercises?select=id&id=eq.${id}`, C.token).length, outsider: rows(`/rest/v1/my_exercises?select=id&id=eq.${id}`, O.token).length,
+      outsiderAll: rows(`/rest/v1/my_exercises?select=id&owner_id=eq.${S.id}`, O.token).length };
+    const edit = rest('PATCH', `/rest/v1/my_exercises?id=eq.${id}`, O.token, { title: 'changed by an outsider' }, 'return=representation');
+    const del = rest('DELETE', `/rest/v1/my_exercises?id=eq.${id}`, O.token, undefined, 'return=representation');
+    const forOther = rest('POST', '/rest/v1/my_exercises', O.token, { owner_id: S.id, title: T, kind: 'warmup', arrangements: [] });
+    const outRead = rest('GET', `/rest/v1/my_exercises?select=id&id=eq.${id}`, null);
+    const outAdd = rest('POST', '/rest/v1/my_exercises', null, { owner_id: S.id, title: T, kind: 'warmup', arrangements: [] });
+    const still = rows(`/rest/v1/my_exercises?select=title&id=eq.${id}`, S.token)[0]?.title;
+    const gone = rest('DELETE', `/rest/v1/my_exercises?id=eq.${id}`, S.token);
+    const after = rows(`/rest/v1/my_exercises?select=id&id=eq.${id}`, S.token).length;
+    check('my-exercises-owner-only', ok2(add) && !!id && own === 1 && reads.coach + reads.outsider + reads.outsiderAll === 0
+      && (edit.json ?? []).length === 0 && (del.json ?? []).length === 0 && !ok2(forOther) && !ok2(outRead) && !ok2(outAdd) && still === T && ok2(gone) && after === 0,
+      `the singer adds its own ${add.status} and reads it ${own}; its coach reads ${reads.coach}, an outsider ${reads.outsider} (by owner ${reads.outsiderAll}); ` +
+      `the outsider changes ${(edit.json ?? []).length} and deletes ${(del.json ?? []).length}; adds one for the singer ${forOther.status}; ` +
+      `signed out reads ${outRead.status}, adds ${outAdd.status}; still "${still}"; the singer deletes its own ${gone.status}, left ${after}`);
   }
 } catch (e) {
   check('setup', false, String(e.message || e));
