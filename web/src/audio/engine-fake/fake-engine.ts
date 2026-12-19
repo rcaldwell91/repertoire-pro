@@ -75,8 +75,11 @@ export class FakeEngine implements AudioEngine {
   finishLoads(): void {
     this.heldLoads.splice(0).forEach((f) => f());
   }
-  play(sample: Sample): Source {
+  /** where on the clock each play was placed (null: now), in order */
+  readonly ats: (number | null)[] = [];
+  play(sample: Sample, opts?: { rate?: number; gain?: number; at?: number }): Source {
     this.log.push('play:' + sample.url);
+    this.ats.push(opts?.at ?? null);
     const s = new FakeSource((x) => this.sources.delete(x));
     this.sources.add(s);
     this.peak = Math.max(this.peak, this.sources.size);
@@ -96,7 +99,7 @@ export class FakeEngine implements AudioEngine {
     const song = { urls, opts, gains: [...opts.gains], source: s };
     this.song = song;
     return {
-      startedAt: this.clock,
+      startedAt: opts.at ?? this.clock,
       ended: s.ended,
       stop: () => s.stop(),
       setGain: (part, gain) => {

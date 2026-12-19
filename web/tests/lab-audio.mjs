@@ -29,74 +29,7 @@ const SECONDS = +(process.env.SECONDS || 12);
 const RUNS = (process.env.RUNS || 'mum:2').split(',').map((x) => x.split(':'));
 mkdirSync(OUT, { recursive: true });
 
-/* the recorder: anything connected to an AudioContext's output is also
-   connected to a recorder that keeps every sample it hears */
-const TAP = `(() => {
-  const keep = window.__tap = { chunks: [], rate: 0, first: null, notes: [] };
-  const rec = new WeakMap();
-  const connect = AudioNode.prototype.connect;
-  /* which file each sound was decoded from, so each note scheduled is known
-     by its sample and playback rate: what the app asked to be played */
-  const urlOf = new WeakMap(), bufUrl = new WeakMap();
-  const ab = Response.prototype.arrayBuffer;
-  Response.prototype.arrayBuffer = async function () { const r = await ab.call(this); urlOf.set(r, this.url); return r; };
-  const dec = BaseAudioContext.prototype.decodeAudioData;
-  BaseAudioContext.prototype.decodeAudioData = function (a, ...rest) {
-    const u = urlOf.get(a);
-    return dec.call(this, a, ...rest).then((b) => { if (u) bufUrl.set(b, u); return b; });
-  };
-  const st = AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start = function (when = 0, ...r) {
-    if (keep.on && this.buffer && this.buffer.length > 1) keep.notes.push(this.__note = { when, url: bufUrl.get(this.buffer) || null, rate: this.playbackRate.value, now: this.context.currentTime });
-    return st.call(this, when, ...r);
-  };
-  /* where the app lets each note go, and how fast: its gain's fall to 0 */
-  const owner = new WeakMap();
-  const cg = BaseAudioContext.prototype.createGain;
-  BaseAudioContext.prototype.createGain = function (...a) { const g = cg.apply(this, a); owner.set(g.gain, g); return g; };
-  const stt = AudioParam.prototype.setTargetAtTime;
-  AudioParam.prototype.setTargetAtTime = function (target, time, tau) {
-    const g = owner.get(this), n = g && g.__src && g.__src.__note;
-    if (n && target === 0 && n.letGo == null) { n.letGo = time; n.tau = tau; }
-    return stt.call(this, target, time, tau);
-  };
-  const recorder = (ctx) => {
-    if (rec.has(ctx)) return rec.get(ctx);
-    const sp = ctx.createScriptProcessor(4096, 2, 2);
-    sp.onaudioprocess = (e) => {
-      if (!keep.on) return;
-      keep.rate = ctx.sampleRate;
-      if (keep.first == null) keep.first = e.playbackTime;
-      const a = e.inputBuffer.getChannelData(0), b = e.inputBuffer.getChannelData(1);
-      const m = new Float32Array(a.length);
-      for (let i = 0; i < a.length; i++) m[i] = (a[i] + b[i]) / 2;
-      keep.chunks.push(m);
-    };
-    const zero = ctx.createGain();
-    zero.gain.value = 0;
-    rec.set(ctx, sp);
-    connect.call(sp, zero);
-    connect.call(zero, ctx.destination);
-    return sp;
-  };
-  AudioNode.prototype.connect = function (dest, ...rest) {
-    const r = connect.call(this, dest, ...rest);
-    if (this instanceof AudioBufferSourceNode && dest instanceof GainNode) dest.__src = this;
-    if (dest instanceof AudioDestinationNode) {
-      try { connect.call(this, recorder(dest.context)); } catch {}
-    }
-    return r;
-  };
-})();`;
-
-function wav(samples, rate) {
-  const b = Buffer.alloc(44 + samples.length * 2);
-  b.write('RIFF', 0); b.writeUInt32LE(36 + samples.length * 2, 4); b.write('WAVE', 8); b.write('fmt ', 12);
-  b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28);
-  b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(samples.length * 2, 40);
-  for (let i = 0; i < samples.length; i++) b.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(samples[i] * 32767))), 44 + i * 2);
-  return b;
-}
+import { TAP, wav } from './audio-tap.mjs';
 
 const tmp = mkdtempSync(join(tmpdir(), 'rp-audio-'));
 const SILENCE = join(tmp, 'silence.wav');

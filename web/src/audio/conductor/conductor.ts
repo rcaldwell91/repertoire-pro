@@ -137,6 +137,8 @@ export const OLD_RUNG_KEY = 'rp.mic.set';
 /** "Count-in sound": one setting for every count-in in the app, remembered;
     on unless switched off (Robert, 24 Oct) */
 export const COUNT_SOUND_KEY = 'rp.countin.sound';
+/** how far ahead of the sound clock the count-in is placed, so every beep is scheduled before it comes */
+const COUNT_AHEAD = 0.1;
 const ACTIVE: readonly State[] = ['armed', 'counting-in', 'running'];
 
 export class Conductor {
@@ -452,25 +454,37 @@ export class Conductor {
         }
         levels.set(st, level);
       }
-      /* the count-in comes only once the sound is proved and loaded, a beat at a time */
+      /* the count-in comes only once the sound is proved and loaded, a beat at a time. Build 20 (Robert, 18 Dec):
+         every beep and the first step are placed on the sound clock, so the first step lands exactly one beat after
+         the last beep; the phone's timers only move the 3, 2, 1 on screen (they wandered, and the first step came
+         40 to 55 thousandths late) */
+      let first: number | undefined;
       if (plan.countIn && plan.countIn > 0) {
         const beats = Math.max(1, Math.round(plan.countBeats ?? 1));
+        const beat = plan.countIn / beats;
+        /* the beeps are heard as they start; the first piano note only once its file's quiet start has passed, so
+           the beeps are placed later by that much, and the two are heard exactly a beat apart */
+        const late = this.leadIn(plan.steps[0], samples);
+        const t0 = this.engine.now() + COUNT_AHEAD;
+        /* a short, soft beep on each beat; it never counts toward a score
+           or a take (nothing is running yet), and Close silences it with
+           the rest (halt releases every source) */
+        if (beep) for (let j = 0; j < beats; j++) this.engine.play(beep, { gain: BEEP_GAIN, at: t0 + late + j * beat });
+        first = t0 + beats * beat;
         for (let k = beats; k >= 1; k--) {
           this.set({ state: 'counting-in', count: beats > 1 ? k : null });
-          /* a short, soft beep on each beat; it never counts toward a score
-             or a take (nothing is running yet), and Close silences it with
-             the rest (halt releases every source) */
-          if (beep) this.engine.play(beep, { gain: BEEP_GAIN });
-          await this.env.wait(plan.countIn / beats);
+          /* on screen with its beep; the last wait ends a little before the first step, which is already placed */
+          const until = k > 1 ? t0 + (beats - k + 1) * beat : first - COUNT_AHEAD;
+          await this.env.wait(Math.max(0, until - this.engine.now()));
           if (gen !== this.gen) return;
         }
       }
-      this.set({ state: 'running', startedAt: this.engine.now(), count: null });
+      this.set({ state: 'running', startedAt: first ?? this.engine.now(), count: null });
       for (let i = 0; i < plan.steps.length; i++) {
         const st = plan.steps[i];
         this.set({ step: i });
         if (st.kind === 'note') {
-          const src = this.engine.play(samples.get(st.url) as Sample, { rate: st.rate, gain: st.gain });
+          const src = this.engine.play(samples.get(st.url) as Sample, { rate: st.rate, gain: st.gain, at: i === 0 ? first : undefined });
           this.source = src;
           await src.ended;
           if (gen !== this.gen) return;
@@ -482,7 +496,7 @@ export class Conductor {
           const lv = levels.get(st) ?? 1;
           const ensemble = this.engine.playTogether(st.urls.map((u) => samples.get(u) as Sample),
             { from: st.from, gains: st.gains.map((g, k) => (k < parts ? g * lv : g)), loop: st.loop, starts: st.starts,
-              rates: st.rates, lengths: st.lengths, untilLast: st.untilLast, effects: st.effects });
+              rates: st.rates, lengths: st.lengths, untilLast: st.untilLast, effects: st.effects, at: i === 0 ? first : undefined });
           this.source = ensemble;
           this.song = { ensemble, from: st.from, loop: st.loop, level: lv, parts };
           if (st.listen) {
@@ -510,6 +524,20 @@ export class Conductor {
         this.set({ sound: 'load' });
       }
     }
+  }
+
+  /** how long after its place the first step's first piano note is heard: its file's quiet start, at its rate
+      (a song has its own start, and gets none) */
+  private leadIn(st: Step | undefined, samples: Map<string, Sample>): number {
+    if (!st) return 0;
+    if (st.kind === 'note') return (samples.get(st.url)?.leadIn ?? 0) / (st.rate ?? 1);
+    if (st.kind !== 'song' || !st.untilLast) return 0;
+    let at = Infinity, k = -1;
+    st.urls.forEach((_, i) => {
+      const b = st.starts?.[i] ?? 0;
+      if (b >= st.from && b < at) { at = b; k = i; }
+    });
+    return k < 0 ? 0 : (samples.get(st.urls[k])?.leadIn ?? 0) / (st.rates?.[k] ?? 1);
   }
 
   /* stopping, leaving or the song ending ends the take */

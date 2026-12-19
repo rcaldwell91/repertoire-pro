@@ -79,6 +79,22 @@ export function race<T>(p: Promise<T>, ms: number): Promise<T | typeof LATE> {
 }
 const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
+/** where a sound starts in its file, as heard: the first sample at 10% of its loudest in its first half second (the
+    usual onset line, a tenth of the peak; the count-in check measures what is heard the same way) (Build 20) */
+const leadIns = new WeakMap<AudioBuffer, number>();
+function leadIn(buf: AudioBuffer): number {
+  const kept = leadIns.get(buf);
+  if (kept != null) return kept;
+  const x = buf.getChannelData(0);
+  const n = Math.min(x.length, Math.round(buf.sampleRate * 0.5));
+  let peak = 0;
+  for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(x[i]));
+  let at = 0;
+  if (peak > 0) for (let i = 0; i < n; i++) if (Math.abs(x[i]) >= peak * 0.1) { at = i / buf.sampleRate; break; }
+  leadIns.set(buf, at);
+  return at;
+}
+
 /** How long each thing may take before it counts as hung, in ms. */
 export const LIMITS = {
   resume: 1500,
@@ -458,14 +474,14 @@ export class WebEngine implements AudioEngine {
       buf = got;
       this.buffers.set(url, buf);
     }
-    return { url, seconds: buf.duration };
+    return { url, seconds: buf.duration, leadIn: leadIn(buf) };
   }
 
   private way(ctx: AudioContext): AudioNode {
     return this.out && this.out.context === ctx ? this.out : ctx.destination;
   }
 
-  play(sample: Sample, opts?: { rate?: number; gain?: number }): Source {
+  play(sample: Sample, opts?: { rate?: number; gain?: number; at?: number }): Source {
     const ctx = this.context();
     const buf = this.buffers.get(sample.url);
     if (!buf) throw new Error('Not loaded: ' + sample.url);
@@ -488,7 +504,8 @@ export class WebEngine implements AudioEngine {
       }
       done();
     };
-    src.start();
+    /* at its time on the sound clock (a count-in beep), or now */
+    src.start(opts?.at != null ? Math.max(opts.at, ctx.currentTime) : 0);
     this.watch();
     return {
       ended,
@@ -505,7 +522,7 @@ export class WebEngine implements AudioEngine {
   playTogether(samples: readonly Sample[], opts: EnsembleOptions): Ensemble {
     const ctx = this.context();
     /* a moment ahead, so every part is scheduled before the tick comes */
-    const when = ctx.currentTime + 0.05;
+    const when = opts.at != null ? Math.max(opts.at, ctx.currentTime + 0.005) : ctx.currentTime + 0.05;
     const gains: GainNode[] = [];
     const ends: Promise<void>[] = [];
     const nodes: AudioBufferSourceNode[] = [];

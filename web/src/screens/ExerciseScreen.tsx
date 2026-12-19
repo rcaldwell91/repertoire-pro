@@ -1548,6 +1548,8 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
           <button type="button" className="btn btn-start" id="ex-start" onClick={start}
               data-round={sung ? JSON.stringify(plan.notes.map((n) => [n.m, n.t, n.d])) : undefined}
               data-pattern={sung ? pattern.length : undefined}
+              data-beat={sung ? plan.beat : undefined}
+              data-first={sung ? Math.min(...plan.played.map((n) => n.t)) : undefined}
               data-syls={kind === 'wobble' ? JSON.stringify([...new Set(plan.notes.map((n) => sylOf(n)))]) : undefined}
               data-rounds={kind === 'ladder' || kind === 'wobble' ? JSON.stringify(rungStarts(plan.notes).map((i) => plan.notes[i].m)) : undefined}
               data-played={kind === 'interval' || kind === 'match' ? JSON.stringify(plan.played.map((n) => [n.m, n.t])) : undefined}

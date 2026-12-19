@@ -127,7 +127,8 @@ describe('a count-in (Learn a song, as the old app did)', () => {
     engine.answerWake();
     await flush();
     expect(c.snapshot()).toMatchObject({ state: 'counting-in', count: 3 });
-    expect(env.waited).toEqual([1]);
+    /* Build 20: placed 0.1 s ahead on the sound clock; the screen's 3 shows until the 2's beep */
+    expect(env.waited.map((x) => +x.toFixed(3))).toEqual([1.1]);
     env.endWaits();
     await flush();
     expect(c.snapshot().count).toBe(2);
@@ -138,7 +139,11 @@ describe('a count-in (Learn a song, as the old app did)', () => {
     env.endWaits();
     await flush();
     expect(c.snapshot()).toMatchObject({ state: 'running', count: null });
-    expect(env.waited).toEqual([1, 1, 1]);
+    /* the fake clock stands still, so each wait runs to its place: the 2 at 1.1, the 1 at 2.1, and the last ends
+       0.1 s before the first step, which is already placed at 3.1, one beat after the last beep at 2.1 */
+    expect(env.waited.map((x) => +x.toFixed(3))).toEqual([1.1, 2.1, 3]);
+    expect(c.snapshot().startedAt).toBeCloseTo(3.1, 6);
+    expect(engine.ats.at(-1)).toBeCloseTo(3.1, 6);
     expect(engine.sounding()).toBe(1);
   });
 
@@ -169,11 +174,12 @@ describe('the count-in sound (Robert, 24 Oct)', () => {
     c.start(c.tap(tap), { ...noteOnly, countIn: 3, countBeats: 3 });
     await flush();
     expect(c.snapshot().count).toBe(3);
-    expect(beeps()).toBe(1);
+    /* Build 20: all three placed at once on the sound clock, a beat apart, so the phone's timers can't move them */
+    expect(beeps()).toBe(3);
+    expect(engine.ats.slice(0, 3).map((x) => +(x as number).toFixed(6))).toEqual([0.1, 1.1, 2.1]);
     env.endWaits();
     await flush();
     expect(c.snapshot().count).toBe(2);
-    expect(beeps()).toBe(2);
     env.endWaits();
     await flush();
     expect(c.snapshot().count).toBe(1);
@@ -183,6 +189,8 @@ describe('the count-in sound (Robert, 24 Oct)', () => {
     expect(c.snapshot().state).toBe('running');
     expect(beeps()).toBe(3);                      /* none with the sound itself */
     expect(engine.log.indexOf('play:' + BEEP_URL)).toBeLessThan(engine.log.indexOf('play:' + NOTE));
+    /* the first step lands exactly one beat after the last beep */
+    expect((engine.ats.at(-1) as number) - (engine.ats[2] as number)).toBeCloseTo(1, 9);
   });
 
   it('beeps not at all when switched off, and the beep is never loaded', async () => {
@@ -203,14 +211,15 @@ describe('the count-in sound (Robert, 24 Oct)', () => {
   it('never sounds after Close: no more beeps come, and nothing plays', async () => {
     c.start(c.tap(tap), { ...noteOnly, countIn: 3, countBeats: 3 });
     await flush();
-    expect(beeps()).toBe(1);
+    expect(beeps()).toBe(3);                      /* placed ahead on the clock (Build 20); Close releases them all */
     c.stop();
     expect(engine.sounding()).toBe(0);
     env.endWaits();
     await flush();
     env.endWaits();
     await flush();
-    expect(beeps()).toBe(1);
+    expect(beeps()).toBe(3);
+    expect(engine.log).not.toContain('play:' + NOTE);
     expect(engine.sounding()).toBe(0);
   });
 

@@ -82,3 +82,31 @@ Hers is read from the workout video Robert added (Part 5): round lengths from la
 
 What the side by side shows (findings, matters of taste, unchanged): her rounds are about the same length in seconds as ours, but at a tempo half again as fast, so she fits twice as many notes in a round; she plays no lead note, and leaves more quiet before a round (3 beats on the warm-up); her round starts are steady to within 7 to 25 thousandths of a second, as ours are.
 
+
+## Build 20: the count-in fixed (Robert, 18 Dec)
+
+What was wrong, from the code: the count-in's beeps were each started when a phone timer fired, so they wandered, and
+the exercise was then started "a moment from now" (50 thousandths) after the last timer. On top of that, every piano
+note's file begins with 11 to 18 thousandths of near-silence, so the lead is heard a little after it starts.
+
+The fix (only the count-in changed): every beep and the first step are placed on the sound clock up front; the timers
+only move the 3, 2, 1 on screen. Each piano file's own quiet start is measured as it loads (the first sample at a tenth
+of its loudest), and the beeps are placed later by that much, so the last beep and the lead are heard one beat apart.
+
+Measured from what is heard (tests/countin.test.mjs: the app's own output recorded in a real Chrome; each sound timed
+where it first reaches a tenth of its own loudest). "Lead off" is how far the lead is heard from one beat after the
+last beep.
+
+| Step | Beat (ms) | Lead off, before (ms) | Lead off, after (ms) |
+|---|---|---|---|
+| train-mum | 625 | +76.5 | -0.9 |
+| train-nay | 500 | +76.7 | -3.8 |
+| train-octleap | 750 | +73.4 | -0.9 |
+| train-pops | 750 | +73.4 | -6.7 |
+| train-turns | 461.5 | +68.6 | -0.8 |
+| train-harm3 | 1000 | +73.1 | -6.7 |
+| train-liptrill | 600 | +75.4 | -0.9 |
+| routine-daily | 600 | +75.4 | -0.9 |
+| session | 625 | +73.6 | -0.9 |
+
+Build 19 said 40 to 55 late: that came from the times the app asked for. Heard, it was 69 to 77, because the piano files' quiet start adds about 20 more.

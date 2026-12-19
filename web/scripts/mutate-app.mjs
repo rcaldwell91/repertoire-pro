@@ -726,15 +726,19 @@ const MUTATIONS = [
   { test: 'train', what: 'More about this shows nothing', file: E,
     from: "      {view === 'preview' && about && more && (", to: '      {false && (', checks: ['more-about'] },
 
+  { test: 'countin', what: 'the exercise starts a moment after its tap again, not on its beat', file: 'src/audio/conductor/conductor.ts',
+    from: 'effects: st.effects, at: i === 0 ? first : undefined });', to: 'effects: st.effects });', checks: ['train-mum', 'routine-daily', 'session'] },
+  { test: 'countin', what: "the beeps placed without the piano file's quiet start", file: 'src/audio/conductor/conductor.ts',
+    from: 'this.engine.play(beep, { gain: BEEP_GAIN, at: t0 + late + j * beat });', to: 'this.engine.play(beep, { gain: BEEP_GAIN, at: t0 + j * beat });', checks: ['train-mum', 'train-liptrill'] },
   { test: 'train', what: 'no count-in sound at all', file: 'src/audio/conductor/conductor.ts',
-    from: '          if (beep) this.engine.play(beep, { gain: BEEP_GAIN });\n', to: '', checks: ['count-in-sound'] },
+    from: '        if (beep) for (let j = 0; j < beats; j++) this.engine.play(beep, { gain: BEEP_GAIN, at: t0 + late + j * beat });\n', to: '', checks: ['count-in-sound'] },
   { test: 'train', what: 'the count-in beeps when switched off', file: 'src/audio/conductor/conductor.ts',
     from: 'const beep = plan.countIn && plan.countIn > 0 && this.countSound() ? await this.engine.load(BEEP_URL) : null;',
     to: 'const beep = plan.countIn && plan.countIn > 0 ? await this.engine.load(BEEP_URL) : null;', checks: ['count-in-sound'] },
   { test: 'train', what: 'the count-in sound is not remembered', file: 'src/audio/conductor/conductor.ts',
     from: "    this.store.set(COUNT_SOUND_KEY, on ? '1' : '0');\n", to: '', checks: ['count-in-sound'] },
-  { test: 'train', what: 'beeps keep coming after Close', file: 'src/audio/conductor/conductor.ts',
-    from: '          await this.env.wait(plan.countIn / beats);\n          if (gen !== this.gen) return;', to: '          await this.env.wait(plan.countIn / beats);', checks: ['count-in-sound'] },
+  { test: 'train', what: 'the exercise still starts after Close in the count-in', file: 'src/audio/conductor/conductor.ts',
+    from: '          await this.env.wait(Math.max(0, until - this.engine.now()));\n          if (gen !== this.gen) return;', to: '          await this.env.wait(Math.max(0, until - this.engine.now()));', checks: ['count-in-sound'] },
   { test: 'train', what: 'no count-in', file: E,
     from: '      ? { owner, countIn: 3 * beat, countBeats: 3,\n', to: '      ? { owner,\n', checks: ['start-only'] },
   { test: 'train', what: 'the singing screen does not fill the screen', file: 'src/ui/tokens.css',
@@ -2170,7 +2174,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs', session: 'tests/session.test.mjs', walkfix: 'tests/walkfix.test.mjs', mapsame: 'tests/mapsame.test.mjs', mine: 'tests/mine.test.mjs', screens: 'tests/screen-all.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs', session: 'tests/session.test.mjs', walkfix: 'tests/walkfix.test.mjs', mapsame: 'tests/mapsame.test.mjs', mine: 'tests/mine.test.mjs', countin: 'tests/countin.test.mjs', screens: 'tests/screen-all.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

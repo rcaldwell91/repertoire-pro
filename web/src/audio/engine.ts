@@ -9,6 +9,9 @@ import type { FxSound } from '../core/effects';
 export interface Sample {
   readonly url: string;
   readonly seconds: number;
+  /** how long the file is near-silent before its sound starts, in seconds (a piano note's file begins with 11 to 18
+      thousandths of it); the count-in is placed by it so the lead note is heard a beat after the last beep (Build 20) */
+  readonly leadIn?: number;
 }
 
 export interface Source {
@@ -47,6 +50,9 @@ export interface EnsembleOptions {
   readonly untilLast?: boolean;
   /** through the effects (Free sing's takes played back: core/effects) */
   readonly effects?: boolean;
+  /** engine time to start at, on the sound clock (Build 20: the first step lands exactly a beat after the
+      count-in's last beep); a moment from now if not given */
+  readonly at?: number;
 }
 
 /** One way of asking for the mic (core: mic-modes). */
@@ -108,7 +114,7 @@ export interface AudioEngine {
   /** The one clock (RULEBOOK 2.2), in seconds. */
   now(): number;
   load(url: string): Promise<Sample>;
-  play(sample: Sample, opts?: { rate?: number; gain?: number }): Source;
+  play(sample: Sample, opts?: { rate?: number; gain?: number; at?: number }): Source;
   /** start every part together, on one tick of the clock */
   playTogether(samples: readonly Sample[], opts: EnsembleOptions): Ensemble;
   /** drop a loaded sample, to give its memory back */
