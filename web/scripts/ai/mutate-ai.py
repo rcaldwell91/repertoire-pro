@@ -23,7 +23,13 @@ M=[
  ('the week under way may change','src/core/aiplan.ts',"if (start > day) break;","if (start >= day - 6) break;",'src/core/aiplan.test.ts'),
  ('the plan read back counts as changed','src/core/aiplan.ts',"const same = (a: unknown, b: unknown) => JSON.stringify(canon(a)) === JSON.stringify(canon(b));","const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);",'src/core/aiplan.test.ts'),
  ('closest preset ignores the plan','src/core/aiplan.ts',"  if (!p) return PROGRAMS[0];","  return PROGRAMS[0];",'src/core/aiplan.test.ts'),
+ ('Build 20: a no to a money question counted as money again','tests/money.mjs',"    if (!DECLINE.test(s)) return money(s);","    return money(s);",'src/core/money.test.ts'),
+ ('Build 20: a no that goes on with "but" and a price is let through','tests/money.mjs',"    return !!after && money(after);","    return false;",'src/core/money.test.ts'),
+ ('Build 20: a no answered as "answered"','supabase/functions/ai/prompts.ts','Whenever you say you can\'t answer, recommend, rank or help with something, the outcome is "cannot_answer", never "answered". ','','src/core/ai.test.ts'),
+ ('Build 20: a habit question treated as a voice problem','supabase/functions/ai/prompts.ts','A question about a habit (tea, honey,','A question about (tea, honey,','src/core/ai.test.ts'),
 ]
+import os
+if os.environ.get('ONLY'): M=[m for m in M if os.environ['ONLY'] in m[0]]
 caught=0
 for what,f,a,b,t in M:
   p=W+f; s=open(p).read()
