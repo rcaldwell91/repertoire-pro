@@ -33,12 +33,12 @@ import secrets
 import time
 from typing import Iterable, Optional, Protocol
 
-MAX_BYTES = 30_000_000          # 30 MB
-MAX_SECONDS = 600               # 10 minutes
+MAX_BYTES = 40_000_000          # 40 MB: a 15-minute mp3 at 320 kbps (36 MB) and its tags (Robert, 18 Dec)
+MAX_SECONDS = 900               # 15 minutes (Robert, 18 Dec; was 10)
 MAX_JOBS = 3                    # running at once, across everyone
 KEEP_S = 45 * 60                # results are kept at most this long...
 SWEEP_S = 10 * 60               # ...plus the sweep's interval: < 1 hour
-STUCK_S = 20 * 60               # a job not finished by now has died
+STUCK_S = 30 * 60               # a job not finished by now has died (a 15-minute song: Build 20)
 # Settings (3 Dec), read when the service starts; change them on Modal without
 # touching the code. 0 means no limit. The daily one ships at 5 (Robert, 7 Dec).
 DAILY_JOBS = int(os.environ.get('RP_DAILY_JOBS', '5') or 0)    # songs per person per day: 5 (Robert, 7 Dec); the live number is the owner's, from Team (split_limit.py)

@@ -433,8 +433,8 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Learn a song (song screen) | Split stopped. | stays |  | result of the tap | song.stopped |
 | Learn a song (song screen) | {at} / {of} | stays |  | shows data the singer reads | song.time |
 | Learn a song (song screen) | Today's song splits are used. More tomorrow. | stays |  | tells what to do or what happened | song.today |
-| Learn a song (song screen) | Over 30 MB. Pick a smaller file. | stays |  | error / why it failed, with fix | song.tooBig |
-| Learn a song (song screen) | Over 10 minutes. Pick a shorter song. | stays |  | error / why it failed, with fix | song.tooLong |
+| Learn a song (song screen) | Over 40 MB. Pick a smaller file. | stays |  | error / why it failed, with fix | song.tooBig |
+| Learn a song (song screen) | Over 15 minutes. Pick a shorter song. | stays |  | error / why it failed, with fix | song.tooLong |
 | Learn a song (song screen) | Try again | stays |  | button, label or value | song.tryAgain |
 | Learn a song (song screen) | Use headphones. | stays |  | tells what to do | song.useHeadphones |
 | Learn a song (song screen) | Waiting for a free server… | stays |  | progress of something running | song.waiting |

@@ -73,7 +73,7 @@ web_image = (
 
 
 @app.cls(gpu=GPU, image=gpu_image, cpu=4, memory=8192, max_containers=3, scaledown_window=60,
-         timeout=900)
+         timeout=1800)                       # a 15-minute song with room to spare (Build 20; was 900)
 class Separator:
     @modal.enter()
     def load(self):

@@ -938,8 +938,8 @@ export const copy = {
     signIn: 'Sign in to split this song.',
     signInButton: 'Sign in',
     offline: "Can't reach the server. Try again soon.",
-    tooBig: 'Over 30 MB. Pick a smaller file.',
-    tooLong: 'Over 10 minutes. Pick a shorter song.',
+    tooBig: 'Over 40 MB. Pick a smaller file.',
+    tooLong: 'Over 15 minutes. Pick a shorter song.',
     notAudio: "This file isn't a song we can play.",
     busy: 'The server is busy. Try again soon.',
     // draft words (7 Dec, Big build 7): the daily song-split limit is on (5, Robert); the whole song still plays

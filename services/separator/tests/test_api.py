@@ -31,9 +31,9 @@ def songs(voice_path, tmp_path_factory):
         'short': clip(voice_path, t, 20, 'short.mp3'),
         'other': clip(voice_path, t, 15, 'other.mp3'),
         # eleven minutes of real voice, small enough to pass the size limit
-        'long': clip(voice_path, t, 660, 'long.mp3', ('-ac', '1', '-b:a', '32k')),
+        'long': clip(voice_path, t, 960, 'long.mp3', ('-ac', '1', '-b:a', '32k')),
         # over 30 MB of real voice (uncompressed)
-        'big': clip(voice_path, t, 200, 'big.wav', ('-ac', '2', '-ar', '44100')),
+        'big': clip(voice_path, t, 240, 'big.wav', ('-ac', '2', '-ar', '44100')),
     }
 
 
@@ -80,6 +80,13 @@ def test_accepts_a_signed_in_user_and_hands_only_the_job_id_on(world, songs, sto
     assert rec['user'] == 'user-1' and rec['stage'] == 'waiting' and 19.5 < rec['seconds'] < 20.5
     s = c.get(f'/jobs/{job}', headers=auth()).json()
     assert s['stage'] == 'waiting' and s['progress'] == 0 and s['first30_ready'] is False
+
+
+def test_fifteen_minutes_fit(world, songs):
+    # Robert, 18 Dec: songs up to 15 minutes; a 15-minute mp3 at 320 kbps, with room for its tags, is under the size cap
+    assert J.MAX_SECONDS == 900
+    assert 900 * 320_000 // 8 + 2_000_000 <= J.MAX_BYTES
+    assert J.STUCK_S > 15 * 60 and J.KEEP_S > J.STUCK_S
 
 
 def test_refuses_files_over_the_limits(world, songs):
