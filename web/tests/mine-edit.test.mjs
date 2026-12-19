@@ -17,8 +17,8 @@
      other phone's change stays, and "Show the newer one" shows it
    - delete-undo: Delete hides it at once (gone from the list), with Undo, which brings it back
    - delete-gone: once Undo has passed, it's really gone from the server
-   - order: the list offers Move up and Move down only once the server keeps the order (my_exercises.position); a move
-     is kept on the server
+   - order: the server keeps the order (my_exercises.position, applied 19 Dec), the list offers Move up and Move down,
+     a move is kept on the server and still there after a reload
    - no-page-errors
    Prints one line per check; exits 1 if any fails. ONLY=name,name runs some. Needs RP_ONLINE=1 and MODAL_TOKEN_SECRET. */
 import { execFileSync } from 'node:child_process';
@@ -329,8 +329,9 @@ try {
     await go('/train/mine/list', `!!document.querySelector('[data-mine-row]')`);
     await sleep(800);
     const offered = await page.eval(`!!document.querySelector('[id^=mine-down-]')`);
-    if (!column) {
-      check('order', !offered, `the server doesn't keep the order yet (my_exercises.position is waiting to be applied): Move up and down ${offered ? 'offered (wrong)' : 'not offered'}`);
+    if (!column || !offered) {
+      /* applied 19 Dec (2026-12-18-my-exercises-position.sql): the server keeps the order, so Move up and down must be there */
+      check('order', false, `the server keeps the order: ${column ? 'yes' : 'NO (column missing)'}; Move up and down ${offered ? 'offered' : 'NOT offered'}`);
       return;
     }
     const before = await page.eval(`[...document.querySelectorAll('[data-mine-row]')].map((r) => r.dataset.mineRow)`);

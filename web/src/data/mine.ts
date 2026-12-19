@@ -211,7 +211,7 @@ export async function finishRemoves(): Promise<void> {
 }
 
 /* The list's order: kept on the server in my_exercises.position once that column is there
-   (supabase/migrations/2026-12-18-my-exercises-position.sql, waiting to be applied). Until then the list
+   (scripts/db/2026-12-18-my-exercises-position.sql, applied 19 Dec). If it were ever missing the list
    can't be reordered, and the screen doesn't offer it. */
 export async function mineCanOrder(): Promise<boolean> {
   if (canOrder != null) return canOrder;

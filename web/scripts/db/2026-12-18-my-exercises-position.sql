@@ -1,4 +1,4 @@
--- NOT APPLIED. Your exercises: the list's own order (Build 20, Part 1.3: "reorder the list").
+-- Applied by Claude 19 Dec (planning chat, after a dry run that matched every prediction); read back by the builder 19 Dec. Your exercises: the list's own order (Build 20, Part 1.3: "reorder the list").
 -- Adds my_exercises.position (a number per row, 0 first). The rows already there keep the order they show in now
 -- (oldest first, each owner's own list numbered from 0). Row rules are unchanged: only a row's owner can change its
 -- position, as with every other column (mx_upd: owner_id = auth.uid()).

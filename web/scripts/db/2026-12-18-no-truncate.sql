@@ -1,4 +1,4 @@
--- NOT APPLIED. Build 20, Part 3, item 3: nobody signed in or signed out can empty a table.
+-- Applied by Claude 19 Dec (planning chat, after a dry run that matched every prediction); read back by the builder 19 Dec. Build 20, Part 3, item 3: nobody signed in or signed out can empty a table.
 -- Found 18 Dec: signed-in people (authenticated) held the database's "empty the table" right (TRUNCATE) on
 -- coach_ended and my_exercises, the two tables made since the project's default rights for new tables began handing
 -- it out (pg_default_acl: tables made by postgres give authenticated arwdDxtm, D being TRUNCATE). Signed out (anon)
