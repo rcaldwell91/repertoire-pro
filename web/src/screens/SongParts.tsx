@@ -593,7 +593,7 @@ function PartTakes(props: { songId: string; takes: readonly StoredTake[]; coache
         </div>
       ))}
       {best && props.coaches > 0 && (
-        <button type="button" className="btn btn-quiet" id="part-send-best" onClick={() => navigate(sendRoute(props.songId, best.id), 'screen')}>{copy.parts.sendBest}</button>
+        <button type="button" className="text-link" id="part-send-best" onClick={() => navigate(sendRoute(props.songId, best.id), 'screen')}>{copy.parts.sendBest}</button>
       )}
     </section>
   );

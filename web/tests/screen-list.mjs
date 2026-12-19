@@ -285,7 +285,9 @@ row('send-not-sent-in', 'Library › a take › Send, with no signal (Not sent)'
 row('picture-menu-in', 'Your picture › Profile › your picture (change it)', 'in', 'ProfilePage', '/profile', [['go', '/profile'], ['wait', `!!document.querySelector('#picture-open')`, 6000], ['tap', '#picture-open'], ['sleep', 400]]);
 
 /* ---------------- empty, loading, Not sent and error states ---------------- */
-row('library-empty-out', 'Library with no songs', 'out', 'LibraryHome', '/library', [['nosongs'], ['go', '/library'], ['sleep', 1200]]);
+/* Library remembers the side you last looked at, for that visit; with no songs, a first visit opens on Songs (Build 21: the row
+   used to inherit the Takes side from the row before it) */
+row('library-empty-out', 'Library with no songs (a first visit: the Songs side)', 'out', 'LibraryHome', '/library', [['nosongs'], ['js', `sessionStorage.removeItem('rp.library.side')`], ['go', '/library'], ['sleep', 1200]]);
 row('songs-empty-out', 'Sing › Learn a song with no songs', 'out', 'SongList', '/sing/learn', [['nosongs'], ['go', '/sing/learn'], ['sleep', 1200]]);
 row('takes-empty-out', 'Library › Your takes, none yet', 'out', 'LibraryHome', '/library/takes', [['nosongs'], ['go', '/library/takes'], ['sleep', 1200]]);
 row('parts-empty-out', 'Sing › Practice a part with no songs', 'out', 'SongParts', '/sing/part', [['nosongs'], ['go', '/sing/part'], ['sleep', 1200]]);

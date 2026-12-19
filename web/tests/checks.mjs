@@ -275,7 +275,14 @@ async function BUTTONS_SRC() {
     return (gap <= 72 && sharesX) || (across <= 72 && sharesY); };
   /* Robert's own find was "Edit the list" at 162 px under a 164 px "Add a song": under half of a 390 px screen, so as
      wide as the main button beside it counts too (at least 90% of its width) */
-  const big = (e, m) => { const s = shape(e); return s.h >= 44 && (s.w > 0.5 * width || s.w >= 0.9 * m.getBoundingClientRect().width) && (s.outline || shows(e)); };
+  /* 19 Dec (song-take-removed-out): what a pinned bar covers is not seen either; a sliver peeking out above the
+     bottom bar is not a button beside it */
+  const fixedBars = [...main.querySelectorAll('*')].filter((n) => getComputedStyle(n).position === 'fixed' && shown(n));
+  const openH = (e) => { const r = seenRect(e); let h = r.height;
+    for (const b of fixedBars) { if (b.contains(e) || e.contains(b)) continue; const q = b.getBoundingClientRect();
+      if (Math.min(r.right, q.right) - Math.max(r.left, q.left) <= 0) continue; h -= Math.max(0, Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top)); }
+    return h; };
+  const big = (e, m) => { const s = shape(e); return s.h >= 44 && openH(e) >= 44 && (s.w > 0.5 * width || s.w >= 0.9 * m.getBoundingClientRect().width) && (s.outline || shows(e)); };
   /* a box to type in or pick from (a select) is a field, not a button (Build 20: the edit screen's length box under Save) */
   const field = (e) => /^(SELECT|INPUT|TEXTAREA)$/.test(e.tagName);
   const beside = firstMains.length ? shaped.filter((e) => !field(e) && !firstMains.includes(e) && !firstMains.some((m) => m.contains(e) || e.contains(m)) && !choice(e, shaped) && firstMains.some((m) => near(m, e) && big(e, m))) : [];
@@ -380,8 +387,11 @@ async function BUTTONS_SRC() {
      lock and lock note is whole and on top. It fails when a part of the page cuts it off, when something else is on top
      of it, or when it overlaps an icon that isn't its own. */
   const lockClash = [];
+  /* each lock is measured scrolled into view (one scrolled up behind the top bar is not a clash), then the scroll is put back */
+  const scrolls = [[document.scrollingElement, document.scrollingElement.scrollTop], [main, main.scrollTop]];
   for (const el of document.querySelectorAll('.lock-price, .locked-note')) {
     if (!el.getClientRects().length || !main.contains(el) && !el.closest('#assistant')) continue;
+    if (!el.closest('.map-head, .pin-main, .map-bar')) el.scrollIntoView({ block: 'center' });
     const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.top >= innerHeight || r.bottom <= 0) continue;
     const s = seenRect(el);
     const what = '#' + (el.id || el.className.split(' ')[0]);
@@ -391,6 +401,7 @@ async function BUTTONS_SRC() {
     const icons = [...document.querySelectorAll('main svg')].filter((v) => !el.contains(v) && v.getClientRects().length);
     if (icons.some((v) => { const q = v.getBoundingClientRect(); return Math.min(r.right, q.right) - Math.max(r.left, q.left) > 1 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 1; })) lockClash.push(what + ' over an icon');
   }
+  for (const [e, y] of scrolls) e.scrollTop = y;
   return { shaped: shaped.length, mains: mains.map(name), under: [...under], pinnedUnder: [...pinnedUnder], firstScreen, mainAt: first ? Math.round(first.bottom) : null, floor: Math.round(floor), hiddenTitle, noPicture, picOver: [...new Set(picOver)], lockClash };
 }
 export const BUTTONS = '(' + BUTTONS_SRC.toString() + ')()';

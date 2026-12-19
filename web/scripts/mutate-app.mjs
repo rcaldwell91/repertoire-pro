@@ -784,6 +784,10 @@ const MUTATIONS = [
     from: '      onPointerDownCapture={keepTyping} onMouseDownCapture={keepTyping}>', to: '      >', checks: ['assistant-offers'] },
   { test: 'signout', online: true, what: 'Sign out signs the person out on every device again', file: 'src/data/auth.ts',
     from: "  await supabase.auth.signOut({ scope: 'local' });", to: '  await supabase.auth.signOut();', checks: ['sign-out-this-phone'] },
+  { test: 'screens', online: true, what: "the coach's Send bar not a pinned bar again, so the assignment's days scroll under it", file: 'src/screens/CoachSide.tsx',
+    from: '          <div className="cs-bottom pin-main">\n            <span>{fill(S.picked, { n: picks.length })}</span>', to: '          <div className="cs-bottom">\n            <span>{fill(S.picked, { n: picks.length })}</span>', checks: ['cs-review-in'] },
+  { test: 'screens', online: true, what: "the add-a-student button under your picture again", file: 'src/ui/tokens.css',
+    from: 'justify-content: space-between; gap: 12px; padding-right: 56px; }', to: 'justify-content: space-between; gap: 12px; }', checks: ['cs-in'] },
   { test: 'billing', online: true, what: 'the plan you are on offered as a purchase again', file: 'src/screens/Billing.tsx',
     from: "me.access !== 'free' && me.plan === p && me.interval === i ?", to: "false ?", checks: ['plan-yours'] },
   { test: 'takes', what: "a waiting take's Save in the bottom row in the quiet look", file: 'src/screens/SongScreen.tsx',
@@ -2245,6 +2249,9 @@ const MUTATIONS = [
         </div>`, checks: ['mine-edit-parts-in'] },
   { test: 'screens', online: true, what: 'editing a message: Cancel an outlined button beside Save', file: 'src/screens/Coaches.tsx',
     from: 'className="text-link" id="talk-edit-cancel"', to: 'className="btn btn-quiet" id="talk-edit-cancel"', checks: ['talk-editing-in'] },
+  /* 19 Dec: Practice a part's "Your takes" back as a card-shaped button just above the pinned main button */
+  { test: 'screens', what: "Practice a part's Your takes a card-shaped button above Sing the part", file: 'src/ui/tokens.css',
+    from: '.btn-quiet.btn-row#part-takes { background: transparent; border-color: transparent;', to: '.btn-quiet.btn-row#part-takes { background: var(--card); border-color: var(--line);', checks: ['part-kept-out'] },
   /* Build 20, Part 2, item 2: Robert's own find, put back: "Edit the list" a big outlined button under "Add a song" */
   { test: 'screens', what: 'a big outlined button under a main button: Edit the list as it was (162 px under a 164 px main)', file: 'src/screens/SongList.tsx',
     from: 'className="text-link" id="songs-edit"', to: 'className="btn btn-quiet" id="songs-edit"', checks: ['songs-in'] },

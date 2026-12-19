@@ -540,7 +540,7 @@ export function CoachAssign(props: { id: string }) {
               </li>
             ))}
           </ul>
-          <div className="cs-bottom">
+          <div className="cs-bottom pin-main">
             <span id="cs-picked">{fill(S.picked, { n: picks.length })}</span>
             <button type="button" className="btn" id="cs-review" disabled={!picks.length} onClick={() => setStep('review')}>{S.review}</button>
           </div>
@@ -576,7 +576,7 @@ export function CoachAssign(props: { id: string }) {
           <CantaBox id="cs-assign-note" label={S.note} value={note} onChange={setNote} draft={() => cantaNote(s)} rows={2} />
           <Flash msg={msg} />
           {/* Send pinned at the bottom, as Review is on the step before: on the first screen without scrolling (Build 20) */}
-          <div className="cs-bottom">
+          <div className="cs-bottom pin-main">
             <span>{fill(S.picked, { n: picks.length })}</span>
             <button type="submit" className="btn" id="cs-send" disabled={!picks.length || !!msg}>{S.send}</button>
           </div>
