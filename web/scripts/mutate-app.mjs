@@ -2249,6 +2249,9 @@ const MUTATIONS = [
         </div>`, checks: ['mine-edit-parts-in'] },
   { test: 'screens', online: true, what: 'editing a message: Cancel an outlined button beside Save', file: 'src/screens/Coaches.tsx',
     from: 'className="text-link" id="talk-edit-cancel"', to: 'className="btn btn-quiet" id="talk-edit-cancel"', checks: ['talk-editing-in'] },
+  /* 19 Dec: a song's locked Parts note back under the switch, behind the note map */
+  { test: 'screens', what: "a song's locked Parts note under the switch, behind the note map", file: 'src/ui/tokens.css',
+    from: '.song-switch:has(> .locked-note) { display: flex;', to: '.song-switch:has(> .locked-note) { display: block;', checks: ['song-switch-locked-in'] },
   /* 19 Dec: Practice a part's "Your takes" back as a card-shaped button just above the pinned main button */
   { test: 'screens', what: "Practice a part's Your takes a card-shaped button above Sing the part", file: 'src/ui/tokens.css',
     from: '.btn-quiet.btn-row#part-takes { background: transparent; border-color: transparent;', to: '.btn-quiet.btn-row#part-takes { background: var(--card); border-color: var(--line);', checks: ['part-kept-out'] },
