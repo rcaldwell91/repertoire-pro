@@ -267,7 +267,13 @@ const noteSpans = (reads) => reads.forEach((r) => { if (r.hi > r.lo) { spans.add
 /** the takes list open (a tap toggles it) */
 const openSound = async () => {
   if (await page.eval(`document.querySelector('#free-open-sound')?.getAttribute('aria-expanded') !== 'true'`)) await page.tap('#free-open-sound');
-  await page.waitFor(`!!document.querySelector('#free-sound .fx-group')`, 5000);
+  if (await page.waitFor(`!!document.querySelector('#free-sound .fx-group')`, 5000)) return;
+  /* 19 Dec: once (of 7 runs) the Sound panel was not there 5 s after the tap, and the next step stopped on it. Say what
+     the screen held, with the time, so a next time shows its cause */
+  const seen = await page.eval(`JSON.stringify({ at: new Date().toISOString(), hash: location.hash, open: document.querySelector('#free-open-sound')?.getAttribute('aria-expanded'),
+    sound: !!document.querySelector('#free-sound'), save: !!document.querySelector('#free-keep, #free-save, #take-save'), singing: document.querySelector('#free-start')?.textContent,
+    over: document.elementFromPoint(innerWidth / 2, (document.querySelector('#free-open-sound')?.getBoundingClientRect().top ?? 0) + 10)?.id || '' })`);
+  throw new Error('the Sound panel did not open: ' + seen);
 };
 const openTakes = async () => {
   if (await page.eval(`document.querySelector('#free-open-takes')?.getAttribute('aria-expanded') !== 'true'`)) await page.tap('#free-open-takes');
