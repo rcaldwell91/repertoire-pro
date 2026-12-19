@@ -193,7 +193,12 @@ function LOOK_SRC() {
       !(+getComputedStyle(el).opacity < 0.05 && el.parentElement?.classList.contains('input'));
   }).filter((el) => { const cs = getComputedStyle(el); return el.getBoundingClientRect().height < 43.5 || parseFloat(cs.borderTopWidth) < 1 || parseFloat(cs.borderTopLeftRadius) < 4; })
     .map((el) => say(el) + ' ' + Math.round(el.getBoundingClientRect().height) + ' tall');
-  return { grads, switches, edges, low, boxes, screen: document.querySelector('main')?.dataset.screen ?? location.hash };
+  /* a button still in the browser's own look (Build 20, 19 Dec: the edit screen's parts were plain grey chips) */
+  const plain = [...document.querySelectorAll('main button, #assistant button')].filter((el) => {
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && (cs.borderTopStyle === 'outset' || /^rgb\((239|240), (239|240), (239|240)\)$/.test(cs.backgroundColor));
+  }).map((el) => say(el));
+  return { grads, switches, edges, low, boxes, plain, screen: document.querySelector('main')?.dataset.screen ?? location.hash };
 }
 export const LOOK = '(' + LOOK_SRC.toString() + ')()';
 

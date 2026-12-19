@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type SyntheticEvent } from 'react';
 import { ChevronDown, ChevronUp, Minus, Play, Plus, Square } from 'lucide-react';
 import { BackButton } from '../ui/BackButton';
+import { Seg } from '../ui/Seg';
 import { copy, fill } from '../core/copy';
 import { back, exRoute, navigate } from '../shell/router';
 import { useConductor, useSnapshot } from '../shell/conductor-context';
@@ -191,14 +192,13 @@ export function MineEdit(props: { rowId: string }) {
         <input className="input" id="mine-name" value={title} maxLength={80} onChange={(e) => change(null, e.target.value)} />
       </label>
       {list.length > 1 && (
-        <div className="row-buttons" id="mine-parts">
-          {list.map((_, k) => (
-            <button key={k} type="button" className="chip" aria-pressed={k === part} id={'mine-part-' + k} onClick={() => {
-              setPart(k);
-              setPicked(0);
-            }}>{fill(copy.mineEdit.part, { n: k + 1, m: list.length })}</button>
-          ))}
-        </div>
+        /* the parts as the app's own switch (Build 20, 19 Dec: they were the browser's plain grey buttons) */
+        <Seg id="mine-parts" label={copy.parts.parts} value={String(part)}
+          options={list.map((_, k) => ({ id: String(k), label: fill(copy.mineEdit.part, { n: k + 1, m: list.length }) }))}
+          onPick={(v) => {
+            setPart(Number(v));
+            setPicked(0);
+          }} />
       )}
 
       <section className="card mine-sec" id="mine-notes">

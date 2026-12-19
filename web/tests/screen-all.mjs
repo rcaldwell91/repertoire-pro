@@ -247,13 +247,15 @@ for (const group of ['out', 'in', 'in-off']) {
     const wide = await page.eval(`document.documentElement.scrollWidth > innerWidth + 1`);
     const fails = [...(reached ? [] : ['NOT REACHED: ' + why]), ...buttonFails(b), wide && 'TOO WIDE', look.low.length && 'LOW CONTRAST: ' + look.low.slice(0, 3).map((x) => x.text ?? x).join('; '),
       look.grads.some((g) => g.kind === 'other') && 'GRADIENT ON ' + look.grads.filter((g) => g.kind === 'other').map((g) => g.what).join('; '),
-      look.switches.some((x) => x.gradientFill) && 'SWITCH FILLED', page.errors.length && 'PAGE ERROR: ' + page.errors.splice(0).join(' | ').slice(0, 160)].filter(Boolean);
+      look.switches.some((x) => x.gradientFill) && 'SWITCH FILLED', look.plain?.length && 'PLAIN BROWSER BUTTON: ' + look.plain.slice(0, 3).join('; '), page.errors.length && 'PAGE ERROR: ' + page.errors.splice(0).join(' | ').slice(0, 160)].filter(Boolean);
     /* a row's tidying, done while its cut-off or its answers still hold: anything it left waiting to be sent is taken
        off the phone, so nothing reaches the account once the signal is back (Build 19, Part 3) */
-    for (const s of r.after ?? []) await step(r, s).catch((e) => fails.push('AFTER: ' + String(e?.message || e).slice(0, 120)));
-    /* every element named on the screen, for the check that each state a screen file can show has a row (Build 20, Part 2, item 5) */
+    /* every element named on the screen, for the check that each state a screen file can show has a row (Build 20, Part 2,
+       item 5); read before the row's tidying, which can move to another screen (19 Dec) */
     const ids = await page.eval(`[...new Set([...document.querySelectorAll('main [id], #assistant [id]')].map((e) => e.id))]`);
-    measured.push({ id: r.id, who, locks: group === 'in-off' ? 'off' : who === 'in' ? 'on' : undefined, hash: await page.eval('location.hash'), buttons: b, fails, ids });
+    const hash = await page.eval('location.hash');
+    for (const s of r.after ?? []) await step(r, s).catch((e) => fails.push('AFTER: ' + String(e?.message || e).slice(0, 120)));
+    measured.push({ id: r.id, who, locks: group === 'in-off' ? 'off' : who === 'in' ? 'on' : undefined, hash, buttons: b, fails, ids });
     /* a row held by Robert's rule (the Learn a song player): its main button below the first screen is said, not failed */
     const held = !!r.held && fails.length > 0 && fails.every((f) => /^MAIN BELOW THE FIRST SCREEN/.test(f));
     results.push({ id: r.id, ok: !fails.length || held });

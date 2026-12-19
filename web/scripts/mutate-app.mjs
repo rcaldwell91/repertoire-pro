@@ -2176,6 +2176,21 @@ const MUTATIONS = [
   { test: 'screens', online: true, what: "the check-in's Not today an outlined button under Save (found on the live walk)", file: 'src/ui/ProgramToday.tsx',
     from: 'className="text-link" id="checkin-skip"', to: 'className="btn btn-quiet" id="checkin-skip"',
     and: { file: 'src/ui/tokens.css', from: '#coach-act-no, #del-start, #del-yes, #checkin-skip {', to: '#coach-act-no, #del-start, #del-yes {' }, checks: ['checkin-in'] },
+  { test: 'screens', online: true, what: "the edit screen's parts the browser's plain grey buttons again", file: 'src/screens/MineEdit.tsx',
+    from: `        <Seg id="mine-parts" label={copy.parts.parts} value={String(part)}
+          options={list.map((_, k) => ({ id: String(k), label: fill(copy.mineEdit.part, { n: k + 1, m: list.length }) }))}
+          onPick={(v) => {
+            setPart(Number(v));
+            setPicked(0);
+          }} />`,
+    to: `        <div className="row-buttons" id="mine-parts">
+          {list.map((_, k) => (
+            <button key={k} type="button" className="chip" aria-pressed={k === part} id={'mine-part-' + k} onClick={() => {
+              setPart(k);
+              setPicked(0);
+            }}>{fill(copy.mineEdit.part, { n: k + 1, m: list.length })}</button>
+          ))}
+        </div>`, checks: ['mine-edit-parts-in'] },
   /* Build 20, Part 2, item 2: Robert's own find, put back: "Edit the list" a big outlined button under "Add a song" */
   { test: 'screens', what: 'a big outlined button under a main button: Edit the list as it was (162 px under a 164 px main)', file: 'src/screens/SongList.tsx',
     from: 'className="text-link" id="songs-edit"', to: 'className="btn btn-quiet" id="songs-edit"', checks: ['songs-in'] },

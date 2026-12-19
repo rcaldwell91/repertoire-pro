@@ -18,9 +18,9 @@ First made in Build 14, Part 2, from every line in `web/src/core/copy.ts` (all t
 
 **Build 17 (Robert, 15 Dec, the look):** no line added or taken off. One reworded, in Robert's own words: the Stop working together confirm now reads "They stop seeing your takes and progress. Your takes stay yours. You can reconnect anytime." (it said the takes stay with the coach).
 
-**Build 20 (Robert, 18 Dec):** 70 new lines, all staying: the screen for changing one of Your exercises (each a label, a button, or a status with its next step; rows end "Build 20"). Two reworded: "Over 15 minutes. Pick a shorter song." and "Over 40 MB. Pick a smaller file." (the split length went from 10 to 15 minutes). No line came off; "Edit the list", "Pause", "Stop working together", "Not now", "Delete my account" and "Do Match the note now" stay, now as small text links.
+**Build 20 (Robert, 18 Dec):** 70 new lines, all staying: the screen for changing one of Your exercises (each a label, a button, or a status with its next step; rows end "Build 20"). Two reworded: "Over 15 minutes. Pick a shorter song." and "Over 40 MB. Pick a smaller file." (the split length went from 10 to 15 minutes). No line came off; "Edit the list", "Pause", "Stop working together", "Not now", "Delete my account" and "Do Match the note now" stay, now as small text links. 19 Dec: three more, so one reads right: "One half step down (up) fits your range." and "The whole set: [song]" (they read "1 half steps" and "1 songs").
 
-**Counts:** stays 2420 · goes 95 · moves 30 · not shown 39 · design 4 · 2588 in all
+**Counts** (recounted from the table on 19 Dec; the line before had not kept up): stays 2432 · goes 98 · moves 30 · not shown 39 · design 4 · 2603 in all
 
 The moves, cuts and design calls come first; then every line that stays, by screen.
 
@@ -1182,6 +1182,8 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Sing › Practice a part | Stop | stays |  | button, label or value | part.stop |
 | Sing › Practice a part | {n} half steps down fits your range. | stays |  | shows data the singer reads | part.suggestDown |
 | Sing › Practice a part | {n} half steps up fits your range. | stays |  | shows data the singer reads | part.suggestUp |
+| Sing › Practice a part | One half step down fits your range. | stays |  | shows data the singer reads (Build 20: one, not "1 half steps") | part.suggestDownOne |
+| Sing › Practice a part | One half step up fits your range. | stays |  | shows data the singer reads (Build 20) | part.suggestUpOne |
 | Sing › Practice a part | Use it | stays |  | button, label or value | part.suggestUse |
 | Sing › Practice a part | Sing the whole song | stays |  | button, label or value | part.whole |
 | Sing › Practice a part / Sing | Practice a part | stays |  | button, label or value | part.title |
@@ -2503,6 +2505,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Home › Change today's session › Prepare for a performance | Work the {part} of {title} | stays |  | a label or a button (Build 16) | perform.workPart |
 | Home › Change today's session › Prepare for a performance | Sing {title} through | stays |  | a label or a button (Build 16) | perform.workSong |
 | Home › Change today's session › Prepare for a performance | The whole set, in order: {n} songs | stays |  | a label or a button (Build 16) | perform.workSet |
+| Home › Change today's session › Prepare for a performance | The whole set: {first} | stays |  | a label or a button (Build 20: one song, not "1 songs") | perform.workSetOne |
 | Home › Change today's session › Prepare for a performance | Show day: warm-up only. | stays |  | a status or the line that decides the next tap (Build 16) | perform.showDay |
 | Home › Change today's session › Prepare for a performance | A light run of the set. | stays |  | a status or the line that decides the next tap (Build 16) | perform.lightRun |
 | Home › Change today's session › Prepare for a performance | Performance today | stays |  | a label or a button (Build 16) | perform.today |
