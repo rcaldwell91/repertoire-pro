@@ -2256,6 +2256,9 @@ const MUTATIONS = [
     and: { file: 'src/screens/SongScreen.tsx', from: 'className="text-link" id="open-speak"', to: 'className="btn btn-quiet" id="open-speak"' }, checks: ['song-headphones-out'] },
   { test: 'screens', what: "a song's Speak it an outlined button above Start", file: 'src/screens/SongScreen.tsx',
     from: 'className="text-link" id="open-speak"', to: 'className="btn btn-quiet" style={{ width: \'100%\' }} id="open-speak"', checks: ['song-headphones-out'] },
+  /* 19 Dec (cs-student-work-in, found by the scrolled-to-end check): the private note's Save an outlined button beside Assign more */
+  { test: 'screens', what: "the coach side's private note Save an outlined button beside Assign more", file: 'src/screens/CoachSide.tsx',
+    from: 'className="text-link" id="cs-private-save"', to: 'className="btn btn-quiet" id="cs-private-save"', checks: ['cs-student-work-in'] },
   /* 19 Dec: a song's locked Parts note back under the switch, behind the note map */
   { test: 'screens', what: "a song's locked Parts note under the switch, behind the note map", file: 'src/ui/tokens.css',
     from: '.song-switch:has(> .locked-note) { display: flex;', to: '.song-switch:has(> .locked-note) { display: block;', checks: ['song-switch-locked-in'] },

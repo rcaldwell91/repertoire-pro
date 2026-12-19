@@ -427,7 +427,7 @@ function Work({ s }: { s: SampleStudent }) {
           <textarea className="input" id="cs-private" rows={3} maxLength={4000} value={mine} onChange={(e) => setMine(e.target.value)} />
         </label>
         <p className="hint">{S.onlyYou}</p>
-        <button type="submit" className="btn btn-quiet" id="cs-private-save" disabled={!mine.trim() || !!msg}>{S.save}</button>
+        <button type="submit" className="text-link" id="cs-private-save" disabled={!mine.trim() || !!msg}>{S.save}</button>
       </form>
     </div>
   );
