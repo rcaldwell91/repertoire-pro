@@ -439,7 +439,7 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
       <>
           <MapHead>
             <BackButton label={copy.song.back} onBack={() => back('/sing/learn')} />
-            <h1 data-user="title">{song.title}</h1>
+            <h1 className="song-title" data-user="title">{song.title}</h1>
             {props.top}
           </MapHead>
           <MapSlot top={(line?.text || reading || line?.action || splitting) ? lineShown : undefined} over={

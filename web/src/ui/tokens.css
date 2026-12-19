@@ -596,7 +596,11 @@ h1 + .ex-plain { margin: -6px 0 6px; }
 /* a page with a map (Free sing, Learn a song, a part, a line: Build 19, Part 2): a head of fixed height, the map at the
    one size, and the bottom row where an exercise's Pause sits; Ask Canta stays off these screens, as on every singing one */
 .map-head { height: calc(var(--map-top) - 16px); overflow: hidden; display: flex; flex-direction: column; }
-.map-head h1 { margin: 4px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map-head h1 { margin: 4px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; }
+/* the song player: back link, the song's name on one line, the Whole song / Parts switch, all inside the same head */
+.map-head .song-title { font-size: 18px; line-height: 24px; margin: 0 0 2px; }
+.map-head .song-switch { margin: 2px 0 0; }
+.map-head .song-switch .seg { margin: 0; }
 .map-head > .sub, .map-head > p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .map-slot { position: relative; height: var(--map-h); margin: 0 -4px; }
 .map-slot .notemap { margin: 0; height: 100%; }

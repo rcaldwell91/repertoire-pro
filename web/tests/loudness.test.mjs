@@ -185,7 +185,7 @@ const hearIs = () => page.eval(`document.querySelector('#hear-yourself')?.checke
 async function hearOn(on) {
   if ((await hearIs()) !== on) await page.tap('#hear-yourself');
 }
-const playing = () => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.pause)} && window.__probe.live.size >= 2`, 10000);
+const playing = () => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.pause)} && window.__probe.live.size >= 2 && window.__probe.playing().filter((p) => p.seconds > 5).length >= 2 && window.__probe.playing().length === window.__probe.playing().filter((p) => p.seconds > 5).length`, 10000);
 const stopped = () => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.start)}`, 3000);
 /** a slider moved by hand to a value */
 const slide = (id, v) => page.eval(`(() => { const e = document.querySelector(${JSON.stringify(id)});

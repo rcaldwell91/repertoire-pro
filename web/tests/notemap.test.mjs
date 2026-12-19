@@ -144,10 +144,12 @@ async function startAt(seconds, mirror = true) {
     r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await page.key('ArrowLeft');            /* lets go of the play bar where it is: a real key, as a person would */
   await page.key('ArrowRight');
-  const n = await page.eval(S('starts.length'));
+  /* the song's own sources (over 5 s), not the count-in's beeps, which are placed up front since Build 20 */
+  const n = await page.eval(S('starts.filter((x) => x.seconds > 5).length'));
   await page.tap('#song-play');
-  await page.waitFor(S(`starts.length >= ${n + 2} && window.__probe.live.size >= 2`), 8000);
+  await page.waitFor(S(`starts.filter((x) => x.seconds > 5).length >= ${n + 2} && ${SONG_LIVE} >= 2 && window.__probe.live.size === ${SONG_LIVE}`), 8000);
 }
+const SONG_LIVE = 'window.__probe.playing().filter((p) => p.seconds > 5).length';
 async function stopSong() {
   if (await page.eval(S('live.size > 0'))) await page.tap('#song-play');
   await page.waitFor(S('live.size === 0'), 3000);
@@ -380,11 +382,11 @@ try {
     const said = await page.waitFor(`document.querySelector('#mic-line')?.innerText.includes(${JSON.stringify(copy.song.micRefused)})`, 5000);
     const carry = await page.eval(`document.querySelector('#carry-on')?.textContent`);
     await sleep(1000);
-    const playing = await page.eval(S('live.size === 2'));
+    const playing = await page.eval(`${SONG_LIVE} === 2`);
     await page.tap('#carry-on');
     await sleep(300);
     const gone = await page.eval(`!document.querySelector('#mic-line')?.innerText.trim()`);
-    const stillPlaying = await page.eval(S('live.size === 2'));
+    const stillPlaying = await page.eval(`${SONG_LIVE} === 2`);
     await stopSong();
     await startAt(sungAt, false);
     await sleep(800);
@@ -414,7 +416,7 @@ try {
     const before = await page.eval(`(() => { const l = document.querySelector('#song-line'), p = document.querySelector('#song-play');
       return { text: document.querySelector('#song-reading')?.textContent, h: l.getBoundingClientRect().height, play: p.getBoundingClientRect().top + window.scrollY }; })()`);
     await page.tap('#song-play');
-    await page.waitFor(S('live.size >= 2'), 8000);
+    await page.waitFor(`${SONG_LIVE} >= 2`, 8000);
     await sleep(400);
     const during = await page.eval(`(() => { const l = document.querySelector('#song-line'), p = document.querySelector('#song-play');
       return { hidden: !l || getComputedStyle(l).visibility === 'hidden', h: l ? l.getBoundingClientRect().height : 0, play: p.getBoundingClientRect().top + window.scrollY }; })()`);

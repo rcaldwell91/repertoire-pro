@@ -122,9 +122,20 @@ try {
     await page.goto(URL_APP + '?t=long#/sing/learn/song/long-title');
     await page.waitFor(`document.querySelector('main h1')?.textContent === ${JSON.stringify(title)}`, 5000);
     const r = await page.eval(`(() => { const h = document.querySelector('main h1').getBoundingClientRect();
+      return { right: h.right, width: innerWidth, scroll: document.documentElement.scrollWidth, lines: Math.round(h.height / parseFloat(getComputedStyle(document.querySelector('main h1')).lineHeight)),
+        dots: getComputedStyle(document.querySelector('main h1')).textOverflow, h: Math.round(h.height),
+        clear: (() => { const n = document.querySelector('main h1').nextElementSibling?.getBoundingClientRect(); return !n || n.top >= h.bottom; })(),
+        fits: (() => { const head = document.querySelector('#map-head')?.getBoundingClientRect(); return !!head && [...document.querySelector('#map-head').children].every((c) => c.getBoundingClientRect().bottom <= head.bottom + 0.5); })() }; })()`);
+    /* the Parts page, outside the player head: the name wraps, inside the screen, never cut */
+    await page.goto(URL_APP + '?t=long2#/sing/part/long-title');
+    await page.waitFor(`document.querySelector('main h1')?.textContent === ${JSON.stringify(title)}`, 5000);
+    const p = await page.eval(`(() => { const h = document.querySelector('main h1').getBoundingClientRect();
       return { right: h.right, width: innerWidth, scroll: document.documentElement.scrollWidth, lines: Math.round(h.height / parseFloat(getComputedStyle(document.querySelector('main h1')).lineHeight)) }; })()`);
-    check('long-title', r.right <= r.width && r.scroll <= r.width && r.lines >= 2,
-      `a ${title.length}-letter title with no spaces: inside the screen ${r.right <= r.width}, no sideways scroll ${r.scroll <= r.width}, wrapped onto ${r.lines} lines, shown whole`);
+    /* Build 20: the song player keeps the standard layout, so the name is one line ending in "…" (the list shows 2 lines,
+       the name box all of it); it must be seen, inside the screen, never squeezed to nothing or under the switch */
+    check('long-title', r.right <= r.width && r.scroll <= r.width && r.lines === 1 && r.h >= 18 && r.dots === 'ellipsis' && r.clear && r.fits
+      && p.right <= p.width && p.scroll <= p.width && p.lines >= 2,
+      `a ${title.length}-letter title with no spaces: inside the screen ${r.right <= r.width}, no sideways scroll ${r.scroll <= r.width}, ${r.lines} line ${r.h} tall ending in ${r.dots}, clear of the switch ${r.clear}, the head's name and switch inside it ${r.fits}; on Parts: inside ${p.right <= p.width}, no sideways scroll ${p.scroll <= p.width}, wrapped onto ${p.lines} lines`);
   }
   /* the old app: storage missing, blocked or silent for 3 s is said, not shown as "No songs yet" */
   if (want('no-storage')) {

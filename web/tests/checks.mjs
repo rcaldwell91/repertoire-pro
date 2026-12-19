@@ -293,9 +293,12 @@ async function BUTTONS_SRC() {
   /* the main button on the first screen, whole, above Ask Canta and the tab bar */
   const first = mains.length ? mains[0].getBoundingClientRect() : null;
   const firstScreen = !first || (first.top >= 0 && first.bottom <= floor + 1);
-  return { shaped: shaped.length, mains: mains.map(name), under: [...under], firstScreen, mainAt: first ? Math.round(first.bottom) : null, floor: Math.round(floor) };
+  /* Build 20: a screen's title squeezed to nothing (the song player's name, 19 Dec) */
+  const h1 = document.querySelector('main h1');
+  const hiddenTitle = !!h1 && !h1.closest('.visually-hidden') && (h1.textContent || '').trim() !== '' && getComputedStyle(h1).display !== 'none' && h1.getBoundingClientRect().height < 12;
+  return { shaped: shaped.length, mains: mains.map(name), under: [...under], firstScreen, mainAt: first ? Math.round(first.bottom) : null, floor: Math.round(floor), hiddenTitle };
 }
 export const BUTTONS = '(' + BUTTONS_SRC.toString() + ')()';
 /** a screen's failures by the stricter count, in words */
 export const buttonFails = (b) => [b.mains.length > 1 && 'TWO MAIN BUTTONS: ' + b.mains.join(', '), b.under.length && 'UNDER ASK CANTA: ' + b.under.join(', '),
-  !b.firstScreen && 'MAIN BELOW THE FIRST SCREEN (' + b.mainAt + ' > ' + b.floor + ')'].filter(Boolean);
+  !b.firstScreen && 'MAIN BELOW THE FIRST SCREEN (' + b.mainAt + ' > ' + b.floor + ')', b.hiddenTitle && 'TITLE SQUEEZED TO NOTHING'].filter(Boolean);
