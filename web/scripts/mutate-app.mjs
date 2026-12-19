@@ -726,6 +726,13 @@ const MUTATIONS = [
   { test: 'train', what: 'More about this shows nothing', file: E,
     from: "      {view === 'preview' && about && more && (", to: '      {false && (', checks: ['more-about'] },
 
+  /* Build 20: the song player's states */
+  { test: 'mapsame', what: 'a song not split yet, too long or failed without its note map (the old layout)', file: 'src/screens/SongScreen.tsx',
+    from: '            <NoteMap lines={lines} range={singer?.range ?? null}', to: '            {parts && <NoteMap lines={lines} range={singer?.range ?? null}',
+    and: { file: 'src/screens/SongScreen.tsx', from: "count={playing && snap.state === 'counting-in' ? snap.count : null} />", to: "count={playing && snap.state === 'counting-in' ? snap.count : null} />}" },
+    checks: ['song-new', 'song-toolong', 'song-failed', 'song-stopped'] },
+  { test: 'screens', what: 'a stopped split with two main buttons: Start keeps its gradient before the song is split', file: 'src/ui/tokens.css',
+    from: ".round.play[data-ready='0'] { background: var(--card); background-image: none; border: 2px solid var(--accent-line); color: var(--accent); }", to: '', checks: ['split-stopped-in'] },
   { test: 'mine-edit', what: "a change saved over another phone's newer one (no version check)", file: 'src/data/mine.ts',
     from: ".eq('id', rowId).eq('updated_at', was).select('id');", to: ".eq('id', rowId).select('id');", checks: ['edit-two-phones'] },
   { test: 'mine-edit', what: "a deleted exercise never really removed (the server's request never sent)", file: 'src/data/mine.ts',
@@ -2111,7 +2118,12 @@ const MUTATIONS = [
     from: "        dots={sung && (rungs > 12 ? (", to: "        dots={sung && (rungs > 99 ? (", checks: ['round-dots'] },
   /* Build 18, Part 3: the stricter button count, run by the picture tool on rows of the full screen list */
   { test: 'screens', what: 'a second gradient button: Edit on your songs a main button', file: 'src/screens/SongList.tsx',
-    from: 'className="btn btn-quiet" id="songs-edit"', to: 'className="btn" id="songs-edit"', checks: ['songs-out'] },
+    from: 'className="text-link" id="songs-edit"', to: 'className="btn" id="songs-edit"', checks: ['songs-out'] },
+  /* Build 20, Part 2, item 2: Robert's own find, put back: "Edit the list" a big outlined button under "Add a song" */
+  { test: 'screens', what: 'a big outlined button under a main button: Edit the list as it was (162 px under a 164 px main)', file: 'src/screens/SongList.tsx',
+    from: 'className="text-link" id="songs-edit"', to: 'className="btn btn-quiet" id="songs-edit"', checks: ['songs-in'] },
+  { test: 'screens', what: 'a big outlined button under a main button: Edit the list full width', file: 'src/screens/SongList.tsx',
+    from: 'className="text-link" id="songs-edit"', to: 'className="btn btn-quiet" style={{ width: \'100%\' }} id="songs-edit"', checks: ['songs-in'] },
   { test: 'screens', what: "something under Ask Canta: an exercise's pinned Start sits behind it", file: 'src/ui/tokens.css',
     from: '.pin-main { position: sticky; bottom: calc(var(--tabs-h) + var(--canta-room) + 8px);', to: '.pin-main { position: sticky; bottom: calc(var(--tabs-h) + 8px);',
     and: { file: 'src/ui/tokens.css', from: '.pin-page { display: flex; flex-direction: column; min-height: calc(100dvh - var(--tabs-h) - var(--canta-room) - 40px); }',

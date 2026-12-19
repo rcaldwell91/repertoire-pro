@@ -432,10 +432,11 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
   );
   return (
     <>
-      {/* with the song's voice ready: the one note map, the same as an exercise's (Build 19, Part 2), and Start in the
+      {/* the one note map, the same as an exercise's (Build 19, Part 2), and Start in the
           bottom row where an exercise's Pause sits, so it is always on the first screen without shrinking the map */}
-      {voiceParts > 0 ? (
-        <>
+      {/* every state, split or not (not split yet, splitting, too long, failed, stopped, ready, playing, paused): the
+          same layout, its note map empty until there are notes (Build 20, Part 2, item 4) */}
+      <>
           <MapHead>
             <BackButton label={copy.song.back} onBack={() => back('/sing/learn')} />
             <h1 data-user="title">{song.title}</h1>
@@ -465,34 +466,7 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
               <Repeat size={24} strokeWidth={2} aria-hidden="true" />
             </button>
           </MapBar>
-        </>
-      ) : (
-        <>
-          <BackButton label={copy.song.back} onBack={() => back('/sing/learn')} />
-          <h1 data-user="title">{song.title}</h1>
-          {props.top}
-          {(line?.text || reading || line?.action || splitting) && lineShown}
-          <div className="playbar">
-            <input type="range" id="song-position" aria-label={copy.song.position} min={0} max={Math.max(shown, 0.1)} step={0.1}
-              value={Math.min(at, shown)} disabled={!parts}
-              onChange={(e) => setSeeking(Number(e.target.value))}
-              onPointerUp={seekEnd} onKeyUp={seekEnd} />
-            <span className="time" id="song-time">{fill(copy.song.time, { at: clock(at), of: clock(shown) })}</span>
-          </div>
-          <div className="controls">
-            <button type="button" className="round" id="back-10" aria-label={copy.song.back10} disabled={!parts} onClick={back10}>
-              <RotateCcw size={24} strokeWidth={2} aria-hidden="true" />
-            </button>
-            <button type="button" className="round play" id="song-play" data-ready={has?.full ? '1' : '0'} disabled={!parts} onClick={toggle}>
-              {sounding || (playing && snap.state === 'counting-in') ? copy.song.pause : playing ? copy.song.starting : copy.song.start}
-            </button>
-            <button type="button" className="round" id="repeat-part" aria-label={copy.song.repeat} aria-pressed={!!loop}
-              disabled={!parts} onClick={repeat}>
-              <Repeat size={24} strokeWidth={2} aria-hidden="true" />
-            </button>
-          </div>
-        </>
-      )}
+      </>
       <p className="line" style={{ minHeight: '1.5em', textAlign: 'center' }} id="repeat-line">
         {loop ? fill(copy.song.repeating, { from: clock(loop.start), to: clock(loop.end) }) : ''}
       </p>

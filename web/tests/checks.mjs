@@ -209,6 +209,7 @@ export const LOOK = '(' + LOOK_SRC.toString() + ')()';
        is not solid), pinned (sticky or fixed) behind its strip, or still behind it at the bottom of the page (the room
        left at the bottom is too small)
      - firstScreen: the main button isn't on the first screen without scrolling (above Ask Canta and the tab bar)
+     - Build 20: a big button beside the main button (44 tall, over half the width, filled or outlined) is a second main one
    It scrolls the page through and back to the top. */
 async function BUTTONS_SRC() {
   const rgba = (c) => { const m = /rgba?\(([^)]+)\)/.exec(c || ''); if (!m) return null; const v = m[1].split(',').map((x) => parseFloat(x)); return { r: v[0], g: v[1], b: v[2], a: v.length > 3 ? v[3] : 1 }; };
@@ -239,8 +240,20 @@ async function BUTTONS_SRC() {
   /* a list of choices (Build 19, Part 3): a marked list, and an alike row beside this one in it */
   const LIST = 'ul, ol, [role="list"], [role="listbox"], [role="radiogroup"], [role="menu"]';
   const choice = (e, among) => { const l = e.parentElement?.closest(LIST); if (!l || !main.contains(l)) return false; const w = e.getBoundingClientRect().width;
+    /* Build 20: a list's own item is a choice even when the list holds just one (one song on the list) */
+    if (e.getAttribute('role') === 'listitem' || e.parentElement?.tagName === 'LI') return true;
     return among.some((x) => x !== e && l.contains(x) && x.tagName === e.tagName && x.classList[0] === e.classList[0] && Math.abs(x.getBoundingClientRect().width - w) <= 2); };
-  const mains = shaped.filter((e) => { const s = shape(e); return s.grad || (s.w >= 0.8 * width && shows(e) && !choice(e, shaped)); });
+  const firstMains = shaped.filter((e) => { const s = shape(e); return s.grad || (s.w >= 0.8 * width && shows(e) && !choice(e, shaped)); });
+  /* Build 20, Part 2, item 2 (Robert, 18 Dec: "Edit the list" read as a second main button): beside the main button, any
+     button at least 44 tall and over half the screen wide, filled or outlined, is a second main button too. Beside: above
+     or below it, sharing its width, with at most 72 px between them. A list of choices is still allowed. */
+  const near = (a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect();
+    const gap = Math.max(q.top - p.bottom, p.top - q.bottom); return gap <= 72 && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 0; };
+  /* Robert's own find was "Edit the list" at 162 px under a 164 px "Add a song": under half of a 390 px screen, so as
+     wide as the main button beside it counts too (at least 90% of its width) */
+  const big = (e, m) => { const s = shape(e); return s.h >= 44 && (s.w > 0.5 * width || s.w >= 0.9 * m.getBoundingClientRect().width) && (s.outline || shows(e)); };
+  const beside = firstMains.length ? shaped.filter((e) => !firstMains.includes(e) && !firstMains.some((m) => m.contains(e) || e.contains(m)) && !choice(e, shaped) && firstMains.some((m) => near(m, e) && big(e, m))) : [];
+  const mains = [...firstMains, ...beside];
   /* Ask Canta: its button, and the strip it sits in */
   const canta = document.querySelector('#assistant-open');
   const tabs = document.querySelector('nav');

@@ -4,7 +4,7 @@ Written from `web/tests/screen-list.mjs` (`node tests/screen-list.mjs > docs/scr
 Each row is a screen or a state a person can see. Its picture, at 390 by 844, is in `web/docs/screens/all/`, named in the last column.
 "out" is signed out (a singer set up on this phone); "in" is signed in as the test singer, previewing Plan B with the locks shown unless the row names another plan.
 
-1139 rows.
+1143 rows.
 
 | id | how to reach it (taps from Home) | signed | screen | picture |
 |---|---|---|---|---|
@@ -1114,6 +1114,10 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | help-withdrawn-in | Profile › Help › your question › Withdraw (withdrawn) | in | Help | help-withdrawn-in.jpg |
 | split-stop-in | A song being split (Stop) | in | SongScreen | split-stop-in.jpg |
 | split-stopped-in | A song being split › Stop (stopped) | in | SongScreen | split-stopped-in.jpg |
+| song-notsplit-in | A song added, not split yet (Split this song) | in | SongScreen | song-notsplit-in.jpg |
+| song-toolong-in | A song over 15 minutes (Over 15 minutes. Pick a shorter song.) | in | SongScreen | song-toolong-in.jpg |
+| song-failed-in | A song whose split failed (Try again) | in | SongScreen | song-failed-in.jpg |
+| song-paused-out | A song › Play › Pause (paused) | out | SongScreen | song-paused-out.jpg |
 | group-leave-sure-in | Profile › Plan › your duo › Leave the group (asks first) | in | GroupPage | group-leave-sure-in.jpg |
 | group-end-sure-in | Profile › Plan › your family (you pay) › End the group (asks first) | in | GroupPage | group-end-sure-in.jpg |
 | group-remove-sure-in | Profile › Plan › your family (you pay) › Remove someone (asks first) | in | GroupPage | group-remove-sure-in.jpg |

@@ -387,6 +387,20 @@ row('split-stop-in', 'A song being split (Stop)', 'in', 'SongScreen', '/sing/lea
 plus(0, { after: [dropSplit, ['go', '/home']] });
 row('split-stopped-in', 'A song being split › Stop (stopped)', 'in', 'SongScreen', '/sing/learn/song/shot-split', [...splitting, ['tap', '#line-stop'], ['sleep', 1200]]);
 plus(0, { after: [dropSplit, ['go', '/home']] });
+/* every state of the song player in the standard layout (Build 20, Part 2, item 4): not split yet, too long, failed, paused
+   (splitting, stopped, ready and playing are the rows above) */
+const songIn = (st) => [['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('songs', 'readwrite');
+    t.objectStore('songs').put({ id: 'shot-split', title: 'Song being split', created: Date.now(), fileName: 'split.mp3', file: new Blob([new Uint8Array(4096)], { type: 'audio/mpeg' }), seconds: 200,
+      owner: '${UID}', ...${JSON.stringify(st)} }); t.oncomplete = ok; }); db.close(); })()`],
+  ['fake', '*modal.run*', { answer: [] }], ['go', '/sing/learn/song/shot-split'], ready('#song-play'), ['sleep', 1200]];
+row('song-notsplit-in', 'A song added, not split yet (Split this song)', 'in', 'SongScreen', '/sing/learn/song/shot-split', songIn({ state: 'new' }));
+plus(0, { after: [dropSplit, ['go', '/home']] });
+row('song-toolong-in', 'A song over 15 minutes (Over 15 minutes. Pick a shorter song.)', 'in', 'SongScreen', '/sing/learn/song/shot-split', songIn({ state: 'problem', problem: 'too-long' }));
+plus(0, { after: [dropSplit, ['go', '/home']] });
+row('song-failed-in', "A song whose split failed (Try again)", 'in', 'SongScreen', '/sing/learn/song/shot-split', songIn({ state: 'problem', problem: 'failed' }));
+plus(0, { after: [dropSplit, ['go', '/home']] });
+row('song-paused-out', 'A song › Play › Pause (paused)', 'out', 'SongScreen', '/sing/learn/song/' + SONG,
+  [['go', '/sing/learn/song/' + SONG], ['wait', `!!document.querySelector('#song-play:not([disabled])')`, 8000], ['tap', '#song-play'], ['wait', `document.querySelector('#song-play')?.textContent === 'Pause'`, 15000], ['sleep', 1500], ['tap', '#song-play'], ['sleep', 800]]);
 row('group-leave-sure-in', 'Profile › Plan › your duo › Leave the group (asks first)', 'in', 'GroupPage', '/profile/group', [group(false), ['go', '/profile/group'], ready('#group-leave', 10000), ['tap', '#group-leave'], ready('#group-leave-sure', 4000)]);
 row('group-end-sure-in', 'Profile › Plan › your family (you pay) › End the group (asks first)', 'in', 'GroupPage', '/profile/group', [group(true), ['go', '/profile/group'], ready('#group-leave', 10000), ['tap', '#group-leave'], ready('#group-leave-sure', 4000)]);
 row('group-remove-sure-in', 'Profile › Plan › your family (you pay) › Remove someone (asks first)', 'in', 'GroupPage', '/profile/group', [group(true), ['go', '/profile/group'], ready('#remove-shot-p', 10000), ['tap', '#remove-shot-p'], ready('#remove-yes-shot-p', 4000)]);
@@ -428,9 +442,8 @@ for (const [k, name] of OFF) {
   plus(0, { locks: 'off' });
 }
 
-/* held: the Learn a song player itself, which Robert's rule keeps as it is (Build 17: "change nothing else in it"); its
-   main button starting below the first screen is reported as HELD, waiting on Robert, not fixed here */
-for (const r of rows) if (r.screen === 'SongScreen') r.held = "the Learn a song player: change nothing in it (Robert, Build 17)";
+/* Build 20 (Robert, 18 Dec): every state of the song player uses the standard layout, so it is held to every screen test
+   like any other screen; nothing in it is held any longer */
 export const ROWS = rows;
 /** the addresses the app knows (shell/router: its list and its patterns), for the coverage check */
 export function appAddresses() {

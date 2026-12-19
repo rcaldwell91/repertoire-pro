@@ -347,6 +347,8 @@ input[type='range'] {
 }
 
 .play:disabled, .round:disabled { opacity: 0.45; cursor: default; }
+/* the song player's Start is quiet until the song is split: "Split this song" is the one main button (Build 20, Part 1.4) */
+.round.play[data-ready='0'] { background: var(--card); background-image: none; border: 2px solid var(--accent-line); color: var(--accent); }
 
 .slider { display: flex; align-items: center; gap: 12px; min-height: var(--tap); }
 .slider > span:first-child { width: 4.5em; font-weight: 600; }

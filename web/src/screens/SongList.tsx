@@ -92,7 +92,7 @@ export function SongList() {
         </p>
       )}
       {songs && onList(songs).length > 0 && (
-        <button type="button" className="btn btn-quiet" id="songs-edit" aria-pressed={editing} onClick={() => setEditing((e) => !e)}>
+        <button type="button" className="text-link" id="songs-edit" aria-pressed={editing} onClick={() => setEditing((e) => !e)}>
           {editing ? copy.songs.editDone : copy.songs.edit}
         </button>
       )}
@@ -115,8 +115,8 @@ export function SongList() {
           <button type="button" className="btn btn-quiet btn-danger" id={'remove-' + s.id} onClick={() => remove(s.id, s.title)}>{copy.songs.remove}</button>
         </div>
       ))}
-      {!editing && songs && onList(songs).map((s) => (
-        <button key={s.id} type="button" className="song-row" data-song={s.id} onClick={() => navigate(songRoute(s.id), 'screen')}>
+      {!editing && songs && onList(songs).length > 0 && <div role="list" id="song-rows">{onList(songs).map((s) => (
+        <button key={s.id} type="button" role="listitem" className="song-row" data-song={s.id} onClick={() => navigate(songRoute(s.id), 'screen')}>
           <Music size={24} strokeWidth={2} aria-hidden="true" />
           <span style={{ flex: 1 }}>
             <strong data-user="title">{s.title}</strong>
@@ -124,7 +124,7 @@ export function SongList() {
           </span>
           <ChevronRight size={22} strokeWidth={2} aria-hidden="true" />
         </button>
-      ))}
+      ))}</div>}
       {access && songs && onList(songs).length > 0 && (
         <details className="card" id="songs-move-off">
           <summary>{copy.billing.moveOff}</summary>

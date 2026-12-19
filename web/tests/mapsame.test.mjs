@@ -102,6 +102,34 @@ const SCREENS = [
     await go('/sing/learn/song/map-a');
     return map(`!!document.querySelector('#song-play')`, 60000);
   }],
+  /* every state of the song player (Build 20, Part 2, item 4): the same map, empty until there are notes */
+  ...[['song-new', 'not split yet', { state: 'new' }], ['song-splitting', 'splitting', { state: 'splitting', job: { id: 'map-job', at: Date.now() } }],
+    ['song-toolong', 'too long', { state: 'problem', problem: 'too-long' }], ['song-failed', 'failed', { state: 'problem', problem: 'failed' }],
+    ['song-stopped', 'stopped', { state: 'problem', problem: 'stopped' }]].map(([id, how, st]) => [id, 'A song, ' + how, async () => {
+    await page.eval(`(async () => { const db = await new Promise((ok, no) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); q.onerror = no; });
+      await new Promise((ok) => { const t = db.transaction('songs', 'readwrite');
+        t.objectStore('songs').put({ id: 'map-s', title: 'State song', created: Date.now(), fileName: 'state.mp3', file: new Blob([new Uint8Array(4096)], { type: 'audio/mpeg' }), seconds: 200, ...${JSON.stringify(st)} });
+        t.oncomplete = ok; }); db.close(); })()`);
+    await go('/sing/learn/song/map-s');
+    return map(`!!document.querySelector('#song-play')`, 20000);
+  }]),
+  ['song-playing', 'A song, playing', async () => {
+    await go('/sing/learn/song/map-a');
+    await page.waitFor(`!!document.querySelector('#song-play:not([disabled])')`, 60000);
+    await page.tap('#song-play');
+    await page.eval(`scrollTo(0, 0)`);
+    return map(`document.querySelector('#song-play')?.textContent === 'Pause'`, 20000);
+  }],
+  ['song-paused', 'A song, paused', async () => {
+    await go('/sing/learn/song/map-a');
+    await page.waitFor(`!!document.querySelector('#song-play:not([disabled])')`, 60000);
+    await page.tap('#song-play');
+    await page.waitFor(`document.querySelector('#song-play')?.textContent === 'Pause'`, 20000);
+    await sleep(1500);
+    await page.tap('#song-play');
+    await page.eval(`scrollTo(0, 0)`);
+    return map(`document.querySelector('#song-play')?.textContent !== 'Pause'`, 20000);
+  }],
   ['part', 'Sing › Practice a part › a part', async () => {
     await go('/sing/part/map-a');
     await page.waitFor(`!!document.querySelector('.parts-row[data-part]')`, 240000);
