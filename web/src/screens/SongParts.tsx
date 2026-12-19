@@ -246,7 +246,7 @@ export function EditParts(props: { id: string }) {
             save(parts.map((p) => (p.id === it.id ? { ...p, name: n } : p)));
           }}>{copy.parts.save}</button>
           <div className="gap" />
-          <button type="button" className="btn btn-quiet" id="part-remove" onClick={() => {
+          <button type="button" className="text-link text-danger" id="part-remove" onClick={() => {
             setRemoved(it);
             setPicked(null);
             save(parts.filter((p) => p.id !== it.id));
@@ -498,8 +498,8 @@ export function PartPractice(props: { id: string; part: string }) {
           </div>
           {suggested != null && suggested !== key && (
             <div className="part-suggest" id="key-suggest" data-key={suggested}>
-              <p className="hint">{fill(suggested < 0 ? copy.part.suggestDown : copy.part.suggestUp, { n: Math.abs(suggested) })}</p>
-              <button type="button" className="btn btn-small" id="key-suggest-use" onClick={() => {
+              <p className="hint">{Math.abs(suggested) === 1 ? (suggested < 0 ? copy.part.suggestDownOne : copy.part.suggestUpOne) : fill(suggested < 0 ? copy.part.suggestDown : copy.part.suggestUp, { n: Math.abs(suggested) })}</p>
+              <button type="button" className="btn btn-quiet btn-small" id="key-suggest-use" onClick={() => {
                 setKey(suggested);
                 stopFirst();
               }}>{copy.part.suggestUse}</button>
@@ -593,7 +593,7 @@ function PartTakes(props: { songId: string; takes: readonly StoredTake[]; coache
         </div>
       ))}
       {best && props.coaches > 0 && (
-        <button type="button" className="btn" id="part-send-best" onClick={() => navigate(sendRoute(props.songId, best.id), 'screen')}>{copy.parts.sendBest}</button>
+        <button type="button" className="btn btn-quiet" id="part-send-best" onClick={() => navigate(sendRoute(props.songId, best.id), 'screen')}>{copy.parts.sendBest}</button>
       )}
     </section>
   );

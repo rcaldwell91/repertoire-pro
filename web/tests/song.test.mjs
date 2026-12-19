@@ -44,9 +44,12 @@ function check(name, ok, detail) {
 const tmp = mkdtempSync(join(tmpdir(), 'rp-song-'));
 const LONG = join(tmp, 'long voice.mp3');
 const BIG = join(tmp, 'big voice.wav');
-spawnSync(FFMPEG, ['-v', 'error', '-y', '-stream_loop', '-1', '-i', MIC, '-t', '660', '-ac', '1', '-b:a', '32k', LONG]);
-spawnSync(FFMPEG, ['-v', 'error', '-y', '-stream_loop', '-1', '-i', MIC, '-t', '200', '-ac', '2', '-ar', '44100', BIG]);
+/* Build 20: the limits are 15 minutes and 40 MB, so 16 minutes and about 42 MB */
+spawnSync(FFMPEG, ['-v', 'error', '-y', '-stream_loop', '-1', '-i', MIC, '-t', '960', '-ac', '1', '-b:a', '32k', LONG]);
+spawnSync(FFMPEG, ['-v', 'error', '-y', '-stream_loop', '-1', '-i', MIC, '-t', '240', '-ac', '2', '-ar', '44100', BIG]);
 
+/* Build 20: the count-in's beeps are placed up front, so they are live and started with the song; every wait and
+   read below counts the song's own sources (over 1 s), never the beeps */
 /* the length of the song as it really plays, to check "of 4:30" */
 function secondsOf(path) {
   const out = spawnSync(FFMPEG, ['-v', 'error', '-i', path, '-f', 's16le', '-ac', '1', '-ar', '8000', '-'], { maxBuffer: 1 << 28 });
@@ -279,7 +282,7 @@ try {
 
     if (want('sliders')) {
       await page.tap('#song-play');
-      await page.waitFor(S('live.size === 2'), 8000);
+      await page.waitFor(S('playing().filter((x) => x.seconds > 1).length === 2 && window.__probe.live.size === 2'), 8000);
       const g0 = await page.eval(S('playing()'));
       await page.eval(`document.querySelector('#voice-volume').focus()`);
       await page.key('PageDown', 8);
@@ -298,38 +301,38 @@ try {
     }
 
     if (want('controls')) {
-      if (!(await page.eval(S('live.size === 2')))) {
+      if (!(await page.eval(S('playing().filter((x) => x.seconds > 1).length === 2 && window.__probe.live.size === 2')))) {
         await page.tap('#song-play');
-        await page.waitFor(S('live.size === 2'), 8000);
+        await page.waitFor(S('playing().filter((x) => x.seconds > 1).length === 2 && window.__probe.live.size === 2'), 8000);
       }
       const secs = (t) => t.split(' / ')[0].split(':').reduce((a, b) => a * 60 + +b, 0);
       const t0 = secs(await page.eval(`document.querySelector('#song-time').textContent`));
       await sleep(3000);
       const t1 = secs(await page.eval(`document.querySelector('#song-time').textContent`));
       /* repeat this part: the ten seconds just heard, over and over */
-      let n = await page.eval(S('starts.length'));
+      let n = await page.eval(S('starts.filter((x) => x.seconds > 1).length'));
       await page.tap('#repeat-part');
-      await page.waitFor(S(`starts.length >= ${n + 2}`), 5000);
-      const rep = await page.eval(S(`starts.slice(${n})`));
+      await page.waitFor(S(`starts.filter((x) => x.seconds > 1).length >= ${n + 2}`), 5000);
+      const rep = await page.eval(S(`starts.filter((x) => x.seconds > 1).slice(${n})`));
       const repLine = await page.eval(`document.querySelector('#repeat-line').textContent`);
       const looped = rep.length === 2 && rep.every((x) => x.loop && x.loopStart === 0 && x.loopEnd === 10 && x.offset === 0);
-      n = await page.eval(S('starts.length'));
+      n = await page.eval(S('starts.filter((x) => x.seconds > 1).length'));
       await page.tap('#repeat-part');
-      await page.waitFor(S(`starts.length >= ${n + 2}`), 5000);
-      const unlooped = (await page.eval(S(`starts.slice(${n})`))).every((x) => !x.loop);
+      await page.waitFor(S(`starts.filter((x) => x.seconds > 1).length >= ${n + 2}`), 5000);
+      const unlooped = (await page.eval(S(`starts.filter((x) => x.seconds > 1).slice(${n})`))).every((x) => !x.loop);
       /* move along the play bar (a tenth of the song), then back 10 s */
-      n = await page.eval(S('starts.length'));
+      n = await page.eval(S('starts.filter((x) => x.seconds > 1).length'));
       await page.eval(`document.querySelector('#song-position').focus()`);
       await page.key('PageUp');
-      await page.waitFor(S(`starts.length >= ${n + 2}`), 5000);
-      const seek = await page.eval(S(`starts.slice(${n})`));
+      await page.waitFor(S(`starts.filter((x) => x.seconds > 1).length >= ${n + 2}`), 5000);
+      const seek = await page.eval(S(`starts.filter((x) => x.seconds > 1).slice(${n})`));
       const seekOk = seek.length === 2 && seek.every((x) => x.offset > 20 && x.offset === seek[0].offset);
       await sleep(1500);
       const before = secs(await page.eval(`document.querySelector('#song-time').textContent`));
-      n = await page.eval(S('starts.length'));
+      n = await page.eval(S('starts.filter((x) => x.seconds > 1).length'));
       await page.tap('#back-10');
-      await page.waitFor(S(`starts.length >= ${n + 2}`), 5000);
-      const back = await page.eval(S(`starts.slice(${n})`));
+      await page.waitFor(S(`starts.filter((x) => x.seconds > 1).length >= ${n + 2}`), 5000);
+      const back = await page.eval(S(`starts.filter((x) => x.seconds > 1).slice(${n})`));
       const backOk = back.length === 2 && back.every((x) => Math.abs(x.offset - Math.max(0, before - 10)) < 1.2);
       check('controls', t1 - t0 >= 2 && looped && repLine === 'Repeating 0:00–0:10' && unlooped && seekOk && before > 20 && backOk,
         `the play bar moved ${t0} s → ${t1} s in 3 s; repeat this part: "${repLine}", looping 0–10 s ${looped}; off again ${unlooped}; ` +
@@ -348,6 +351,7 @@ try {
         }
       };
       const countIn = async () => {
+        /* this one counts the beeps too: every start, in order */
         const n = await page.eval(S('starts.length'));
         await page.tap('#song-play');
         await page.waitFor(S(`starts.slice(${n}).some((x) => x.seconds > 1)`), 12000);
@@ -383,9 +387,9 @@ try {
     }
 
     if (want('song-leave')) {
-      if (!(await page.eval(S('live.size === 2')))) {
+      if (!(await page.eval(S('playing().filter((x) => x.seconds > 1).length === 2 && window.__probe.live.size === 2')))) {
         await page.tap('#song-play');
-        await page.waitFor(S('live.size === 2'), 8000);
+        await page.waitFor(S('playing().filter((x) => x.seconds > 1).length === 2 && window.__probe.live.size === 2'), 8000);
       }
       await page.tap('#tab-home');
       const q = await quietWithin();
@@ -398,7 +402,7 @@ try {
 
     if (want('song-hidden')) {
       await page.tap('#song-play');
-      await page.waitFor(S('live.size === 2'), 8000);
+      await page.waitFor(S('playing().filter((x) => x.seconds > 1).length === 2 && window.__probe.live.size === 2'), 8000);
       const show = await env.hide();
       const hidden = await page.waitFor(`document.visibilityState === 'hidden'`, 2000);
       const q = await quietWithin();
@@ -435,7 +439,7 @@ try {
         }
         return { lag: best.lag, sdr: 10 * Math.log10(sig / err), gain: sx / xx, seconds: n / 44100 };
       })()`);
-      const st = await page.eval(S('starts.slice(-2)'));
+      const st = await page.eval(S('starts.filter((x) => x.seconds > 1).slice(-2)'));
       const together = st.length === 2 && st[0].when === st[1].when && st[0].offset === st[1].offset;
       check('sum-matches', r.sdr > 20 && Math.abs(r.gain - 1) < 0.02 && together,
         `voice + music against the song: ${r.sdr.toFixed(1)} dB apart (MP3 coding only), level ${(r.gain * 100).toFixed(1)}%, ` +
@@ -449,7 +453,7 @@ try {
       await page.tap(`[data-song="${id}"]`);
       await page.waitFor(`document.querySelector('#song-play')?.disabled === false`, 10000);
       await page.tap('#song-play');
-      const played = await page.waitFor(S('live.size === 2'), 10000);
+      const played = await page.waitFor(S('playing().filter((x) => x.seconds > 1).length === 2 && window.__probe.live.size === 2'), 10000);
       const calls = await sepCalls();
       await page.tap('#song-play');
       check('reopen', played && calls === 0, `opened again after a reload: played ${played}; calls to the server ${calls}`);

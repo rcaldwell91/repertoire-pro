@@ -52,7 +52,7 @@ export function Reminders(props: { times: readonly string[] }) {
       <div id="reminders-on">
         <p className="line" role="status">{copy.setup.remindersAreOn}</p>
         <p className="hint">{copy.setup.remindersLine}</p>
-        <button type="button" className="btn btn-quiet" id="reminders-off" disabled={busy} onClick={() => {
+        <button type="button" className="text-link" id="reminders-off" disabled={busy} onClick={() => {
           setBusy(true);
           void turnOff().then(() => {
             setBusy(false);

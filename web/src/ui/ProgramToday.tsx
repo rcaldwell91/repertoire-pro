@@ -227,7 +227,20 @@ export function ProgramToday(props: { run: Run; label?: string; foot?: ReactNode
       <p className="ex-label">{label}</p>
       <h2 id="today-name">{p.name}</h2>
       <p className="day-count" id="program-day">{fill(copy.program.dayOf, { n: plan.day, all: plan.of })}</p>
-      <p className="hint" id="program-focus">{fill(copy.program.focus, { focus: plan.focus })}</p>
+      {!allDone && <p className="hint" id="program-focus">{fill(copy.program.focus, { focus: plan.focus })}</p>}
+      {/* the day done: "Done for today." and the check-in, its next step, on top above the day's list (Build 20: its Save
+          on the first screen without scrolling) */}
+      {allDone && (
+        <>
+          <p id="program-day-done"><strong>{copy.program.dayDone}</strong></p>
+          <CheckIn me={me} today={today} checkins={checkins} onSaved={(c) => setCheckins([c, ...checkins.filter((x) => x.day !== c.day)])} />
+          <p className="hint">{copy.program.extras}</p>
+          <button type="button" className="btn btn-quiet btn-link" id="program-extras" onClick={() => {
+            beginRoutine('quiet');
+            navigate(routineRoute('quiet', 0), 'screen');
+          }}>{copy.program.extrasGo}</button>
+        </>
+      )}
       {/* the day's one main button (and the two questions before it), on the first screen, above the day's list (Build 18,
           Part 3: the main button on the first screen without scrolling) */}
       {asking === 'time' && (
@@ -294,17 +307,6 @@ export function ProgramToday(props: { run: Run; label?: string; foot?: ReactNode
             setAsking('time');
           }}>{copy.program.fitChange}</button>
         </p>
-      )}
-      {allDone && (
-        <>
-          <p id="program-day-done"><strong>{copy.program.dayDone}</strong></p>
-          <CheckIn me={me} today={today} checkins={checkins} onSaved={(c) => setCheckins([c, ...checkins.filter((x) => x.day !== c.day)])} />
-          <p className="hint">{copy.program.extras}</p>
-          <button type="button" className="btn btn-quiet btn-link" id="program-extras" onClick={() => {
-            beginRoutine('quiet');
-            navigate(routineRoute('quiet', 0), 'screen');
-          }}>{copy.program.extrasGo}</button>
-        </>
       )}
       <button type="button" className="btn btn-quiet btn-link" id="go-progress" onClick={() => navigate('/profile/program', 'screen')}>{copy.program.progress}</button>
         {props.foot}

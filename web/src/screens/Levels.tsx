@@ -119,6 +119,25 @@ export function LevelCheckPage(props: { n: number }) {
       )}
       {c && canTake && (
         <>
+          {/* the result first, with its one main button on the first screen (Build 20); the steps it came from under it */}
+          {saved === 'passed' && (
+            <>
+            <div className="card" id="level-passed" role="status">
+              <p className="line"><strong>{fill(copy.singer.passed, { name: levelLabel(n) })}</strong></p>
+              {!kept && c.takes.length > 0 && <button type="button" className="btn" id="level-keep" onClick={() => void keep()}>{copy.singer.keep}</button>}
+              {kept && <p className="hint" id="level-kept">{copy.singer.kept}</p>}
+            </div>
+            <FirstCheckOffer />
+            </>
+          )}
+          {saved === 'not' && (
+            <div className="card" id="level-not" role="status">
+              <p className="line">{fill(copy.singer.notYet, { name: work })}</p>
+              {/* a placement test can be tried again; a Level-up test missed waits for tomorrow, and no XP is lost */}
+              {place ? <button type="button" className="btn btn-quiet" id="level-again" onClick={again}>{copy.singer.tryAgain}</button>
+                : <p className="hint" id="level-tomorrow">{copy.xp.tomorrow}</p>}
+            </div>
+          )}
           <p className="hint" id="level-each">{fill(copy.singer.each, { pct: Math.round((c.pass ?? CHECK_PASS) * 100) })}</p>
           {c.takes.map((s, i) => {
             const t = takes[i];
@@ -146,24 +165,6 @@ export function LevelCheckPage(props: { n: number }) {
                   {copy.singer.open}
                 </button>
               )}
-            </div>
-          )}
-          {saved === 'passed' && (
-            <>
-            <div className="card" id="level-passed" role="status">
-              <p className="line"><strong>{fill(copy.singer.passed, { name: levelLabel(n) })}</strong></p>
-              {!kept && c.takes.length > 0 && <button type="button" className="btn" id="level-keep" onClick={() => void keep()}>{copy.singer.keep}</button>}
-              {kept && <p className="hint" id="level-kept">{copy.singer.kept}</p>}
-            </div>
-            <FirstCheckOffer />
-            </>
-          )}
-          {saved === 'not' && (
-            <div className="card" id="level-not" role="status">
-              <p className="line">{fill(copy.singer.notYet, { name: work })}</p>
-              {/* a placement test can be tried again; a Level-up test missed waits for tomorrow, and no XP is lost */}
-              {place ? <button type="button" className="btn btn-quiet" id="level-again" onClick={again}>{copy.singer.tryAgain}</button>
-                : <p className="hint" id="level-tomorrow">{copy.xp.tomorrow}</p>}
             </div>
           )}
         </>

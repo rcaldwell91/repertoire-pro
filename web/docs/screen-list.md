@@ -4,7 +4,7 @@ Written from `web/tests/screen-list.mjs` (`node tests/screen-list.mjs > docs/scr
 Each row is a screen or a state a person can see. Its picture, at 390 by 844, is in `web/docs/screens/all/`, named in the last column.
 "out" is signed out (a singer set up on this phone); "in" is signed in as the test singer, previewing Plan B with the locks shown unless the row names another plan.
 
-1143 rows.
+1295 rows.
 
 | id | how to reach it (taps from Home) | signed | screen | picture |
 |---|---|---|---|---|
@@ -18,6 +18,7 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | start-experience-out | Set-up › goals picked › Next (experience) | out | Start | start-experience-out.jpg |
 | start-often-out | Set-up › experience › Next (how often) | out | Start | start-often-out.jpg |
 | start-note-out | Set-up › Next with nothing picked (its note) | out | Start | start-note-out.jpg |
+| start-note-in | Set-up › experience picked with no signal (Not saved) | in | Start | start-note-in.jpg |
 | tour-home-out | After set-up, the tour, step 1 of 6 | out | Tour | tour-home-out.jpg |
 | tour-train-out | After set-up, the tour, step 2 of 6 | out | Tour | tour-train-out.jpg |
 | tour-learn-out | After set-up, the tour, step 3 of 6 | out | Tour | tour-learn-out.jpg |
@@ -53,9 +54,12 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | mine-edit-restored-in | Edit › opened again after leaving partway (Your unsaved changes are back) | in | MineEdit | mine-edit-restored-in.jpg |
 | mine-edit-offline-in | Edit › opened with no signal (Try again) | in | MineEdit | mine-edit-offline-in.jpg |
 | mine-edit-none-in | Edit › someone else's, or deleted (This exercise isn't here.) | in | MineEdit | mine-edit-none-in.jpg |
+| mine-edit-parts-in | Train › Your exercises › one made of two parts › Edit (its parts) | in | MineEdit | mine-edit-parts-in.jpg |
 | mine-list-in | Train › Your exercises › Edit the list (the server not keeping the order yet) | in | MineList | mine-list-in.jpg |
 | mine-list-order-in | Edit the list, once the server keeps the order (Move up, Move down) | in | MineList | mine-list-order-in.jpg |
 | mine-list-deleted-in | Edit › Delete exercise (the list, with Undo) | in | MineList | mine-list-deleted-in.jpg |
+| mine-list-offline-in | Train › Your exercises › Edit the list, with no signal (it says so) | in | MineList | mine-list-offline-in.jpg |
+| mine-list-said-in | Edit the list › Move down, the server not keeping it (Not moved) | in | MineList | mine-list-said-in.jpg |
 | cat-warmup-out | Train › Warm-ups | out | TrainCategory | cat-warmup-out.jpg |
 | cat-warmup-in | Train › Warm-ups | in | TrainCategory | cat-warmup-in.jpg |
 | cat-breath-out | Train › Breathing | out | TrainCategory | cat-breath-out.jpg |
@@ -92,6 +96,7 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | songs-in | Sing › Learn a song (your songs) | in | SongList | songs-in.jpg |
 | add-song-out | Sing › Learn a song › Add a song, signed out (its address) | out | AddSong | add-song-out.jpg |
 | add-song-in | Sing › Learn a song › Add a song (a file picked) | in | AddSong | add-song-in.jpg |
+| add-song-failed-in | Sing › Learn a song › Add a song › Save, with no room on the phone (not saved) | in | AddSong | add-song-failed-in.jpg |
 | parts-songs-out | Sing › Practice a part | out | SongParts | parts-songs-out.jpg |
 | parts-songs-in | Sing › Practice a part | in | SongParts | parts-songs-in.jpg |
 | parts-out | Sing › Practice a part › a song | out | SongParts | parts-out.jpg |
@@ -104,6 +109,12 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | song-in | Sing › Learn a song › a song | in | SongScreen | song-in.jpg |
 | line-out | A song › Practice a line | out | PractiseLine | line-out.jpg |
 | line-in | A song › Practice a line | in | PractiseLine | line-in.jpg |
+| line-step-sung-out | A song › Practice a line › Sing (sung through: both times, saved, Next step) | out | PractiseLine | line-step-sung-out.jpg |
+| line-sound-out | A song › Practice a line › Next step (step 2: the line on one sound, Back a step) | out | PractiseLine | line-sound-out.jpg |
+| line-words-out | A song › Practice a line › step 3 (the words) | out | PractiseLine | line-words-out.jpg |
+| line-done-out | A song › Practice a line › step 3 sung through (All three steps done: Add the next line, From the first step) | out | PractiseLine | line-done-out.jpg |
+| line-none-out | Practice a line, a song with no singing in it | out | PractiseLine | line-none-out.jpg |
+| line-longer-out | A song › Practice a line › Add the next line (two lines: Shorter) | out | PractiseLine | line-longer-out.jpg |
 | speak-out | A song › Speak it | out | SpeakSing | speak-out.jpg |
 | speak-in | A song › Speak it | in | SpeakSing | speak-in.jpg |
 | send-out | A song › Send to your coach | out | SendTake | send-out.jpg |
@@ -126,6 +137,15 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | playlist-in | Library › Playlists › a playlist | in | Playlist | playlist-in.jpg |
 | playlist-play-out | Library › a playlist › Play all | out | Playlist | playlist-play-out.jpg |
 | playlist-play-in | Library › a playlist › Play all | in | Playlist | playlist-play-in.jpg |
+| playlist-none-out | Library › a playlist that is gone (no such playlist) | out | Playlist | playlist-none-out.jpg |
+| playlist-empty-out | Library › Playlists › a playlist with nothing in it yet | out | Playlist | playlist-empty-out.jpg |
+| playlist-adding-out | Library › a practice playlist › Add (warm-ups, exercises, parts, songs, takes to pick from) | out | Playlist | playlist-adding-out.jpg |
+| playlist-add-nomatch-out | Library › a practice playlist › Add › search for one not there (No match) | out | Playlist | playlist-add-nomatch-out.jpg |
+| playlist-search-out | Library › a long practice playlist › search for one not there (No match) | out | Playlist | playlist-search-out.jpg |
+| playlist-locked-in | Library › a practice playlist, previewing free (locked) | in | Playlist | playlist-locked-in.jpg |
+| playlist-takes-in | Library › a takes playlist (Send all to your coaches) | in | Playlist | playlist-takes-in.jpg |
+| playlist-sent-in | Library › a takes playlist › Send all, with no signal (Sending; nothing reaches the coach here) | in | Playlist | playlist-sent-in.jpg |
+| playlist-run-done-out | Library › a playlist › Play all › Skip to the end (All done, Again, Done) | out | Playlist | playlist-run-done-out.jpg |
 | lib-send-out | Library › Your takes › a take › Send | out | SendTake | lib-send-out.jpg |
 | lib-send-in | Library › Your takes › a take › Send | in | SendTake | lib-send-in.jpg |
 | profile-out | Your picture (top corner) | out | ProfilePage | profile-out.jpg |
@@ -138,12 +158,24 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | account-new-in | Account › Make an account | in | Account | account-new-in.jpg |
 | delete-out | Account › Delete my account | out | DeleteAccount | delete-out.jpg |
 | delete-in | Account › Delete my account | in | DeleteAccount | delete-in.jpg |
+| delete-sure-in | Account › Delete my account › Delete my account (asks first) | in | DeleteAccount | delete-sure-in.jpg |
+| delete-failed-in | Account › Delete my account › asks first › Delete, with no signal (nothing deleted, try again) | in | DeleteAccount | delete-failed-in.jpg |
+| delete-offline-in | Account › Delete my account, with no signal (it can't count what goes) | in | DeleteAccount | delete-offline-in.jpg |
+| delete-not-ready-in | Account › Delete my account, before the server can do it (not ready yet) | in | DeleteAccount | delete-not-ready-in.jpg |
 | setup-out | Profile › Settings › Set-up | out | SetUpScreen | setup-out.jpg |
 | setup-in | Profile › Settings › Set-up | in | SetUpScreen | setup-in.jpg |
+| setup-ios-in | Set-up › Reminders on an iPhone, not added to the Home Screen (how to add it) | in | SetUpScreen | setup-ios-in.jpg |
+| setup-unsupported-in | Set-up › Reminders in a browser that can't send them | in | SetUpScreen | setup-unsupported-in.jpg |
+| setup-blocked-in | Set-up › Reminders, blocked in the browser (how to allow them) | in | SetUpScreen | setup-blocked-in.jpg |
+| setup-reminders-on-in | Set-up › Reminders on for this phone (Turn off; the account's answer is given here) | in | SetUpScreen | setup-reminders-on-in.jpg |
+| setup-reminders-failed-in | Set-up › a reminder time › Turn on reminders, the browser's question left unanswered (not on) | in | SetUpScreen | setup-reminders-failed-in.jpg |
 | look-out | Profile › Settings › Look | out | Look | look-out.jpg |
 | look-in | Profile › Settings › Look | in | Look | look-in.jpg |
 | sound-check-out | Profile › Settings › Sound check | out | SoundCheck | sound-check-out.jpg |
 | sound-check-in | Profile › Settings › Sound check | in | SoundCheck | sound-check-in.jpg |
+| sound-check-report-out | Profile › Settings › Sound check › Start (what the phone reports) | out | SoundCheck | sound-check-report-out.jpg |
+| sound-check-nomic-out | Sound check › Test without the mic (the result) | out | SoundCheck | sound-check-nomic-out.jpg |
+| sound-check-phone-out | Sound check › Use the phone's mic (Now using …) | out | SoundCheck | sound-check-phone-out.jpg |
 | xp-out | Profile › the XP bar › How XP works | out | XpPage | xp-out.jpg |
 | xp-in | Profile › the XP bar › How XP works | in | XpPage | xp-in.jpg |
 | level-2-out | Profile › How XP works › Level 2's test | out | Levels | level-2-out.jpg |
@@ -178,6 +210,8 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | group-in | Profile › Plan › your group | in | GroupPage | group-in.jpg |
 | content-out | Profile › Demos and guide notes (owner and content designers) | out | ContentMedia | content-out.jpg |
 | content-in | Profile › Demos and guide notes (owner and content designers) | in | ContentMedia | content-in.jpg |
+| content-bad-in | Demos and guide notes › a link that is not https (its problem) | in | ContentMedia | content-bad-in.jpg |
+| content-not-saved-in | Demos and guide notes › Save, with no signal (Not saved, said as for anyone who is not a content designer) | in | ContentMedia | content-not-saved-in.jpg |
 | team-out | Profile › Team (owner) | out | Team | team-out.jpg |
 | team-in | Profile › Team (owner) | in | Team | team-in.jpg |
 | ex-takes-out | Train › an exercise › Your takes | out | ExerciseTakes | ex-takes-out.jpg |
@@ -205,6 +239,10 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | cs-invited-in | Coach side › Add a student › Invite (sent) | in | CoachSide | cs-invited-in.jpg |
 | cs-take-note-in | Coach side › a take › a note written | in | CoachSide | cs-take-note-in.jpg |
 | cs-groups-in | Coach side › a student › Assign › a group opened | in | CoachSide | cs-groups-in.jpg |
+| cs-student-heard-in | Coach side › a student with no takes waiting (Assign is the main button) | in | CoachSide | cs-student-heard-in.jpg |
+| cs-built-in | Coach side › a student › Assign › Build with Canta (picked for you) | in | CoachSide | cs-built-in.jpg |
+| cs-review-in | Coach side › Assign › picked › Review (days, a link, a note, Send) | in | CoachSide | cs-review-in.jpg |
+| cs-message-sent-in | Coach side › a student › Message › Send (your message in the thread) | in | CoachSide | cs-message-sent-in.jpg |
 | ex-posture-out | Train › Warm-ups › posture | out | ExerciseScreen | ex-posture-out.jpg |
 | ex-posture-in | Train › Warm-ups › posture | in | ExerciseScreen | ex-posture-in.jpg |
 | ex-posture-sing-out | Train › posture › Start (singing) | out | ExerciseScreen | ex-posture-sing-out.jpg |
@@ -550,11 +588,29 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | routine-sheet-out | A routine › singing › the sound gear | out | ExerciseScreen | routine-sheet-out.jpg |
 | program-home-out | Profile › Programs › a program › Start (Home shows the program's day) | out | HomePage | program-home-out.jpg |
 | program-day-out | Home › the program's day › Start (its first step) | out | ExerciseScreen | program-day-out.jpg |
+| ex-mine-link-in | Train › Your exercises › one from a video with its link (the link under it) | in | ExerciseScreen | ex-mine-link-in.jpg |
+| ex-media-in | Train › an exercise with a demo video and a sung guide note (the links are given here) | in | ExerciseScreen | ex-media-in.jpg |
+| ex-holdnote-part-out | Train › Hold the note › Start › a note held (how steady, Next note) | out | ExerciseScreen | ex-holdnote-part-out.jpg |
+| ex-vfe-hold-out | Train › Voice function exercises › Start › a long note (the note you are on, your goal) | out | ExerciseScreen | ex-vfe-hold-out.jpg |
+| ex-rangecheck-range-out | Find your range › Start › under way (low notes first, how far) | out | ExerciseScreen | ex-rangecheck-range-out.jpg |
+| ex-back-check-out | A level test's step › sung (Back to the test) | out | ExerciseScreen | ex-back-check-out.jpg |
+| ex-takes-link-out | Train › Mum › sung › Save take, then back to Mum (Your takes) | out | ExerciseScreen | ex-takes-link-out.jpg |
+| ex-draft-thrown-out | Train › Mum › sung and left unsaved › back to Mum › Throw it away (said) | out | ExerciseScreen | ex-draft-thrown-out.jpg |
+| tension-saved-out | Train › Tension check › done › a spot ticked (kept) | out | ExerciseScreen | tension-saved-out.jpg |
+| ex-vibrato-gear-out | Train › Vibrato › the sound settings (its vowel) | out | ExerciseScreen | ex-vibrato-gear-out.jpg |
+| fix-add-out | A program › Arpeggio sung off the note (Add it to your plan) | out | ExerciseScreen | fix-add-out.jpg |
+| fix-open-out | … › Add it to your plan (this week or next week) | out | ExerciseScreen | fix-open-out.jpg |
+| fix-added-out | … › Add it to your plan › This week (added) | out | ExerciseScreen | fix-added-out.jpg |
 | program-pick-goals-out | Profile › Programs › a program's goals | out | Programs | program-pick-goals-out.jpg |
 | levelup-home-out | Home with the XP bar full (Take the Level 2 test) | out | HomePage | levelup-home-out.jpg |
 | levelup-test-out | Home › Take the Level 2 test | out | Levels | levelup-test-out.jpg |
 | levelup-step-done-out | Level 2 test › a step sung | out | Levels | levelup-step-done-out.jpg |
 | levelup-not-yet-out | A Level test before the bar is full | out | Levels | levelup-not-yet-out.jpg |
+| level-1-out | Profile › How XP works › Level 1 (yours already; no test for it) | out | Levels | level-1-out.jpg |
+| levelup-passed-out | Level 2 test › every step sung and the lesson right (Passed, Keep these takes) | out | Levels | levelup-passed-out.jpg |
+| levelup-kept-out | Level 2 test › Passed › Keep these takes (kept) | out | Levels | levelup-kept-out.jpg |
+| levelup-missed-out | Level 2 test › every step sung, under the mark (Not yet; try again tomorrow) | out | Levels | levelup-missed-out.jpg |
+| placement-missed-out | Set-up › the placement test, every step sung under the mark (Try again) | out | Levels | placement-missed-out.jpg |
 | lesson-highlow-out | Learn › ear › highlow | out | Learn | lesson-highlow-out.jpg |
 | lesson-highlow-q1-out | highlow › its quick check, question 1 of 5 | out | Learn | lesson-highlow-q1-out.jpg |
 | lesson-highlow-q1-right-out | highlow › its quick check, question 1 of 5, answered right | out | Learn | lesson-highlow-q1-right-out.jpg |
@@ -1064,9 +1120,15 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | perform-date-out | Prepare for a performance › a date and a song picked | out | Performance | perform-date-out.jpg |
 | perform-home-out | A performance ahead › Home (its countdown) | out | HomePage | perform-home-out.jpg |
 | progress-empty-out | Profile › Progress, nothing sung yet | out | Months | progress-empty-out.jpg |
+| progress-more-out | Profile › Progress › More (breath, lessons, songs, how it felt) | out | Months | progress-more-out.jpg |
+| progress-unreached-in | Profile › Progress, with no signal (it couldn't reach your account) | in | Months | progress-unreached-in.jpg |
 | loading-in | Your coaches while they load (signed in) | in | Coaches | loading-in.jpg |
 | signin-wrong-out | Account › Sign in with the wrong password | out | Account | signin-wrong-out.jpg |
 | signup-problem-out | Account › Make an account with a box left empty | out | Account | signup-problem-out.jpg |
+| account-bad-name-in | Account › your name cleared › Save (Type your name.) | in | Account | account-bad-name-in.jpg |
+| account-bad-username-in | Account › a username with a space › Save (its problem) | in | Account | account-bad-username-in.jpg |
+| account-names-unsent-in | Account › Save your name with no signal (Not saved) | in | Account | account-names-unsent-in.jpg |
+| account-pass-short-in | Account › a new password under 8 letters › Change password (its problem) | in | Account | account-pass-short-in.jpg |
 | canta-out | Ask Canta (signed out) | out | Assistant | canta-out.jpg |
 | canta-in | Ask Canta (signed in) | in | Assistant | canta-in.jpg |
 | canta-off-in | Ask Canta with no signal (its error) | in | Assistant | canta-off-in.jpg |
@@ -1083,6 +1145,9 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | home-planC-in | Home, previewing planC | in | HomePage | home-planC-in.jpg |
 | sing-planC-in | Sing, previewing planC | in | SingPage | sing-planC-in.jpg |
 | perform-planC-in | Prepare for a performance, previewing planC | in | Performance | perform-planC-in.jpg |
+| perform-past-out | Prepare for a performance › today picked as the date (pick a later day) | out | Performance | perform-past-out.jpg |
+| perform-pick-out | Prepare for a performance › Add a song (your songs to pick) | out | Performance | perform-pick-out.jpg |
+| perform-active-out | Prepare for a performance, with one planned (Stop preparing) | out | Performance | perform-active-out.jpg |
 | billing-planC-in | Plan, previewing planC | in | Billing | billing-planC-in.jpg |
 | parts-planC-in | Practice a part, previewing planC | in | SongParts | parts-planC-in.jpg |
 | part-locked-in | A song's Practice a part, locked (previewing free, locks on) | in | SongParts | part-locked-in.jpg |
@@ -1092,6 +1157,9 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | library-song-removed-in | Library › a song's ⋯ › Remove (Undo) | in | LibraryHome | library-song-removed-in.jpg |
 | songs-song-removed-out | Sing › Learn a song › Edit the list › Remove (Undo) | out | SongList | songs-song-removed-out.jpg |
 | songs-song-removed-in | Sing › Learn a song › Edit the list › Remove (Undo) | in | SongList | songs-song-removed-in.jpg |
+| songs-no-storage-out | Sing › Learn a song, when the phone won't open its storage (it says so) | out | SongList | songs-no-storage-out.jpg |
+| songs-list-full-in | Sing › Learn a song, previewing free, more songs than the plan keeps on the list (the list is full) | in | SongList | songs-list-full-in.jpg |
+| songs-off-list-in | Sing › Learn a song, with songs moved off the list (Off the list) | in | SongList | songs-off-list-in.jpg |
 | library-playlist-deleted-out | Library › Playlists › a playlist's ⋯ › Delete playlist (Undo) | out | LibraryHome | library-playlist-deleted-out.jpg |
 | library-playlist-deleted-in | Library › Playlists › a playlist's ⋯ › Delete playlist (Undo) | in | LibraryHome | library-playlist-deleted-in.jpg |
 | part-removed-out | Practice a part › a song › Edit parts › a part › Remove (Undo) | out | SongParts | part-removed-out.jpg |
@@ -1100,11 +1168,25 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | take-deleted-out | Library › Your takes › a take › Delete › Delete (Undo) | out | Library | take-deleted-out.jpg |
 | free-take-deleted-out | Free sing › Your takes › a take's ⋯ › Delete (Undo) | out | FreeSing | free-take-deleted-out.jpg |
 | free-thrown-out | Free sing › your take › Throw away (Undo) | out | FreeSing | free-thrown-out.jpg |
+| free-wireless-out | Free sing, with wireless headphones on (they add delay) | out | FreeSing | free-wireless-out.jpg |
+| free-over-out | Library › a Free sing take › Sing over it › Sound (singing over your take, its volume) | out | FreeSing | free-over-out.jpg |
+| free-limit-in | Free sing › sung, previewing free (takes aren't kept on the free plan) | in | FreeSing | free-limit-in.jpg |
 | song-take-removed-out | A song › Play (sung) › Stop › Try again (the take thrown away, Undo) | out | SongScreen | song-take-removed-out.jpg |
 | takes-hidden-out | Library › Your takes › Hidden (1) › opened (Show) | out | LibraryHome | takes-hidden-out.jpg |
 | speak-delete-sure-out | Library › Your takes › Speak it › a pair's ⋯ › Delete (Delete both recordings?) | out | Library | speak-delete-sure-out.jpg |
 | speak-deleted-out | Library › Your takes › Speak it › a pair › Delete › Delete (Deleted.) | out | Library | speak-deleted-out.jpg |
 | plan-delete-sure-in | Profile › Programs › a plan Canta built › Delete (Delete this plan?) | in | Programs | plan-delete-sure-in.jpg |
+| programs-chosen-out | Profile › Programs › Choose a program (how to adjust it, Start) | out | Programs | programs-chosen-out.jpg |
+| programs-on-out | Profile › Programs, with a program under way (Your program) | out | Programs | programs-on-out.jpg |
+| program-progress-out | Profile › Programs › your program › Your progress (End the program) | out | Programs | program-progress-out.jpg |
+| program-end-sure-out | Your progress › End the program (asks first) | out | Programs | program-end-sure-out.jpg |
+| programs-make-out | Profile › Programs › Make me a plan, signed out (sign in first) | out | Programs | programs-make-out.jpg |
+| programs-make-in | Profile › Programs › Make me a plan (what you want, Make it) | in | Programs | programs-make-in.jpg |
+| make-locked-in | Profile › Programs › Make me a plan › Make it, previewing free (locked) | in | Programs | make-locked-in.jpg |
+| make-error-in | Profile › Programs › Make me a plan › Make it, with no signal (it couldn't) | in | Programs | make-error-in.jpg |
+| make-fell-in | Profile › Programs › Make me a plan › Make it, Canta's two tries both unusable (the closest program instead; answers given here) | in | Programs | make-fell-in.jpg |
+| program-locked-in | Profile › Programs › a program › Start, previewing free (locked) | in | Programs | program-locked-in.jpg |
+| plan-made-in | Profile › Programs, with a plan Canta built (its Delete) | in | Programs | plan-made-in.jpg |
 | talk-menu-in | Your coaches › your coach › hold your own message (Edit, Delete) | in | Coaches | talk-menu-in.jpg |
 | talk-editing-in | Your coach › hold your message › Edit (the words back in the box, Save) | in | Coaches | talk-editing-in.jpg |
 | talk-delete-sure-in | Your coach › hold your message › Delete (Delete this message?) | in | Coaches | talk-delete-sure-in.jpg |
@@ -1121,12 +1203,29 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | group-leave-sure-in | Profile › Plan › your duo › Leave the group (asks first) | in | GroupPage | group-leave-sure-in.jpg |
 | group-end-sure-in | Profile › Plan › your family (you pay) › End the group (asks first) | in | GroupPage | group-end-sure-in.jpg |
 | group-remove-sure-in | Profile › Plan › your family (you pay) › Remove someone (asks first) | in | GroupPage | group-remove-sure-in.jpg |
+| group-code-in | Profile › Plan › your family (you pay) › Make a code (the code to share; a sample) | in | GroupPage | group-code-in.jpg |
+| group-share-take-in | Profile › Plan › your duo › Share a take, with no signal (Couldn't share) | in | GroupPage | group-share-take-in.jpg |
 | send-offline-in | Library › a take › Send, with no signal (the coaches not reached) | in | SendTake | send-offline-in.jpg |
+| send-signin-out | Library › a take › Send, signed out (sign in first) | out | SendTake | send-signin-out.jpg |
+| send-pick-in | Library › a take › Send › a coach ticked (Send) | in | SendTake | send-pick-in.jpg |
 | send-waiting-in | Library › a take › Send › a coach › Send, with no signal (Sending, waits for the signal) | in | Library | send-waiting-in.jpg |
+| takes-search-out | Library › Your takes › Free sing, a long list › search for one not there (No match) | out | Library | takes-search-out.jpg |
 | picture-failed-in | Profile › your picture › Choose a photo, with no signal (Not sent, Try again) | in | ProfilePage | picture-failed-in.jpg |
 | help-person-offline-in | Profile › Help › a question › Ask a person, with no signal | in | Help | help-person-offline-in.jpg |
 | week-rate-unsent-in | Home › the week's wrap-up › rated › Save, with no signal (Not sent yet) | in | Weeks | week-rate-unsent-in.jpg |
+| week-shown-out | Home › the week's wrap-up, a week sung (wins, the challenge, rate it) | out | Weeks | week-shown-out.jpg |
+| week-no-wins-out | Home › the week's wrap-up, a week with nothing better yet (no wins) | out | Weeks | week-no-wins-out.jpg |
+| week-rated-out | Home › the week's wrap-up › rated › Save (kept on this phone) | out | Weeks | week-rated-out.jpg |
+| week-range-out | Home › the week's wrap-up, a month since your range was found (find it again) | out | Weeks | week-range-out.jpg |
+| week-ease-out | Home › the week's wrap-up in a program › a hard week rated low › Save (Make next week easier?) | out | Weeks | week-ease-out.jpg |
+| week-eased-out | Home › the week's wrap-up › Make next week easier? › Keep it as it is | out | Weeks | week-eased-out.jpg |
+| week-unreached-in | Home › the week's wrap-up, with no signal (it couldn't reach your account) | in | Weeks | week-unreached-in.jpg |
+| weeks-unreached-in | Profile › Progress › Past weeks, with no signal (it couldn't reach your account) | in | Weeks | weeks-unreached-in.jpg |
 | checkin-unsent-in | Today's session finished › the check-in › Save, with no signal (kept on this phone) | in | CoachMe | checkin-unsent-in.jpg |
+| checkin-in | Today's session finished › the check-in, nothing picked yet (How was today? Save, Not today) | in | CoachMe | checkin-in.jpg |
+| session-note-in | Today's session finished, signed in, with Canta's note (a sample answer, given to the picture only) | in | CoachMe | session-note-in.jpg |
+| checkin-sore-in | Today's session finished › the check-in › a sore throat › Save (rest it) | in | CoachMe | checkin-sore-in.jpg |
+| coach-limit-in | Today's session a second time this week, previewing free (the free plan's limit) | in | CoachMe | coach-limit-in.jpg |
 | train-free-in | Train, previewing free | in | TrainPage | train-free-in.jpg |
 | learn-free-in | Learn, previewing free | in | Learn | learn-free-in.jpg |
 | profile-free-in | Profile, previewing free | in | ProfilePage | profile-free-in.jpg |
@@ -1138,16 +1237,69 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | part-free-in | Practice a part › a song › a part, previewing free | in | PractisePart | part-free-in.jpg |
 | part-planA-in | Practice a part › a song › a part, previewing planA | in | PractisePart | part-planA-in.jpg |
 | home-off-in | Home, signed in with the locks off (as the live app is today) | in | HomePage | home-off-in.jpg |
+| home-check-out | Home with a level test begun (Pick up where you left off › the test) | out | HomePage | home-check-out.jpg |
+| level-wait-out | Home with the XP bar full, the Level 2 test missed today (Try again tomorrow) | out | HomePage | level-wait-out.jpg |
+| perform-fit-out | A performance ahead › Home › Start › time and feel (the day's work, fitted to your time) | out | HomePage | perform-fit-out.jpg |
+| program-fit-out | Home › the program's day › Start › time and feel › back Home (fitted to your time) | out | HomePage | program-fit-out.jpg |
+| program-cool-out | Home › the program's day with only the cool-down left (Cool down) | out | HomePage | program-cool-out.jpg |
+| program-day-done-out | Home › the program's day, every part done (Done for today, the check-in, extras) | out | HomePage | program-day-done-out.jpg |
+| program-offer-out | Home › First steps, high scores on a step for days (Move it up? Yes or Not yet) | out | HomePage | program-offer-out.jpg |
+| program-moved-out | Home › Move it up? › Yes (moved up, said) | out | HomePage | program-moved-out.jpg |
+| program-over-out | Home › a program past its last day (Program done, what's next) | out | HomePage | program-over-out.jpg |
+| day1-kept-out | Home › a program's first days, with the Day 1 take kept | out | HomePage | day1-kept-out.jpg |
+| day1-now-out | Home › a program at week 1, with the Day 1 take and a new one (both, with their scores) | out | HomePage | day1-now-out.jpg |
 | train-off-in | Train, signed in with the locks off (as the live app is today) | in | TrainPage | train-off-in.jpg |
 | learn-off-in | Learn, signed in with the locks off (as the live app is today) | in | Learn | learn-off-in.jpg |
+| lesson-locked-in | Learn › a lesson above your level (opens at its level, and how to get there) | in | Learn | lesson-locked-in.jpg |
+| lesson-for-check-out | A level test's lesson › its quick check, every question answered (Back to the test) | out | Learn | lesson-for-check-out.jpg |
 | sing-off-in | Sing, signed in with the locks off (as the live app is today) | in | SingPage | sing-off-in.jpg |
+| sing-part-locked-in | Sing › Practice a part, previewing free (locked) | in | SingPage | sing-part-locked-in.jpg |
 | profile-off-in | Profile, signed in with the locks off (as the live app is today) | in | ProfilePage | profile-off-in.jpg |
+| profile-new-out | Profile, before your range is found (Find your range) | out | ProfilePage | profile-new-out.jpg |
+| profile-nostreak-in | Profile, signed in, no streak yet (how to start one) | in | ProfilePage | profile-nostreak-in.jpg |
+| picture-remove-in | Profile › your picture, with one on the account (Take, Choose, Remove photo; the picture is given here) | in | ProfilePage | picture-remove-in.jpg |
 | settings-off-in | Settings, signed in with the locks off (as the live app is today) | in | Settings | settings-off-in.jpg |
 | billing-off-in | Plan, signed in with the locks off (as the live app is today) | in | Billing | billing-off-in.jpg |
 | library-off-in | Library, signed in with the locks off (as the live app is today) | in | LibraryHome | library-off-in.jpg |
+| library-no-songs-out | Library › Songs, with no songs | out | LibraryHome | library-no-songs-out.jpg |
+| library-no-playlists-out | Library › Playlists, with none | out | LibraryHome | library-no-playlists-out.jpg |
+| library-songs-search-out | Library › Songs, a long list › search for one not there (No match) | out | LibraryHome | library-songs-search-out.jpg |
+| library-no-storage-out | Library, when the phone won't open its storage (it says so) | out | LibraryHome | library-no-storage-out.jpg |
+| library-part-locked-in | Library › a song's ⋯ › Practice a part, previewing free (locked) | in | LibraryHome | library-part-locked-in.jpg |
+| library-kind-locked-in | Library › Playlists › + › a practice playlist, previewing free (locked) | in | LibraryHome | library-kind-locked-in.jpg |
+| library-playlist-not-kept-out | Library › Playlists › + › a name, when the phone won't keep it (Not kept) | out | LibraryHome | library-playlist-not-kept-out.jpg |
+| library-list-full-in | Library › Songs, previewing free, more songs than the plan keeps on the list (the list is full) | in | LibraryHome | library-list-full-in.jpg |
 | song-off-in | A song, signed in with the locks off (as the live app is today) | in | SongScreen | song-off-in.jpg |
+| song-take-out | A song › Start (sung) › Pause (your take: how it went, Hear it, Save, Send to a coach, Try again) | out | SongScreen | song-take-out.jpg |
+| song-compare-out | A song › Your takes › a take's ⋯ › Next to your Before (the two lines, Hear Before or This take) | out | SongScreen | song-compare-out.jpg |
+| song-compare-apart-out | A song › a take › Next to your Before, sung at different places in the song (not together) | out | SongScreen | song-compare-apart-out.jpg |
+| song-headphones-out | A song › Hear yourself, the first time (Wired headphones work best) | out | SongScreen | song-headphones-out.jpg |
+| line-sign-in-out | A song that needs you signed in to split (Sign in) | out | SongScreen | line-sign-in-out.jpg |
+| song-switch-locked-in | A song › Parts, locked (previewing free, locks on) | in | SongScreen | song-switch-locked-in.jpg |
 | parts-off-in | Practice a part › a song, signed in with the locks off (as the live app is today) | in | SongParts | parts-off-in.jpg |
+| parts-none-out | A song's Practice a part, every part removed (No parts found) | out | SongParts | parts-none-out.jpg |
+| parts-picked-out | Practice a part › a song › Edit parts › a part (its name, Save, Remove) | out | SongParts | parts-picked-out.jpg |
+| parts-full-out | Practice a part › a song › Edit parts › Add a part, with no room left (No room) | out | SongParts | parts-full-out.jpg |
+| part-needs-split-out | Practice a part › a song not split yet (Split it first) | out | SongParts | part-needs-split-out.jpg |
+| edit-needs-split-out | Practice a part › a song not split yet › Edit parts (Split it first) | out | SongParts | edit-needs-split-out.jpg |
 | part-off-in | Practice a part › a song › a part, signed in with the locks off (as the live app is today) | in | PractisePart | part-off-in.jpg |
+| part-missing-out | Practice a part › a part that was removed (That part was removed) | out | PractisePart | part-missing-out.jpg |
+| part-practice-locked-in | Practice a part › a part, locked (previewing free, locks on) | in | PractisePart | part-practice-locked-in.jpg |
+| part-more-out | Practice a part › a part › ⋯ (speed, key, words, Mark done) | out | PractisePart | part-more-out.jpg |
+| part-mic-out | Practice a part › a part › Sing, with the mic blocked | out | PractisePart | part-mic-out.jpg |
+| part-take-out | Practice a part › a part › Sing › Stop (your take, its score, Keep) | out | PractisePart | part-take-out.jpg |
+| part-kept-out | Practice a part › a part › Sing › Stop › Keep (Kept) | out | PractisePart | part-kept-out.jpg |
+| part-takes-in | Practice a part › a part › Your takes (each take, Send your best to your coach) | in | PractisePart | part-takes-in.jpg |
+| part-making-out | Practice a part › a part › ⋯ › 80% (the part being made slower) | out | PractisePart | part-making-out.jpg |
 | speak-off-in | A song › Speak it, signed in with the locks off (as the live app is today) | in | SpeakSing | speak-off-in.jpg |
+| speak-none-out | Speak it, a song with no singing in it | out | SpeakSing | speak-none-out.jpg |
+| speak-no-mic-out | A song › Speak it › Speak it, with no mic (No microphone, so nothing was recorded) | out | SpeakSing | speak-no-mic-out.jpg |
 | coaches-off-in | Your coaches, signed in with the locks off (as the live app is today) | in | Coaches | coaches-off-in.jpg |
 | coach-off-in | Your coach, signed in with the locks off (as the live app is today) | in | Coaches | coach-off-in.jpg |
+| coach-add-bad-in | Your coaches › Add a coach › a code too short › Connect (That isn't a code) | in | Coaches | coach-add-bad-in.jpg |
+| coach-notes-in | Your coaches with a note from your coach (the note is a sample, given to the picture only) | in | Coaches | coach-notes-in.jpg |
+| coach-sent-in | Your coaches with a take you sent (Sent to …) | in | Coaches | coach-sent-in.jpg |
+| talk-paused-in | Your coach, paused (no messages either way until you resume) | in | Coaches | talk-paused-in.jpg |
+| talk-deleted-in | Your coach › hold your message › Delete › Delete (Deleted.) | in | Coaches | talk-deleted-in.jpg |
+| coach-paused-in | Your coach › Pause › Pause (Paused., then back to your coach) | in | Coaches | coach-paused-in.jpg |
+| coach-act-failed-in | Your coach › Pause › Pause, with no signal (Not sent) | in | Coaches | coach-act-failed-in.jpg |

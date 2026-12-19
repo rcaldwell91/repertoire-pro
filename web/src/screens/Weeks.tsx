@@ -213,6 +213,7 @@ export function WeekWrapUp() {
         setEased(copy.week.eased);
       } else {
         setOfferEase(true);
+        window.scrollTo(0, 0);
       }
     }
   };
@@ -230,6 +231,19 @@ export function WeekWrapUp() {
       <NotKept />
       <p className="hint" id="week-dates">{fill(copy.week.dates, { from: shortDay(w.from), to: shortDay(w.to) })}</p>
       {mine.from === 'unreached' && <p className="hint" id="week-unreached">{copy.week.unreached}</p>}
+      {/* a hard week's question, the next step, on top: the page goes back up to it (Build 20) */}
+      {offerEase && !eased && (
+        <div className="card" id="week-ease">
+          <p>{copy.week.easeQ}</p>
+          <button type="button" className="btn" id="ease-yes" onClick={() => void (async () => {
+            if (!run) return;
+            await changeRun({ baseline: { ...run.baseline, easyWeeks: [...(run.baseline.easyWeeks ?? []), w.n + 1] } });
+            setEased(copy.week.eased);
+          })()}>{copy.week.easeYes}</button>
+          <div className="gap" />
+          <button type="button" className="text-link" id="ease-no" onClick={() => setEased(copy.week.kept)}>{copy.week.easeNo}</button>
+        </div>
+      )}
 
       <div className="card" id="week-wins">
         <h2>{copy.week.wins}</h2>
@@ -247,18 +261,6 @@ export function WeekWrapUp() {
 
       <Rate key={w.from + (had ? ':had' : '')} week={w} had={had} onSaved={(r, where) => void onSaved(r, where)} />
       {said && <p className="hint" role="status" id="rate-saved">{said}</p>}
-      {offerEase && !eased && (
-        <div className="card" id="week-ease">
-          <p>{copy.week.easeQ}</p>
-          <button type="button" className="btn" id="ease-yes" onClick={() => void (async () => {
-            if (!run) return;
-            await changeRun({ baseline: { ...run.baseline, easyWeeks: [...(run.baseline.easyWeeks ?? []), w.n + 1] } });
-            setEased(copy.week.eased);
-          })()}>{copy.week.easeYes}</button>
-          <div className="gap" />
-          <button type="button" className="btn btn-quiet" id="ease-no" onClick={() => setEased(copy.week.kept)}>{copy.week.easeNo}</button>
-        </div>
-      )}
       {eased && <p role="status" id="week-eased">{eased}</p>}
       {/* a plan the AI made changes for next week once the week is rated (Big build 5) */}
       {run && had && isAiProgram(run.program) && <AiWeek key={w.from} run={run} w={w} rows={rows} rating={had} />}

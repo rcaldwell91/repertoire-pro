@@ -458,7 +458,7 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
             <button type="button" className="round" id="back-10" aria-label={copy.song.back10} disabled={!parts} onClick={back10}>
               <RotateCcw size={24} strokeWidth={2} aria-hidden="true" />
             </button>
-            <button type="button" className="round play" id="song-play" data-ready={has?.full ? '1' : '0'} disabled={!parts} onClick={toggle}>
+            <button type="button" className="round play" id="song-play" data-ready={has?.full && !(rv && !(playing && !heard)) && !compare ? '1' : '0'} disabled={!parts} onClick={toggle}>
               {sounding || (playing && snap.state === 'counting-in') ? copy.song.pause : playing ? copy.song.starting : copy.song.start}
             </button>
             <button type="button" className="round" id="repeat-part" aria-label={copy.song.repeat} aria-pressed={!!loop}
@@ -490,7 +490,7 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
             <button type="button" className="btn btn-quiet" id="take-send" onClick={() => navigate(sendRoute(props.id), 'screen')}>
               {copy.take.send}
             </button>
-            <button type="button" className="btn btn-quiet" id="take-again" onClick={() => { if (playing) c.stop(); setHeard(null); discard(); }}>
+            <button type="button" className="text-link" id="take-again" onClick={() => { if (playing) c.stop(); setHeard(null); discard(); }}>
               {copy.take.again}
             </button>
           </div>

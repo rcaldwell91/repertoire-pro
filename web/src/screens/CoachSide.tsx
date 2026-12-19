@@ -258,8 +258,8 @@ function Overview({ s, toTakes }: { s: SampleStudent; toTakes: () => void }) {
         <button type="button" className="btn cs-main" id="cs-assign-main" onClick={() => navigate(`${CS}/s/${s.id}/assign`, 'screen')}>{S.assign}</button>
       )}
       <div className="cs-quiet-row">
-        <button type="button" className="btn btn-quiet" id="cs-message" onClick={() => navigate(`${CS}/s/${s.id}/message`, 'screen')}>{S.message}</button>
-        {fresh > 0 && <button type="button" className="btn btn-quiet" id="cs-assign" onClick={() => navigate(`${CS}/s/${s.id}/assign`, 'screen')}>{S.assign}</button>}
+        <button type="button" className="text-link" id="cs-message" onClick={() => navigate(`${CS}/s/${s.id}/message`, 'screen')}>{S.message}</button>
+        {fresh > 0 && <button type="button" className="text-link" id="cs-assign" onClick={() => navigate(`${CS}/s/${s.id}/assign`, 'screen')}>{S.assign}</button>}
       </div>
       <div className="cs-cards">
         <div className="card cs-stat" id="cs-done"><strong>{fill(S.doneOf, { done: d.done, of: d.of })}</strong><span className="hint">{S.doneCard}</span></div>
@@ -573,8 +573,12 @@ export function CoachAssign(props: { id: string }) {
             <input className="input" id="cs-link" type="url" inputMode="url" autoCapitalize="none" value={link} onChange={(e) => setLink(e.target.value)} />
           </label>
           <CantaBox id="cs-assign-note" label={S.note} value={note} onChange={setNote} draft={() => cantaNote(s)} rows={2} />
-          <button type="submit" className="btn" id="cs-send" disabled={!picks.length || !!msg}>{S.send}</button>
           <Flash msg={msg} />
+          {/* Send pinned at the bottom, as Review is on the step before: on the first screen without scrolling (Build 20) */}
+          <div className="cs-bottom">
+            <span>{fill(S.picked, { n: picks.length })}</span>
+            <button type="submit" className="btn" id="cs-send" disabled={!picks.length || !!msg}>{S.send}</button>
+          </div>
         </form>
       )}
     </section>

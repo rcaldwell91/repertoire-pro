@@ -101,14 +101,14 @@ export function PreparePerformance() {
         <button type="button" className="text-link" id="perform-add" aria-expanded={adding} onClick={() => setAdding(!adding)}>{copy.perform.add}</button>
       )}
       {adding && (
-        <div className="choices" id="perform-pick">
+        <ul className="choices plain-list" id="perform-pick">
           {list.filter((s) => !inSet.includes(s.id)).map((s) => (
-            <button key={s.id} type="button" className="btn btn-quiet btn-row" data-pick={s.id} onClick={() => {
+            <li key={s.id}><button type="button" className="btn btn-quiet btn-row" data-pick={s.id} onClick={() => {
               setSet([...inSet, s.id]);
               setAdding(false);
-            }}><span data-user="title">{s.title}</span></button>
+            }}><span data-user="title">{s.title}</span></button></li>
           ))}
-        </div>
+        </ul>
       )}
       <button type="button" className="btn btn-start" id="perform-build" disabled={!okDate || !inSet.length} onClick={() => {
         keepPerformance({ date, songs: inSet, built: today });
@@ -133,7 +133,7 @@ function workLine(w: Work, titleOf: (id: string) => string): string {
   if (w.kind === 'warmup') return copy.perform.warmup;
   if (w.kind === 'part') return fill(copy.perform.workPart, { part: w.name, title: w.title });
   if (w.kind === 'song') return fill(copy.perform.workSong, { title: w.title });
-  return fill(copy.perform.workSet, { n: w.songs.length, first: titleOf(w.songs[0] ?? '') });
+  return w.songs.length === 1 ? fill(copy.perform.workSetOne, { first: titleOf(w.songs[0] ?? '') }) : fill(copy.perform.workSet, { n: w.songs.length, first: titleOf(w.songs[0] ?? '') });
 }
 /** the day's one line on Home: its main work */
 function headline(d: PerfDay, titleOf: (id: string) => string): string {
@@ -198,7 +198,8 @@ export function PerformanceToday(props: { perf: Performance; foot?: React.ReactN
             {day.work.map((w) => (
               <li key={workKey(w)} data-work={workKey(w)} data-done={isDone(w) ? 'true' : 'false'}>
                 <span>{workLine(w, titleOf)}</span>
-                <button type="button" className="btn btn-small" onClick={() => open(w)}>{isDone(w) ? copy.perform.again : copy.home.start}</button>
+                {/* the next one to do is the one main button; the rest are quiet (Build 20) */}
+                <button type="button" className={w === day.work.find((x) => !isDone(x)) ? 'btn btn-small' : 'btn btn-quiet btn-small'} onClick={() => open(w)}>{isDone(w) ? copy.perform.again : copy.home.start}</button>
               </li>
             ))}
           </ol>

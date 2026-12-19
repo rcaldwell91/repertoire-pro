@@ -71,8 +71,8 @@ export function SingLayout(props: {
             <span>{copy.train.resume}</span>
           </button>
         ) : (
-          /* nothing to pause (a part waiting for its Next): Pause is quiet, so the Next on screen is the one main button */
-          <button type="button" className={k.pause ? 'btn sing-btn' : 'btn btn-quiet sing-btn'} id="ex-pause" disabled={!k.pause} onClick={k.pause}>
+          /* nothing to pause (a part waiting for its Next): Pause is quiet, with no outline (Build 20), so the Next on screen is the one main button */
+          <button type="button" className={k.pause ? 'btn sing-btn' : 'btn btn-quiet sing-btn sing-idle'} id="ex-pause" disabled={!k.pause} onClick={k.pause}>
             <Pause size={22} strokeWidth={2} aria-hidden="true" />
             <span>{copy.train.pause}</span>
           </button>

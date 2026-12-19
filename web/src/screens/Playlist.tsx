@@ -243,7 +243,7 @@ function AddItems(props: { playlist: Playlist; songs: readonly Song[]; takes: Re
           return (
             <li key={keyOf(c.item)} className="lib-row" data-add={keyOf(c.item)}>
               <span className="lib-name" data-user="title">{c.name}</span>
-              <button type="button" className="btn btn-small" disabled={on} aria-pressed={on} onClick={() => addToPlaylist(props.playlist.id, c.item)}>
+              <button type="button" className="btn btn-quiet btn-small" disabled={on} aria-pressed={on} onClick={() => addToPlaylist(props.playlist.id, c.item)}>
                 {on ? copy.library.added : copy.library.add}
               </button>
             </li>

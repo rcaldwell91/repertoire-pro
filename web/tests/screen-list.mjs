@@ -110,7 +110,7 @@ row('mine-edit-needname-in', 'Edit › Save with no name (Give it a name.)', 'in
 row('mine-edit-saved-in', 'Edit › a change › Save (Saved.)', 'in', 'MineEdit', editAt, [...openEdit([saved]), ['tap', '#mine-faster'], ['tap', '#mine-save'], ready('#mine-edit-said', 8000)]);
 row('mine-edit-nosignal-in', 'Edit › Save with no signal (Not saved. No signal. Try again.)', 'in', 'MineEdit', editAt, [...openEdit(), ['tap', '#mine-faster'], ['tap', '#mine-save'], ready('#mine-edit-said', 15000)]);
 row('mine-edit-changed-in', 'Edit › Save after another phone saved (Changed on another phone, Show the newer one)', 'in', 'MineEdit', editAt,
-  [...openEdit([['my_exercises\\?id=eq', [], 'PATCH']]), ['tap', '#mine-faster'], ['tap', '#mine-save'], ready('#mine-edit-said', 8000)]);
+  [['js', `localStorage.removeItem('rp.mine.edit.${MINE_ROW.id}')`], ...openEdit([['my_exercises\\?id=eq', [], 'PATCH']]), ['tap', '#mine-faster'], ['tap', '#mine-save'], ready('#mine-edit-said', 8000)]);
 row('mine-edit-restored-in', 'Edit › opened again after leaving partway (Your unsaved changes are back)', 'in', 'MineEdit', editAt,
   [...openEdit(), ['tap', '#mine-faster'], ['go', '/train'], ['go', editAt], ready('#mine-edit-restored')]);
 row('mine-edit-offline-in', 'Edit › opened with no signal (Try again)', 'in', 'MineEdit', editAt, [['fail', '*rest/v1/my_exercises*'], ['go', editAt], ready('#mine-edit-retry', 15000)]);
@@ -292,7 +292,7 @@ row('perform-date-out', 'Prepare for a performance › a date and a song picked'
   [['go', '/home/perform'], ['sleep', 800], ['js', `(() => { const el = document.querySelector('#perform-date'); const d = new Date(Date.now() + 10 * 864e5); const v = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); })()`],
     ['tap', '#perform-add'], ['sleep', 300], ['tap', '#perform-pick [data-pick]'], ['sleep', 400]]);
 row('perform-home-out', 'A performance ahead › Home (its countdown)', 'out', 'HomePage', '/home',
-  [['js', `localStorage.setItem('rp.perform.out', JSON.stringify({ date: (() => { const d = new Date(Date.now() + 5 * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })(), songs: ['${SONG}'], built: ${DAY} }))`], ['go', '/home'], ['sleep', 1200]]);
+  [['js', `localStorage.setItem('rp.perf.out', JSON.stringify({ date: (() => { const d = new Date(Date.now() + 5 * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })(), songs: ['${SONG}'], built: ${DAY} }))`], ['go', '/home'], ['sleep', 1200]]);
 row('progress-empty-out', 'Profile › Progress, nothing sung yet', 'out', 'Months', '/profile/progress', [['go', '/profile/progress'], ['sleep', 1000]]);
 row('loading-in', 'Your coaches while they load (signed in)', 'in', 'Coaches', '/profile/coaches', [['go', '/profile/coaches'], ['sleep', 60]]);
 row('signin-wrong-out', 'Account › Sign in with the wrong password', 'out', 'Account', '/profile/account', [['go', '/profile/account'], ready('#email'), ['tap', '#email'], ['type', 'nobody@example.com'], ['tap', '#password'], ['type', 'not-the-password'], ['tap', '#sign-in'], ['sleep', 3000]]);
@@ -442,8 +442,522 @@ for (const [k, name] of OFF) {
   plus(0, { locks: 'off' });
 }
 
+/* ---------------- Build 20, Part 2, item 5: every other state a person can see, each with its own row ----------------
+   Found from the element ids each screen file names that no pictured row had shown. Each row here is put beside its
+   screen's other rows when the list is made (below). Signed in, nothing is written to the account: the server is cut
+   off or answered here first, and what a row leaves on the phone is taken off in its after. */
+const added = [];
+const addRow = (id, how, who, screen, route, steps, o = {}) => added.push({ id, how, who, screen, route, steps, file: id + '.jpg', ...o });
+/* a box's value set as a person typing would set it */
+const setVal = (sel, v) => ['js', `(() => { const el = document.querySelector(${JSON.stringify(sel)}); const p = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+  Object.getOwnPropertyDescriptor(p, 'value').set.call(el, ${JSON.stringify(v)}); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); })()`];
+/* moving to another screen inside the app, without opening the app again (what a js step changed on the phone stays) */
+const inApp = (to) => ['js', `location.hash = '#${to}'`];
+const ago = (days) => `new Date(Date.now() - ${days} * 864e5).toISOString()`;
+const checkAt = (v) => ['js', `localStorage.setItem('rp.check.now.out', ${JSON.stringify(JSON.stringify(v))})`];
+const dropKeys = (re) => ['js', `for (const k of Object.keys(localStorage)) if (${re}.test(k)) localStorage.removeItem(k)`];
+/* a take on this phone, any of its fields given */
+const putTake = (id, more = '') => ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('takes', 'readwrite');
+  t.objectStore('takes').put({ id: '${id}', songId: 'free', songTitle: 'Picture take', created: Date.now() - 3600e3, audio: new Blob([new Uint8Array(2048)], { type: 'audio/wav' }),
+    seconds: 4, songAt: 0, line: { t: new Float32Array(0), m: new Float32Array(0) }, anyOctave: false, rightPct: null, sendTo: [], sent: [], ${more} });
+  t.oncomplete = ok; }); db.close(); })()`];
+/* nine songs, or nine takes, so a list is long enough for its search box */
+const MANY = Array.from({ length: 9 }, (_, i) => 'shot-m' + i);
+const seedSongs = (more = '') => ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('songs', 'readwrite');
+  ${JSON.stringify(MANY)}.forEach((id, i) => t.objectStore('songs').put({ id, title: 'Practice song ' + (i + 1), created: Date.now() - (i + 2) * 3600e3, fileName: id + '.mp3',
+    file: new Blob([new Uint8Array(256)], { type: 'audio/mpeg' }), seconds: 180, state: 'new'${more} }));
+  t.oncomplete = ok; }); db.close(); })()`];
+const dropSongs = ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('songs', 'readwrite'); ${JSON.stringify(MANY)}.forEach((id) => t.objectStore('songs').delete(id)); t.oncomplete = ok; }); db.close(); })()`];
+const TAKES9 = Array.from({ length: 9 }, (_, i) => 'shot-k' + i);
+const seedTakes = ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('takes', 'readwrite');
+  ${JSON.stringify(TAKES9)}.forEach((id, i) => t.objectStore('takes').put({ id, songId: 'free', songTitle: 'Picture take ' + (i + 1), created: Date.now() - (i + 1) * 3600e3,
+    audio: new Blob([new Uint8Array(2048)], { type: 'audio/wav' }), seconds: 4, songAt: 0, line: { t: new Float32Array(0), m: new Float32Array(0) }, anyOctave: false, rightPct: null, sendTo: [], sent: [], free: true }));
+  t.oncomplete = ok; }); db.close(); })()`];
+const dropTakes = ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('takes', 'readwrite'); ${JSON.stringify(TAKES9)}.forEach((id) => t.objectStore('takes').delete(id)); t.oncomplete = ok; }); db.close(); })()`];
+const dropSong = (id) => ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('songs', 'readwrite'); t.objectStore('songs').delete('${id}'); t.oncomplete = ok; }); db.close(); })()`];
+/* a song on this phone, its fields given (a song not split yet, or one whose sung line is silence) */
+const putSong = (id, title, more) => ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('songs', 'readwrite');
+  t.objectStore('songs').put({ id: '${id}', title: '${title}', created: Date.now() - 7200e3, fileName: '${id}.mp3', file: new Blob([new Uint8Array(4096)], { type: 'audio/mpeg' }), seconds: 200, ${more} });
+  t.oncomplete = ok; }); db.close(); })()`];
+/* silence, as a WAV, made here: a song whose voice part has no singing in it */
+const SILENCE = (secs) => `(() => { const rate = 8000, n = rate * ${secs}; const b = new DataView(new ArrayBuffer(44 + n * 2)); const w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, rate, true);
+  b.setUint32(28, rate * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true); return new Blob([b.buffer], { type: 'audio/wav' }); })()`;
+const QUIET = 'shot-quiet';
+const seedQuiet = ['js', `(async () => { const db = await ${IDB}; const v = ${SILENCE(20)}; await new Promise((ok) => { const t = db.transaction('songs', 'readwrite');
+  t.objectStore('songs').put({ id: '${QUIET}', title: 'Quiet song', created: Date.now() - 7200e3, fileName: 'quiet.wav', file: v, seconds: 20, state: 'ready', voice: v, music: v, voice30: v, music30: v });
+  t.oncomplete = ok; }); db.close(); })()`];
+/* this phone's results (signed out): sung on given days, for the weeks and the weekly challenge */
+const result = (ex, days, pct) => `{ id: 'shot-r-${ex}-${days}', kind: 'practice', label: '${ex}', app_ex_id: '${ex}', level: 1, score: ${pct}, out_of: 100, pct: ${pct}, by: null, online: false, created_at: ${ago(days)} }`;
+const results = (list) => ['js', `localStorage.setItem('rp.results', JSON.stringify([${list.join(', ')}]))`];
+/* the phone's storage failing (full, or blocked): one store's writes, or reads, refused until the row's after */
+const noPut = (store) => ['js', `window.__rpPut = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function (...a) { if (this.name === '${store}') throw new DOMException('No room', 'QuotaExceededError'); return window.__rpPut.apply(this, a); }`];
+const putBack = ['js', `if (window.__rpPut) IDBObjectStore.prototype.put = window.__rpPut`];
+const noRead = (store) => ['js', `window.__rpTx = IDBDatabase.prototype.transaction; IDBDatabase.prototype.transaction = function (s, ...a) { if ([].concat(s).includes('${store}')) throw new DOMException('Blocked', 'InvalidStateError'); return window.__rpTx.call(this, s, ...a); }`];
+const readBack = ['js', `if (window.__rpTx) IDBDatabase.prototype.transaction = window.__rpTx`];
+const noKeep = (prefix) => ['js', `window.__rpSet = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (String(k).startsWith('${prefix}')) throw new DOMException('No room', 'QuotaExceededError'); return window.__rpSet.call(this, k, v); }`];
+const keepBack = ['js', `if (window.__rpSet) Storage.prototype.setItem = window.__rpSet`];
+/* signed in: reads go to the account, anything that would write gets no answer (the rows' rule since Build 19) */
+const readOnly = (answer = [], pass = []) => ['fake', '*supabase.co*', { answer, pass }];
+
+/* Account: a box left wrong, a save with no signal, a password too short */
+addRow('account-bad-name-in', 'Account › your name cleared › Save (Type your name.)', 'in', 'Account', '/profile/account',
+  [['go', '/profile/account'], ready('#edit-name'), setVal('#edit-name', ''), ['tap', '#save-names'], ready('#bad-edit-name', 4000)]);
+addRow('account-bad-username-in', 'Account › a username with a space › Save (its problem)', 'in', 'Account', '/profile/account',
+  [['go', '/profile/account'], ready('#edit-username'), setVal('#edit-username', 'a b'), ['tap', '#save-names'], ready('#bad-edit-username', 4000)]);
+addRow('account-names-unsent-in', 'Account › Save your name with no signal (Not saved)', 'in', 'Account', '/profile/account',
+  [['go', '/profile/account'], ready('#save-names'), ['sleep', 1500], ['fail', '*supabase.co*'], ['tap', '#save-names'], ready('#names-said', 10000)]);
+addRow('account-pass-short-in', 'Account › a new password under 8 letters › Change password (its problem)', 'in', 'Account', '/profile/account',
+  [['go', '/profile/account'], ready('#new-pass'), ['tap', '#new-pass'], ['type', 'short'], ['tap', '#save-pass'], ready('#pass-said', 4000)]);
+
+/* Add a song: no room on the phone */
+addRow('add-song-failed-in', 'Sing › Learn a song › Add a song › Save, with no room on the phone (not saved)', 'in', 'AddSong', '/sing/learn/add',
+  [['go', '/sing/learn'], ['js', `(() => { const i = document.querySelector('input[type=file]'); const dt = new DataTransfer(); dt.items.add(new File([new Uint8Array(64)], 'My song.mp3', { type: 'audio/mpeg' })); i.files = dt.files; i.dispatchEvent(new Event('change', { bubbles: true })); })()`],
+    ['wait', `location.hash === '#/sing/learn/add'`, 5000], ready('#own-copy'), noPut('songs'), ['tap', '#own-copy'], ['tap', '#save-song'], ready('#add-failed', 6000)], { after: [putBack] });
+
+/* Today's session's end, signed in: the check-in not filled in yet; Canta's note; a sore throat said; the free plan's weekly limit */
+const sessionOver = ['js', `localStorage.removeItem('rp.checkins.${UID}'); localStorage.setItem('rp.coach.now.${UID}', JSON.stringify({ mins: 10, feel: 'good', queue: ${JSON.stringify(Q)}, at: 4, over: true, takes: [{ ex: 'mum', difficulty: 1, pct: 80 }], day: ${DAY} }))`];
+const sessionTidy = [dropKeys(`/^rp\\.(checkins|coach\\.now|xp|singer|results|streak|program)/`)];
+addRow('checkin-in', "Today's session finished › the check-in, nothing picked yet (How was today? Save, Not today)", 'in', 'CoachMe', '/home/session',
+  [['fail', '*supabase.co*'], sessionOver, ['go', '/home/session'], ready('#checkin', 10000), ready('#checkin-skip', 4000), ['js', `document.querySelector('#checkin').scrollIntoView({ block: 'center' })`]], { after: sessionTidy });
+addRow('session-note-in', "Today's session finished, signed in, with Canta's note (a sample answer, given to the picture only)", 'in', 'CoachMe', '/home/session',
+  [readOnly([['functions/v1/ai', { answer: 'Keep your jaw loose on the high notes.' }, 'POST']]), sessionOver, ['go', '/home/session'], ready('#coach-note', 15000)], { after: sessionTidy });
+addRow('checkin-sore-in', "Today's session finished › the check-in › a sore throat › Save (rest it)", 'in', 'CoachMe', '/home/session',
+  [['fail', '*supabase.co*'], sessionOver, ['go', '/home/session'], ready('#checkin', 10000), ['tap', '#checkin-felt [data-val="good"]'], ['tap', '#checkin-throat [data-val="sore"]'], ['tap', '#checkin-save'], ready('#checkin-sore', 20000)],
+  { after: sessionTidy });
+addRow('coach-limit-in', "Today's session a second time this week, previewing free (the free plan's limit)", 'in', 'CoachMe', '/home/session',
+  [['plan', 'free'], readOnly([], ['rpc/my_plan']), ['js', `localStorage.removeItem('rp.coach.now.${UID}'); localStorage.removeItem('rp.coach.week.${UID}')`], ['go', '/home/session'], ready('#coach-mins'), ['tap', '#coach-mins [data-mins="10"]'], ready('#coach-feel'),
+    ['tap', '#coach-feel [data-feel]'], ['sleep', 800], ['js', `localStorage.removeItem('rp.coach.now.${UID}')`], ['go', '/home/session'], ready('#coach-limit', 8000)],
+  { after: [dropKeys(`/^rp\\.coach\\.(now|week)/`)] });
+
+/* the coach side (sample data): a student with nothing new, Build with Canta, the review step, a message sent */
+addRow('cs-student-heard-in', 'Coach side › a student with no takes waiting (Assign is the main button)', 'in', 'CoachSide', CS + '/s/devon', [['go', CS + '/s/devon'], ready('#cs-assign-main')]);
+addRow('cs-built-in', 'Coach side › a student › Assign › Build with Canta (picked for you)', 'in', 'CoachSide', CS + '/s/maya/assign', [['go', CS + '/s/maya/assign'], ready('#cs-build-canta'), ['tap', '#cs-build-canta'], ready('#cs-built', 4000)]);
+addRow('cs-review-in', 'Coach side › Assign › picked › Review (days, a link, a note, Send)', 'in', 'CoachSide', CS + '/s/maya/assign',
+  [['go', CS + '/s/maya/assign'], ready('#cs-build-canta'), ['tap', '#cs-build-canta'], ['tap', '#cs-review'], ready('#cs-send', 4000)]);
+addRow('cs-message-sent-in', 'Coach side › a student › Message › Send (your message in the thread)', 'in', 'CoachSide', CS + '/s/maya/message',
+  [['go', CS + '/s/maya/message'], ready('#cs-text'), ['tap', '#cs-text'], ['type', 'Lovely work this week.'], ['tap', '#cs-msg-send'], ready('#cs-just-sent', 4000)]);
+
+/* Your coaches: a code mistyped; the coach's notes; a take sent; paused; a message deleted; Pause done, and Pause with no signal */
+addRow('coach-add-bad-in', "Your coaches › Add a coach › a code too short › Connect (That isn't a code)", 'in', 'Coaches', '/profile/coaches/add',
+  [['go', '/profile/coaches/add'], ready('#coach-code'), ['tap', '#coach-code'], ['type', 'AB1'], ['tap', '#coach-connect'], ready('#coach-said', 4000)]);
+addRow('coach-notes-in', "Your coaches with a note from your coach (the note is a sample, given to the picture only)", 'in', 'Coaches', '/profile/coaches',
+  [['fake', '*rest/v1/*', { answer: [['assignments\\?select', [{ id: 'shot-n1', coach_id: COACH, title: 'Lip trills', note: 'Keep the breath low and the jaw loose.', app_ex_id: 'liptrill', cadence: 'week', done_at: NOW, created_at: NOW }], 'GET']] }],
+    ['go', '/profile/coaches'], ready('#coach-notes', 12000)]);
+addRow('coach-sent-in', 'Your coaches with a take you sent (Sent to …)', 'in', 'Coaches', '/profile/coaches',
+  [readOnly(), putTake('shot-sent', `owner: '${UID}', path: '${UID}/shot-sent.wav', sent: [{ id: '${COACH}', name: 'Your coach' }]`), ['go', '/profile/coaches'], ready('#coach-sent', 12000)],
+  { after: [dropTake('shot-sent')] });
+const talkWith = (more = []) => ['fake', '*rest/v1/*', { answer: [...talk[2].answer, ...more] }];
+addRow('talk-paused-in', 'Your coach, paused (no messages either way until you resume)', 'in', 'Coaches', '/profile/coach/' + COACH,
+  [talkWith([['coach_students\\?select=paused_at', { paused_at: NOW }, 'GET']]), ['go', '/profile/coach/' + COACH], ready('#talk-paused', 12000)]);
+addRow('talk-deleted-in', 'Your coach › hold your message › Delete › Delete (Deleted.)', 'in', 'Coaches', '/profile/coach/' + COACH,
+  [talkWith([['rpc/delete_my_message', null, 'POST']]), ['go', '/profile/coach/' + COACH], ready('.talk-msg[data-mine="1"]', 12000), ['hold', '.talk-msg[data-mine="1"] .talk-body'], ready('.talk-delete', 4000),
+    ['tap', '.talk-delete'], ['tap', '.talk-sure-yes'], ready('#talk-said', 6000)]);
+addRow('coach-paused-in', 'Your coach › Pause › Pause (Paused., then back to your coach)', 'in', 'Coaches', '/profile/coach/' + COACH + '/pause',
+  [['fake', '*rest/v1/*', { answer: [['rpc/pause_coach', null, 'POST']] }], ['go', '/profile/coach/' + COACH + '/pause'], ready('#coach-act-yes', 10000), ['tap', '#coach-act-yes'], ready('#coach-act-done', 6000)]);
+addRow('coach-act-failed-in', 'Your coach › Pause › Pause, with no signal (Not sent)', 'in', 'Coaches', '/profile/coach/' + COACH + '/pause',
+  [['go', '/profile/coach/' + COACH + '/pause'], ready('#coach-act-yes', 10000), ['fail', '*supabase.co*'], ['tap', '#coach-act-yes'], ready('#coach-act-failed', 8000)]);
+
+/* Demos and guide notes: a link that isn't https; Save with no signal */
+addRow('content-bad-in', 'Demos and guide notes › a link that is not https (its problem)', 'in', 'ContentMedia', '/profile/content',
+  [['go', '/profile/content'], ready('#media-demo'), setVal('#media-demo', 'http://example.com/demo.mp4'), ready('#media-bad', 4000)]);
+addRow('content-not-saved-in', 'Demos and guide notes › Save, with no signal (Not saved, said as for anyone who is not a content designer)', 'in', 'ContentMedia', '/profile/content',
+  [['go', '/profile/content'], ready('#media-save'), ['sleep', 1500], ['fail', '*supabase.co*'], ['tap', '#media-save'], ready('#media-said', 8000)]);
+
+/* Delete my account: the confirm (never answered here), not ready, no signal, and Delete with no signal. Nothing is deleted:
+   the server's count is answered here, and the delete itself never reaches the server */
+const delCount = ['fake', '*rest/v1/*', { answer: [['rpc/delete_my_account', { results: 12, takes: 3, files: 3, messages: 2, coaches: 1, students: 0 }, 'POST']] }];
+addRow('delete-sure-in', 'Account › Delete my account › Delete my account (asks first)', 'in', 'DeleteAccount', '/profile/account/delete',
+  [delCount, ['go', '/profile/account/delete'], ready('#del-start:not([disabled])', 10000), ['tap', '#del-start'], ready('#del-sure', 4000)]);
+addRow('delete-failed-in', 'Account › Delete my account › asks first › Delete, with no signal (nothing deleted, try again)', 'in', 'DeleteAccount', '/profile/account/delete',
+  [delCount, ['go', '/profile/account/delete'], ready('#del-start:not([disabled])', 10000), ['tap', '#del-start'], ready('#del-yes', 4000), ['fail', '*supabase.co*'], ['tap', '#del-yes'], ready('#del-failed', 10000)]);
+addRow('delete-offline-in', "Account › Delete my account, with no signal (it can't count what goes)", 'in', 'DeleteAccount', '/profile/account/delete',
+  [['fail', '*supabase.co*'], ['go', '/profile/account/delete'], ready('#del-offline', 10000)]);
+addRow('delete-not-ready-in', 'Account › Delete my account, before the server can do it (not ready yet)', 'in', 'DeleteAccount', '/profile/account/delete',
+  [['fake', '*rest/v1/*', { answer: [['rpc/delete_my_account', { code: 'PGRST202', message: 'Could not find the function', details: null, hint: null }, 'POST', 404]] }], ['go', '/profile/account/delete'], ready('#del-not-ready', 10000)]);
+
+/* Home: a level test begun (Pick up the test); the XP bar full but the test missed today */
+addRow('home-check-out', 'Home with a level test begun (Pick up where you left off › the test)', 'out', 'HomePage', '/home',
+  [xpFull, checkAt({ to: 2, takes: {}, at: 0 }), ['go', '/home'], ready('#go-check', 6000)]);
+addRow('level-wait-out', 'Home with the XP bar full, the Level 2 test missed today (Try again tomorrow)', 'out', 'HomePage', '/home',
+  [['js', `localStorage.setItem('rp.singer.out', JSON.stringify({ level: 1, ex: {}, lessons: [], missed: { to: 2, at: Date.now() } })); localStorage.setItem('rp.xp.out', JSON.stringify([1, 2, 3].map((k) => ({ day: '2026-12-0' + k, item: 'ex:mum', xp: 200, at: '2026-12-0' + k + 'T10:00:00.000Z' }))))`],
+    ['go', '/home'], ready('#level-wait', 6000)]);
+
+/* Learn: a lesson not open yet at your level; a lesson's quick check done for a level test (Back to the test) */
+addRow('lesson-locked-in', 'Learn › a lesson above your level (opens at its level, and how to get there)', 'in', 'Learn', '/learn/lesson/vibrato',
+  [['go', '/learn/lesson/vibrato'], ready('#lesson-locked', 8000)]);
+addRow('lesson-for-check-out', "A level test's lesson › its quick check, every question answered (Back to the test)", 'out', 'Learn', '/learn/lesson/howsound',
+  [xpFull, checkAt({ to: 2, takes: {} }), ['lessondone'], ready('#check-back-level', 4000)]);
+
+/* Level tests: a level you have; passed (Keep these takes, then kept); missed (tomorrow); a placement test missed (Try again) */
+const checkSung = (pct, more = '') => ['js', `(() => { const t = {}; document.querySelectorAll('.level-step[data-ex]').forEach((el, i) => { t[i] = { ex: el.dataset.ex, difficulty: Number(el.dataset.d), pct: ${pct} }; });
+  const c = JSON.parse(localStorage.getItem('rp.check.now.out') || '{}'); const l = document.querySelector('#level-lesson');
+  localStorage.setItem('rp.check.now.out', JSON.stringify({ ...c, to: Number(document.querySelector('#level-check').dataset.level), takes: t${more}, ...(l ? { lesson: { right: ${pct >= 80 ? 3 : 1}, of: 3 } } : {}) })); })()`];
+addRow('level-1-out', 'Profile › How XP works › Level 1 (yours already; no test for it)', 'out', 'Levels', '/profile/level/1', [['go', '/profile/level/1'], ready('#level-reached', 6000)]);
+addRow('levelup-passed-out', 'Level 2 test › every step sung and the lesson right (Passed, Keep these takes)', 'out', 'Levels', '/profile/level/2',
+  [xpFull, ['go', '/profile/level/2'], ['wait', `document.querySelectorAll('.level-step[data-ex]').length > 0`, 5000], checkSung(95), ['go', '/profile/level/2'], ready('#level-keep', 6000), ['js', `document.querySelector('#level-passed').scrollIntoView({ block: 'center' })`]]);
+addRow('levelup-kept-out', 'Level 2 test › Passed › Keep these takes (kept)', 'out', 'Levels', '/profile/level/2',
+  [xpFull, ['go', '/profile/level/2'], ['wait', `document.querySelectorAll('.level-step[data-ex]').length > 0`, 5000], checkSung(95), ['go', '/profile/level/2'], ready('#level-keep', 6000), ['tap', '#level-keep'], ready('#level-kept', 6000)]);
+addRow('levelup-missed-out', 'Level 2 test › every step sung, under the mark (Not yet; try again tomorrow)', 'out', 'Levels', '/profile/level/2',
+  [xpFull, ['go', '/profile/level/2'], ['wait', `document.querySelectorAll('.level-step[data-ex]').length > 0`, 5000], checkSung(40), ['go', '/profile/level/2'], ready('#level-tomorrow', 6000), ['js', `document.querySelector('#level-not').scrollIntoView({ block: 'center' })`]]);
+addRow('placement-missed-out', 'Set-up › the placement test, every step sung under the mark (Try again)', 'out', 'Levels', '/profile/level/5',
+  [checkAt({ to: 5, takes: {}, place: true }), ['go', '/profile/level/5'], ['wait', `document.querySelectorAll('.level-step[data-ex]').length > 0`, 5000], checkSung(30, ', place: true'), ['go', '/profile/level/5'], ready('#level-again', 6000), ['js', `document.querySelector('#level-not').scrollIntoView({ block: 'center' })`]]);
+
+/* the Library: no songs, no playlists, a long list searched, the phone's storage blocked, the free plan's limits */
+addRow('library-no-songs-out', 'Library › Songs, with no songs', 'out', 'LibraryHome', '/library', [['nosongs'], ['go', '/library'], ['tap', '#library-switch-songs'], ready('#library-no-songs', 4000)]);
+addRow('library-no-playlists-out', 'Library › Playlists, with none', 'out', 'LibraryHome', '/library', [['nosongs'], ['go', '/library'], ['tap', '#library-switch-playlists'], ready('#library-no-playlists', 4000)]);
+addRow('library-songs-search-out', 'Library › Songs, a long list › search for one not there (No match)', 'out', 'LibraryHome', '/library',
+  [seedSongs(), ['go', '/library'], ['tap', '#library-switch-songs'], ready('#songs-search', 6000), ['tap', '#songs-search'], ['type', 'zzz'], ready('#songs-no-match', 4000)], { after: [dropSongs] });
+addRow('takes-search-out', 'Library › Your takes › Free sing, a long list › search for one not there (No match)', 'out', 'Library', '/library/takes/free',
+  [seedTakes, ['go', '/library/takes/free'], ready('#takes-search', 6000), ['tap', '#takes-search'], ['type', 'zzz'], ready('#takes-no-match', 4000)], { after: [dropTakes] });
+addRow('library-no-storage-out', "Library, when the phone won't open its storage (it says so)", 'out', 'LibraryHome', '/library',
+  [['go', '/home'], ready('#home-session'), noRead('songs'), inApp('/library'), ['tap', '#library-switch-songs'], ready('#no-storage', 6000)], { after: [readBack] });
+addRow('songs-no-storage-out', "Sing › Learn a song, when the phone won't open its storage (it says so)", 'out', 'SongList', '/sing/learn',
+  [['go', '/home'], ready('#home-session'), noRead('songs'), inApp('/sing/learn'), ready('#no-storage', 6000)], { after: [readBack] });
+addRow('library-part-locked-in', "Library › a song's ⋯ › Practice a part, previewing free (locked)", 'in', 'LibraryHome', '/library',
+  [['plan', 'free'], ['go', '/library'], ['tap', '#library-switch-songs'], ready('.lib-more', 6000), ['tap', '.lib-more'], ['tap', '.song-part'], ready('#part-locked', 4000)]);
+addRow('library-kind-locked-in', 'Library › Playlists › + › a practice playlist, previewing free (locked)', 'in', 'LibraryHome', '/library',
+  [['plan', 'free'], ['go', '/library'], ['tap', '#library-switch-playlists'], ready('#library-add'), ['tap', '#library-add'], ready('#playlist-kind-practice', 4000), ['tap', '#playlist-kind-practice'], ready('#playlist-kind-locked', 4000)]);
+addRow('library-playlist-not-kept-out', "Library › Playlists › + › a name, when the phone won't keep it (Not kept)", 'out', 'LibraryHome', '/library',
+  [['go', '/library'], ['tap', '#library-switch-playlists'], ready('#library-add'), ['tap', '#library-add'], ready('#playlist-name', 4000), noKeep('rp.playlists'),
+    ['tap', '#playlist-name'], ['type', 'Warm-ups'], ['js', `document.activeElement?.blur()`], ready('#playlist-not-kept', 4000)], { after: [keepBack] });
+addRow('library-list-full-in', 'Library › Songs, previewing free, more songs than the plan keeps on the list (the list is full)', 'in', 'LibraryHome', '/library',
+  [['plan', 'free'], seedSongs(), ['go', '/library'], ['tap', '#library-switch-songs'], ready('#song-list-full', 6000)], { after: [dropSongs] });
+addRow('songs-list-full-in', 'Sing › Learn a song, previewing free, more songs than the plan keeps on the list (the list is full)', 'in', 'SongList', '/sing/learn',
+  [['plan', 'free'], seedSongs(), ['go', '/sing/learn'], ready('#song-list-full', 6000)], { after: [dropSongs] });
+addRow('songs-off-list-in', 'Sing › Learn a song, with songs moved off the list (Off the list)', 'in', 'SongList', '/sing/learn',
+  [['plan', 'free'], seedSongs(', offList: true'), ['go', '/sing/learn'], ready('#songs-off-list', 6000), ['tap', '#songs-off-list summary']], { after: [dropSongs] });
+addRow('sing-part-locked-in', 'Sing › Practice a part, previewing free (locked)', 'in', 'SingPage', '/sing', [['plan', 'free'], ['go', '/sing'], ready('#door-part'), ['tap', '#door-part'], ready('#part-locked', 4000)]);
+
+/* a playlist: none by that name; empty; Add open (warm-ups, exercises, parts, songs, takes); a search with no match; a long list searched;
+   locked on the free plan; a takes playlist (Send all to your coaches), sent with no signal; Play all to its end */
+const dayAgo = (n) => `(() => { const d = new Date(Date.now() - ${n} * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })()`;
+const putList = (who, list) => ['js', `localStorage.setItem('rp.playlists.${who}', JSON.stringify(${JSON.stringify(list)}))`];
+const NINE = ['mum', 'hum', 'liptrill', 'sustain', 'holdnote', 'match', 'loo', 'laga', 'tonguetip'];
+addRow('playlist-none-out', 'Library › a playlist that is gone (no such playlist)', 'out', 'Playlist', '/library/playlist/shot-gone', [['go', '/library/playlist/shot-gone'], ready('#no-playlist', 6000)]);
+addRow('playlist-empty-out', 'Library › Playlists › a playlist with nothing in it yet', 'out', 'Playlist', '/library/playlist/shot-p0',
+  [putList('out', [{ id: 'shot-p0', name: 'Warm-ups', kind: 'practice', items: [] }]), ['go', '/library/playlist/shot-p0'], ready('#playlist-empty', 6000)]);
+addRow('playlist-adding-out', 'Library › a practice playlist › Add (warm-ups, exercises, parts, songs, takes to pick from)', 'out', 'Playlist', '/library/playlist/shot-p0',
+  [putList('out', [{ id: 'shot-p0', name: 'Warm-ups', kind: 'practice', items: [] }]), ['go', '/library/playlist/shot-p0'], ready('#playlist-add', 6000), ['tap', '#playlist-add'], ready('#playlist-add-done', 4000)]);
+addRow('playlist-add-nomatch-out', 'Library › a practice playlist › Add › search for one not there (No match)', 'out', 'Playlist', '/library/playlist/shot-p0',
+  [putList('out', [{ id: 'shot-p0', name: 'Warm-ups', kind: 'practice', items: [] }]), ['go', '/library/playlist/shot-p0'], ready('#playlist-add', 6000), ['tap', '#playlist-add'], ready('#playlist-add-search', 4000),
+    ['tap', '#playlist-add-search'], ['type', 'zzz'], ready('#playlist-add-none', 4000)]);
+addRow('playlist-search-out', 'Library › a long practice playlist › search for one not there (No match)', 'out', 'Playlist', '/library/playlist/shot-p9',
+  [putList('out', [{ id: 'shot-p9', name: 'Every day', kind: 'practice', items: NINE.map((id) => ({ kind: 'exercise', id })) }]), ['go', '/library/playlist/shot-p9'], ready('#playlist-search', 6000),
+    ['tap', '#playlist-search'], ['type', 'zzz'], ready('#playlist-no-match', 4000)]);
+addRow('playlist-locked-in', 'Library › a practice playlist, previewing free (locked)', 'in', 'Playlist', '/library/playlist/shot-p9',
+  [['plan', 'free'], putList(UID, [{ id: 'shot-p9', name: 'Every day', kind: 'practice', items: NINE.map((id) => ({ kind: 'exercise', id })) }]), ['go', '/library/playlist/shot-p9'], ready('#playlist-locked', 8000)]);
+addRow('playlist-takes-in', 'Library › a takes playlist (Send all to your coaches)', 'in', 'Playlist', '/library/playlist/shot-pt',
+  [readOnly(), putTake('shot-pt', `owner: '${UID}'`), putList(UID, [{ id: 'shot-pt', name: 'For my coach', kind: 'takes', items: [{ kind: 'take', id: 'shot-pt' }] }]), ['go', '/library/playlist/shot-pt'], ready('#playlist-send', 12000)],
+  { after: [dropTake('shot-pt')] });
+addRow('playlist-sent-in', 'Library › a takes playlist › Send all, with no signal (Sending; nothing reaches the coach here)', 'in', 'Playlist', '/library/playlist/shot-pt',
+  [readOnly(), putTake('shot-pt', `owner: '${UID}'`), putList(UID, [{ id: 'shot-pt', name: 'For my coach', kind: 'takes', items: [{ kind: 'take', id: 'shot-pt' }] }]), ['go', '/library/playlist/shot-pt'], ready('#playlist-send', 12000),
+    ['tap', '#playlist-send'], ready('#playlist-sent', 4000)], { after: [dropTake('shot-pt')] });
+addRow('playlist-run-done-out', 'Library › a playlist › Play all › Skip to the end (All done, Again, Done)', 'out', 'Playlist', '/library/playlist/' + PL + '/play',
+  [['go', '/library/playlist/' + PL + '/play'], ready('#run-skip', 8000), ['tap', '#run-skip'], ready('#run-done', 4000)]);
+
+/* Programs: one chosen (how hard, Start); one under way; its progress and End; End's confirm; Canta makes a plan (signed out, signed in,
+   locked, no signal, two tries failed); a preset locked on the free plan; a plan Canta built (Delete) */
+addRow('programs-chosen-out', 'Profile › Programs › Choose a program (how to adjust it, Start)', 'out', 'Programs', '/profile/programs',
+  [['go', '/profile/programs'], ready('#choose-pitchtop'), ['tap', '#choose-pitchtop'], ready('#program-adjust', 4000), ['js', `document.querySelector('#program-adjust').scrollIntoView({ block: 'center' })`]]);
+addRow('programs-on-out', 'Profile › Programs, with a program under way (Your program)', 'out', 'Programs', '/profile/programs', [...program, ['go', '/profile/programs'], ready('#program-on', 6000)]);
+addRow('program-progress-out', 'Profile › Programs › your program › Your progress (End the program)', 'out', 'Programs', '/profile/program', [...program, ['go', '/profile/program'], ready('#program-end', 6000), ['js', `document.querySelector('#program-end').scrollIntoView({ block: 'center' })`]]);
+addRow('program-end-sure-out', 'Your progress › End the program (asks first)', 'out', 'Programs', '/profile/program',
+  [...program, ['go', '/profile/program'], ready('#program-end', 6000), ['tap', '#program-end'], ready('#program-end-sure', 4000), ['js', `document.querySelector('#program-end-sure').scrollIntoView({ block: 'center' })`]]);
+addRow('programs-make-out', 'Profile › Programs › Make me a plan, signed out (sign in first)', 'out', 'Programs', '/profile/programs',
+  [['go', '/profile/programs'], ready('#make-open', 6000), ['tap', '#make-open'], ready('#program-make', 4000), ['js', `document.querySelector('#program-make').scrollIntoView({ block: 'center' })`]]);
+addRow('programs-make-in', 'Profile › Programs › Make me a plan (what you want, Make it)', 'in', 'Programs', '/profile/programs',
+  [['plan', 'planC'], ['go', '/profile/programs'], ready('#make-open', 6000), ['tap', '#make-open'], ready('#make-go', 4000)]);
+addRow('make-locked-in', 'Profile › Programs › Make me a plan › Make it, previewing free (locked)', 'in', 'Programs', '/profile/programs',
+  [['plan', 'free'], ['go', '/profile/programs'], ready('#make-open', 6000), ['tap', '#make-open'], ready('#make-go', 4000), ['tap', '#make-go'], ready('#make-locked', 4000)]);
+addRow('make-error-in', "Profile › Programs › Make me a plan › Make it, with no signal (it couldn't)", 'in', 'Programs', '/profile/programs',
+  [['plan', 'planC'], ['go', '/profile/programs'], ready('#make-open', 6000), ['tap', '#make-open'], ready('#make-go', 4000), ['fail', '*supabase.co*'], ['tap', '#make-go'], ready('#make-error', 20000)]);
+addRow('make-fell-in', "Profile › Programs › Make me a plan › Make it, Canta's two tries both unusable (the closest program instead; answers given here)", 'in', 'Programs', '/profile/programs',
+  [['plan', 'planC'], readOnly([['functions/v1/ai', { answer: 'not a plan' }, 'POST']], ['rpc/my_plan']), ['go', '/profile/programs'], ready('#make-open', 6000), ['tap', '#make-open'], ready('#make-go', 4000), ['tap', '#make-go'], ready('#make-fell', 30000)]);
+addRow('program-locked-in', 'Profile › Programs › a program › Start, previewing free (locked)', 'in', 'Programs', '/profile/programs',
+  [['plan', 'free'], ['go', '/profile/programs'], ready('#choose-pitchtop'), ['tap', '#choose-pitchtop'], ready('#adjust-ask'), ['tap', '#adjust-ask'], ['tap', '#program-start'], ready('#program-locked', 4000)]);
+addRow('plan-made-in', 'Profile › Programs, with a plan Canta built (its Delete)', 'in', 'Programs', '/profile/programs', [plans, ['go', '/profile/programs'], ready('#made-delete', 10000), ['js', `document.querySelector('#program-made').scrollIntoView({ block: 'start' })`]],
+  { after: [['js', `for (const k of Object.keys(localStorage)) if (k.startsWith('rp.aiplans')) localStorage.removeItem(k)`]] });
+
+/* Prepare for a performance: a date not ahead; adding a song; a plan under way (Stop); Home's day fitted to your time */
+const perfSet = (days) => ['js', `localStorage.setItem('rp.perf.out', JSON.stringify({ date: ${dayAgo(-days)}, songs: ['${SONG}'], built: ${DAY} }))`];
+addRow('perform-past-out', 'Prepare for a performance › today picked as the date (pick a later day)', 'out', 'Performance', '/home/perform',
+  [['go', '/home/perform'], ready('#perform-date'), ['js', `(() => { const el = document.querySelector('#perform-date'); const v = ${DAY}; Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, v); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); })()`],
+    ready('#perform-past', 4000)]);
+addRow('perform-pick-out', 'Prepare for a performance › Add a song (your songs to pick)', 'out', 'Performance', '/home/perform', [['go', '/home/perform'], ready('#perform-add', 6000), ['tap', '#perform-add'], ready('#perform-pick', 4000)]);
+addRow('perform-active-out', 'Prepare for a performance, with one planned (Stop preparing)', 'out', 'Performance', '/home/perform', [perfSet(5), ['go', '/home/perform'], ready('#perform-stop', 6000)]);
+addRow('perform-fit-out', "A performance ahead › Home › Start › time and feel (the day's work, fitted to your time)", 'out', 'HomePage', '/home',
+  [perfSet(5), ['go', '/home'], ready('#perform-start', 6000), ['tap', '#perform-start'], ready('#coach-mins', 4000), ['tap', '#coach-mins [data-mins="20"]'], ready('#coach-feel', 4000), ['tap', '#coach-feel [data-feel]'], ready('#perform-fit', 4000)]);
+
+/* Progress month by month: More; and signed in with no signal */
+const sung = [['mum', 17, 58], ['hum', 16, 55], ['mum', 10, 70], ['mum', 9, 76], ['hum', 9, 64], ['hum', 8, 72], ['sustain', 8, 81], ['mum', 3, 84], ['hum', 2, 80]];
+addRow('progress-more-out', 'Profile › Progress › More (breath, lessons, songs, how it felt)', 'out', 'Months', '/profile/progress',
+  [results(sung.map(([e, d, p]) => result(e, d, p))), ['go', '/profile/progress'], ready('#months-more', 6000), ['tap', '#months-more'], ready('#months-rest', 4000), ['js', `document.querySelector('#months-rest').scrollIntoView({ block: 'start' })`]]);
+addRow('progress-unreached-in', "Profile › Progress, with no signal (it couldn't reach your account)", 'in', 'Months', '/profile/progress', [['fail', '*supabase.co*'], ['go', '/profile/progress'], ready('#months-unreached', 15000)]);
+
+/* the week's wrap-up: a week shown (wins, the challenge, how you showed up, rate it); no wins; rated; the range retest offered;
+   a hard week (Make next week easier?), and kept as it is; signed in with no signal; past weeks with no signal */
+addRow('week-shown-out', "Home › the week's wrap-up, a week sung (wins, the challenge, rate it)", 'out', 'Weeks', '/home/week',
+  [results(sung.map(([e, d, p]) => result(e, d, p))), ['go', '/home/week'], ready('#week-wins', 8000)]);
+addRow('week-no-wins-out', "Home › the week's wrap-up, a week with nothing better yet (no wins)", 'out', 'Weeks', '/home/week',
+  [results([result('mum', 10, 50), result('mum', 3, 50)]), ['go', '/home/week'], ready('#week-no-wins', 8000)]);
+addRow('week-rated-out', "Home › the week's wrap-up › rated › Save (kept on this phone)", 'out', 'Weeks', '/home/week',
+  [results(sung.map(([e, d, p]) => result(e, d, p))), ['go', '/home/week'], ready('#rate-save', 8000), ['tap', '#rate-comfort [data-val="4"]'], ['tap', '#rate-confidence [data-val="4"]'], ['tap', '#rate-save'], ready('#rate-saved', 6000)]);
+addRow('week-range-out', "Home › the week's wrap-up, a month since your range was found (find it again)", 'out', 'Weeks', '/home/week',
+  [results(sung.map(([e, d, p]) => result(e, d, p))), ['js', `localStorage.setItem('rp.range', JSON.stringify({ lo: 48, hi: 67, at: new Date(Date.now() - 40 * 864e5).toISOString(), by: 'test' }))`], ['go', '/home/week'], ready('#week-range', 8000),
+    ['js', `document.querySelector('#week-range').scrollIntoView({ block: 'center' })`]]);
+const hardRun = [...program, ['js', `(() => { const r = JSON.parse(localStorage.getItem('rp.program.signed-out')); r.started_on = ${dayAgo(10)}; localStorage.setItem('rp.program.signed-out', JSON.stringify(r)); })()`],
+  results([result('mum', 9, 40), result('hum', 8, 45), result('sustain', 7, 42), result('mum', 6, 38)])];
+addRow('week-ease-out', "Home › the week's wrap-up in a program › a hard week rated low › Save (Make next week easier?)", 'out', 'Weeks', '/home/week',
+  [...hardRun, ['go', '/home/week'], ready('#rate-save', 8000), ['tap', '#rate-comfort [data-val="1"]'], ['tap', '#rate-confidence [data-val="1"]'], ['tap', '#rate-save'], ready('#week-ease', 6000),
+    ['js', `document.querySelector('#week-ease').scrollIntoView({ block: 'center' })`]]);
+addRow('week-eased-out', "Home › the week's wrap-up › Make next week easier? › Keep it as it is", 'out', 'Weeks', '/home/week',
+  [...hardRun, ['go', '/home/week'], ready('#rate-save', 8000), ['tap', '#rate-comfort [data-val="1"]'], ['tap', '#rate-confidence [data-val="1"]'], ['tap', '#rate-save'], ready('#ease-no', 6000), ['tap', '#ease-no'], ready('#week-eased', 4000)]);
+addRow('week-unreached-in', "Home › the week's wrap-up, with no signal (it couldn't reach your account)", 'in', 'Weeks', '/home/week', [['fail', '*supabase.co*'], ['go', '/home/week'], ready('#week-unreached', 15000)]);
+addRow('weeks-unreached-in', "Profile › Progress › Past weeks, with no signal (it couldn't reach your account)", 'in', 'Weeks', '/profile/progress/weeks', [['fail', '*supabase.co*'], ['go', '/profile/progress/weeks'], ready('#past-weeks-unreached', 15000)]);
+
+/* Your exercises: one made of two parts (its parts); the list with no signal; a move the server didn't keep; one with its source's link */
+addRow('mine-edit-parts-in', 'Train › Your exercises › one made of two parts › Edit (its parts)', 'in', 'MineEdit', editAt,
+  [['js', `localStorage.removeItem('rp.mine.edit.${MINE_ROW.id}')`], ['fake', '*rest/v1/*', { answer: [[ONE, [{ ...MINE_EDIT, arrangements: [MINE_ROW.arrangements[0], { ...MINE_ROW.arrangements[0], id: 'video-5', tempo: 120 }] }], 'GET'],
+    ['my_exercises\\?select', [MINE_ROW, MINE_WARM], 'GET']] }], ['go', editAt], ready('#mine-parts', 10000)]);
+addRow('mine-list-offline-in', 'Train › Your exercises › Edit the list, with no signal (it says so)', 'in', 'MineList', '/train/mine/list',
+  [['fail', '*rest/v1/my_exercises*'], ['go', '/train/mine/list'], ready('#mine-list-offline', 15000)]);
+addRow('mine-list-said-in', "Edit the list › Move down, the server not keeping it (Not moved)", 'in', 'MineList', '/train/mine/list',
+  [['fake', '*rest/v1/*', { answer: [['my_exercises\\?select', [{ ...MINE_ROW, position: 0 }, { ...MINE_WARM, position: 1 }], 'GET']] }], ['go', '/train/mine/list'], ready('[id^=mine-down-]:not([disabled])', 10000),
+    ['tap', '[id^=mine-down-]:not([disabled])'], ready('#mine-list-said', 8000)]);
+addRow('ex-mine-link-in', "Train › Your exercises › one from a video with its link (the link under it)", 'in', 'ExerciseScreen', MINE_EX,
+  [['fake', '*rest/v1/*', { answer: [['my_exercises\\?select', [{ ...MINE_ROW, source_link: 'https://example.com/video' }, MINE_WARM], 'GET']] }], ['go', MINE_EX], ready('#ex-credit-link', 10000)]);
+
+/* Profile: before the range is found; signed in with no streak yet; a picture on the account (Remove photo) */
+addRow('profile-new-out', 'Profile, before your range is found (Find your range)', 'out', 'ProfilePage', '/profile', [['new'], ['go', '/profile'], ready('#profile-range-none', 6000)]);
+addRow('profile-nostreak-in', "Profile, signed in, no streak yet (how to start one)", 'in', 'ProfilePage', '/profile', [['fail', '*supabase.co*'], ['go', '/profile'], ready('#streak-none', 15000)]);
+const DOT = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+addRow('picture-remove-in', 'Profile › your picture, with one on the account (Take, Choose, Remove photo; the picture is given here)', 'in', 'ProfilePage', '/profile',
+  [readOnly([['profiles\\?select=picture', [{ picture: DOT }], 'GET']], ['rpc/my_plan']), ['go', '/profile'], ready('#picture-open', 8000), ['sleep', 1500], ['tap', '#picture-open'], ready('#picture-remove', 4000)],
+  { after: [['js', `localStorage.removeItem('rp.picture.${UID}')`]] });
+
+/* Send a take: signed out (sign in first); a coach ticked (Send) */
+addRow('send-signin-out', 'Library › a take › Send, signed out (sign in first)', 'out', 'SendTake', '/library/send/shot-t1', [seedTake('shot-t1'), ['go', '/library/send/shot-t1'], ready('#send-sign-in', 6000)], { after: [dropTake('shot-t1')] });
+addRow('send-pick-in', 'Library › a take › Send › a coach ticked (Send)', 'in', 'SendTake', '/library/send/shot-send',
+  [readOnly([], ['rpc/my_plan']), seedTake('shot-send', { owner: UID }), ['go', '/library/send/shot-send'], ready('.coach-pick input', 10000), ['tap', '.coach-pick input'], ready('#send-go:not([disabled])', 4000)],
+  { after: [dropTake('shot-send')] });
+
+/* reminders in Set-up: an iPhone not added to the Home Screen; a browser without them; blocked; on; turning on not finished.
+   The phone's answers are changed for the picture only (the page is not reloaded, so the change stays until the next row) */
+const setupWith = (patch) => [['go', '/home'], ready('#home-session', 10000), ['js', patch], inApp('/profile/setup'), ready('#setup-reminders', 10000)];
+addRow('setup-ios-in', 'Set-up › Reminders on an iPhone, not added to the Home Screen (how to add it)', 'in', 'SetUpScreen', '/profile/setup',
+  [...setupWith(`Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)' })`), ready('#reminders-ios', 4000), ['js', `document.querySelector('#setup-reminders').scrollIntoView({ block: 'center' })`]]);
+addRow('setup-unsupported-in', "Set-up › Reminders in a browser that can't send them", 'in', 'SetUpScreen', '/profile/setup',
+  [...setupWith(`delete window.PushManager`), ready('#reminders-unsupported', 4000), ['js', `document.querySelector('#setup-reminders').scrollIntoView({ block: 'center' })`]]);
+addRow('setup-blocked-in', 'Set-up › Reminders, blocked in the browser (how to allow them)', 'in', 'SetUpScreen', '/profile/setup',
+  [...setupWith(`Object.defineProperty(Notification, 'permission', { get: () => 'denied' })`), ready('#reminders-blocked', 6000), ['js', `document.querySelector('#setup-reminders').scrollIntoView({ block: 'center' })`]]);
+addRow('setup-reminders-on-in', 'Set-up › Reminders on for this phone (Turn off; the account\'s answer is given here)', 'in', 'SetUpScreen', '/profile/setup',
+  [readOnly([['push_subs\\?select=enabled', [{ enabled: true }], 'GET']], ['rpc/my_plan']),
+    ...setupWith(`Object.defineProperty(Notification, 'permission', { get: () => 'granted' }); navigator.serviceWorker.getRegistration = async () => ({ pushManager: { getSubscription: async () => ({ endpoint: 'https://push.example/shot' }) } })`),
+    ready('#reminders-off', 8000), ['js', `document.querySelector('#setup-reminders').scrollIntoView({ block: 'center' })`]]);
+addRow('setup-reminders-failed-in', "Set-up › a reminder time › Turn on reminders, the browser's question left unanswered (not on)", 'in', 'SetUpScreen', '/profile/setup',
+  [readOnly([], ['rpc/my_plan']), ['js', `localStorage.setItem('rp.shot.setup', localStorage.getItem('rp.setup.${UID}') ?? '-')`],
+    ...setupWith(`Notification.requestPermission = async () => 'default'`), ['sleep', 1500], setVal('#reminder-0', '19:00'), ready('#reminders-turn-on', 4000), ['tap', '#reminders-turn-on'], ready('#reminders-failed', 6000),
+    ['js', `document.querySelector('#setup-reminders').scrollIntoView({ block: 'center' })`]],
+  { after: [['js', `(() => { const v = localStorage.getItem('rp.shot.setup'); if (v === '-') localStorage.removeItem('rp.setup.${UID}'); else if (v) localStorage.setItem('rp.setup.${UID}', v); localStorage.removeItem('rp.shot.setup'); })()`]] });
+
+/* Free sing: wireless headphones named; singing over a take (its volume); a free plan's take not kept */
+addRow('free-wireless-out', 'Free sing, with wireless headphones on (they add delay)', 'out', 'FreeSing', '/sing/free',
+  [['go', '/home'], ready('#home-session', 10000), ['js', `navigator.mediaDevices.enumerateDevices = async () => [{ kind: 'audiooutput', label: 'AirPods Pro', deviceId: 'shot', groupId: 'shot' }, { kind: 'audioinput', label: 'AirPods Pro', deviceId: 'shot2', groupId: 'shot' }]`],
+    inApp('/sing/free'), ready('#wireless-note', 8000), ['js', `document.querySelector('#wireless-note').scrollIntoView({ block: 'center' })`]]);
+addRow('free-over-out', 'Library › a Free sing take › Sing over it › Sound (singing over your take, its volume)', 'out', 'FreeSing', '/sing/free',
+  [seedTake('shot-t1'), ['go', '/library/takes/free'], ready('.take-sing-over:not([disabled])', 8000), ['tap', '.take-sing-over'], ready('#free-over', 8000), ['tap', '#free-open-sound'], ready('#over-volume', 4000)], { after: [dropTake('shot-t1')] });
+addRow('free-limit-in', "Free sing › sung, previewing free (takes aren't kept on the free plan)", 'in', 'FreeSing', '/sing/free',
+  [['plan', 'free'], ['voice'], ['go', '/sing/free'], ready('#free-start'), ['tap', '#free-start'], ['sleep', 4000], ['tap', '#free-start'], ready('#free-limit', 8000), ['js', `document.querySelector('#free-limit').scrollIntoView({ block: 'center' })`]]);
+
+/* Your group: a code made to invite (the code is a sample); a take shared that isn't online yet */
+addRow('group-code-in', 'Profile › Plan › your family (you pay) › Make a code (the code to share; a sample)', 'in', 'GroupPage', '/profile/group',
+  [['fake', '*rest/v1/rpc/*', { pass: group(true)[2].pass, answer: [...group(true)[2].answer, ['rpc/group_code', 'K7Q2MX']] }], ['go', '/profile/group'], ready('#group-make-code', 10000), ['tap', '#group-make-code'], ready('#group-made-code', 4000)]);
+addRow('group-share-take-in', "Profile › Plan › your duo › Share a take, with no signal (Couldn't share)", 'in', 'GroupPage', '/profile/group',
+  [['fake', '*supabase.co*', { pass: group(false)[2].pass, answer: group(false)[2].answer }], putTake('shot-share', `owner: '${UID}', path: '${UID}/shot-share.wav'`), ['go', '/profile/group'], ready('#share-take-go', 10000), ['tap', '#share-take-go'], ready('#group-said', 6000)], { after: [dropTake('shot-share')] });
+
+/* an exercise with a demo video and a sung guide note (given here); a vibrato exercise's sound settings (its vowel) */
+addRow('ex-media-in', 'Train › an exercise with a demo video and a sung guide note (the links are given here)', 'in', 'ExerciseScreen', '/train/ex/mum',
+  [readOnly([['exercise_media\\?select', [{ demo_url: 'https://example.com/demo.mp4', guide_url: 'https://example.com/guide.mp3' }], 'GET']], ['rpc/my_plan']), ['go', '/train/ex/mum'], ready('#ex-media', 10000),
+    ['js', `document.querySelector('#ex-media').scrollIntoView({ block: 'center' })`]]);
+
+/* exercises, sung with the test tone: a held note's part done (Next note); a long note's live readout; the resting note named;
+   Find your range under way; a level test's step sung (Back to the test); a take saved (Your takes); a take left and thrown away;
+   Tension check ticked; a timed hold's best */
+const dropExTakes = (ex) => ['js', `(async () => { const db = await ${IDB}; const all = await new Promise((ok) => { const q = db.transaction('takes').objectStore('takes').getAll(); q.onsuccess = () => ok(q.result); });
+  await new Promise((ok) => { const t = db.transaction('takes', 'readwrite'); all.filter((x) => x.songId === 'ex:${ex}').forEach((x) => t.objectStore('takes').delete(x.id)); t.oncomplete = ok; }); db.close(); })()`];
+addRow('ex-holdnote-part-out', 'Train › Hold the note › Start › a note held (how steady, Next note)', 'out', 'ExerciseScreen', '/train/ex/holdnote',
+  [['voice'], ['go', '/train/ex/holdnote'], ready('#ex-start'), ['tap', '#ex-start'], ready('#ex-next-part', 60000)]);
+addRow('ex-vfe-hold-out', 'Train › Voice function exercises › Start › a long note (the note you are on, your goal)', 'out', 'ExerciseScreen', '/train/ex/vfe',
+  [['voice'], ['go', '/train/ex/vfe'], ready('#ex-start'), ['tap', '#ex-start'], ready('#ex-readout', 60000), ['sleep', 1500]]);
+addRow('ex-rangecheck-range-out', 'Find your range › Start › under way (low notes first, how far)', 'out', 'ExerciseScreen', '/train/ex/rangecheck',
+  [['voice'], ['go', '/train/ex/rangecheck'], ready('#ex-start'), ['tap', '#ex-start'], ['wait', `!!document.querySelector('#range-prompt') && !!document.querySelector('#range-fill') && parseFloat(document.querySelector('#range-fill').style.width) > 0`, 60000]]);
+addRow('ex-back-check-out', "A level test's step › sung (Back to the test)", 'out', 'ExerciseScreen', '/train/ex/sustain',
+  [['voice'], xpFull, checkAt({ to: 2, takes: {}, at: 0 }), ['go', '/train/ex/sustain'], ready('#ex-start'), ['result'], ready('#ex-back-check', 6000)]);
+addRow('ex-takes-link-out', 'Train › Mum › sung › Save take, then back to Mum (Your takes)', 'out', 'ExerciseScreen', '/train/ex/mum',
+  [['voice'], ['go', '/train/ex/mum'], ready('#ex-start'), ['result'], ready('#ex-take-save', 6000), ['tap', '#ex-take-save'], ['sleep', 800], ['go', '/train/ex/mum'], ready('#ex-takes', 8000), ['js', `document.querySelector('#ex-takes').scrollIntoView({ block: 'center' })`]], { after: [dropExTakes('mum')] });
+addRow('ex-draft-thrown-out', 'Train › Mum › sung and left unsaved › back to Mum › Throw it away (said)', 'out', 'ExerciseScreen', '/train/ex/mum',
+  [['voice'], ['go', '/train/ex/mum'], ready('#ex-start'), ['result'], ['go', '/train/ex/mum'], ready('#ex-draft-throw', 8000), ['tap', '#ex-draft-throw'], ready('#ex-draft-said', 4000)]);
+addRow('tension-saved-out', 'Train › Tension check › done › a spot ticked (kept)', 'out', 'ExerciseScreen', '/train/ex/tensioncheck',
+  [['nomic'], ['go', '/train/ex/tensioncheck'], ready('#ex-start'), ['result'], ready('#tick-jaw', 6000), ['tap', '#tick-jaw'], ready('#tension-saved', 4000)]);
+addRow('ex-vibrato-gear-out', 'Train › Vibrato › the sound settings (its vowel)', 'out', 'ExerciseScreen', '/train/ex/vibrato',
+  [['go', '/train/ex/vibrato'], ready('#ex-gear', 6000), ['tap', '#ex-gear'], ready('#vowel', 4000)]);
+
+/* a program's day: fitted to your time; the cool-down left; every part done (the check-in, extras); a move up offered, and taken;
+   a program's last day passed (what's next); the Day 1 take kept, and Day 1 versus now at week 1 */
+const progOf = (id) => [['go', '/profile/programs'], ready('#choose-' + id), ['tap', '#choose-' + id], ready('#adjust-ask'), ['tap', '#adjust-ask'], ['tap', '#program-start'], ['wait', `location.hash === '#/home'`, 8000], ['sleep', 800]];
+const startedAgo = (n) => ['js', `(() => { const r = JSON.parse(localStorage.getItem('rp.program.signed-out')); r.started_on = ${dayAgo(n)}; localStorage.setItem('rp.program.signed-out', JSON.stringify(r)); })()`];
+const ALL_EX = EX.map((e) => e.id);
+const doneToday = (skipCool) => ['js', `(() => { const cool = ${skipCool} ? [...document.querySelectorAll('.plan-part[data-role="cooldown"]')].map((li) => li.dataset.key.split(':')[1]) : [];
+  const ids = [...${JSON.stringify(ALL_EX)}.filter((id) => !cool.includes(id)), ...${JSON.stringify(LESSONS.map((l) => 'lesson-' + l.id))}, 'practise-line'];
+  localStorage.setItem('rp.results', JSON.stringify(ids.map((id, i) => ({ id: 'shot-d-' + i, kind: 'practice', label: id, app_ex_id: id, level: 1, score: 90, out_of: 100, pct: 90, by: null, online: false, created_at: new Date().toISOString() }))));
+  localStorage.setItem('rp.ticks.signed-out', JSON.stringify({ day: ${DAY}, keys: ['song'] })); })()`];
+addRow('program-fit-out', "Home › the program's day › Start › time and feel › back Home (fitted to your time)", 'out', 'HomePage', '/home',
+  [...program, ['tap', '#today-start'], ready('#coach-mins'), ['tap', '#coach-mins [data-mins="10"]'], ready('#coach-feel'), ['tap', '#coach-feel [data-feel]'], ready('#step-of'), ['go', '/home'], ready('#program-fit', 6000), ['js', `document.querySelector('#program-fit').scrollIntoView({ block: 'center' })`]]);
+addRow('program-cool-out', "Home › the program's day with only the cool-down left (Cool down)", 'out', 'HomePage', '/home',
+  [...program, ready('.plan-part', 6000), doneToday(true), ['go', '/home'], ready('#today-cool', 6000)]);
+addRow('program-day-done-out', "Home › the program's day, every part done (Done for today, the check-in, extras)", 'out', 'HomePage', '/home',
+  [...program, doneToday(false), ['go', '/home'], ready('#program-day-done', 6000), ['js', `document.querySelector('#program-day-done').scrollIntoView({ block: 'center' })`]]);
+const highs = ['js', `localStorage.setItem('rp.results', JSON.stringify([1, 2, 3, 4].flatMap((d) => ${JSON.stringify(ALL_EX)}.map((id) => ({ id: 'shot-h-' + d + id, kind: 'practice', label: id, app_ex_id: id, level: 1, score: 95, out_of: 100, pct: 95, by: null, online: false,
+  created_at: new Date(Date.now() - d * 864e5).toISOString() })))))`];
+addRow('program-offer-out', "Home › First steps, high scores on a step for days (Move it up? Yes or Not yet)", 'out', 'HomePage', '/home',
+  [...progOf('firststeps'), startedAgo(5), highs, ['go', '/home'], ready('#program-offer', 8000), ['js', `document.querySelector('#program-offer').scrollIntoView({ block: 'center' })`]]);
+addRow('program-moved-out', "Home › Move it up? › Yes (moved up, said)", 'out', 'HomePage', '/home',
+  [...progOf('firststeps'), startedAgo(5), highs, ['go', '/home'], ready('#offer-up', 8000), ['tap', '#offer-up'], ready('#program-moved', 6000), ['js', `document.querySelector('#program-moved').scrollIntoView({ block: 'center' })`]]);
+addRow('program-over-out', "Home › a program past its last day (Program done, what's next)", 'out', 'HomePage', '/home', [...program, startedAgo(40), ['go', '/home'], ready('#program-over', 6000)]);
+addRow('day1-kept-out', "Home › a program's first days, with the Day 1 take kept", 'out', 'HomePage', '/home',
+  [...program, putTake('shot-d1', `songId: 'ex:match', songTitle: 'Match the note', exercise: { id: 'match', notes: [] }, rightPct: 62`), ['go', '/home'], ready('#day1-kept', 8000)], { after: [dropTake('shot-d1')] });
+addRow('day1-now-out', 'Home › a program at week 1, with the Day 1 take and a new one (both, with their scores)', 'out', 'HomePage', '/home',
+  [...program, startedAgo(6), putTake('shot-d1', `songId: 'ex:match', songTitle: 'Match the note', exercise: { id: 'match', notes: [] }, rightPct: 62, created: Date.now() - 6 * 864e5`),
+    putTake('shot-d2', `songId: 'ex:match', songTitle: 'Match the note', exercise: { id: 'match', notes: [] }, rightPct: 78`), ['go', '/home'], ready('#day1-now', 8000), ['js', `document.querySelector('#day1-now').scrollIntoView({ block: 'center' })`]],
+  { after: [dropTake('shot-d1'), dropTake('shot-d2')] });
+
+/* an exercise's "this needs work" line, in a program: Add it to your plan, the weeks offered, added */
+addRow('fix-add-out', "A program › Arpeggio sung off the note (Add it to your plan)", 'out', 'ExerciseScreen', '/train/ex/arp19', [...program, ['voice'], ['go', '/train/ex/arp19'], ready('#ex-start'), ['result'], ready('#fix-add', 6000)]);
+addRow('fix-open-out', "… › Add it to your plan (this week or next week)", 'out', 'ExerciseScreen', '/train/ex/arp19', [...program, ['voice'], ['go', '/train/ex/arp19'], ready('#ex-start'), ['result'], ready('#fix-add', 6000), ['tap', '#fix-add'], ready('#fix-this-week', 4000)]);
+addRow('fix-added-out', "… › Add it to your plan › This week (added)", 'out', 'ExerciseScreen', '/train/ex/arp19',
+  [...program, ['voice'], ['go', '/train/ex/arp19'], ready('#ex-start'), ['result'], ready('#fix-add', 6000), ['tap', '#fix-add'], ready('#fix-this-week', 4000), ['tap', '#fix-this-week'], ready('#fix-added', 6000)]);
+
+/* the song screen: the take just sung, a take next to its Before, the headphones hint, sign in, the first 30 seconds */
+const dropNewSongTakes = ['js', `(async () => { const db = await ${IDB}; const all = await new Promise((ok) => { const q = db.transaction('takes').objectStore('takes').getAll(); q.onsuccess = () => ok(q.result); });
+  await new Promise((ok) => { const t = db.transaction('takes', 'readwrite'); all.filter((x) => x.songId === '${SONG}' && x.created > Date.now() - 30 * 60e3).forEach((x) => t.objectStore('takes').delete(x.id)); t.oncomplete = ok; }); db.close(); })()`];
+const dropDraft = ['js', `new Promise((ok) => { const q = indexedDB.open('repertoire-drafts', 1); q.onupgradeneeded = () => q.result.createObjectStore('drafts', { keyPath: 'songId' });
+  q.onsuccess = () => { const t = q.result.transaction('drafts', 'readwrite'); t.objectStore('drafts').delete(IDBKeyRange.bound('${SONG}', '${SONG}\\uffff')); t.oncomplete = () => { q.result.close(); ok(); }; }; q.onerror = () => ok(); })`];
+const songTake = (id, at, days) => putTake(id, `songId: '${SONG}', songTitle: 'Picture song', songAt: ${at}, created: Date.now() - ${days} * 864e5,
+  line: { t: new Float32Array([0, 1, 2, 3]), m: new Float32Array([55, 57, 59, 60]) }`);
+const songPut = (st) => ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('songs', 'readwrite');
+    t.objectStore('songs').put({ id: 'shot-split', title: 'Song being split', created: Date.now(), fileName: 'split.mp3', file: new Blob([new Uint8Array(4096)], { type: 'audio/mpeg' }), seconds: 200,
+      ...${JSON.stringify(st)}, ...(${JSON.stringify(!!st.half)} ? { voice30: new Blob([new Uint8Array(4096)], { type: 'audio/mpeg' }), music30: new Blob([new Uint8Array(4096)], { type: 'audio/mpeg' }) } : {}) }); t.oncomplete = ok; }); db.close(); })()`];
+addRow('song-take-out', 'A song › Start (sung) › Pause (your take: how it went, Hear it, Save, Send to a coach, Try again)', 'out', 'SongScreen', '/sing/learn/song/' + SONG,
+  [['voice'], ['go', '/sing/learn/song/' + SONG], ['wait', `!!document.querySelector('#song-play:not([disabled])')`, 8000], ['tap', '#song-play'], ['sleep', 10000], ['tap', '#song-play'], ready('#take-review', 8000)],
+  { after: [dropDraft, dropNewSongTakes] });
+addRow('song-compare-out', "A song › Your takes › a take's ⋯ › Next to your Before (the two lines, Hear Before or This take)", 'out', 'SongScreen', '/sing/learn/song/' + SONG,
+  [dropDraft, songTake('shot-c1', 0, 3), songTake('shot-c2', 0, 1), ['go', '/sing/learn/song/' + SONG], ready('#your-takes .take-row[data-take="shot-c2"] .take-more', 8000),
+    ['tap', '#your-takes .take-row[data-take="shot-c2"] .take-more'], ready('.take-compare:not([disabled])', 4000), ['tap', '.take-compare'], ready('#compare', 4000), ['js', `document.querySelector('#compare').scrollIntoView({ block: 'center' })`], ['sleep', 300]],
+  { after: [dropTake('shot-c1'), dropTake('shot-c2')] });
+addRow('song-compare-apart-out', "A song › a take › Next to your Before, sung at different places in the song (not together)", 'out', 'SongScreen', '/sing/learn/song/' + SONG,
+  [dropDraft, songTake('shot-c1', 0, 3), songTake('shot-c2', 60, 1), ['go', '/sing/learn/song/' + SONG], ready('#your-takes .take-row[data-take="shot-c2"] .take-more', 8000),
+    ['tap', '#your-takes .take-row[data-take="shot-c2"] .take-more'], ready('.take-compare:not([disabled])', 4000), ['tap', '.take-compare'], ready('#compare-apart', 4000), ['js', `document.querySelector('#compare').scrollIntoView({ block: 'center' })`], ['sleep', 300]],
+  { after: [dropTake('shot-c1'), dropTake('shot-c2')] });
+addRow('song-headphones-out', 'A song › Hear yourself, the first time (Wired headphones work best)', 'out', 'SongScreen', '/sing/learn/song/' + SONG,
+  [dropDraft, ['go', '/sing/learn/song/' + SONG], ready('#hear-yourself', 8000), ['tap', '#hear-yourself'], ready('#headphones', 4000), ['js', `document.querySelector('#headphones').scrollIntoView({ block: 'center' })`], ['sleep', 300]]);
+addRow('line-sign-in-out', 'A song that needs you signed in to split (Sign in)', 'out', 'SongScreen', '/sing/learn/song/shot-split',
+  [songPut({ state: 'problem', problem: 'signed-out' }), ['go', '/sing/learn/song/shot-split'], ready('#line-sign-in', 8000)], { after: [dropSplit] });
+
+/* Practice a part: no parts, no room for another, a part picked, a song not split, a part gone, locked, the ⋯ panel,
+   no mic, your take, kept, and a part's takes */
+const PARTS = { parts: [{ id: 'p1', name: 'Verse', start: 0, end: 135 }, { id: 'p2', name: 'Chorus', start: 135, end: 269 }], done: [], suggested: true };
+const partsAre = (v) => ['js', `localStorage.setItem('rp.songparts.${SONG}', ${JSON.stringify(JSON.stringify(v))})`];
+const dropParts = ['js', `localStorage.removeItem('rp.songparts.${SONG}')`];
+const partPage = (who) => [partsAre(PARTS), ['go', `/sing/part/${SONG}/p/p1`], ready('#part-sing:not([disabled])', 60000)];
+addRow('parts-none-out', "A song's Practice a part, every part removed (No parts found)", 'out', 'SongParts', '/sing/part/' + SONG,
+  [partsAre({ parts: [], done: [], suggested: true }), ['go', '/sing/part/' + SONG], ready('#parts-none', 60000)]);
+addRow('parts-picked-out', 'Practice a part › a song › Edit parts › a part (its name, Save, Remove)', 'out', 'SongParts', '/sing/part/' + SONG + '/edit',
+  [partsAre(PARTS), ['go', '/sing/part/' + SONG + '/edit'], ready('#parts-strip .part-box', 60000), ['tap', '#parts-strip .part-box'], ready('#part-picked', 4000)]);
+addRow('parts-full-out', 'Practice a part › a song › Edit parts › Add a part, with no room left (No room)', 'out', 'SongParts', '/sing/part/' + SONG + '/edit',
+  [partsAre(PARTS), ['go', '/sing/part/' + SONG + '/edit'], ready('#part-add', 60000), ['tap', '#part-add'], ready('#parts-full', 4000)]);
+addRow('part-needs-split-out', "Practice a part › a song not split yet (Split it first)", 'out', 'SongParts', '/sing/part/shot-split',
+  [songPut({ state: 'new' }), ['go', '/sing/part/shot-split'], ready('#part-needs-split', 8000)], { after: [dropSplit] });
+addRow('edit-needs-split-out', "Practice a part › a song not split yet › Edit parts (Split it first)", 'out', 'SongParts', '/sing/part/shot-split/edit',
+  [songPut({ state: 'new' }), ['go', '/sing/part/shot-split/edit'], ready('#edit-needs-split', 8000)], { after: [dropSplit] });
+addRow('part-missing-out', 'Practice a part › a part that was removed (That part was removed)', 'out', 'PractisePart', '/sing/part/' + SONG + '/p/gone',
+  [partsAre(PARTS), ['go', `/sing/part/${SONG}/p/gone`], ready('#part-missing', 8000)]);
+addRow('song-switch-locked-in', 'A song › Parts, locked (previewing free, locks on)', 'in', 'SongScreen', '/sing/learn/song/' + SONG,
+  [['plan', 'free'], ['go', '/sing/learn/song/' + SONG], ready('#song-switch-parts', 8000), ['tap', '#song-switch-parts'], ready('#song-switch-locked', 4000)]);
+addRow('part-practice-locked-in', 'Practice a part › a part, locked (previewing free, locks on)', 'in', 'PractisePart', '/sing/part/' + SONG + '/p/p1',
+  [['plan', 'free'], partsAre(PARTS), ['go', `/sing/part/${SONG}/p/p1`], ready('#part-practice-locked', 8000)], { after: [dropParts] });
+addRow('part-more-out', 'Practice a part › a part › ⋯ (speed, key, words, Mark done)', 'out', 'PractisePart', '/sing/part/' + SONG + '/p/p1',
+  [...partPage(), ['tap', '#part-more'], ready('#part-more-panel', 4000), ['js', `document.querySelector('#part-more-panel').scrollIntoView({ block: 'start' })`], ['sleep', 300]]);
+addRow('part-mic-out', 'Practice a part › a part › Sing, with the mic blocked', 'out', 'PractisePart', '/sing/part/' + SONG + '/p/p1',
+  [['nomic'], ...partPage(), ['tap', '#part-sing'], ready('#part-mic', 10000)]);
+addRow('part-take-out', 'Practice a part › a part › Sing › Stop (your take, its score, Keep)', 'out', 'PractisePart', '/sing/part/' + SONG + '/p/p1',
+  [['voice'], ...partPage(), ['tap', '#part-sing'], ['sleep', 9000], ['tap', '#part-sing'], ready('#part-take', 8000), ['js', `document.querySelector('#part-take').scrollIntoView({ block: 'center' })`], ['sleep', 300]],
+  { after: [dropDraft, dropNewSongTakes] });
+addRow('part-kept-out', 'Practice a part › a part › Sing › Stop › Keep (Kept)', 'out', 'PractisePart', '/sing/part/' + SONG + '/p/p1',
+  [['voice'], ...partPage(), ['tap', '#part-sing'], ['sleep', 9000], ['tap', '#part-sing'], ready('#part-keep', 8000), ['tap', '#part-keep'], ready('#part-kept', 6000),
+    ['js', `document.querySelector('#part-kept').scrollIntoView({ block: 'center' })`], ['sleep', 300]],
+  { after: [dropDraft, dropNewSongTakes] });
+addRow('part-takes-in', "Practice a part › a part › Your takes (each take, Send your best to your coach)", 'in', 'PractisePart', '/sing/part/' + SONG + '/p/p1',
+  [putTake('shot-pt1', `songId: '${SONG}', songTitle: 'Picture song', owner: '${UID}', rightPct: 64, part: { id: 'p1', name: 'Verse' }`),
+    putTake('shot-pt2', `songId: '${SONG}', songTitle: 'Picture song', owner: '${UID}', rightPct: 81, created: Date.now() - 1800e3, part: { id: 'p1', name: 'Verse' }`),
+    ...partPage(), ready('#part-takes', 8000), ['tap', '#part-takes'], ready('#part-takes-list', 4000), ['sleep', 1500],
+    ['js', `document.querySelector('#part-takes-list').scrollIntoView({ block: 'center' })`], ['sleep', 300]],
+  { after: [dropTake('shot-pt1'), dropTake('shot-pt2'), dropParts] });
+
+/* Practice a line: a step sung through (both times' scores, saved, Next step), the sound step, the last step done;
+   a song with no singing in it; Speak it with no mic */
+const dropQuiet = ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('songs', 'readwrite'); t.objectStore('songs').delete('${QUIET}'); t.oncomplete = ok; }); db.close(); })()`];
+const LINE = '/sing/learn/song/' + SONG + '/line';
+const lineSung = [['wait', `!!document.querySelector('#line-sing:not([disabled])')`, 60000], ['tap', '#line-sing'], ['wait', `!!document.querySelector('#line-next-step, #line-done')`, 120000], ['sleep', 1200]];
+addRow('line-step-sung-out', 'A song › Practice a line › Sing (sung through: both times, saved, Next step)', 'out', 'PractiseLine', LINE,
+  [['voice'], ['go', LINE], ...lineSung, ['js', `document.querySelector('#line-scores').scrollIntoView({ block: 'center' })`], ['sleep', 300]]);
+addRow('line-sound-out', 'A song › Practice a line › Next step (step 2: the line on one sound, Back a step)', 'out', 'PractiseLine', LINE,
+  [['voice'], ['go', LINE], ...lineSung, ['tap', '#line-next-step'], ready('#line-back-step', 4000), ['js', `document.querySelector('#line-step').scrollIntoView({ block: 'center' })`], ['sleep', 300]]);
+addRow('line-words-out', 'A song › Practice a line › step 3 (the words)', 'out', 'PractiseLine', LINE,
+  [['voice'], ['go', LINE], ...lineSung, ['tap', '#line-next-step'], ...lineSung, ['tap', '#line-next-step'], ready('#line-ease', 4000), ['js', `document.querySelector('#line-step').scrollIntoView({ block: 'center' })`], ['sleep', 300]]);
+addRow('line-done-out', 'A song › Practice a line › step 3 sung through (All three steps done: Add the next line, From the first step)', 'out', 'PractiseLine', LINE,
+  [['voice'], ['go', LINE], ...lineSung, ['tap', '#line-next-step'], ...lineSung, ['tap', '#line-next-step'], ...lineSung, ready('#line-done', 4000),
+    ['js', `document.querySelector('#line-done').scrollIntoView({ block: 'center' })`], ['sleep', 300]]);
+addRow('line-none-out', 'Practice a line, a song with no singing in it', 'out', 'PractiseLine', '/sing/learn/song/' + QUIET + '/line',
+  [seedQuiet, ['go', '/sing/learn/song/' + QUIET + '/line'], ready('#line-none', 90000)], { after: [dropQuiet] });
+addRow('speak-none-out', 'Speak it, a song with no singing in it', 'out', 'SpeakSing', '/sing/learn/song/' + QUIET + '/speak',
+  [seedQuiet, ['go', '/sing/learn/song/' + QUIET + '/speak'], ready('#line-none', 90000)], { after: [dropQuiet] });
+addRow('speak-no-mic-out', 'A song › Speak it › Speak it, with no mic (No microphone, so nothing was recorded)', 'out', 'SpeakSing', '/sing/learn/song/' + SONG + '/speak',
+  [['nomic'], ['go', '/sing/learn/song/' + SONG + '/speak'], ['wait', `!!document.querySelector('#speak-record:not([disabled])')`, 120000], ['tap', '#speak-record'], ready('#speak-no-mic', 90000)]);
+
+/* Sound check: the report, the test without the mic, the phone's own mic; a line made longer (Shorter);
+   set-up's experience not saved */
+addRow('sound-check-report-out', 'Profile › Settings › Sound check › Start (what the phone reports)', 'out', 'SoundCheck', '/profile/sound-check',
+  [['voice'], ['go', '/profile/sound-check'], ready('#sound-check-go', 8000), ['tap', '#sound-check-go'], ready('#sound-report', 15000), ['sleep', 800],
+    ['js', `document.querySelector('#sound-report').scrollIntoView({ block: 'center' })`], ['sleep', 300]]);
+addRow('sound-check-nomic-out', 'Sound check › Test without the mic (the result)', 'out', 'SoundCheck', '/profile/sound-check',
+  [['voice'], ['go', '/profile/sound-check'], ready('#test-without-mic', 8000), ['tap', '#test-without-mic'], ready('#no-mic-result', 6000),
+    ['wait', `!!document.querySelector('#sound-report')`, 20000], ['sleep', 3000], ['js', `document.querySelector('#no-mic-result').scrollIntoView({ block: 'center' })`], ['sleep', 300]]);
+addRow('sound-check-phone-out', "Sound check › Use the phone's mic (Now using …)", 'out', 'SoundCheck', '/profile/sound-check',
+  [['voice'], ['go', '/profile/sound-check'], ready('#phone-mic', 8000), ['tap', '#phone-mic'], ready('#mic-now', 15000),
+    ['js', `document.querySelector('#mic-now').scrollIntoView({ block: 'center' })`], ['sleep', 300]]);
+addRow('line-longer-out', 'A song › Practice a line › Add the next line (two lines: Shorter)', 'out', 'PractiseLine', LINE,
+  [['go', LINE], ['wait', `!!document.querySelector('#line-longer:not([disabled])')`, 60000], ['tap', '#line-longer'], ready('#line-shorter', 4000)]);
+const START_KEEP = `localStorage.setItem('rp.shot.start', JSON.stringify(['rp.start.${UID}', 'rp.setup.${UID}'].map((k) => [k, localStorage.getItem(k)])))`;
+const START_BACK = `(() => { for (const [k, v] of JSON.parse(localStorage.getItem('rp.shot.start') || '[]')) v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); localStorage.removeItem('rp.shot.start'); })()`;
+addRow('start-note-in', 'Set-up › experience picked with no signal (Not saved)', 'in', 'Start', '/home/start',
+  [['js', START_KEEP], ['js', START], ['go', '/home/start'], ready('#start-goals'), ['fail', '*supabase.co*'], ['tap', '#start-goals label'], ['tap', '#start-next'], ready('#start-experience'),
+    ['tap', '#start-experience button'], ready('#start-note', 8000)],
+  { after: [['js', START_BACK]] });
+
+addRow('part-making-out', 'Practice a part › a part › ⋯ › 80% (the part being made slower)', 'out', 'PractisePart', '/sing/part/' + SONG + '/p/p1',
+  [...partPage(), ['tap', '#part-more'], ready('#speed-80', 4000), ['tap', '#speed-80'], ready('#part-making', 8000), ['js', 'scrollTo(0, 0)'], ['sleep', 200]]);
+
+/* @@MORE@@ */
+
 /* Build 20 (Robert, 18 Dec): every state of the song player uses the standard layout, so it is held to every screen test
    like any other screen; nothing in it is held any longer */
+/* the rows above from Build 20, Part 2, item 5, each put after its screen's last row */
+for (const r of added) {
+  let at = -1;
+  rows.forEach((x, i) => { if (x.screen === r.screen) at = i; });
+  rows.splice(at < 0 ? rows.length : at + 1, 0, r);
+}
 export const ROWS = rows;
 /** the addresses the app knows (shell/router: its list and its patterns), for the coverage check */
 export function appAddresses() {

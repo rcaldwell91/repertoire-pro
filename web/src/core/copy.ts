@@ -514,6 +514,8 @@ export const copy = {
     lyricsYours: 'Lyrics typed by you.',
     suggestDown: '{n} half steps down fits your range.',
     suggestUp: '{n} half steps up fits your range.',
+    suggestDownOne: 'One half step down fits your range.',
+    suggestUpOne: 'One half step up fits your range.',
     suggestUse: 'Use it',
   },
   /* Practice a part of a song, by sections (Robert, 14 Dec, Build 16). Draft words. */
@@ -578,6 +580,7 @@ export const copy = {
     workPart: 'Work the {part} of {title}',
     workSong: 'Sing {title} through',
     workSet: 'The whole set, in order: {n} songs',
+    workSetOne: 'The whole set: {first}',
     showDay: 'Show day: warm-up only.',
     lightRun: 'A light run of the set.',
     today: 'Performance today',

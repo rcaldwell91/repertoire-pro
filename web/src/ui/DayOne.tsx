@@ -95,7 +95,7 @@ function BothTakes(props: { a: StoredTake; b: StoredTake; owner: string }) {
     <div className="day1-both">
       <p className="day1-first">{fill(copy.dayone.first, { v: score(props.a) })}</p>
       <p className="day1-now">{fill(copy.dayone.now, { v: score(props.b) })}</p>
-      <button type="button" className="btn" id={'day1-hear-' + props.owner.replace(/\W/g, '')} data-playing={playing} disabled={!urls} onClick={hear}>
+      <button type="button" className="btn btn-quiet" id={'day1-hear-' + props.owner.replace(/\W/g, '')} data-playing={playing} disabled={!urls} onClick={hear}>
         {playing ? copy.dayone.stop : copy.dayone.hear}
       </button>
       {cant && <p className="hint" role="status">{copy.dayone.cant}</p>}

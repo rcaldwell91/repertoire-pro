@@ -154,7 +154,7 @@ export function ProgramPick() {
           <p className="hint">{fill(copy.program.days, { n: x.days })}</p>
           <GoalList p={x} />
           {isAiProgram(x.id) && run?.program !== x.id && <DeletePlan id={x.id} onGone={() => { setMade(null); if (chosen === x.id) setChosen(null); }} />}
-          <button type="button" className={chosen === x.id ? 'btn' : 'btn btn-quiet'} id={isAiProgram(x.id) ? 'choose-made' : 'choose-' + x.id} aria-pressed={chosen === x.id}
+          <button type="button" className="btn btn-quiet" id={isAiProgram(x.id) ? 'choose-made' : 'choose-' + x.id} aria-pressed={chosen === x.id}
             onClick={() => setChosen(x.id)}>
             {chosen === x.id ? copy.program.chosen : copy.program.choose}
             {!isAiProgram(x.id) && <LockPrice feature="presetPrograms" />}
@@ -184,8 +184,13 @@ export function ProgramPick() {
           </div>
           {!adjust && <p className="hint" id="adjust-pick">{copy.program.adjustPick}</p>}
           {tried && <LockedNote feature="presetPrograms" id="program-locked" />}
-          <button type="button" className="btn btn-start" id="program-start" disabled={!adjust || busy} onClick={() => void go()}>{copy.program.start}</button>
         </fieldset>
+      )}
+      {/* Start pinned above Ask Canta and the tab bar, so it is on the first screen without scrolling (Build 20) */}
+      {p && (
+        <div className="pin-main" id="program-start-pin">
+          <button type="button" className="btn btn-start" id="program-start" disabled={!adjust || busy} onClick={() => void go()}>{copy.program.start}</button>
+        </div>
       )}
       {said && <p className="hint" role="status" id="program-said">{said}</p>}
       <PastPrograms run={run} />
@@ -302,6 +307,15 @@ export function ProgramProgress() {
       <h1>{copy.program.progress}</h1>
       <p><strong>{p.name}</strong></p>
       <p className="day-count">{fill(copy.program.dayOf, { n: plan.day, all: p.days })}</p>
+      {/* ending a program: the question on top, where the page goes back up to (Build 20) */}
+      {sure && (
+        <div className="card" id="program-end-sure">
+          <p>{copy.program.endSure}</p>
+          <button type="button" className="btn" id="program-end-no" onClick={() => setSure(false)}>{copy.program.endNo}</button>
+          {/* nothing destructive beside the main button: End it is a small red link (Build 20) */}
+          <button type="button" className="text-link text-danger" id="program-end-yes" onClick={() => void endRun().then(() => navigate('/home', 'screen'))}>{copy.program.endYes}</button>
+        </div>
+      )}
       {p.goals.map((g) => {
         const now = goalProgress(g, rows, run.started_on, today, top);
         return (
@@ -322,15 +336,8 @@ export function ProgramProgress() {
       })}
       {marks.map((d) => <DayOneAtMark key={'day1:' + d} run={run} p={p} mark={d} label={d === 7 ? copy.program.week1 : fill(copy.program.checkpoint, { n: d })} />)}
       <button type="button" className="btn btn-quiet btn-link" id="go-months" onClick={() => navigate('/profile/progress', 'screen')}>{copy.week.months}</button>
-      {!sure ? (
-        <button type="button" className="btn btn-quiet btn-danger" id="program-end" onClick={() => setSure(true)}>{copy.program.end}</button>
-      ) : (
-        <div className="card" id="program-end-sure">
-          <p>{copy.program.endSure}</p>
-          <button type="button" className="btn" id="program-end-no" onClick={() => setSure(false)}>{copy.program.endNo}</button>
-          <div className="gap" />
-          <button type="button" className="btn btn-quiet btn-danger" id="program-end-yes" onClick={() => void endRun().then(() => navigate('/home', 'screen'))}>{copy.program.endYes}</button>
-        </div>
+      {!sure && (
+        <button type="button" className="btn btn-quiet btn-danger" id="program-end" onClick={() => { setSure(true); window.scrollTo(0, 0); }}>{copy.program.end}</button>
       )}
     </section>
   );

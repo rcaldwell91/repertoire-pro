@@ -48,6 +48,17 @@ export function DeleteAccount() {
       {!me && <p className="line" id="del-signed-out">{copy.del.signedOut}</p>}
       {me && (
         <>
+          {/* are you sure: on top, where the page goes back up to, with what goes listed under it (Build 20) */}
+          {sure && (
+            <div className="card" role="group" aria-label={copy.del.sure} id="del-sure">
+              <p className="line">{copy.del.sure}</p>
+              <button type="button" className="btn" id="del-keep" onClick={() => setSure(false)}>{copy.del.keep}</button>
+              <div className="gap" />
+              <button type="button" className="text-link" id="del-yes" disabled={busy} onClick={() => void go()}>
+                {busy ? copy.del.deleting : copy.del.yes}
+              </button>
+            </div>
+          )}
           <p className="line">{copy.del.what}</p>
           <ul className="del-list" id="del-list">
             <li>{copy.del.account}</li>
@@ -61,26 +72,17 @@ export function DeleteAccount() {
             <li>{copy.del.phone}</li>
           </ul>
           <p className="line">{copy.del.keepFirst}</p>
-          <button type="button" className="btn" id="del-download" onClick={() => navigate('/library/takes', 'screen')}>
+          <button type="button" className={sure ? 'btn btn-quiet' : 'btn'} id="del-download" onClick={() => navigate('/library/takes', 'screen')}>
             {copy.del.download}
           </button>
           <div className="gap" />
           <div className="gap" />
           {count && !count.ok && count.why === 'not-ready' && <p className="line problem" id="del-not-ready">{copy.del.notReady}</p>}
           {count && !count.ok && count.why === 'offline' && <p className="line problem" id="del-offline">{copy.del.offline}</p>}
-          {!sure ? (
-            <button type="button" className="text-link" id="del-start" disabled={!count?.ok || busy} onClick={() => setSure(true)}>
+          {!sure && (
+            <button type="button" className="text-link" id="del-start" disabled={!count?.ok || busy} onClick={() => { setSure(true); window.scrollTo(0, 0); }}>
               {copy.del.start}
             </button>
-          ) : (
-            <div className="card" role="group" aria-label={copy.del.sure} id="del-sure">
-              <p className="line">{copy.del.sure}</p>
-              <button type="button" className="btn" id="del-keep" onClick={() => setSure(false)}>{copy.del.keep}</button>
-              <div className="gap" />
-              <button type="button" className="text-link" id="del-yes" disabled={busy} onClick={() => void go()}>
-                {busy ? copy.del.deleting : copy.del.yes}
-              </button>
-            </div>
           )}
           {done && (
             <p className="line problem" role="status" id="del-failed">

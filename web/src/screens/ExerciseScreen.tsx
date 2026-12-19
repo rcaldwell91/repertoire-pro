@@ -1396,9 +1396,6 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
               {fix && <FixLine fix={fix} from={e.id} again={start} />}
             </>
           )}
-          {forCheck != null && (
-            <button type="button" className="btn" id="ex-back-check" onClick={() => navigate(levelRoute(forCheck), 'screen')}>{copy.singer.backToCheck}</button>
-          )}
           {shown.o.kind === 'wobble' && <Wobbles o={shown.o} last={lastWobble} />}
           {shown.o.kind === 'time' && e.engine.kind === 'timed' && (
             <>

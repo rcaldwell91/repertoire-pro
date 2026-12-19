@@ -617,6 +617,8 @@ h1 + .ex-plain { margin: -6px 0 6px; }
 .map-bar > .round.play { flex: 1 1 auto; width: auto; height: 48px; min-height: 48px; border-radius: 24px; padding: 0 20px; }
 body:has(.map-slot) #canta-dock { display: none; }
 .sing-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+/* nothing to pause: kept in its place, with no outline or fill, so it never reads as a second main button (Build 20) */
+.sing-btn.sing-idle, .sing-btn.sing-idle:disabled { border-color: transparent; background: transparent; box-shadow: none; }
 /* on a narrow phone the two buttons share the width, so the gear never runs off the edge */
 .sing-bar .sing-btn { flex: 1 1 0; min-width: 0; max-width: 11rem; padding-inline: 12px; }
 .sing-bar .gear { flex: none; }
@@ -1213,6 +1215,8 @@ main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); 
 .text-link { appearance: none; background: none; border: 0; padding: 10px 2px; min-height: var(--tap); min-width: var(--tap); text-align: center; font: inherit; font-weight: 700; color: var(--accent); cursor: pointer; }
 .text-link:disabled { opacity: 0.45; cursor: default; }
 .text-link.level-tag-go { text-align: left; padding: 0 2px; min-width: 0; }
+.text-link.text-danger { color: var(--problem); }
+#program-end-yes { display: block; margin: 8px 0 0; padding-left: 0; }
 .pin-links .text-link:only-child { margin-left: 0; }
 .pin-links .text-link.right { margin-left: auto; }
 
@@ -1269,3 +1273,14 @@ main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); 
 #mine-delete, #ex-edit, #mine-order, #perform-add { align-self: flex-start; margin: 8px 0 0; }
 #fix-now, #fix-add { display: block; padding-left: 0; text-align: left; }
 #coach-act-no, #del-start, #del-yes, #checkin-skip { align-self: flex-start; display: block; margin: 8px 0 0; padding-left: 0; }
+.plain-list { list-style: none; margin: 0; padding: 0; }
+.plain-list > li { margin: 0; }
+/* the chosen program: its card outlined, its button quiet, so Start this program is the one main button (Build 20) */
+.program-card[data-chosen='true'] { box-shadow: inset 0 0 0 2px var(--accent-line); }
+/* five sides in a card: each at its full width, scrolled sideways, never cut (Build 20) */
+#playlist-add-side { overflow-x: auto; scrollbar-width: none; }
+#playlist-add-side .seg-btn { flex: none; min-width: 0; padding: 6px 14px; white-space: nowrap; }
+/* the check-in inside the day's card: no second frame, its three choices on one row, Save on the first screen (Build 20) */
+.routine #checkin { padding: 0; border: 0; background: none; box-shadow: none; margin-top: 8px; }
+.routine .checkin-group .choice { flex: 1 1 0; min-width: 0; }
+.routine #checkin textarea { min-height: 0; height: 44px; }

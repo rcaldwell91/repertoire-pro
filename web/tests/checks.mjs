@@ -247,8 +247,11 @@ async function BUTTONS_SRC() {
   /* Build 20, Part 2, item 2 (Robert, 18 Dec: "Edit the list" read as a second main button): beside the main button, any
      button at least 44 tall and over half the screen wide, filled or outlined, is a second main button too. Beside: above
      or below it, sharing its width, with at most 72 px between them. A list of choices is still allowed. */
+  /* 19 Dec: or side by side on one row (the check-in's Not today as an outlined button beside Save was missed) */
   const near = (a, b) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect();
-    const gap = Math.max(q.top - p.bottom, p.top - q.bottom); return gap <= 72 && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 0; };
+    const gap = Math.max(q.top - p.bottom, p.top - q.bottom), across = Math.max(q.left - p.right, p.left - q.right);
+    const sharesX = Math.min(p.right, q.right) - Math.max(p.left, q.left) > 0, sharesY = Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 0;
+    return (gap <= 72 && sharesX) || (across <= 72 && sharesY); };
   /* Robert's own find was "Edit the list" at 162 px under a 164 px "Add a song": under half of a 390 px screen, so as
      wide as the main button beside it counts too (at least 90% of its width) */
   const big = (e, m) => { const s = shape(e); return s.h >= 44 && (s.w > 0.5 * width || s.w >= 0.9 * m.getBoundingClientRect().width) && (s.outline || shows(e)); };

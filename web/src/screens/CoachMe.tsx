@@ -274,13 +274,14 @@ function End(props: { now: CoachNow; me: string | null; onAgain: () => void }) {
   const [today] = useState(todayNow);
   return (
     <>
+      {/* the check-in, the day's next step, first: its Save on the first screen without scrolling (Build 20) */}
+      {props.me && <CheckIn me={props.me} today={today} checkins={keptCheckins()} onSaved={() => undefined} />}
       <div className="card" id="coach-wins">
         <p className="line"><strong>{copy.coachMe.done}</strong></p>
         {wins.length > 0 && <p className="hint">{copy.coachMe.best}</p>}
         {wins.map(([id, p]) => <p key={id} className="line" data-ex={id}>{fill(copy.coachMe.win, { name: nameOf(id), pct: p })}</p>)}
         {note && <p className="line" id="coach-note">{note}</p>}
       </div>
-      {props.me && <CheckIn me={props.me} today={today} checkins={keptCheckins()} onSaved={() => undefined} />}
       <Streak />
       <button type="button" className="btn btn-quiet" id="coach-again-start" onClick={props.onAgain}>{copy.coachMe.another}</button>
     </>

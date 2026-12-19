@@ -213,7 +213,7 @@ function Check(props: { lesson: Lesson }) {
         <>
           <p className="lesson-score" id="check-score">{fill(copy.learn.score, { n: right, all: qs.length })}</p>
           {saved && <p className="hint" id="check-saved">{saved === 'online' ? copy.learn.savedOnline : copy.learn.savedPhone}</p>}
-          <button type="button" className="btn btn-quiet" id="check-again" onClick={again}>{copy.learn.retry}</button>
+          <button type="button" className="text-link" id="check-again" onClick={again}>{copy.learn.retry}</button>
         </>
       )}
     </section>
