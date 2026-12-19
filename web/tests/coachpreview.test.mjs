@@ -169,7 +169,7 @@ try {
     await fits('Maya: Overview');
     const o = await page.eval(`({ h: document.querySelector('#cs-student h1').textContent, lv: document.querySelector('#cs-level').textContent,
       main: document.querySelector('.cs-main').textContent, mainBig: !document.querySelector('.cs-main').classList.contains('btn-quiet'),
-      quiet: [...document.querySelectorAll('.cs-quiet-row .btn')].map((b) => b.textContent + (b.classList.contains('btn-quiet') ? '' : '!')),
+      quiet: [...document.querySelectorAll('.cs-quiet-row button')].map((b) => b.textContent + (b.classList.contains('btn-quiet') || b.classList.contains('text-link') ? '' : '!')),
       done: document.querySelector('#cs-done').textContent, score: document.querySelector('#cs-score').textContent,
       read: [...document.querySelectorAll('#cs-read li')].map((l) => l.textContent), week: document.querySelector('#cs-week summary').textContent,
       closed: !document.querySelector('#cs-week').open, last: [...document.querySelectorAll('#cs-overview > *')].pop().id })`);
@@ -177,7 +177,7 @@ try {
     await sleep(150);
     const opens = await page.eval(`document.querySelector('#cs-week').open && document.querySelectorAll('#cs-week .cs-work-row').length`);
     await go(CS + '/s/devon', `!!document.querySelector('#cs-overview')`);
-    const devon = await page.eval(`({ main: document.querySelector('.cs-main').textContent, quiet: [...document.querySelectorAll('.cs-quiet-row .btn')].map((b) => b.textContent) })`);
+    const devon = await page.eval(`({ main: document.querySelector('.cs-main').textContent, quiet: [...document.querySelectorAll('.cs-quiet-row button')].map((b) => b.textContent) })`);
     check('cp-overview', o.h === 'Maya Ortiz' && o.lv === fill(S.levelVoice, { level: 6, voice: 'Alto' }) && o.main === fill(S.toHear, { n: 2 }) && o.mainBig
       && JSON.stringify(o.quiet) === JSON.stringify([S.message, S.assign]) && o.done.startsWith('3 of 5') && o.score.startsWith('79%')
       && o.read[0] === 'Scores are up: 79% this week, 76% last week.' && o.read.includes('Exercises slipped: 72%, was 75%.') && o.week.startsWith(S.thisWeek) && o.closed && o.last === 'cs-week' && opens === 5

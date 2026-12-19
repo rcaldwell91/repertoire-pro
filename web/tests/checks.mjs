@@ -223,7 +223,9 @@ async function BUTTONS_SRC() {
   const filled = (c) => { const v = rgba(c); return !!v && v.a > 0.04; };
   const shown = (e) => { const r = e.getBoundingClientRect(); const cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none' && +cs.opacity > 0.05; };
   const main = document.querySelector('main') || document.body;
-  const off = (e) => !!e.closest('nav, #canta-dock, #assistant, #tour, [aria-hidden="true"], .tabs');
+  /* 19 Dec: inside a folded section that is closed, nothing can be seen or tapped but its title */
+  const folded = (e) => { const d = e.closest('details'); return !!d && !d.open && !e.closest('summary'); };
+  const off = (e) => !!e.closest('nav, #canta-dock, #assistant, #tour, [aria-hidden="true"], .tabs') || folded(e);
   const tappable = () => [...main.querySelectorAll('button, a[href], [role="button"], [role="switch"], [role="tab"], [role="radio"], summary, input[type="button"], input[type="submit"], select, label.btn, label.btn-row')]
     .filter((e) => shown(e) && !off(e));
   const shape = (e) => { const cs = getComputedStyle(e); const r = e.getBoundingClientRect();

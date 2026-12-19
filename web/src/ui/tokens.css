@@ -1284,3 +1284,6 @@ main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); 
 .routine #checkin { padding: 0; border: 0; background: none; box-shadow: none; margin-top: 8px; }
 .routine .checkin-group .choice { flex: 1 1 0; min-width: 0; }
 .routine #checkin textarea { min-height: 0; height: 44px; }
+/* a take's card: the one big button on its own row, the small links under it (Build 20, 19 Dec) */
+.take-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.take-actions .btn { order: -1; flex: 1 1 100%; }

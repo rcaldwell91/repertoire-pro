@@ -2191,6 +2191,8 @@ const MUTATIONS = [
             }}>{fill(copy.mineEdit.part, { n: k + 1, m: list.length })}</button>
           ))}
         </div>`, checks: ['mine-edit-parts-in'] },
+  { test: 'screens', online: true, what: 'editing a message: Cancel an outlined button beside Save', file: 'src/screens/Coaches.tsx',
+    from: 'className="text-link" id="talk-edit-cancel"', to: 'className="btn btn-quiet" id="talk-edit-cancel"', checks: ['talk-editing-in'] },
   /* Build 20, Part 2, item 2: Robert's own find, put back: "Edit the list" a big outlined button under "Add a song" */
   { test: 'screens', what: 'a big outlined button under a main button: Edit the list as it was (162 px under a 164 px main)', file: 'src/screens/SongList.tsx',
     from: 'className="text-link" id="songs-edit"', to: 'className="btn btn-quiet" id="songs-edit"', checks: ['songs-in'] },

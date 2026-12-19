@@ -378,7 +378,7 @@ function Talk(props: { me: string; id: string }) {
             </label>
             {editingMsg ? (
               <div className="talk-edit-acts">
-                <button type="button" className="btn btn-quiet" id="talk-edit-cancel" onClick={() => {
+                <button type="button" className="text-link" id="talk-edit-cancel" onClick={() => {
                   setEditing(null);
                   write('');
                 }}>{copy.coaches.cancel}</button>

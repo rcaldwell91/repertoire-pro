@@ -479,7 +479,7 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
               : fill(copy.take.summary, { length: clock(rv.take.seconds), pct: rv.rightPct })}
           </p>
           <div className="take-actions">
-            <button type="button" className="btn btn-quiet" id="take-hear"
+            <button type="button" className="text-link" id="take-hear"
               onClick={(e) => playTake(e, { key: 'review', url: rv.url, songAt: rv.take.songAt, t: rv.t, m: rv.m })}>
               {hearingTake && heard?.key === 'review' ? copy.take.stop : copy.take.hear}
             </button>
@@ -487,7 +487,7 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
               onClick={() => { void saveTake(toStored(rv, props.id, song.title)); if (playing) c.stop(); setHeard(null); decided(); }}>
               {copy.take.save}
             </button>
-            <button type="button" className="btn btn-quiet" id="take-send" onClick={() => navigate(sendRoute(props.id), 'screen')}>
+            <button type="button" className="text-link" id="take-send" onClick={() => navigate(sendRoute(props.id), 'screen')}>
               {copy.take.send}
             </button>
             <button type="button" className="text-link" id="take-again" onClick={() => { if (playing) c.stop(); setHeard(null); discard(); }}>
@@ -514,14 +514,14 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
                 <button type="button" className="btn" id="compare-play" disabled={!parts} onClick={playCompare}>
                   {hearingTake && heard?.key === 'compare' ? copy.takes.stop : copy.takes.play}
                 </button>
-                <button type="button" className="btn btn-quiet" id="compare-done"
+                <button type="button" className="text-link" id="compare-done"
                   onClick={() => { if (playing && heard?.key === 'compare') c.stop(); setHeard(null); setCompare(null); }}>{copy.takes.done}</button>
               </div>
             </>
           ) : (
             <>
               <p id="compare-apart">{copy.takes.apart}</p>
-              <button type="button" className="btn btn-quiet" id="compare-done" onClick={() => setCompare(null)}>{copy.takes.done}</button>
+              <button type="button" className="text-link" id="compare-done" onClick={() => setCompare(null)}>{copy.takes.done}</button>
             </>
           )}
         </section>
