@@ -8,7 +8,7 @@ export function LevelTag(props: { n: SingerLevel; id?: string }) {
   const [open, setOpen] = useState(false);
   return (
     <span className="level-tag">
-      <button type="button" className="level-tag-go" id={props.id} data-level={props.n} aria-expanded={open}
+      <button type="button" className="level-tag-go text-link" id={props.id} data-level={props.n} aria-expanded={open}
         onClick={(ev) => {
           ev.stopPropagation();
           setOpen(!open);

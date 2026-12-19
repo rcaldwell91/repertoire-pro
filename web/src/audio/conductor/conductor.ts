@@ -173,9 +173,11 @@ export class Conductor {
     engine.onInterrupt(() => {
       if (this.snap.state !== 'armed') this.leave('interrupted');
     });
-    /* the clock stood still while playing: stop, say so, and wait for a tap */
+    /* the clock stood still while playing: stop, say so, and wait for a tap. Build 20: the count-in's beeps and the
+       first sound are placed on the clock before it starts, so a stall can come during the count-in too; it was
+       ignored there and never said again, leaving the singer in silence */
     engine.onStall(() => {
-      if (this.snap.state !== 'running') return;
+      if (this.snap.state !== 'running' && this.snap.state !== 'counting-in') return;
       this.rebuild = true;
       this.halt('stopped', null);
       this.set({ sound: 'stalled' });

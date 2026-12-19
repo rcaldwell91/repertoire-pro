@@ -1894,6 +1894,9 @@ const MUTATIONS = [
     from: "audible.slice(audible.indexOf(from)).map(", to: "audible.slice(audible.indexOf(from), audible.indexOf(from) + 1).map(", checks: ['pl-listen'] },
   { test: 'playlists', online: true, what: 'sending a takes playlist sends only its first take', file: 'src/screens/Playlist.tsx',
     from: "for (const x of here) void sendTake(x.item.id, coaches);", to: "for (const x of here.slice(0, 1)) void sendTake(x.item.id, coaches);", checks: ['pl-send'] },
+  /* Build 20: the count-in places the song on the clock up front, so a stall in the count-in must be said */
+  { test: 'android', what: 'a stall during the count-in ignored (the singer left in silence)', file: 'src/audio/conductor/conductor.ts',
+    from: "if (this.snap.state !== 'running' && this.snap.state !== 'counting-in') return;", to: "if (this.snap.state !== 'running') return;", checks: ['stall-countin'] },
   /* Build 20: Start then Back before the move is handled: the screen must still be drawn afresh */
   { test: 'playlists', what: 'the screen kept when the address ends where it began', file: 'src/shell/App.tsx',
     from: "key={route + '#' + visit}", to: "key={route}", checks: ['pl-run-quick-back'] },
@@ -2131,7 +2134,8 @@ const MUTATIONS = [
     from: 'className="text-link" id="songs-edit"', to: 'className="btn" id="songs-edit"', checks: ['songs-out'] },
   /* Build 20, Part 2, item 2: the screens the stricter rule failed, each put back as it was */
   { test: 'screens', what: 'the level on an exercise a pill again, beside Start', file: 'src/ui/tokens.css',
-    from: ".level-tag-go { background: none; border: 0; padding: 0 2px;", to: ".level-tag-go { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0 14px;", checks: ['ex-buzz-out'] },
+    from: ".level-tag-go { background: none; border: 0; padding: 0 2px;", to: ".level-tag-go { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0 14px;",
+    and: { file: 'src/ui/LevelTag.tsx', from: 'className="level-tag-go text-link"', to: 'className="level-tag-go"' }, checks: ['ex-buzz-out'] },
   { test: 'screens', what: 'Do Match the note now an outlined button above Next', file: 'src/ui/FixLine.tsx',
     from: 'className="text-link" id="fix-now"', to: 'className="btn btn-quiet" id="fix-now"', checks: ['ex-arp19-result-out'] },
   { test: 'screens', what: 'Add a song from your Library an outlined button above Build my plan', file: 'src/screens/Performance.tsx',

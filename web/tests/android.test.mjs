@@ -33,7 +33,7 @@ if (!['voice30', 'music30'].every((p) => existsSync(`${PREFIX}-${p}.mp3`))) {
   process.exit(1);
 }
 
-const ALL = ['start-hangs', 'stall-rebuild', 'gesture-only', 'never-suspends', 'mic-first', 'ten-starts', 'hear-yourself-rebuilt', 'mic-held',
+const ALL = ['start-hangs', 'stall-rebuild', 'stall-countin', 'gesture-only', 'never-suspends', 'mic-first', 'ten-starts', 'hear-yourself-rebuilt', 'mic-held',
   'clock-crawls', 'close-hangs', 'mic-hangs', 'load-fails', 'use-headphones', 'any-octave-kept', 'held-retry', 'count-in',
   'test-without-mic', 'phone-mic', 'mic-once-raw', 'no-ladder', 'mode-by-hand', 'rebuild-awaits-close', 'mic-crash', 'born-before-mic',
   'no-clip', 'second-try', 'second-try-once', 'no-page-errors'];
@@ -98,7 +98,9 @@ async function watchPlay(until, ms) {
   }
   return { done, seen: [...seen] };
 }
-const playing = () => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.pause)} && ${P('live.size')} >= 2`, 8000);
+/* playing: heard, past the count-in (Build 20: the song's sounds are placed on the clock when the count-in starts, so
+   the beeps exist before the song is heard; the newest sound being the song's own, not a short beep, says it has begun) */
+const playing = () => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.pause)} && ${P('live.size')} >= 2 && (window.__probe.starts.at(-1)?.seconds ?? 0) > 5`, 12000);
 const stopped = () => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.start)}`, 3000);
 const steps = () => page.eval(`[...document.querySelectorAll('#sound-steps li')].map((l) => l.textContent)`);
 const STEPS = [copy.song.step1, copy.song.step2, copy.song.step3, copy.song.step4];
@@ -177,6 +179,26 @@ try {
       `stall said after ${(ms / 1000).toFixed(1)} s (${said}); then silent ${quiet.live === 0 && quiet.mic === 0}, Start shown ${quiet.play === copy.song.start}; ` +
       `froze at ${froze.toFixed(2)} s; after the tap: playing ${ok2} from ${from == null ? 'nowhere' : from.toFixed(2) + ' s'}, clock moving ${moving}, ` +
       `sounds made ${ctx.n} (the old one ${ctx.old}), suspended by the app ${ctx.suspends} times; volumes before ${was.map((g) => g.toFixed(3)).join(' / ')}, on the new sound ${gains.map((g) => g.toFixed(3)).join(' / ')}`);
+  }
+
+  /* Build 20: the sound stands still during the count-in (its beeps and the song are placed on the clock when it
+     starts): said at once, silent, and Start back, never left in silence */
+  if (want('stall-countin')) {
+    await open({ sticky: true });
+    await page.tap('#song-play');
+    const counting = await page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.pause)} && !((window.__probe.starts.at(-1)?.seconds ?? 0) > 5)`, 8000);
+    const t0 = Date.now();
+    await page.eval(A('freeze()'));
+    const said = await page.waitFor(`(${TROUBLE}) === ${JSON.stringify(copy.song.soundStalled)}`, 6000);
+    const ms = Date.now() - t0;
+    const quiet = await page.eval(`({ play: ${PLAY}, live: ${P('live.size')}, mic: ${P('micLive()')} })`);
+    await page.tap('#song-play');
+    const ok2 = await playing();
+    const moving = await page.eval(A('moving()'));
+    await page.tap('#song-play');
+    await stopped();
+    check('stall-countin', counting && said && ms <= 5000 && quiet.play === copy.song.start && quiet.live === 0 && quiet.mic === 0 && ok2 && moving,
+      `frozen in the count-in ${counting}; stall said after ${(ms / 1000).toFixed(1)} s (${said}); then silent ${quiet.live === 0 && quiet.mic === 0}, Start shown ${quiet.play === copy.song.start}; after the tap: playing ${ok2}, clock moving ${moving}`);
   }
 
   /* 3. Resume works only inside a tap (Android's rule; desktop Chrome hides it) */

@@ -1208,6 +1208,7 @@ main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); 
 .pin-links { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: var(--tap); }
 .text-link { appearance: none; background: none; border: 0; padding: 10px 2px; min-height: var(--tap); min-width: var(--tap); text-align: center; font: inherit; font-weight: 700; color: var(--accent); cursor: pointer; }
 .text-link:disabled { opacity: 0.45; cursor: default; }
+.text-link.level-tag-go { text-align: left; padding: 0 2px; min-width: 0; }
 .pin-links .text-link:only-child { margin-left: 0; }
 .pin-links .text-link.right { margin-left: auto; }
 
@@ -1263,4 +1264,4 @@ main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); 
 .icon-btn:disabled { opacity: 0.4; cursor: default; }
 #mine-delete, #ex-edit, #mine-order, #perform-add { align-self: flex-start; margin: 8px 0 0; }
 #fix-now, #fix-add { display: block; padding-left: 0; text-align: left; }
-#coach-act-no, #del-start, #del-yes { align-self: flex-start; display: block; margin: 8px 0 0; padding-left: 0; }
+#coach-act-no, #del-start, #del-yes, #checkin-skip { align-self: flex-start; display: block; margin: 8px 0 0; padding-left: 0; }

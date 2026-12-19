@@ -3,7 +3,8 @@
    recorded in a real Chrome on the built app (tests/audio-tap.mjs), and each beep and the first piano note are found
    in the recording where they start out of silence. A check fails if the lead note is more than 10 thousandths of a
    second off its beat, or a beep more than 10 off the beat before it.
-     node tests/countin.test.mjs          (ONLY=train-mum,session works too; COUNTIN_OUT=dir keeps the recordings)
+     node tests/countin.test.mjs          (ONLY=train-mum,session works too; COUNTIN_OUT=dir keeps the recordings;
+                                          RP_LIVE_URL=the live app's address measures the live site)
    Before the fix (Build 19's rhythm report) the beeps came on the phone's timers and the lead 40 to 55 late. */
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -38,7 +39,9 @@ const CASES = [
 const tmp = mkdtempSync(join(tmpdir(), 'rp-countin-'));
 const SILENCE = join(tmp, 'silence.wav');
 spawnSync(process.env.FFMPEG || 'ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=mono', '-t', '120', SILENCE]);
-const { server, ORIGIN, URL_APP } = await serve(REPO, APP);
+/* RP_LIVE_URL=https://.../app/ measures the live site instead of the build here (the live walk) */
+const LIVE = process.env.RP_LIVE_URL || '';
+const { server, ORIGIN, URL_APP } = LIVE ? { server: { close() {} }, ORIGIN: new URL(LIVE).origin, URL_APP: LIVE.replace(/\/?$/, '/') + 'index.html' } : await serve(REPO, APP);
 const env = await launch({ mic: SILENCE, allowMic: true });
 await env.browser.send('Browser.setPermission', { permission: { name: 'microphone' }, setting: 'granted', origin: ORIGIN });
 const { page } = env;

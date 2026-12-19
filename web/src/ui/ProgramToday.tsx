@@ -357,8 +357,7 @@ export function CheckIn(props: { me: string; today: string; checkins: readonly C
       </label>
       {(!felt || !throat) && <p className="hint" id="checkin-pick">{copy.checkin.pickBoth}</p>}
       <button type="button" className="btn" id="checkin-save" disabled={!felt || !throat} onClick={() => void save()}>{copy.checkin.save}</button>
-      <div className="gap" />
-      <button type="button" className="btn btn-quiet" id="checkin-skip" onClick={() => {
+      <button type="button" className="text-link" id="checkin-skip" onClick={() => {
         writeDay(SKIP_KEY(props.me), props.today);
         setSkipped(true);
       }}>{copy.checkin.skip}</button>
