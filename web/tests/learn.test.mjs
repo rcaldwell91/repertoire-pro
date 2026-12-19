@@ -29,7 +29,7 @@ import { SUPABASE_URL } from '../src/data/config.ts';
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || resolve(REPO, 'app'));
-const ALL = ['offline-proved', 'learn-areas', 'area-lists', 'area-titles-only', 'area-back', 'lesson-reads', 'check-wrong', 'check-right', 'check-score-kept', 'lesson-done', 'topic-cards', 'lesson-start', 'topic-count',
+const ALL = ['offline-proved', 'learn-areas', 'area-lists', 'area-titles-only', 'area-back', 'lesson-reads', 'check-steady', 'check-wrong', 'check-right', 'check-score-kept', 'lesson-done', 'topic-cards', 'lesson-start', 'topic-count',
   'listen-play-first', 'listen-plays', 'sharpflat-guess-first', 'sharpflat-really-off', 'sung-opens', 'sung-back', 'try-opens', 'bars-no-check',
   'leave-silences', 'sources-hidden', 'pages-360', 'pages-words', 'no-page-errors'];
 const results = [];
@@ -118,8 +118,13 @@ try {
   stray.push(...(await strays()));
   /* the first question answered wrongly */
   const wrong = (L.check[0].answer + 1) % L.check[0].options.length;
+  /* Build 21: the pinned bar is there before an answer and after it, so the page never jumps under a finger */
+  const pinBefore = await page.eval(`[document.querySelector('main').classList.contains('pinned'), !!document.querySelector('#check-next')]`);
   await page.tap(`.lesson-options .choice[data-i="${wrong}"]`);
   await page.waitFor(`!!document.querySelector('#check-said')`, 4000);
+  await sleep(300);
+  const pinAfter = await page.eval(`[document.querySelector('main').classList.contains('pinned'), !!document.querySelector('#check-next:not(:disabled)')]`);
+  check('check-steady', pinBefore[0] && pinBefore[1] && pinAfter[0] && pinAfter[1], `pinned before an answer ${pinBefore[0]} (Next shown ${pinBefore[1]}), after ${pinAfter[0]} (Next open ${pinAfter[1]})`);
   const said1 = await text('#check-said');
   const marked = await page.eval(`document.querySelector('.lesson-options .choice[data-right="yes"]')?.dataset.i`);
   check('check-wrong', said1 === copy.learn.wrong + ' ' + L.check[0].why && Number(marked) === L.check[0].answer, `said "${said1}"; the right one marked: ${marked}`);
@@ -133,7 +138,7 @@ try {
   await page.tap('#check-next');
   await page.waitFor(`document.querySelector('#check-q')?.textContent === ${JSON.stringify(L.check[2].q)}`, 4000);
   await page.tap(`.lesson-options .choice[data-i="${L.check[2].answer}"]`);
-  await page.waitFor(`!!document.querySelector('#check-next')`, 4000);
+  await page.waitFor(`!!document.querySelector('#check-next:not(:disabled)')`, 4000);
   await page.tap('#check-next');
   await page.waitFor(`!!document.querySelector('#check-saved')`, 8000);
   const score = await text('#check-score');

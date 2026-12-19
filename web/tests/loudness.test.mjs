@@ -20,6 +20,9 @@ import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
 import { ANDROID, PROBE, serve } from './harness.mjs';
 import { copy } from '../src/core/copy.ts';
+/* Build 21: once a take is sung, Save takes Start's place until the take is kept or thrown away (Robert, 19 Dec),
+   so starting again after a stop first throws the waiting take away, as a singer would with Try again */
+const startSong = async () => { if (await page.eval(`!!document.querySelector('#take-again')`)) await page.tap('#take-again'); await page.tap('#song-play'); };
 
 /* Robert's numbers, written here as he said them (not read from the app):
    Hear yourself at 100 enough to stay about 3 dB over the music (23 Oct:
@@ -186,7 +189,7 @@ async function hearOn(on) {
   if ((await hearIs()) !== on) await page.tap('#hear-yourself');
 }
 const playing = () => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.pause)} && window.__probe.live.size >= 2 && window.__probe.playing().filter((p) => p.seconds > 5).length >= 2 && window.__probe.playing().length === window.__probe.playing().filter((p) => p.seconds > 5).length`, 10000);
-const stopped = () => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.start)}`, 3000);
+const stopped = () => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.start)} || !!document.querySelector('#take-save')`, 3000);
 /** a slider moved by hand to a value */
 const slide = (id, v) => page.eval(`(() => { const e = document.querySelector(${JSON.stringify(id)});
   if (!e) return false;
@@ -461,11 +464,11 @@ try {
     await open('loud-song');
     await songSilent();
     await hearOn(true);
-    await page.tap('#song-play');
+    await startSong();
     const ok = await playing();
     await sleep(300);
     const m = await measure();
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('monitor-before-start', ok && near(m.ratio, at70, 0.15), `${show(m)}; the slider at 70 should give x${at70.toFixed(2)}`);
   }
@@ -474,13 +477,13 @@ try {
   if (want('monitor-count-in')) {
     await open('loud-song');
     await songSilent();
-    await page.tap('#song-play');
+    await startSong();
     const counting = await page.waitFor(`!!document.querySelector('#count-in')`, 5000);
     await hearOn(true);
     const ok = await playing();
     await sleep(300);
     const m = await measure();
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('monitor-count-in', counting && ok && near(m.ratio, at70, 0.15), `switched on while counting in ${counting}; ${show(m)}`);
   }
@@ -490,18 +493,18 @@ try {
     await open('loud-song');
     await songSilent();
     await hearOn(true);
-    await page.tap('#song-play');
+    await startSong();
     const ok1 = await playing();
     await sleep(300);
     const before = await measure(1500);
     await page.eval(A('freeze()'));
     const said = await page.waitFor(`(${TROUBLE}) === ${JSON.stringify(copy.song.soundStalled)}`, 5000);
-    await page.tap('#song-play');
+    await startSong();
     const ok2 = await playing();
     await sleep(300);
     const m = await measure();
     const fresh = await page.eval(`window.__meter.sources.filter((s) => s.ctx === window.__android.newest()).length`);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('monitor-after-rebuild', ok1 && near(before.ratio, at70, 0.15) && said && ok2 && fresh >= 1 && near(m.ratio, at70, 0.15),
       `before: ${show(before)}; stalled ${said}; after the tap, on the new sound: ${show(m)}`);
@@ -513,7 +516,7 @@ try {
     await open('loud-song');
     await songSilent();
     await hearOn(true);
-    await page.tap('#song-play');
+    await startSong();
     const ok = await playing();
     const n0 = await page.eval(`window.__meter.sources.length`);
     await page.eval(`(() => { const t = window.__probe.tracks.filter((x) => x.readyState === 'live').pop(); t.dispatchEvent(new Event('mute')); t.dispatchEvent(new Event('unmute')); })()`);
@@ -521,7 +524,7 @@ try {
     const n1 = await page.eval(`window.__meter.sources.length`);
     const live = await page.eval(`window.__meter.sources.filter((s) => !s.node.__off).length`);
     const m = await measure();
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('monitor-unmute', ok && n1 === n0 + 1 && live === 1 && near(m.ratio, at70, 0.15),
       `the mic given back: wired again ${n1 - n0} time(s), live mic paths ${live}; ${show(m)}`);
@@ -535,7 +538,7 @@ try {
     const first = await page.eval(`document.querySelector('#monitor-volume')?.value ?? null`);
     await songSilent();
     await hearOn(true);
-    await page.tap('#song-play');
+    await startSong();
     const ok = await playing();
     await slide('#monitor-volume', 50);
     await sleep(300);
@@ -546,17 +549,17 @@ try {
     await slide('#monitor-volume', 100);
     await sleep(300);
     const m100 = await measure(4000);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     /* the music alone at 100, nothing else */
     await open('loud-song');
     const kept = await page.eval(`document.querySelector('#monitor-volume')?.value ?? null`);
     await slide('#voice-volume', 0);
-    await page.tap('#song-play');
+    await startSong();
     await playing();
     await sleep(300);
     const music = await measure(4000);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     const louder = 20 * Math.log10(m100.out / music.out);
     /* at 100 the ceiling rounds off the voice's loudest moments, so a little
@@ -581,22 +584,22 @@ try {
     await page.waitFor(`!!document.querySelector('#song-play') && !document.querySelector('#song-play').disabled`, 8000);
     const on = await hearIs();
     await songSilent();
-    await page.tap('#song-play');
+    await startSong();
     const ok = await playing();
     await sleep(300);
     const m = await measure();
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     await hearOn(false);
     await page.goto(URL_APP + '?load=' + ++loads + '#/sing/learn/song/loud-song');
     await page.waitFor(`!!document.querySelector('#song-play') && !document.querySelector('#song-play').disabled`, 8000);
     const off = await hearIs();
     await songSilent();
-    await page.tap('#song-play');
+    await startSong();
     await playing();
     await sleep(300);
     const quiet = await measure(1500);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('monitor-remembered', on === true && ok && near(m.ratio, at70, 0.15) && off === false && quiet.out < 1e-4,
       `switched on, then back to the song: on ${on}, ${show(m)}; switched off, then back: on ${off}, your voice at the speaker ${dB(quiet.out)}`);
@@ -608,11 +611,11 @@ try {
   if (want('song-level')) {
     /* the song's own loudest moment, as decoded: what it is lifted from */
     await open('quiet-song');
-    await page.tap('#song-play');
+    await startSong();
     const ok = await playing();
     await sleep(500);
     const gains = await page.eval(`window.__probe.playing().map((p) => p.gain)`);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     const own = QUIET_PEAK;
     /* the song as kept on the phone: read it, or change it */
@@ -627,11 +630,11 @@ try {
     /* kept: halve what is kept, and the song is sent at half */
     await idb(`(s) => ({ put: s.level && s.level.full ? { ...s, level: { ...s.level, full: s.level.full / 2 } } : s })`);
     await open('quiet-song');
-    await page.tap('#song-play');
+    await startSong();
     await playing();
     await sleep(500);
     const halved = await page.eval(`window.__probe.playing().map((p) => p.gain)`);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     const same = gains.length === 2 && Math.abs(gains[0] - gains[1]) < 1e-6;
     check('song-level', ok && same && near(gains[0] * own, SONG_PEAK, 0.01) && typeof level === 'number' && near(level, gains[0], 1e-6) &&
@@ -646,11 +649,11 @@ try {
          (the real song: voice and music together peak at +0.4 dB) */
   if (want('song-full')) {
     await open('loud-song');
-    await page.tap('#song-play');
+    await startSong();
     const ok = await playing();
     await sleep(500);
     const gains = await page.eval(`window.__probe.playing().map((p) => p.gain)`);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('song-full', ok && gains.length === 2 && gains.every((g) => Math.abs(g - 1) < 1e-6),
       `a song already at full volume plays at ${gains.map((g) => g.toFixed(3)).join(' / ')} (1 is as it is)`);
@@ -662,9 +665,9 @@ try {
         meter (EBU R128) */
   if (want('song-loudness')) {
     await open('loud-song');
-    await page.tap('#song-play');
+    await startSong();
     const ok = await playing();
-    const m = await recorded(() => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.start)}`, 40000));
+    const m = await recorded(() => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.start)} || !!document.querySelector('#take-save')`, 40000));
     const lift = m.lufs - SONG_OWN.lufs;
     check('song-loudness', ok && m.seconds > 25 && lift >= 3 && lift <= 6 && m.truePeak < -1 && m.samplePeak < -1,
       `the song's own files ${SONG_OWN.lufs.toFixed(1)} LUFS (peak ${SONG_OWN.truePeak.toFixed(1)} dBFS); at the speaker over ${m.seconds.toFixed(0)} s: ` +
@@ -677,10 +680,10 @@ try {
      Hear yourself at his 42 */
   if (want('song-mic')) {
     const take = async () => {
-      await page.tap('#song-play');
+      await startSong();
       const ok = await playing();
       const m = await recorded(() => sleep(15000));
-      await page.tap('#song-play');
+      await startSong();
       await stopped();
       return { ok, ...m };
     };
@@ -715,12 +718,12 @@ try {
       await slide('#voice-volume', v);
       await slide('#music-volume', v);
       const shown = await page.eval(`[...document.querySelectorAll('#voice-volume, #music-volume')].map((e) => [e.max, e.value, e.closest('label').textContent.trim()])`);
-      await page.tap('#song-play');
+      await startSong();
       const ok = await playing();
       await sleep(300);
       const gains = await page.eval(`window.__probe.playing().map((p) => p.gain)`);
       const m = await recorded(() => sleep(15000));
-      await page.tap('#song-play');
+      await startSong();
       await stopped();
       return { ok, shown, gains, ...m };
     };
@@ -747,17 +750,17 @@ try {
       await open('ride-song');
       await slide('#voice-volume', v);
       await slide('#music-volume', v);
-      await page.tap('#song-play');
+      await startSong();
       const rideOk = await playing();
-      const ride = await recorded(() => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.start)}`, 40000));
+      const ride = await recorded(() => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.start)} || !!document.querySelector('#take-save')`, 40000));
       await open('loud-song', true);
       await slide('#voice-volume', v);
       await slide('#music-volume', v);
       await slide('#monitor-volume', 100);
-      await page.tap('#song-play');
+      await startSong();
       const ok = await playing();
       const m = await recorded(() => sleep(12000));
-      await page.tap('#song-play');
+      await startSong();
       await stopped();
       await slide('#monitor-volume', 70);
       await hearOn(false);

@@ -79,7 +79,7 @@ const lessonCheck = async (id, right = true) => {
   for (const q of L.check) {
     const pick = right ? q.answer : (q.answer + 1) % q.options.length;
     await page.tap(`.lesson-options .choice[data-i="${pick}"]`);
-    if (await page.waitFor(`!!document.querySelector('#check-next')`, 1500)) await page.tap('#check-next');
+    if (await page.waitFor(`!!document.querySelector('#check-next:not(:disabled)')`, 1500)) await page.tap('#check-next');
   }
   await page.waitFor(`!!document.querySelector('#check-saved') || !!document.querySelector('#check-result')`, 6000);
   await sleep(500);
@@ -208,7 +208,7 @@ try {
       await page.waitFor(`!!document.querySelector('#check-q')`, 5000);
       for (const q of L.check) {
         await page.tap(`.lesson-options .choice[data-i="${q.answer}"]`);
-        if (await page.waitFor(`!!document.querySelector('#check-next')`, 1500)) await page.tap('#check-next');
+        if (await page.waitFor(`!!document.querySelector('#check-next:not(:disabled)')`, 1500)) await page.tap('#check-next');
       }
       await page.waitFor(`!!document.querySelector('#check-back-level')`, 5000);
       await page.tap('#check-back-level');

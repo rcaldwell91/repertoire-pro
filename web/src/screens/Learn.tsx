@@ -222,8 +222,10 @@ function Check(props: { lesson: Lesson }) {
     {(() => {
       const main = !finished && q && q.sound && picked === null
         ? <button type="button" className="btn" id="check-play" onClick={play}>{heard ? copy.learn.again : copy.learn.listen}</button>
-        : !finished && q && picked !== null
-          ? <button type="button" className="btn" id="check-next" onClick={next}>{copy.learn.next}</button>
+        /* Next is there from the start of each question, greyed until an answer is picked, so the pinned bar never
+           comes and goes mid-check and nothing jumps under the singer's finger (Build 21) */
+        : !finished && q
+          ? <button type="button" className="btn" id="check-next" disabled={picked === null} onClick={next}>{copy.learn.next}</button>
           : finished && forCheck != null
             ? <button type="button" className="btn" id="check-back-level" onClick={() => navigate(levelRoute(forCheck), 'screen')}>{copy.singer.backToCheck}</button>
             : null;

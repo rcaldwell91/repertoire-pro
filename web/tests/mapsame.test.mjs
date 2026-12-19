@@ -12,6 +12,9 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
 import { MIRROR, PROBE, serve } from './harness.mjs';
+/* Build 21: once a take is sung, Save takes Start's place until the take is kept or thrown away (Robert, 19 Dec),
+   so starting again after a stop first throws the waiting take away, as a singer would with Try again */
+const startSong = async () => { if (await page.eval(`!!document.querySelector('#take-again')`)) await page.tap('#take-again'); await page.tap('#song-play'); };
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
@@ -116,17 +119,17 @@ const SCREENS = [
   ['song-playing', 'A song, playing', async () => {
     await go('/sing/learn/song/map-a');
     await page.waitFor(`!!document.querySelector('#song-play:not([disabled])')`, 60000);
-    await page.tap('#song-play');
+    await startSong();
     await page.eval(`scrollTo(0, 0)`);
     return map(`document.querySelector('#song-play')?.textContent === 'Pause'`, 20000);
   }],
   ['song-paused', 'A song, paused', async () => {
     await go('/sing/learn/song/map-a');
     await page.waitFor(`!!document.querySelector('#song-play:not([disabled])')`, 60000);
-    await page.tap('#song-play');
+    await startSong();
     await page.waitFor(`document.querySelector('#song-play')?.textContent === 'Pause'`, 20000);
     await sleep(1500);
-    await page.tap('#song-play');
+    await startSong();
     await page.eval(`scrollTo(0, 0)`);
     return map(`document.querySelector('#song-play')?.textContent !== 'Pause'`, 20000);
   }],

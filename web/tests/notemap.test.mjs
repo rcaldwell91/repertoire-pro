@@ -23,6 +23,9 @@ import { copy } from '../src/core/copy.ts';
 import { pinnedRange } from '../src/core/notemap.ts';
 import { songView } from '../src/core/songview.ts';
 import { LINE_VER } from '../src/audio/pitch/core.ts';
+/* Build 21: once a take is sung, Save takes Start's place until the take is kept or thrown away (Robert, 19 Dec),
+   so starting again after a stop first throws the waiting take away, as a singer would with Try again */
+const startSong = async () => { if (await page.eval(`!!document.querySelector('#take-again')`)) await page.tap('#take-again'); await page.tap('#song-play'); };
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
@@ -146,12 +149,12 @@ async function startAt(seconds, mirror = true) {
   await page.key('ArrowRight');
   /* the song's own sources (over 5 s), not the count-in's beeps, which are placed up front since Build 20 */
   const n = await page.eval(S('starts.filter((x) => x.seconds > 5).length'));
-  await page.tap('#song-play');
+  await startSong();
   await page.waitFor(S(`starts.filter((x) => x.seconds > 5).length >= ${n + 2} && ${SONG_LIVE} >= 2 && window.__probe.live.size === ${SONG_LIVE}`), 8000);
 }
 const SONG_LIVE = 'window.__probe.playing().filter((p) => p.seconds > 5).length';
 async function stopSong() {
-  if (await page.eval(S('live.size > 0'))) await page.tap('#song-play');
+  if (await page.eval(S('live.size > 0'))) await startSong();
   await page.waitFor(S('live.size === 0'), 3000);
 }
 async function quietWithin() {
@@ -415,7 +418,7 @@ try {
     const shown = await page.waitFor(`/^Reading the singer's line/.test(document.querySelector('#song-reading')?.textContent || '')`, 8000);
     const before = await page.eval(`(() => { const l = document.querySelector('#song-line'), p = document.querySelector('#song-play');
       return { text: document.querySelector('#song-reading')?.textContent, h: l.getBoundingClientRect().height, play: p.getBoundingClientRect().top + window.scrollY }; })()`);
-    await page.tap('#song-play');
+    await startSong();
     await page.waitFor(`${SONG_LIVE} >= 2`, 8000);
     await sleep(400);
     const during = await page.eval(`(() => { const l = document.querySelector('#song-line'), p = document.querySelector('#song-play');

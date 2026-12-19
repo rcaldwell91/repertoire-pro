@@ -104,7 +104,7 @@ try {
     for (const q of L.check) {
       await page.waitFor(`document.querySelector('#check-q')?.textContent === ${JSON.stringify(q.q)}`, 5000);
       await page.tap(`.lesson-options .choice[data-i="${q.answer}"]`);
-      await page.waitFor(`!!document.querySelector('#check-next')`, 5000);
+      await page.waitFor(`!!document.querySelector('#check-next:not(:disabled)')`, 5000);
       await page.tap('#check-next');
     }
     const saved = await page.waitFor(`document.querySelector('#check-saved')?.textContent === ${JSON.stringify(copy.learn.savedOnline)}`, 15000);

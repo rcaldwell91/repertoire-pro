@@ -25,6 +25,9 @@ import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
 import { PROBE, serve } from './harness.mjs';
 import { copy, fill } from '../src/core/copy.ts';
+/* Build 21: once a take is sung, Save takes Start's place until the take is kept or thrown away (Robert, 19 Dec),
+   so starting again after a stop first throws the waiting take away, as a singer would with Try again */
+const startSong = async () => { if (await page.eval(`!!document.querySelector('#take-again')`)) await page.tap('#take-again'); await page.tap('#song-play'); };
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
@@ -173,7 +176,7 @@ try {
     if (want('vol-kept')) {
       const k = await shownOf('#monitor-volume');
       const on = await page.eval(`document.querySelector('#hear-yourself').checked`);
-      await page.tap('#song-play');
+      await startSong();
       await page.waitFor(`window.__probe.playing().filter((p) => p.seconds > 1).length >= 2`, 15000);
       await sleep(400);
       const m = await monitorNow();
@@ -181,11 +184,11 @@ try {
       const old = before?.kept?.[0];
       check('vol-kept', OUT ? k.value === 70 && on : k.value === 70 && on && k.shown === '70%' && same(m, old?.sent),
         `Hear yourself kept on the phone before as 70, on: the slider at ${k.value}, shown "${k.shown}", on ${on}; heard at ${m.toFixed(3)}${old ? ` (1 Dec: ${old.sent.toFixed(3)}, shown "${old.shown}")` : ''}`);
-      await page.tap('#song-play');
+      await startSong();
       await sleep(400);
     }
     if (want('vol-song')) {
-      await page.tap('#song-play');
+      await startSong();
       await page.waitFor(`window.__probe.playing().filter((p) => p.seconds > 1).length >= 2`, 15000);
       await sleep(400);
       judge('vol-song', 'song-voice', await sweep('#voice-volume', TOP200, gainsNow), 'Learn a song, Voice');
@@ -194,7 +197,7 @@ try {
       await slide('#music-volume', 100);
       judge('vol-song', 'song-hear', await sweep('#monitor-volume', TOP100, monitorNow), 'Learn a song, Hear yourself volume');
       await slide('#monitor-volume', 70);
-      await page.tap('#song-play');
+      await startSong();
       await sleep(400);
     }
   }

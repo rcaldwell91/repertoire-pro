@@ -109,7 +109,7 @@ try {
     await page.cutOff('*supabase.co/rest/*');
     for (const q of L.check) {
       await page.tap(`.lesson-options .choice[data-i="${q.answer}"]`);
-      if (await page.waitFor(`!!document.querySelector('#check-next')`, 2000)) await page.tap('#check-next');
+      if (await page.waitFor(`!!document.querySelector('#check-next:not(:disabled)')`, 2000)) await page.tap('#check-next');
     }
     await page.waitFor(`!!document.querySelector('#check-saved')`, 8000);
     const row = (await kept()).find((r) => r.app_ex_id === 'lesson-form');

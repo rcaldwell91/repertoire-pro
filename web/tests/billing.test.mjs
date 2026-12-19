@@ -429,7 +429,7 @@ try {
       check('checkout', asked?.action === 'checkout' && asked?.plan === 'planC' && asked?.interval === 'year' && thanks === copy.billing.paid,
         `asked ${JSON.stringify(asked)}; coming back says "${thanks}"`);
     }
-    if (want('portal-grace')) {
+    if (want('portal-grace') || want('plan-yours')) {
       const soon = new Date(Date.now() + 3 * 86400e3).toISOString();
       mine = plan({ can_open: true, access: 'planA', plan: 'planA', interval: 'month', status: 'past_due', grace_until: soon, has_customer: true });
       sent.length = 0;

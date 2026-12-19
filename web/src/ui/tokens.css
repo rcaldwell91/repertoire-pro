@@ -100,6 +100,9 @@ h1, h2, strong { font-weight: 700; }
 }
 
 .back {
+  /* never stretched across a column's width, so its tap area stays clear of your picture (Build 21) */
+  align-self: flex-start;
+  justify-self: start;
   appearance: none;
   font: inherit;
   font-weight: 600;

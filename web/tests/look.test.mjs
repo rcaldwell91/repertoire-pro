@@ -113,7 +113,7 @@ try {
     const c = await page.eval(`(() => { const card = document.querySelector('.cat-card'), muted = document.querySelector('.tab:not([aria-current]) .tab-name');
       return { theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.body).backgroundColor, card: getComputedStyle(card).backgroundColor, cardImage: getComputedStyle(card).backgroundImage,
         ink: getComputedStyle(document.querySelector('main h1')).color, muted: getComputedStyle(muted).color }; })()`);
-    check('look-colors', c.theme === 'dark' && c.bg === 'rgb(12, 11, 20)' && c.card === 'rgb(22, 21, 31)' && c.cardImage === 'none' && c.ink === 'rgb(244, 242, 251)' && c.muted === 'rgb(166, 162, 189)',
+    check('look-colors', c.theme === 'dark' && c.bg === 'rgb(12, 11, 20)' && c.card === 'rgb(26, 23, 41)' && c.cardImage === 'none' && c.ink === 'rgb(244, 242, 251)' && c.muted === 'rgb(166, 162, 189)',
       `look ${c.theme} until picked; background ${c.bg}, a card ${c.card} (gradient: ${c.cardImage}), words ${c.ink}, secondary words ${c.muted}`);
   }
 
@@ -144,7 +144,7 @@ try {
       const coachSide = hash.startsWith(CS);
       for (const s of l.switches) {
         n++;
-        const filled = s.gradientFill || (s.fill !== 'rgb(22, 21, 31)' && s.fill !== 'rgba(0, 0, 0, 0)') || /rgb/.test(s.box);
+        const filled = s.gradientFill || (s.fill !== 'rgb(26, 23, 41)' && s.fill !== 'rgba(0, 0, 0, 0)') || /rgb/.test(s.box);
         const outline = coachSide ? s.outline === BLUE : s.outline === 'gradient';
         if (filled || !outline) bad.push(`${who} ${hash} ${s.what}: fill ${s.gradientFill ? 'gradient' : s.fill}, outline ${s.outline}`);
       }

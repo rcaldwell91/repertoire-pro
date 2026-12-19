@@ -27,6 +27,9 @@ import { copy, fill } from '../src/core/copy.ts';
 import { SUPABASE_KEY, SUPABASE_URL } from '../src/data/config.ts';
 import { COACH_EMAIL, EMAIL, clearTestResults, password } from './test-account.mjs';
 import { clearTestTakes } from './clear-test-takes.mjs';
+/* Build 21: once a take is sung, Save takes Start's place until the take is kept or thrown away (Robert, 19 Dec),
+   so starting again after a stop first throws the waiting take away, as a singer would with Try again */
+const startSong = async () => { if (await page.eval(`!!document.querySelector('#take-again')`)) await page.tap('#take-again'); await page.tap('#song-play'); };
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
@@ -121,10 +124,10 @@ async function singTake(from, seconds) {
   await page.key('ArrowLeft');
   await page.key('ArrowRight');
   const n = await page.eval(S(SONG + '.length'));
-  await page.tap('#song-play');
+  await startSong();
   await page.waitFor(S(`${SONG}.length >= ${n + 2} && window.__probe.micLive() === 1`), 10000);
   await sleep(seconds * 1000);
-  await page.tap('#song-play');
+  await startSong();
   return page.waitFor(`!!document.querySelector('#take-review')`, 5000);
 }
 async function saveTake(from, seconds) {

@@ -19,6 +19,9 @@ import { fileURLToPath } from 'node:url';
 import { launch, sleep } from './chrome.mjs';
 import { ANDROID, PROBE, serve } from './harness.mjs';
 import { copy } from '../src/core/copy.ts';
+/* Build 21: once a take is sung, Save takes Start's place until the take is kept or thrown away (Robert, 19 Dec),
+   so starting again after a stop first throws the waiting take away, as a singer would with Try again */
+const startSong = async () => { if (await page.eval(`!!document.querySelector('#take-again')`)) await page.tap('#take-again'); await page.tap('#song-play'); };
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
@@ -101,7 +104,8 @@ async function watchPlay(until, ms) {
 /* playing: heard, past the count-in (Build 20: the song's sounds are placed on the clock when the count-in starts, so
    the beeps exist before the song is heard; the newest sound being the song's own, not a short beep, says it has begun) */
 const playing = () => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.pause)} && ${P('live.size')} >= 2 && (window.__probe.starts.at(-1)?.seconds ?? 0) > 5`, 12000);
-const stopped = () => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.start)}`, 3000);
+/* stopped: Start back, or (Build 21) a sung take waiting with Save in Start's place */
+const stopped = () => page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.start)} || !!document.querySelector('#take-save')`, 3000);
 const steps = () => page.eval(`[...document.querySelectorAll('#sound-steps li')].map((l) => l.textContent)`);
 const STEPS = [copy.song.step1, copy.song.step2, copy.song.step3, copy.song.step4];
 /** where the song is, as the play bar shows it */
@@ -140,7 +144,7 @@ try {
   if (want('start-hangs')) {
     await open({ born: 'suspended', resume: 'hang' });
     const t0 = Date.now();
-    await page.tap('#song-play');
+    await startSong();
     const w = await watchPlay(`(${TROUBLE}) === ${JSON.stringify(copy.song.soundBlocked)}`, 8000);
     const ms = Date.now() - t0;
     const list = await steps();
@@ -155,7 +159,7 @@ try {
         a tap closes it, makes a new one and carries on from the same spot */
   if (want('stall-rebuild')) {
     await open({ sticky: true });
-    await page.tap('#song-play');
+    await startSong();
     const ok1 = await playing();
     const was = await page.eval(`window.__probe.playing().map((p) => p.gain)`);
     await sleep(2500);
@@ -164,19 +168,19 @@ try {
     const said = await page.waitFor(`(${TROUBLE}) === ${JSON.stringify(copy.song.soundStalled)}`, 5000);
     const ms = Date.now() - t0;
     const froze = await at();
-    const quiet = await page.eval(`({ play: ${PLAY}, live: ${P('live.size')}, mic: ${P('micLive()')} })`);
-    await page.tap('#song-play');
+    const quiet = await page.eval(`({ play: ${PLAY} ?? (document.querySelector('#take-save') ? 'save' : null), live: ${P('live.size')}, mic: ${P('micLive()')} })`);
+    await startSong();
     const ok2 = await playing();
     const from = await lastFrom();
     const gains = await page.eval(`window.__probe.playing().map((p) => p.gain)`);
     const moving = await page.eval(A('moving()'));
     const ctx = await page.eval(`({ n: ${A('contexts.length')}, old: ${A('contexts[0].state')}, suspends: ${A('suspends')}, gone: !document.querySelector('#sound-trouble') })`);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
-    check('stall-rebuild', ok1 && said && ms <= 4000 && quiet.play === copy.song.start && quiet.live === 0 && quiet.mic === 0 &&
+    check('stall-rebuild', ok1 && said && ms <= 4000 && (quiet.play === copy.song.start || quiet.play === 'save') && quiet.live === 0 && quiet.mic === 0 &&
       ok2 && froze > 2 && from !== null && Math.abs(from - froze) < 0.3 && moving && ctx.n === 2 && ctx.old === 'closed' && ctx.suspends === 0 && ctx.gone &&
       gains.length === 2 && was.length === 2 && gains.every((g, i) => Math.abs(g - was[i]) < 0.01),
-      `stall said after ${(ms / 1000).toFixed(1)} s (${said}); then silent ${quiet.live === 0 && quiet.mic === 0}, Start shown ${quiet.play === copy.song.start}; ` +
+      `stall said after ${(ms / 1000).toFixed(1)} s (${said}); then silent ${quiet.live === 0 && quiet.mic === 0}, Start (or a waiting take's Save) shown ${quiet.play === copy.song.start || quiet.play === 'save'}; ` +
       `froze at ${froze.toFixed(2)} s; after the tap: playing ${ok2} from ${from == null ? 'nowhere' : from.toFixed(2) + ' s'}, clock moving ${moving}, ` +
       `sounds made ${ctx.n} (the old one ${ctx.old}), suspended by the app ${ctx.suspends} times; volumes before ${was.map((g) => g.toFixed(3)).join(' / ')}, on the new sound ${gains.map((g) => g.toFixed(3)).join(' / ')}`);
   }
@@ -185,30 +189,30 @@ try {
      starts): said at once, silent, and Start back, never left in silence */
   if (want('stall-countin')) {
     await open({ sticky: true });
-    await page.tap('#song-play');
+    await startSong();
     const counting = await page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.pause)} && !((window.__probe.starts.at(-1)?.seconds ?? 0) > 5)`, 8000);
     const t0 = Date.now();
     await page.eval(A('freeze()'));
     const said = await page.waitFor(`(${TROUBLE}) === ${JSON.stringify(copy.song.soundStalled)}`, 6000);
     const ms = Date.now() - t0;
-    const quiet = await page.eval(`({ play: ${PLAY}, live: ${P('live.size')}, mic: ${P('micLive()')} })`);
-    await page.tap('#song-play');
+    const quiet = await page.eval(`({ play: ${PLAY} ?? (document.querySelector('#take-save') ? 'save' : null), live: ${P('live.size')}, mic: ${P('micLive()')} })`);
+    await startSong();
     const ok2 = await playing();
     const moving = await page.eval(A('moving()'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
-    check('stall-countin', counting && said && ms <= 5000 && quiet.play === copy.song.start && quiet.live === 0 && quiet.mic === 0 && ok2 && moving,
-      `frozen in the count-in ${counting}; stall said after ${(ms / 1000).toFixed(1)} s (${said}); then silent ${quiet.live === 0 && quiet.mic === 0}, Start shown ${quiet.play === copy.song.start}; after the tap: playing ${ok2}, clock moving ${moving}`);
+    check('stall-countin', counting && said && ms <= 5000 && (quiet.play === copy.song.start || quiet.play === 'save') && quiet.live === 0 && quiet.mic === 0 && ok2 && moving,
+      `frozen in the count-in ${counting}; stall said after ${(ms / 1000).toFixed(1)} s (${said}); then silent ${quiet.live === 0 && quiet.mic === 0}, Start (or a waiting take's Save) shown ${quiet.play === copy.song.start || quiet.play === 'save'}; after the tap: playing ${ok2}, clock moving ${moving}`);
   }
 
   /* 3. Resume works only inside a tap (Android's rule; desktop Chrome hides it) */
   if (want('gesture-only')) {
     await open({ born: 'suspended', resume: 'gesture' });
-    await page.tap('#song-play');
+    await startSong();
     const ok = await playing();
     const moving = await page.eval(A('moving()'));
     const r = await page.eval(`({ refused: ${A('refused')}, trouble: ${TROUBLE} ?? null })`);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('gesture-only', ok && moving && !r.trouble, `played ${ok}, clock moving ${moving}; resumes refused (outside a tap) ${r.refused}; message ${r.trouble ?? 'none'}`);
   }
@@ -217,13 +221,13 @@ try {
   if (want('never-suspends')) {
     await open({ sticky: true });
     const done = [];
-    await page.tap('#song-play');
+    await startSong();
     done.push(await playing());
     await sleep(1500);
-    await page.tap('#song-play');                       /* stop */
+    await startSong();                       /* stop */
     done.push(await stopped());
     await sleep(800);
-    await page.tap('#song-play');
+    await startSong();
     done.push(await playing());
     await sleep(1200);
     await page.tap('#back-10');
@@ -243,16 +247,16 @@ try {
   /* 5. The mic opens before the sound is made or woken */
   if (want('mic-first')) {
     await open();
-    await page.tap('#song-play');
+    await startSong();
     const ok1 = await playing();
     const o1 = await page.eval(A('order.slice()'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     await page.eval(`window.__android.order.length = 0`);
-    await page.tap('#song-play');
+    await startSong();
     const ok2 = await playing();
     const o2 = await page.eval(A('order.slice()'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     const first = o1.indexOf('mic-open') >= 0 && o1.indexOf('mic-open') < o1.indexOf('context') && o1.indexOf('mic-open') < o1.indexOf('resume');
     const again = o2.indexOf('mic-open') >= 0 && o2.indexOf('mic-open') < o2.indexOf('resume');
@@ -265,11 +269,11 @@ try {
     await open({ sticky: true });
     const each = [];
     for (let i = 0; i < 10; i++) {
-      await page.tap('#song-play');
+      await startSong();
       const ok = await playing();
       const moving = ok && (await page.eval(A('moving()')));
       await sleep(300);
-      await page.tap('#song-play');
+      await startSong();
       const off = await stopped();
       each.push(ok && moving && off);
       if (!ok) break;
@@ -278,10 +282,10 @@ try {
     const n = await page.eval(A('contexts.length'));
     const k = await page.eval(P('kicks'));
     /* the old app: never stack mic graphs on the one sound - one live mic path at most */
-    await page.tap('#song-play');
+    await startSong();
     await playing();
     const graphs = await page.eval(`window.__probe.monitors.filter((g) => !g.__off).length`);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('ten-starts', each.length === 10 && each.every(Boolean) && n === 1 && k >= 10 && graphs === 1,
       `${each.filter(Boolean).length} of 10 played with the clock moving and stopped again; sounds made ${n}; ` +
@@ -293,19 +297,19 @@ try {
     await open();
     /* remembered between visits: switched on here whatever it was */
     if (!(await page.eval(`document.querySelector('#hear-yourself').checked`))) await page.tap('#hear-yourself');
-    await page.tap('#song-play');
+    await startSong();
     const ok1 = await playing();
     await sleep(1000);
     await page.eval(A('freeze()'));
     const said = await page.waitFor(`(${TROUBLE}) === ${JSON.stringify(copy.song.soundStalled)}`, 5000);
-    await page.tap('#song-play');
+    await startSong();
     const ok2 = await playing();
     await sleep(300);
     const m = await page.eval(`(() => { const P = window.__probe, E = window.__android, now = E.newest();
       const on = P.monitors.filter((g) => !g.__off && g.gain.value > 0.1);
       return { on: on.length, onNew: on.filter((g) => g.context === now).length, state: now.state, mic: P.micLive() }; })()`);
     const moving = await page.eval(A('moving()'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     await page.tap('#hear-yourself');                /* off again, for the checks after this */
     check('hear-yourself-rebuilt', ok1 && said && ok2 && m.onNew === 1 && m.on === 1 && moving && m.mic > 0,
@@ -316,12 +320,12 @@ try {
   /* 8. Another app takes the mic while you sing: said plainly (Android 9) */
   if (want('mic-held')) {
     await open();
-    await page.tap('#song-play');
+    await startSong();
     const ok = await playing();
     await page.eval(`(() => { const t = window.__probe.tracks.filter((x) => x.readyState === 'live').pop(); t.dispatchEvent(new Event('mute')); })()`);
     const said = await page.waitFor(`document.querySelector('#mic-line')?.textContent.includes(${JSON.stringify(copy.song.micHeld)})`, 2000);
     const still = await page.eval(`${P('live.size')} >= 2`);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('mic-held', ok && said && still, `playing ${ok}; "${copy.song.micHeld}" shown ${said}; the song played on ${still}`);
   }
@@ -329,15 +333,15 @@ try {
   /* 9. A clock that crawls (under a third of real time) is a stall too (the old app's rule) */
   if (want('clock-crawls')) {
     await open();
-    await page.tap('#song-play');
+    await startSong();
     const ok1 = await playing();
     await sleep(1000);
     await page.eval(A('crawl(0.2)'));
     const said = await page.waitFor(`(${TROUBLE}) === ${JSON.stringify(copy.song.soundStalled)}`, 5000);
-    await page.tap('#song-play');
+    await startSong();
     const ok2 = await playing();
     const moving = await page.eval(A('moving()'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('clock-crawls', ok1 && said && ok2 && moving, `a clock keeping a fifth of real time: seen as a stall and said ${said}; a tap plays again ${ok2}, clock moving ${moving}`);
   }
@@ -345,17 +349,17 @@ try {
   /* 10. A close that never answers does not hold up the rebuild (Android 2) */
   if (want('close-hangs')) {
     await open({ closeHangs: true });
-    await page.tap('#song-play');
+    await startSong();
     await playing();
     await sleep(800);
     await page.eval(A('freeze()'));
     const said = await page.waitFor(`(${TROUBLE}) === ${JSON.stringify(copy.song.soundStalled)}`, 5000);
     const t0 = Date.now();
-    await page.tap('#song-play');
+    await startSong();
     const ok = await playing();
     const ms = Date.now() - t0;
     const n = await page.eval(A('contexts.length'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('close-hangs', said && ok && ms < 6000 && n === 2, `stalled ${said}; the old sound's close never answered, and the tap played again on a new sound ${ok} in ${(ms / 1000).toFixed(1)} s (sounds made ${n})`);
   }
@@ -364,11 +368,11 @@ try {
   if (want('mic-hangs')) {
     await open({ gumHangs: true });
     const t0 = Date.now();
-    await page.tap('#song-play');
+    await startSong();
     const w = await watchPlay(`${PLAY} === ${JSON.stringify(copy.song.pause)} && ${P('live.size')} >= 2`, 15000);
     const ms = Date.now() - t0;
     const said = await page.waitFor(`document.querySelector('#mic-line')?.textContent.includes(${JSON.stringify(copy.song.micFailed)})`, 2000);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('mic-hangs', w.done && said && ms < 12000, `the mic never answered: the song played anyway ${w.done} after ${(ms / 1000).toFixed(1)} s; "${copy.song.micFailed}" shown ${said}`);
   }
@@ -376,7 +380,7 @@ try {
   /* 12. A song that will not load says so, and goes back to Start (Android 8) */
   if (want('load-fails')) {
     await open({ decodeFails: true });
-    await page.tap('#song-play');
+    await startSong();
     const w = await watchPlay(`(${TROUBLE}) === ${JSON.stringify(copy.song.soundLoad)}`, 8000);
     const back = await page.eval(`${PLAY} === ${JSON.stringify(copy.song.start)}`);
     check('load-fails', w.done && back && !w.seen.includes(copy.song.pause), `"${copy.song.soundLoad}" shown ${w.done}; Start said: ${w.seen.join(' → ')}`);
@@ -385,18 +389,18 @@ try {
   /* 13. While you sing: "Use headphones." unless the phone lists some (the old app) */
   if (want('use-headphones')) {
     await open();
-    await page.tap('#song-play');
+    await startSong();
     await playing();
     const shown = await page.waitFor(`document.querySelector('#use-headphones')?.textContent === ${JSON.stringify(copy.song.useHeadphones)}`, 3000);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     const gone = await page.eval(`!document.querySelector('#use-headphones')`);
     await open({ headset: true });
-    await page.tap('#song-play');
+    await startSong();
     await playing();
     await sleep(1500);
     const quiet = await page.eval(`!document.querySelector('#use-headphones')`);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('use-headphones', shown && gone && quiet, `no headphones listed: "${copy.song.useHeadphones}" shown while singing ${shown}, gone after ${gone}; a wired headset listed: not shown ${quiet}`);
   }
@@ -419,27 +423,27 @@ try {
   if (want('held-retry')) {
     const HELD = copy.song.micHeld + ' ' + copy.song.tryStart;
     await open({ busy: 1 });
-    await page.tap('#song-play');
+    await startSong();
     const ok1 = await playing();
     const mic1 = await page.waitFor(P('micLive() === 1'), 3000);
     const asked1 = await page.eval(A('asked.length'));
     const held1 = await page.eval(`document.querySelector('#mic-line')?.textContent.includes(${JSON.stringify(copy.song.micHeld)}) || false`);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     await open({ busy: 9 });
-    await page.tap('#song-play');
+    await startSong();
     const ok2 = await playing();
     const said = await page.waitFor(`document.querySelector('#mic-line p')?.textContent === ${JSON.stringify(HELD)}`, 4000);
     await sleep(2500);
     const asked2 = await page.eval(A('asked.length'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     await page.eval(`window.__android.busy = 0`);
-    await page.tap('#song-play');
+    await startSong();
     const ok3 = await playing();
     const mic3 = await page.waitFor(P('micLive() === 1'), 3000);
     const gone = await page.eval(`!document.querySelector('#mic-line')?.textContent.includes(${JSON.stringify(copy.song.micHeld)})`);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('held-retry', ok1 && mic1 && asked1 === 2 && !held1 && ok2 && said && asked2 === 2 && ok3 && mic3 && gone,
       `busy for a moment: one more ask on the same tap opened it ${mic1} (asked ${asked1} times), no message ${!held1}; ` +
@@ -454,7 +458,7 @@ try {
     /* the song's parts are long sounds; the count-in's beeps (Robert, 24 Oct) are not the song */
     const SONG = 'starts.filter((x) => x.seconds > 1).length';
     const n0 = await page.eval(P(SONG));
-    await page.tap('#song-play');
+    await startSong();
     const seen = [];
     let firstAt = null, startAt = null, playedDuringCount = false;
     const end = Date.now() + 9000;
@@ -483,7 +487,7 @@ try {
     const b10 = await quick('#back-10');
     await sleep(1200);
     const rep = await quick('#repeat-part');
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('count-in', seen.join() === '3,2,1' && counted != null && counted > 2.6 && counted < 3.6 && !playedDuringCount &&
       b10.ms < 1500 && !b10.shown && rep.ms < 1500 && !rep.shown,
@@ -526,10 +530,10 @@ try {
     const pending = await page.eval(`localStorage.getItem('rp.mic.pending')`);
     /* opened again, the headset listed first: the first request is the phone's own mic, by its id */
     await open({ inputs: [MICS[0], { deviceId: 'usb-2', label: 'USB-C earbuds microphone' }, MICS[1]] });
-    await page.tap('#song-play');
+    await startSong();
     await playing();
     const again = await page.eval(A('asked.slice()'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     /* and back to the phone's choice, by hand */
     await openCheck({ inputs: MICS });
@@ -550,17 +554,17 @@ try {
   if (want('mic-once-raw')) {
     await page.eval(`['choice', 'device', 'pending', 'bad', 'mode'].forEach((k) => localStorage.removeItem('rp.mic.' + k))`);
     await open();
-    await page.tap('#song-play');
+    await startSong();
     await playing();
     await sleep(1500);
     const one = await page.eval(A('asked.slice()'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
-    await page.tap('#song-play');
+    await startSong();
     await playing();
     await sleep(800);
     const two = await page.eval(A('asked.slice()'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('mic-once-raw', one.length === 1 && one[0].audio === RAW && two.length === 2 && two[1].audio === RAW,
       `first Start: ${one.length} request(s), ${one[0]?.audio}; second Start: ${two.length - one.length} more, raw ${two[1]?.audio === RAW}`);
@@ -569,12 +573,12 @@ try {
   /* 20. No ladder: a mic the phone refuses is said, and no other mode is tried by itself */
   if (want('no-ladder')) {
     await open({ overconstrained: 1 });
-    await page.tap('#song-play');
+    await startSong();
     const ok = await playing();
     const said = await page.waitFor(`document.querySelector('#mic-line')?.textContent.includes(${JSON.stringify(copy.song.micFailed)})`, 4000);
     await sleep(2500);
     const asked = await page.eval(A('asked.slice()'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('no-ladder', ok && said && asked.length === 1 && asked[0].audio === RAW,
       `the phone refused the raw mic: "${copy.song.micFailed}" ${said}, the song played on ${ok}; asked ${asked.length} time(s), never another mode`);
@@ -593,10 +597,10 @@ try {
     const tapped = await page.eval(A('asked.slice()'));
     await page.tap('#sound-check-go');
     await open();
-    await page.tap('#song-play');
+    await startSong();
     await playing();
     const kept = await page.eval(A('asked.slice()'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     await page.eval(`localStorage.removeItem('rp.mic.mode')`);
     check('mode-by-hand', forgot && before === `Mic mode: ${copy.soundCheck.modeRaw}.` && after && tapped.length === 1 && tapped[0].audio === 'true' && kept.length === 1 && kept[0].audio === 'true',
@@ -607,18 +611,18 @@ try {
   /* 22. A stall's rebuild awaits the old sound's close, waits 800 ms, then makes the new one */
   if (want('rebuild-awaits-close')) {
     await open({ closeDelay: 700 });
-    await page.tap('#song-play');
+    await startSong();
     await playing();
     await sleep(800);
     await page.eval(A('freeze()'));
     await page.waitFor(`(${TROUBLE}) === ${JSON.stringify(copy.song.soundStalled)}`, 5000);
     await page.eval(`window.__android.stamps.length = 0`);
-    await page.tap('#song-play');
+    await startSong();
     const ok = await playing();
     const st = await page.eval(A('stamps.slice()'));
     const at = (k) => st.find((x) => x[0] === k)?.[1];
     const closeAt = at('close'), closedAt = at('closed'), madeAt = at('context');
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     const waited = closedAt != null && madeAt != null ? madeAt - closedAt : null;
     check('rebuild-awaits-close', ok && closeAt != null && closedAt - closeAt >= 690 && waited != null && waited >= 790,
@@ -653,16 +657,16 @@ try {
     await page.eval(`window.__android.order.length = 0`);
     await page.eval(`location.hash = '#/sing/learn/song/${ID}'`);
     await page.waitFor(`!!document.querySelector('#song-play') && !document.querySelector('#song-play').disabled`, 8000);
-    await page.tap('#song-play');
+    await startSong();
     const ok = await playing();
     const order = await page.eval(A('order.slice()'));
     const n1 = await page.eval(A('contexts.length'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
-    await page.tap('#song-play');
+    await startSong();
     await playing();
     const n2 = await page.eval(A('contexts.length'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     const i = (k) => order.indexOf(k);
     check('born-before-mic', ok && n1 === n0 + 1 && i('mic-open') >= 0 && i('mic-open') < i('close') && i('close') < i('context') && n2 === n1,
@@ -673,12 +677,12 @@ try {
   if (want('no-clip')) {
     await page.goto(URL_APP + '?load=' + ++loads + '#/sing/learn/song/loud-song');
     await page.waitFor(`!!document.querySelector('#song-play') && !document.querySelector('#song-play').disabled`, 8000);
-    await page.tap('#song-play');
+    await startSong();
     const ok = await playing();
     await page.eval(`window.__probe.outPeak = 0`);
     await sleep(6000);
     const peak = await page.eval(P('outPeak'));
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('no-clip', ok && peak > 0.5 && peak < 0.891, `voice and music each as loud as they go, together: the loudest sound sent to the speaker ${peak.toFixed(3)} (held under -1 dB, 0.891; Robert, 23 Oct)`);
   }
@@ -688,12 +692,12 @@ try {
          one closed, 600 ms, then a new one. Never a third, never by itself. */
   if (want('second-try')) {
     await open({ sticky: true });
-    await page.tap('#song-play');
+    await startSong();
     const ok1 = await playing();
     await page.eval(A('freeze()'));
     const said = await page.waitFor(`(${TROUBLE}) === ${JSON.stringify(copy.song.soundStalled)}`, 5000);
     await page.eval(`window.__android.frozenBirths = 1`);
-    await page.tap('#song-play');
+    await startSong();
     const ok2 = await page.waitFor(`${PLAY} === ${JSON.stringify(copy.song.pause)} && ${P('live.size')} >= 2`, 12000);
     const s = await page.eval(`(() => { const E = window.__android, st = E.stamps;
       const made = st.filter((x) => x[0] === 'context').map((x) => x[1]);
@@ -701,7 +705,7 @@ try {
       return { n: E.contexts.length, states: E.contexts.map((c) => c.state), gap: made[2] - closed[1] }; })()`);
     const moving = await page.eval(A('moving()'));
     const gone = await page.eval(`!document.querySelector('#sound-trouble')`);
-    await page.tap('#song-play');
+    await startSong();
     await stopped();
     check('second-try', ok1 && said && ok2 && moving && gone && s.n === 3 && s.states[1] === 'closed' && s.gap >= 600 && s.gap < 1500,
       `stalled ${said}; the tap: the first new sound would not start, closed ${s.states[1] === 'closed'}, ` +
@@ -709,12 +713,12 @@ try {
   }
   if (want('second-try-once')) {
     await open({ sticky: true });
-    await page.tap('#song-play');
+    await startSong();
     const ok1 = await playing();
     await page.eval(A('freeze()'));
     await page.waitFor(`(${TROUBLE}) === ${JSON.stringify(copy.song.soundStalled)}`, 5000);
     await page.eval(`window.__android.frozenBirths = 5`);
-    await page.tap('#song-play');
+    await startSong();
     const said = await page.waitFor(`!!document.querySelector('#sound-trouble')`, 12000);
     const n1 = await page.eval(A('contexts.length'));
     await sleep(4000);

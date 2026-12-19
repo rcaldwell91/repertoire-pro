@@ -13,6 +13,9 @@ import { PROBE, serve } from './harness.mjs';
 import { CONTRAST, strayWords, THEMES } from './checks.mjs';
 import { EMAIL, password } from './test-account.mjs';
 import { copy } from '../src/core/copy.ts';
+/* Build 21: once a take is sung, Save takes Start's place until the take is kept or thrown away (Robert, 19 Dec),
+   so starting again after a stop first throws the waiting take away, as a singer would with Try again */
+const startSong = async () => { if (await page.eval(`!!document.querySelector('#take-again')`)) await page.tap('#take-again'); await page.tap('#song-play'); };
 
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
@@ -209,7 +212,7 @@ try {
         /* the song's two parts are long sounds; the count-in's beeps (Robert, 24 Oct) are not the song */
         const SONG = 'starts.filter((x) => x.seconds > 1)';
         const n = await page.eval(S(SONG + '.length'));
-        await page.tap('#song-play');
+        await startSong();
         const until = Date.now() + 10000;
         while (Date.now() < until && !(await page.eval(S(`${SONG}.length >= ${n + 2}`)))) {
           await look();
@@ -218,7 +221,7 @@ try {
         const st = await page.eval(S(`${SONG}.slice(${n})`));
         const still = await page.eval(LINE);
         if (SHOTS) (await import('node:fs')).writeFileSync(join(SHOTS, 'song-first30.png'), await page.screenshot());
-        await page.tap('#song-play');
+        await startSong();
         early = { st, still };
       }
       if (s.ready) break;
@@ -281,7 +284,7 @@ try {
     }
 
     if (want('sliders')) {
-      await page.tap('#song-play');
+      await startSong();
       await page.waitFor(S('playing().filter((x) => x.seconds > 1).length === 2 && window.__probe.live.size === 2'), 8000);
       const g0 = await page.eval(S('playing()'));
       await page.eval(`document.querySelector('#voice-volume').focus()`);
@@ -302,7 +305,7 @@ try {
 
     if (want('controls')) {
       if (!(await page.eval(S('playing().filter((x) => x.seconds > 1).length === 2 && window.__probe.live.size === 2')))) {
-        await page.tap('#song-play');
+        await startSong();
         await page.waitFor(S('playing().filter((x) => x.seconds > 1).length === 2 && window.__probe.live.size === 2'), 8000);
       }
       const secs = (t) => t.split(' / ')[0].split(':').reduce((a, b) => a * 60 + +b, 0);
@@ -346,14 +349,14 @@ try {
       const isBeep = (x) => Math.abs(x.seconds - 0.08) < 0.01;
       const pause = async () => {
         if (await page.eval(S('live.size > 0'))) {
-          await page.tap('#song-play');
+          await startSong();
           await page.waitFor(S('live.size === 0'), 5000);
         }
       };
       const countIn = async () => {
         /* this one counts the beeps too: every start, in order */
         const n = await page.eval(S('starts.length'));
-        await page.tap('#song-play');
+        await startSong();
         await page.waitFor(S(`starts.slice(${n}).some((x) => x.seconds > 1)`), 12000);
         const st = await page.eval(S(`starts.slice(${n})`));
         await pause();
@@ -388,7 +391,7 @@ try {
 
     if (want('song-leave')) {
       if (!(await page.eval(S('playing().filter((x) => x.seconds > 1).length === 2 && window.__probe.live.size === 2')))) {
-        await page.tap('#song-play');
+        await startSong();
         await page.waitFor(S('playing().filter((x) => x.seconds > 1).length === 2 && window.__probe.live.size === 2'), 8000);
       }
       await page.tap('#tab-home');
@@ -401,7 +404,7 @@ try {
     }
 
     if (want('song-hidden')) {
-      await page.tap('#song-play');
+      await startSong();
       await page.waitFor(S('playing().filter((x) => x.seconds > 1).length === 2 && window.__probe.live.size === 2'), 8000);
       const show = await env.hide();
       const hidden = await page.waitFor(`document.visibilityState === 'hidden'`, 2000);
@@ -452,10 +455,10 @@ try {
       const id = await page.eval(`[...document.querySelectorAll('.song-row')].find((b) => b.innerText.includes(${JSON.stringify(SONG)}))?.dataset.song`);
       await page.tap(`[data-song="${id}"]`);
       await page.waitFor(`document.querySelector('#song-play')?.disabled === false`, 10000);
-      await page.tap('#song-play');
+      await startSong();
       const played = await page.waitFor(S('playing().filter((x) => x.seconds > 1).length === 2 && window.__probe.live.size === 2'), 10000);
       const calls = await sepCalls();
-      await page.tap('#song-play');
+      await startSong();
       check('reopen', played && calls === 0, `opened again after a reload: played ${played}; calls to the server ${calls}`);
     }
   }
