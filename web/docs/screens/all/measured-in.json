@@ -2354,7 +2354,7 @@
   "locks": "on",
   "hash": "#/sing/learn",
   "buttons": {
-   "shaped": 4,
+   "shaped": 8,
    "mains": [
     "#add-song \"Add a song\""
    ],
@@ -2376,7 +2376,8 @@
    "songs-edit",
    "song-rows",
    "songs-move-off",
-   "move-off-shot-a"
+   "move-off-shot-a",
+   "your-takes"
   ],
   "mainWords": [
    {
@@ -2589,7 +2590,7 @@
   "locks": "on",
   "hash": "#/sing/learn/song/shot-a",
   "buttons": {
-   "shaped": 10,
+   "shaped": 14,
    "mains": [
     "#song-play \"Start\""
    ],
@@ -2630,7 +2631,9 @@
    "any-octave",
    "song-sound-check",
    "open-line",
-   "open-speak"
+   "open-speak",
+   "your-takes",
+   "take-before"
   ],
   "mainWords": [
    {
@@ -2899,7 +2902,7 @@
   "locks": "on",
   "hash": "#/library/takes/learn",
   "buttons": {
-   "shaped": 2,
+   "shaped": 6,
    "mains": [],
    "under": [],
    "pinnedUnder": [],
@@ -2914,8 +2917,7 @@
   "fails": [],
   "ids": [
    "go-profile",
-   "library-status",
-   "library-empty"
+   "library-status"
   ],
   "mainWords": []
  },
@@ -5544,14 +5546,10 @@
    "floor": 729,
    "hiddenTitle": false,
    "noPicture": false,
-   "picOver": [
-    "#cs-add \"Add a student\""
-   ],
+   "picOver": [],
    "lockClash": []
   },
-  "fails": [
-   "PICTURE OVER: #cs-add \"Add a student\""
-  ],
+  "fails": [],
   "ids": [
    "go-profile",
    "cs-students",
@@ -5809,7 +5807,7 @@
    "under": [],
    "pinnedUnder": [],
    "firstScreen": true,
-   "mainAt": 568,
+   "mainAt": 718,
    "floor": 729,
    "hiddenTitle": false,
    "noPicture": false,
@@ -6013,7 +6011,7 @@
    "under": [],
    "pinnedUnder": [],
    "firstScreen": true,
-   "mainAt": 697,
+   "mainAt": 718,
    "floor": 729,
    "hiddenTitle": false,
    "noPicture": false,
@@ -6097,7 +6095,7 @@
    "under": [],
    "pinnedUnder": [],
    "firstScreen": true,
-   "mainAt": 592,
+   "mainAt": 718,
    "floor": 729,
    "hiddenTitle": false,
    "noPicture": false,
@@ -6139,27 +6137,16 @@
     "#cs-send \"Send\""
    ],
    "under": [],
-   "pinnedUnder": [
-    " \"Every day\"",
-    " \"M\"",
-    " \"T\"",
-    " \"W\"",
-    " \"F\"",
-    " \"S\"",
-    " \"Remove\"",
-    "#cs-assign-note-write \"Write it for me\""
-   ],
+   "pinnedUnder": [],
    "firstScreen": true,
-   "mainAt": 697,
+   "mainAt": 718,
    "floor": 729,
    "hiddenTitle": false,
    "noPicture": false,
    "picOver": [],
    "lockClash": []
   },
-  "fails": [
-   "UNDER A PINNED BAR:  \"Every day\",  \"M\",  \"T\",  \"W\",  \"F\",  \"S\",  \"Remove\", #cs-assign-note-write \"Write it for me\""
-  ],
+  "fails": [],
   "ids": [
    "go-profile",
    "cs-assign-page",
@@ -9982,7 +9969,7 @@
   "locks": "on",
   "hash": "#/sing/learn",
   "buttons": {
-   "shaped": 4,
+   "shaped": 8,
    "mains": [
     "#add-song \"Add a song\""
    ],
@@ -10002,7 +9989,8 @@
    "pick-song",
    "add-song",
    "song-removed",
-   "song-undo"
+   "song-undo",
+   "your-takes"
   ],
   "mainWords": [
    {
@@ -10019,7 +10007,7 @@
   "locks": "on",
   "hash": "#/sing/learn",
   "buttons": {
-   "shaped": 13,
+   "shaped": 17,
    "mains": [
     "#add-song \"Add a song\""
    ],
@@ -10051,7 +10039,8 @@
    "move-off-shot-m5",
    "move-off-shot-m6",
    "move-off-shot-m7",
-   "move-off-shot-m8"
+   "move-off-shot-m8",
+   "your-takes"
   ],
   "mainWords": []
  },
@@ -10061,7 +10050,7 @@
   "locks": "on",
   "hash": "#/sing/learn",
   "buttons": {
-   "shaped": 13,
+   "shaped": 17,
    "mains": [
     "#add-song \"Add a song\""
    ],
@@ -10093,7 +10082,8 @@
    "put-back-shot-m5",
    "put-back-shot-m6",
    "put-back-shot-m7",
-   "put-back-shot-m8"
+   "put-back-shot-m8",
+   "your-takes"
   ],
   "mainWords": [
    {
@@ -10177,8 +10167,7 @@
   "buttons": {
    "shaped": 6,
    "mains": [
-    "#free-start \"Start\"",
-    "#free-open-sound \"Sound\""
+    "#free-start \"Start\""
    ],
    "under": [],
    "pinnedUnder": [],
@@ -10190,9 +10179,7 @@
    "picOver": [],
    "lockClash": []
   },
-  "fails": [
-   "TWO MAIN BUTTONS: #free-start \"Start\", #free-open-sound \"Sound\""
-  ],
+  "fails": [],
   "ids": [
    "go-profile",
    "map-head",
@@ -10374,13 +10361,9 @@
    "hiddenTitle": false,
    "noPicture": false,
    "picOver": [],
-   "lockClash": [
-    "#lock-price under something"
-   ]
+   "lockClash": []
   },
-  "fails": [
-   "LOCK CLASH: #lock-price under something"
-  ],
+  "fails": [],
   "ids": [
    "go-profile",
    "program-pick",
@@ -10511,13 +10494,9 @@
    "hiddenTitle": false,
    "noPicture": false,
    "picOver": [],
-   "lockClash": [
-    "#lock-price cut off"
-   ]
+   "lockClash": []
   },
-  "fails": [
-   "LOCK CLASH: #lock-price cut off"
-  ],
+  "fails": [],
   "ids": [
    "go-profile",
    "program-pick",
@@ -11095,7 +11074,7 @@
   "locks": "on",
   "hash": "#/profile/group",
   "buttons": {
-   "shaped": 7,
+   "shaped": 9,
    "mains": [],
    "under": [],
    "pinnedUnder": [],
@@ -11120,6 +11099,8 @@
    "share-to",
    "share-ex",
    "share-ex-go",
+   "share-take",
+   "share-take-go",
    "group-shares"
   ],
   "mainWords": []
@@ -11130,7 +11111,7 @@
   "locks": "on",
   "hash": "#/profile/group",
   "buttons": {
-   "shaped": 9,
+   "shaped": 11,
    "mains": [],
    "under": [],
    "pinnedUnder": [],
@@ -11157,6 +11138,8 @@
    "share-to",
    "share-ex",
    "share-ex-go",
+   "share-take",
+   "share-take-go",
    "group-shares"
   ],
   "mainWords": []
@@ -11167,7 +11150,7 @@
   "locks": "on",
   "hash": "#/profile/group",
   "buttons": {
-   "shaped": 9,
+   "shaped": 11,
    "mains": [],
    "under": [],
    "pinnedUnder": [],
@@ -11194,6 +11177,8 @@
    "share-to",
    "share-ex",
    "share-ex-go",
+   "share-take",
+   "share-take-go",
    "group-shares"
   ],
   "mainWords": []
@@ -11204,7 +11189,7 @@
   "locks": "on",
   "hash": "#/profile/group",
   "buttons": {
-   "shaped": 8,
+   "shaped": 10,
    "mains": [],
    "under": [],
    "pinnedUnder": [],
@@ -11230,6 +11215,8 @@
    "share-to",
    "share-ex",
    "share-ex-go",
+   "share-take",
+   "share-take-go",
    "group-shares"
   ],
   "mainWords": []
@@ -11980,7 +11967,7 @@
   "locks": "on",
   "hash": "#/sing/learn/song/shot-a",
   "buttons": {
-   "shaped": 10,
+   "shaped": 14,
    "mains": [
     "#song-play \"Start\""
    ],
@@ -11992,13 +11979,9 @@
    "hiddenTitle": false,
    "noPicture": false,
    "picOver": [],
-   "lockClash": [
-    "#song-switch-price cut off"
-   ]
+   "lockClash": []
   },
-  "fails": [
-   "LOCK CLASH: #song-switch-price cut off"
-  ],
+  "fails": [],
   "ids": [
    "go-profile",
    "map-head",
@@ -12026,7 +12009,9 @@
    "any-octave",
    "song-sound-check",
    "open-line",
-   "open-speak"
+   "open-speak",
+   "your-takes",
+   "take-before"
   ],
   "mainWords": [
    {
@@ -12043,7 +12028,7 @@
   "locks": "on",
   "hash": "#/sing/learn/song/shot-a",
   "buttons": {
-   "shaped": 10,
+   "shaped": 14,
    "mains": [
     "#song-play \"Start\""
    ],
@@ -12055,13 +12040,9 @@
    "hiddenTitle": false,
    "noPicture": false,
    "picOver": [],
-   "lockClash": [
-    "#song-switch-price cut off"
-   ]
+   "lockClash": []
   },
-  "fails": [
-   "LOCK CLASH: #song-switch-price cut off"
-  ],
+  "fails": [],
   "ids": [
    "go-profile",
    "map-head",
@@ -12089,7 +12070,9 @@
    "any-octave",
    "song-sound-check",
    "open-line",
-   "open-speak"
+   "open-speak",
+   "your-takes",
+   "take-before"
   ],
   "mainWords": [
    {
@@ -13196,7 +13179,7 @@
   "locks": "on",
   "hash": "#/sing/learn/song/shot-a",
   "buttons": {
-   "shaped": 10,
+   "shaped": 14,
    "mains": [
     "#song-play \"Start\""
    ],
@@ -13208,9 +13191,13 @@
    "hiddenTitle": false,
    "noPicture": false,
    "picOver": [],
-   "lockClash": []
+   "lockClash": [
+    "#song-switch-locked cut off"
+   ]
   },
-  "fails": [],
+  "fails": [
+   "LOCK CLASH: #song-switch-locked cut off"
+  ],
   "ids": [
    "go-profile",
    "map-head",
@@ -13238,7 +13225,9 @@
    "any-octave",
    "song-sound-check",
    "open-line",
-   "open-speak"
+   "open-speak",
+   "your-takes",
+   "take-before"
   ],
   "mainWords": [
    {
@@ -13280,10 +13269,9 @@
   "locks": "on",
   "hash": "#/sing/part/shot-a/p/p1",
   "buttons": {
-   "shaped": 9,
+   "shaped": 8,
    "mains": [
-    "#part-sing \"Sing the Verse\"",
-    "#part-send-best \"Send your best to your coach\""
+    "#part-sing \"Sing the Verse\""
    ],
    "under": [],
    "pinnedUnder": [],
@@ -13295,9 +13283,7 @@
    "picOver": [],
    "lockClash": []
   },
-  "fails": [
-   "TWO MAIN BUTTONS: #part-sing \"Sing the Verse\", #part-send-best \"Send your best to your coach\""
-  ],
+  "fails": [],
   "ids": [
    "go-profile",
    "map-head",
@@ -13623,7 +13609,7 @@
   "mainWords": [
    {
     "what": "#go-coach.btn \"Start\"",
-    "ratio": 6.86,
+    "ratio": 3.53,
     "px": 20.7,
     "weight": 700
    }
@@ -13782,7 +13768,7 @@
   "locks": "off",
   "hash": "#/profile/settings",
   "buttons": {
-   "shaped": 11,
+   "shaped": 12,
    "mains": [],
    "under": [],
    "pinnedUnder": [],
@@ -13790,14 +13776,13 @@
    "mainAt": null,
    "floor": 729,
    "hiddenTitle": false,
-   "noPicture": true,
+   "noPicture": false,
    "picOver": [],
    "lockClash": []
   },
-  "fails": [
-   "NO PICTURE BUTTON"
-  ],
+  "fails": [],
   "ids": [
+   "go-profile",
    "go-account",
    "go-setup",
    "go-look",
@@ -13818,7 +13803,7 @@
   "locks": "off",
   "hash": "#/profile/billing",
   "buttons": {
-   "shaped": 14,
+   "shaped": 15,
    "mains": [],
    "under": [],
    "pinnedUnder": [],
@@ -13826,14 +13811,13 @@
    "mainAt": null,
    "floor": 729,
    "hiddenTitle": false,
-   "noPicture": true,
+   "noPicture": false,
    "picOver": [],
    "lockClash": []
   },
-  "fails": [
-   "NO PICTURE BUTTON"
-  ],
+  "fails": [],
   "ids": [
+   "go-profile",
    "billing-test",
    "billing-now",
    "billing-line",
@@ -13862,7 +13846,7 @@
   "locks": "off",
   "hash": "#/library",
   "buttons": {
-   "shaped": 8,
+   "shaped": 9,
    "mains": [],
    "under": [],
    "pinnedUnder": [],
@@ -13870,14 +13854,13 @@
    "mainAt": null,
    "floor": 729,
    "hiddenTitle": false,
-   "noPicture": true,
+   "noPicture": false,
    "picOver": [],
    "lockClash": []
   },
-  "fails": [
-   "NO PICTURE BUTTON"
-  ],
+  "fails": [],
   "ids": [
+   "go-profile",
    "library",
    "library-add",
    "library-pick-song",
@@ -13895,7 +13878,7 @@
   "locks": "off",
   "hash": "#/sing/learn/song/shot-a",
   "buttons": {
-   "shaped": 13,
+   "shaped": 14,
    "mains": [
     "#song-play \"Start\""
    ],
@@ -13905,14 +13888,13 @@
    "mainAt": 777,
    "floor": 785,
    "hiddenTitle": false,
-   "noPicture": true,
+   "noPicture": false,
    "picOver": [],
    "lockClash": []
   },
-  "fails": [
-   "NO PICTURE BUTTON"
-  ],
+  "fails": [],
   "ids": [
+   "go-profile",
    "map-head",
    "song-switch-wrap",
    "song-switch",
@@ -13946,8 +13928,8 @@
   "mainWords": [
    {
     "what": "#song-play.round \"Start\"",
-    "ratio": 6.86,
-    "px": 18,
+    "ratio": 3.53,
+    "px": 18.9,
     "weight": 700
    }
   ]
@@ -13958,7 +13940,7 @@
   "locks": "off",
   "hash": "#/sing/part/shot-a",
   "buttons": {
-   "shaped": 16,
+   "shaped": 17,
    "mains": [],
    "under": [],
    "pinnedUnder": [],
@@ -13966,14 +13948,13 @@
    "mainAt": null,
    "floor": 729,
    "hiddenTitle": false,
-   "noPicture": true,
+   "noPicture": false,
    "picOver": [],
    "lockClash": []
   },
-  "fails": [
-   "NO PICTURE BUTTON"
-  ],
+  "fails": [],
   "ids": [
+   "go-profile",
    "song-switch-wrap",
    "song-switch",
    "song-switch-whole",
@@ -13989,7 +13970,7 @@
   "locks": "off",
   "hash": "#/sing/part/shot-a/p/p1",
   "buttons": {
-   "shaped": 5,
+   "shaped": 6,
    "mains": [
     "#part-sing \"Sing the Verse 1\""
    ],
@@ -13999,14 +13980,13 @@
    "mainAt": 778,
    "floor": 785,
    "hiddenTitle": false,
-   "noPicture": true,
+   "noPicture": false,
    "picOver": [],
    "lockClash": []
   },
-  "fails": [
-   "NO PICTURE BUTTON"
-  ],
+  "fails": [],
   "ids": [
+   "go-profile",
    "map-head",
    "part-more",
    "map-slot",
@@ -14025,7 +14005,7 @@
   "mainWords": [
    {
     "what": "#part-sing.btn \"Sing the Verse 1\"",
-    "ratio": 6.86,
+    "ratio": 3.53,
     "px": 20.7,
     "weight": 700
    }
@@ -14037,7 +14017,7 @@
   "locks": "off",
   "hash": "#/sing/learn/song/shot-a/speak",
   "buttons": {
-   "shaped": 7,
+   "shaped": 8,
    "mains": [
     "#speak-record \"Speak it\""
    ],
@@ -14047,14 +14027,13 @@
    "mainAt": 584,
    "floor": 729,
    "hiddenTitle": false,
-   "noPicture": true,
+   "noPicture": false,
    "picOver": [],
    "lockClash": []
   },
-  "fails": [
-   "NO PICTURE BUTTON"
-  ],
+  "fails": [],
   "ids": [
+   "go-profile",
    "line-which",
    "line-where",
    "line-prev",
@@ -14077,7 +14056,7 @@
   "mainWords": [
    {
     "what": "#speak-record.btn \"Speak it\"",
-    "ratio": 6.86,
+    "ratio": 3.53,
     "px": 20.7,
     "weight": 700
    }
@@ -14089,7 +14068,7 @@
   "locks": "off",
   "hash": "#/profile/coaches",
   "buttons": {
-   "shaped": 3,
+   "shaped": 4,
    "mains": [],
    "under": [],
    "pinnedUnder": [],
@@ -14097,14 +14076,13 @@
    "mainAt": null,
    "floor": 729,
    "hiddenTitle": false,
-   "noPicture": true,
+   "noPicture": false,
    "picOver": [],
    "lockClash": []
   },
-  "fails": [
-   "NO PICTURE BUTTON"
-  ],
+  "fails": [],
   "ids": [
+   "go-profile",
    "coaches",
    "coach-add",
    "go-add-coach"
@@ -14117,7 +14095,7 @@
   "locks": "off",
   "hash": "#/profile/coach/f818837c-afb1-40f6-85f2-9d28c194d928",
   "buttons": {
-   "shaped": 2,
+   "shaped": 3,
    "mains": [
     "#talk-send \"Send\""
    ],
@@ -14127,14 +14105,13 @@
    "mainAt": 320,
    "floor": 729,
    "hiddenTitle": false,
-   "noPicture": true,
+   "noPicture": false,
    "picOver": [],
    "lockClash": []
   },
-  "fails": [
-   "NO PICTURE BUTTON"
-  ],
+  "fails": [],
   "ids": [
+   "go-profile",
    "coach-talk",
    "talk",
    "talk-text",
