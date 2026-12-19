@@ -297,6 +297,17 @@ async function BUTTONS_SRC() {
   const wait = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
   /* Build 21: every part that scrolls, the page and any part of it that scrolls on its own (a pinned screen's page) */
   const canScroll = [root, ...[...main.querySelectorAll('*'), main].filter((n) => { const o = getComputedStyle(n).overflowY; return (o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 1; })];
+  /* 19 Dec (song-headphones-out passed or failed by where the page sat): a main button pinned to the bottom has the
+     page's last things come to rest just above it, so what is beside it is measured with every part scrolled to its
+     end as well as where the screen opened */
+  if (firstMains.some(pinned)) {
+    const kept = canScroll.map((sc) => sc.scrollTop);
+    for (const sc of canScroll) sc.scrollTop = sc.scrollHeight;
+    await wait();
+    for (const e of shaped) if (!mains.includes(e) && !field(e) && !firstMains.some((m) => m.contains(e) || e.contains(m)) && !choice(e, shaped) && firstMains.some((m) => near(m, e) && big(e, m))) mains.push(e);
+    canScroll.forEach((sc, k) => { sc.scrollTop = kept[k]; });
+    await wait();
+  }
   for (const sc of canScroll) {
     const maxY = Math.max(0, sc === root ? root.scrollHeight - innerHeight : sc.scrollHeight - sc.clientHeight);
     const ys = [];
