@@ -134,7 +134,7 @@ try {
     await fits('Your students');
     const rows = await page.eval(`[...document.querySelectorAll('.cs-row')].map((r) => ({ id: r.dataset.student, name: r.querySelector('[data-user=name]').textContent, line: r.querySelector('.cs-what').textContent, badge: r.querySelector('.cs-new')?.textContent ?? '', checkIn: !!r.querySelector('.cs-checkin') }))`);
     const by = Object.fromEntries(rows.map((r) => [r.id, r]));
-    const add = await page.eval(`(() => { const b = document.querySelector('#cs-add').getBoundingClientRect(); const h = document.querySelector('.cs-head h1').getBoundingClientRect(); return { right: b.right > innerWidth - 40, top: Math.abs(b.top - h.top) < 30 }; })()`);
+    const add = await page.eval(`(() => { const b = document.querySelector('#cs-add').getBoundingClientRect(); const h = document.querySelector('.cs-head h1').getBoundingClientRect(); const p = document.querySelector('#go-profile')?.getBoundingClientRect(); /* Build 21, Part 2: just left of your picture */ return { right: !!p && b.right <= p.left + 1 && p.left - b.right < 60, top: Math.abs(b.top - h.top) < 30 }; })()`);
     const lines = rows.map((r) => r.line);
     check('cp-students', rows.length === 6 && rows.every((r) => /^[A-Z][a-z]+ [A-Z][a-z]+$/.test(r.name))
       && by.maya.line === fill(S.sentTake, { ago: fill(S.hoursAgo, { n: 2 }) }) && by.maya.badge === fill(S.newN, { n: 2 })
