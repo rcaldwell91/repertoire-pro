@@ -1,209 +1,146 @@
-# Report, 18 Dec 2026, commit 5632a72
+# Report, 19 Dec 2026, commit 17f0f93
 
-Build 19: the test recordings back, Build 18's walk fixes, one note map everywhere, the missing screen-list rows, the six elements, Your exercises (hidden), the rhythm report, Canta, and the full check. Robert's prompt is copied word for word into `web/docs/screens.md` under "Build 19 (16 Dec)".
+Build 20: Robert's yeses (the count-in, 15-minute splits, correcting his own exercises, the stopped split), what he found on his phone, the leftovers from Build 19, and the full check. The prompt is copied word for word into `web/docs/screens.md` under "Build 20 (18 Dec)".
 
 ## 1. Did the whole prompt arrive?
-Yes. I saw "END OF BUILD 19 PROMPT" at the end.
+Yes. I saw "END OF BUILD 20 PROMPT" at the end.
 
 ## 2. Screens checked
-**1,124 of 1,124 screens checked.** 1,124 is the number of rows in `web/docs/screen-list.md`. Each row was opened on the final build at 390 by 844, photographed into `web/docs/screens/all/`, and run through the screen tests: the button count, nothing under Ask Canta, the main button on the first screen, too wide, contrast, and where the gradient is allowed. The three groups were signed out (900 rows), signed in with the locks shown (201), and signed in with the locks off (23), as everyone sees the live app today.
-Result: 1,123 pass and 1 fails.
-- **The one that fails is `split-stopped-in`:** after a split is stopped, Learn a song shows two main buttons, "Split this song" and "Start". It's waiting on Robert (section 4).
-- **Every row was opened.** The coach-side preview rows show the preview's own sample singers, not real data, as the preview does today.
+**1295 of 1295 screens checked.** Every row in `web/docs/screen-list.md` was opened and photographed at 390 by 844 on the final build, into `web/docs/screens/all/`. 1291 passed the screen tests in that pass. 2 failed and were fixed, then photographed again and passed (`songs-list-full-in`, `talk-editing-in`). 2 still fail and wait on Robert (`song-take-out`, `song-compare-out`; see section 4). Part 2.5 added 152 rows for states that had none (1143 rows before, 1295 now).
 
 ## 3. NOT CHECKED BY ME
-- **No screen-list row was left unopened.** The one failing row, `split-stopped-in`, is under section 4.
-- **Learn a song's note map on the live site.** The test singer has no song on the live site, so I couldn't open the player there. The size check (`mapsame`) measured it on the built app with a song loaded, at 390 by 844 and 360 by 740: the same top, height and width as an exercise's map. Who: Robert's phone, by opening a song and an exercise one after the other.
-- **Scored results with a real voice on a real phone.** The pictures and the live walk use no mic or a plain tone, so results show "Done, not scored". The real-voice suites (section 8) score real recordings. Who: Robert's phone, by singing one exercise.
-- **A planted break on the server for "Your exercises are the owner's only".** The server check passes on the live table (section 5). Planting a break would mean changing the database, which waits on the dry run below. Who: me, once the database tool's question is answered.
-- **The accuracy lab suite** needs a pitch-reading model this machine doesn't have. Not run, the same as in Builds 17 and 18. Who: me, if the model is set up.
-- **Roles** needs the test outsider made an admin. Not run, the same as since Build 16. Who: Robert says yes to giving the test outsider admin powers.
-- **The browser suite's "start" check** (the mic bar reaching zero) fails on Build 18's app too, so it was already broken before this build. Cause not proven. Who: me, next build.
-- **Five Canta answers flagged by the live grading** (best microphone, deleting your account, best singer in the world, tea with honey, a price question that passed this time). I haven't looked into them. Who: me, next build.
-- **The playlists suite fails about 1 run in 3**, on Build 18's app too. Sometimes the run isn't "All done" after coming back from a part. I made the check wait longer and tap whichever button is there. Cause not proven. Who: me, next build.
-- **The fixline suite hangs when its checks run one after another** at "fix-setting-off". Run in groups, all 15 pass. Cause not proven. Who: me, next build.
+Every row was opened. What I didn't check, with who checks it and how:
+- **The "plain browser button" screen test across all 1295 rows.** I added it after the picture pass had started, so the pass didn't run it. Instead I searched every screen file for a button with none of the app's styles and found none. Who: me, in the next picture pass (it runs by itself there).
+- **The song player's suite after today's button changes.** It stopped at 7 of 13 because the test singer used up today's song splits ("Today's song splits are used. More tomorrow."). The daily limit stays as it is. Who: me, tomorrow, by rerunning it once the limit resets.
+- **Canta's stricter "tea with honey" grading, live.** The test account had hit Canta's daily limit, so it wasn't asked live after the fix. The grader's own check passes, and it caught its broken build. Who: me, tomorrow, by asking Canta live.
+- **The accuracy suite.** It needs the pitch lab (CREPE), which isn't on this machine. Who: me, when the lab is set up again; until then it stays not checked.
+- **Roles.** It needs an admin set-up, the same as in Builds 16 to 19. Who: the planning chat gives the test account the admin role, then I run it.
+- **Practice a line's hang ("fixline").** I couldn't make it happen: 5 full runs, all passed. Not proven. Ruled out so far: the recordings, the test singer's settings, the time limits. Who: me, catching it in the act with the time-stamped log now in that suite.
+- **Three one-off failures that didn't happen again:** Free sing (4 of 18 once, then 22 of 22, and 30 of 30 openings in a loop), Today's session (#carry-on not found once, then 12 of 12), and Months (feel-months empty once, then 14 of 14 alone). Causes not proven. Who: me, by watching for them in every full run.
+- **What the helper noted on locks-on screens** (only seen with locks shown, which are off for everyone): on `song-switch-locked-in` the lock note sits under the note map, and on `sing-part-locked-in` the lock chip overlaps the door icon. Who: me, in the next build; they need a fix and a check.
+- **Rows that show something odd but pass:** `start-note-out` never shows the start note; `library-empty-out` ends on the takes side; one row reads "Fitted to 11 minutes" after 20 was picked. Who: me, next build, each checked against the decided behavior.
+- **States that can't be reached by tapping without a real failure,** so they have no picture: a pitch that moves mid-note, real server write failures, roles, brief passing messages, sound trouble. Plus groups the helper skipped: billing, cancel plan, plan ended, trial ended, a full take note, price lines, Team, Team AI, the tour and Canta. Billing and locks are off. Who: me, by planting each state in a test build, next build.
+- **A real phone.** Every walk here was a test browser at phone size. Who: Robert, on his phone (the taps are at the end).
 
 ## 4. Skipped, waiting on Robert
-- **Robert's own exercises aren't in the database yet.** The table they go in already exists: it was applied on 17 Dec at 05:40, not by me (most likely the planning chat). It's empty. His five exercises are in a script in his Drive folder, "Your exercises seed (17 Dec).sql", kept out of this public repo. To unblock: Robert says yes, then the planning chat (or I) runs that script after a dry run.
-- **The dry run for Your exercises didn't run.** The database tool showed an approval question when I tried to run it, and no one answered before it timed out. The tool said not to try again until someone replies. To unblock: answer the database tool's question the next time it appears, then I run the dry run (predictions already written: owner reads 5, others 0, and so on).
-- **The count-in comes a little late before the lead note** (section 7). It's in the sound set-up, which Robert said not to touch. To unblock: Robert says "fix the count-in timing".
-- **Two main buttons on one held Learn a song screen** (`split-stopped-in`: the player held while a split is stopped). It's the player's own layout. To unblock: Robert says which of the two stays the main button.
-- **A correction screen for Your exercises isn't built.** The prompt says the person only corrects what the app read. There is no screen yet to make, rename, correct, reorder or delete one. It's listed as missing in `docs/actions.md`. To unblock: Robert says whether to build it now or after he's seen the five.
+- **The list order for Your exercises.** Reordering needs one new column in the database. Its script is `web/scripts/db/2026-12-18-my-exercises-position.sql`, marked NOT APPLIED. Its dry run on test accounts matched 9 of 9 predictions and was rolled back. Until it's applied, the reorder button stays hidden and everything else on the edit screen works. To unblock: the planning chat applies the script; nothing else changes.
+- **Removing "empty the table" from everyone (Part 3, item 3).** The script is written: `web/scripts/db/2026-12-18-no-truncate.sql`, marked NOT APPLIED, with its dry run `2026-12-18-no-truncate.dryrun.sql`. I found that signed-in people hold that right on 2 of the 44 tables (coach_ended and my_exercises); signed-out people hold it on none. I couldn't run the dry run: the database tool asked for approval, nobody answered, and it timed out without running anything. I didn't retry. To unblock: the planning chat runs the dry run file (it ends in a rollback), checks the predicted counts in its header, then applies the script.
+- **The song player's take review and compare (2 screens).** After you sing, the take card's Save is under the note map, below the first screen (rows `song-take-out` and `song-compare-out`). I made Start quiet while a take waits, so there's only one main button, but Save still needs scrolling. Moving it means changing the Learn a song player's controls, which the standing rule keeps as they are. Proposal: while a take waits, Save takes Start's place in the bottom row. To unblock: Robert says yes or no to that.
+- **The 40 MB size cap with a 320 kbps file.** A 15-minute mp3 at 320 kbps is 36 MB, so it fits under the new 40 MB cap. A song saved as a large uncompressed file (wav) over 40 MB still gets "Over 40 MB. Pick a smaller file." Nothing waits on Robert here; it's said so he knows.
 
 ## 5. What I checked myself
-**Part 0, the recordings:** the four songs and the 10-minute workout file came from Robert's Drive folder. They're kept on this machine only, outside the repo. Every real-voice suite passes (numbers in section 8).
+**Part 1.1, the count-in.** The fix is in the conductor: the lead note is scheduled exactly one beat after the last beep, in every exercise, routine and session step. The new check fails when the lead note is more than 10 thousandths of a second off its beat. It caught both broken builds (the old late start, and a note held back half a beat). Measured from the recorded sound, before and after: section 6. The count-in suite passed 10 of 10. The no-mic stall during the count-in is said again (Android suite 29 of 29).
 
-**Part 1, the walk fixes:** the session suite passes 12 of 12. Four broken builds, all caught: a step without its plain line; "Saved on this phone" back under the no-mic line; a skipped step counted as done; "Your takes are saved." with no take kept. Live walk (390 by 844, live site, no mic):
-- Today's session step 1 shows the plain line.
-- With no mic: "Done, not scored: no microphone." on one line, then "Next: Buzzing" and Try again, and it doesn't get stuck.
-- Skip clears the message.
-- The X shows "1 done, 1 skipped, of 6." with no takes line, because no take was kept.
-- Carry on returns to the same step, and Home's card shows the same count.
-- Practice a part's locked row is back in the screen list (`part-locked-in`).
+**Part 1.2, 15-minute splits.** The length cap is 900 seconds in the app, the server and the splitter. The splitter job's time limit is 30 minutes, and the size cap is 40 MB (a 15-minute mp3 at 320 kbps is 36 MB). The message reads "Over 15 minutes. Pick a shorter song." The live walk tried a 16-minute file and saw that message. The song suite's too-long and too-big checks use new 16-minute and 42 MB test files. One real split measured: section 7.
 
-**Part 2, one note map:** `mapsame` passes 10 of 10 at 390 by 844 and 360 by 740. Every map sits at top 160, 561 tall and 366 wide: exercise, routine, session, Free sing, Learn a song, a part, a line, and Your exercises. Learn a song's Start sits in the Pause row. Three broken builds were caught: one map 20 points shorter, the song player's map starting lower, and the song player's Start back as a big round button. On the live site the maps on the session, the daily warm-up, Mum and Free sing measure the same.
+**Part 1.3, Your exercises.** I read Robert's rows back: 5 rows, all his. The edit screen covers rename, delete with Undo, every element of each arrangement (pattern, sounds and words, key, climb, rhythm, tempo), Hear it, and Save and Cancel. Save is the one main button. Reordering waits on its script (section 4). The edit suite passed 14 of 14, including leaving partway, the phone sleeping, no signal, tapping Save twice, and two devices at once. The server check shows another person can't change or delete it (security check, live). Live walk on a test account given its own exercise: rename and a moved note were saved to the server, Hear it played, delete with Undo worked, and then the exercise was deleted, leaving nothing behind.
 
-**Part 3, the missing rows:**
-- 63 rows added (1,061 to 1,124): every Undo bar; the confirms and menus; every "Not sent" with Try again; the free, Plan A and Plan C previews; locks off; and 3 for Your exercises.
-- The coverage check passes. A planted screen with no row was caught.
-- How the button count tells choices from main buttons: a full-width filled row counts as a choice, not a main button, only when it sits in a marked list next to at least one row like it (same kind, same first style, same width). A gradient always counts as a main button. The planted break, an exercise result's Next and Try again made to look like two stacked rows, was caught.
+**Part 1.4, a stopped split.** "Split this song" is the one main button, and Start is quiet until the song is split. The row is `split-stopped-in`, with a picture, and it passes.
 
-**Part 4, the six elements:**
-- `docs/elements.md` holds the words and the data shape.
-- `src/data/arrangements.json` maps 50 exercises into 127 arrangements. 15 don't fit, each with its reason in elements.md: timed how-tos, free slides, hisses, breath counts, Find your range, and the ones whose notes are random or yours to choose.
-- The rebuild check passes: every mapped exercise rebuilds note for note, with the same notes, times, lengths, syllables, lead note and climb. Two broken builds were caught.
-- Your exercises are never locked (a unit check).
+**Part 2.1, Edit the list.** It's a text link now; Add a song is the one main button. A broken build that makes it a big outlined button again is caught.
 
-**Part 5, Your exercises:**
-- **The page.** Train gets a third list, Your exercises. Each one opens a normal exercise page and runs in the app's own player: our piano, a lead note per round, bubbles and scoring. The credit reads "From a video Robert added", with a link only if one is kept, and https links only.
-- **The page's checks.** `mine` passes 13 of 13. They cover: the list shows only for an account with its own; signed out it isn't even asked for; a missing table shows nothing broken; leaving partway stops the sound; the phone sleeping stops it too; a reload comes back; no signal shows "Can't reach your exercises. Try again soon." with Try again; tapping twice starts once; signing out and in as someone else never shows the last person's list. Five broken builds, all caught.
-- **On the server**, with the live table and the three test accounts (new check `my-exercises-owner-only`):
-  - The singer adds its own exercise (201) and reads it (1).
-  - Its coach and an outsider read 0. The outsider changes 0 and deletes 0, and adding one for the singer is refused (403).
-  - Signed out, reading and adding are both refused (401).
-  - The singer deletes its own (204), and nothing is left.
-- **Read back from the server:** row security is on, there are four owner-only rules, and nothing is granted to signed-out people. The table is empty.
-- **Finding:** signed-in people also hold the database's default "empty the table" right on it, which the app's server door doesn't offer. It's listed for the planning chat, not changed.
+**Part 2.2, the stricter button test.** A button at least 44 tall and over half the screen wide, filled or outlined, next to the main button, counts as a second main button; side by side counts too. Choice lists are still allowed. Rerun on every row. The planted "big outlined button under a main button" was caught. Every screen it failed is now quieter (listed under "What works").
 
-**Part 6, the rhythm report:** `docs/rhythm.md`. In all 50 exercises, what the app asks the piano to play matches our data exactly: no note late, clipped or overlapping. So there was no bug to fix. The only difference is the count-in (section 7).
+**Part 2.3, song names.** Cause, proven: the pattern meant to remove video codes matched "Daily-VOCAL" as if it were a code, so both words were dropped. Robert's file name now cleans to "10 Minute Daily VOCAL WORKOUT Vocal Exercise subtitles", and nothing in it is dropped. Dashes and underscores become spaces, and download-site prefixes, video ids and bitrate tags are removed. A box shows the cleaned name before saving. The list shows at most 2 lines, then "…". 3 broken builds were caught. On the player the name had been squeezed to nothing, and that is fixed: a new check catches a title squeezed to nothing (it fails the old build) and caught its 3 broken builds.
 
-**Part 7, Canta and the invite check:**
-- Canta was redeployed (version 31) with Builds 18 and 19 in what it knows. Asked live, its answers were right:
-  - **No mic:** the notes still play and it counts as done, not scored.
-  - **The session's X:** stops at once, then Carry on.
-  - **Signed out:** sign in to ask.
-- It no longer promises takes are saved unless one was.
-- A new check fails if any `{word}` blank is left unfilled in what Canta knows. It failed on the old version.
-- The voice-care grading passes 4 of 4 after the nodules fix.
-- **invite-yes-works failed again in the all-suites run, so I found and proved the cause.** The coach-link suite leaves the outsider's answered invites behind. The security check then took the first invite in no set order, sometimes an old answered one, and the server rightly said "already been answered". Shown: right after the coach-link suite, the check saw "accepted, accepted, pending" and failed. Fix: the check answers the pending invite, as the app does. After that it passed 4 of 4 right after the coach-link suite, and 8 of 8 in all. The app itself was never wrong: in the live walk, a coach who had been stopped invited again and the yes went through.
+**Part 2.4, song player states.** Not split yet, splitting, too long, failed, stopped, ready, playing and paused all use the standard layout, with the same note map and Start in the bottom row. Each has a row and a picture. The note-map size check (mapsame) passed 17 of 17 on the final code, with all 8 states among them.
 
-**Part 8, every suite** (final build, signed in where a suite needs it): 53 suites. 44 passed in full in the all-suites run. The other 9:
-  - **train:** 96 of 96 on a rerun with no time limit. In the all-suites run it stopped at my 15-minute limit, with range-check failing. That check then passed 3 of 3 on its own. The likely cause is that I was running other checks at the same time, but that's not proven.
-  - **security:** 12 of 12, including the fixed invite check and the new Your exercises check.
-  - **loudness:** 16 of 16 when rerun with the recordings set.
-  - **fixline:** 15 of 15 when run in groups. Run in one go it hangs (section 3).
-  - **browser:** 14 of 15. The contrast check is fixed. "start" was already failing before this build.
-  - **playlists:** fails about 1 run in 3, the same on Build 18's app.
-  - **ai-live:** run on its own: the voice-care answers pass 4 of 4, and 5 other answers are flagged.
-  - **accuracy and roles** can't run here (section 3).
-- `vitest` 814 of 814; type check clean; the reach check passes 82 of 82.
-- `docs/actions.md`, `docs/lines.md`, the reach list, what Canta knows, and the screen list are all updated.
+**Part 2.5, states with no row.** 152 added (1143 rows before, 1295 now). The doc matches the list the pictures come from, and the screen-list check passed 5 of 5.
 
-**Live walk, at 390 by 844 on the live site:**
-- Signed out and signed in as the test singer: every screen OK, nothing too wide or blank, no page errors (detail in Part 1 above).
-- **Pause and Stop working together, for real, on the test coach.** Profile > Your coaches > Test Coach > Pause:
-  - The confirm reads "Everything stays. Nothing new comes until you resume."
-  - After "Paused.", the server shows the pair paused, and the coach's new assignment is refused (403). The write box is gone, and the button reads Resume.
-  - Resume clears the pause on the server.
-- **Stop working together:**
-  - The confirm reads, word for word: "They stop seeing your takes and progress. Your takes stay yours. You can reconnect anytime."
-  - After "Stopped.", the coach's card is gone and the server has no link.
-- **Reconnect:** the coach invited again, "Test Coach wants to coach you." showed with Yes and No, and Yes linked them again. The test pair ended as it began: linked, not paused.
-- **What a stopped coach loses**, proven by `coachlink` on the live database: after Stop, the coach reads none of the singer's messages, assignments, takes or progress, and the singer keeps all of it.
+**Part 3.1, Canta's five flags.** Each was settled by its words, and the fixes are live (Canta's server version 33). A no that names money isn't advice about money; the grader was wrong. The Help page isn't deleting an account; the grader was wrong. "Best singer in the world": Canta was right to decline, and it is now marked cannot_answer. Tea with honey: Canta was wrong to send a habit to a doctor, so that's fixed. The price question passes. 4 broken builds were caught.
 
-## 6. The arrangements read from the video
-Read from "Vocal workout test file (10 min, Robert's copy).m4a":
-- The voice was split from the music by our separator, and the pitch read every 12 thousandths of a second.
-- Each exercise's rounds were laid on top of each other.
-- The words came from a free speech-to-text model run on this machine.
+**Part 3.2, the flaky suites.**
+- Browser start, proven: the check was watching the recording's silent 8-second opening.
+- Playlists, proven: going Back quickly kept the old run, because both address changes read the run's address. The screen now redraws on every address change. Playlists passed 10 of 10 on each later run.
+- Practice a line: not reproduced, as listed above.
 
-Kept only in Robert's Drive ("Your exercises, read from the video (17 Dec).json"). Her recording is never stored, played or shipped. How sure I am of each part is in brackets.
+**Part 3.3, "empty the table".** Signed-in people hold it on 2 of the 44 tables (coach_ended, my_exercises); signed-out people hold it on none. The script and its dry run are written, marked NOT APPLIED (section 4).
 
-**Lip trill run** (warmup, 0:19 to 1:40 in the video)
-- Notes: 1 2 3 4 5 6 5 6 5 6 5 4 3 2 1 2 3 4 5 4 3 2 1 (sure: high)
-- Sound: brrr, note (sure: medium)
-- Key: starts on B3 (sure: high)
-- Climb: up 6 half steps, then back down (sure: high) - up a half step a round 6 times (B3 to F4), then back down to B3; 13 rounds, 19.1 to 98.1 s
-- Rhythm: beats 0.5 0.5 0.5 0.5 1.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 1; lead 1, gap 2 (sure: medium)
-- Tempo: 158 a minute (sure: high)
+**Part 4, every suite on the final code** (the build at 17f0f93, live as index-Bxjc9Ys_.js):
+- account 16, android 29, browser 15, coachpreview 16, coachside 16, countin 10, dayone 11, home 13, learn 26, levels 21, library 7, look 10, loudness 16, mapsame 17, mine 14, mine-edit 14, notemap 14, part 23, perform 10, playlists 10, programs 21, session 12, setup 28, singlib 31, songlines 30, songlist 22, takes 21, train 96, walkfix 12, weeks 17, yourtakes 18: all passed.
+- The rest passed on the earlier Build 20 run, before the last button changes: billing 22, coachlink 4, fixline 15, freesing 22, months 14 (alone), oldcoach 4, part-sound 6, prices 12, profile 17, small 14, streak 7, tracking 7, volume 13, wayout 8, wording 6, xp 16.
+- Not complete: song (the daily split limit), accuracy (the pitch lab), ai (Canta's daily limit).
+- Unit tests: 822 of 823 before this report. The one failing was this report's own check, which passes once the report is in.
 
-**Me may ma mo mu** (exercise, 1:45 to 3:10 in the video)
-- Notes: 5 5 5 6 5 3 6 5 3 4 4 3 4 5 4 4 5 4 3 2 1 (sure: low)
-- Sound: me me me may ma mo me may ma mo me may ma mo mu me may ma mo mo mu, note (sure: medium)
-- Key: starts on C#4 (sure: medium)
-- Climb: up 5 half steps, then back down (sure: high) - up a half step a round 5 times, then back down; 11 rounds, 105.3 to 189.1 s
-- Rhythm: beats 0.5 0.5 1 0.5 0.5 0.5 0.5 1 0.5 0.5 0.5 0.5 0.5 0.5 1 0.5 0.5 0.5 0.5 0.5 2; lead 1, gap 1.5 (sure: medium)
-- Tempo: 126 a minute (sure: high)
+**Live walk at 390 by 844** (the live site, signed out and as the test singer; no page errors):
+- The Learn a song list, and naming an added song.
+- The song player's states I could reach.
+- The count-in, measured live.
+- Today's session from start to finish.
+- The Your exercises edit screen, as above.
+- The splitter: asked 0 times signed out, and refused once signed in (the daily limit).
 
-**Everybody get on up and dance** (exercise, 3:19 to 5:45 in the video)
-- Notes: 5 4 4 3 2 b3 b3 b3 4 4 4 b5 3 b3 3 b5 3 4 3 (sure: low)
-- Sound: Ev ery bo dy get on up and dance Hey ev ery bo dy get on up and dance, note (sure: high)
-- Key: starts on G3 (sure: low)
-- Climb: up 12 half steps, then back down (sure: high) - up a half step a round 12 times, then down 6 and she stops; 19 rounds, 199.3 to 338.7 s
-- Rhythm: beats 0.5 0.5 0.5 0.5 1.5 0.5 0.5 0.5 2 2 0.5 0.5 0.5 0.5 1.5 0.5 0.5 0.5 1; lead 1, gap 1 (sure: medium)
-- Tempo: 131 a minute (sure: medium)
+## 6. The count-in, before and after
+Measured from what's actually heard (the recorded sound), the same way as the rhythm report. "Off" is how far the lead note lands from one beat after the last beep, in thousandths of a second.
 
-**Me me ma-ma mo run** (exercise, 5:47 to 8:15 in the video)
-- Notes: 1 1 1 1 1 1 1 1 1 5 4 b3 4 b3 1 2 b3 4 5 4 b3 1 4 (sure: medium)
-- Sound: me me ma ma mo me me ma ma me me ma ma mo me me ma ma me me ma ma mo, note (sure: high)
-- Key: starts on G3 (sure: medium)
-- Climb: up 11 half steps, then back down (sure: high) - up a half step a round 11 times, then back down; 22 rounds, 348.5 to 493.0 s
-- Rhythm: beats 0.5 0.5 0.5 0.5 1 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 1 0.5 0.5 0.5 0.5 0.5 0.5 0.5 0.5 2; lead 1, gap 1 (sure: medium)
-- Tempo: 146 a minute (sure: high)
+| Where | Before | After (my build) | After (live) |
+|---|---|---|---|
+| Mum | +76.5 | -0.9 | -0.9 |
+| Nay | +76.7 | -3.8 | -0.9 |
+| Octave leap | +73.4 | -0.9 | -3.8 |
+| Consonant pops | +73.4 | -6.7 | -0.9 |
+| Turns | +68.6 | -0.8 | -0.8 |
+| Thirds harmony | +73.1 | -6.7 | -0.9 |
+| Lip trills | +75.4 | -0.9 | -0.9 |
+| Daily warm-up step | +75.4 | -0.9 | -0.9 |
+| Today's session step | +73.6 | -0.9 | -9.6 |
 
-**Warm-down leaps** (warmup, 8:30 to 10:00 in the video)
-- Notes: 1 4 1 5 1 6 1 b7 1 8 1 9 (sure: low)
-- Sound: ee ee ee ee ah ah oh oh oo oo oo oo, note (sure: medium)
-- Key: starts on A#3 (sure: medium)
-- Climb: none (sure: low) - no steady climb found; sung once
-- Rhythm: beats 1 1 1 1 1 1 1 1 1 1 1 1; lead 1, gap 2 (sure: medium)
-- Tempo: 110 a minute (sure: medium)
+Before, the lead note came 69 to 77 late. After, every case is within the 10 limit. The live session step measured -9.6 while the machine was also running the picture pass; it measured -6.7 on the live site earlier the same day. The check fails above 10, and both broken builds I planted were caught.
 
+## 7. A split between 10 and 15 minutes
+One real split of Robert's 10-minute workout file (616 seconds, 5.1 MB) on the live splitter, with the new limits:
+- sending it: 9.1 seconds
+- after the server took it: waiting 0.7 s, reading 12.1 s, separating 15.3 s, the first 30 seconds ready at 23.4 s, saving 103.7 s, all done at 118.2 s
+- **Estimated cost: about $0.041 for this split, or about $0.057 if the service's CPU and memory surcharge applies.** This is an estimate from the server time and the service's published prices, not a bill.
+- The results were deleted on the server afterwards; no split audio was downloaded.
+- Also: the first suite run's out-of-date "too big" check sent a 200-second test recording (the test voice, not a song) to the splitter once. That cost is an estimate of about $0.02 or less, by the same prices.
 
-Checked against Robert's notes:
-- **The lip trill:** his 1 2 3 4 5 5 6 … pattern matches, except the first 5 is one note held a beat and a half. It starts on B3, not C, and climbs a half step a round, 6 times, then back down.
-- **"Me may ma mo mu":** it's there, and the last "mu" is held about 2 beats.
-- **The exercise sung on words:** what's heard is "Everybody get on up and dance", not "everybody likes to party".
+## 8. The counts
+- Commits since the Build 19 report: 19, plus this report.
+- Screen-list rows: 1295 (152 new), all photographed; 1293 pass and 2 wait on Robert.
+- Broken builds: 986 entries in all, 35 more than Build 19 (951). Beyond those, 4 for Canta's fixes. Every one I planted this build was caught.
+- Unit tests: 823.
+- Browser suites run on the final code: 31, all passing. 16 more passed earlier in Build 20, before the last button changes. 3 aren't complete.
+- Database: 0 changes applied by me. 2 scripts are written and marked NOT APPLIED (the list order, and "empty the table"). 1 dry run matched 9 of 9; the other is waiting.
 
-## 7. The rhythm table
-The full table, all 50 of ours with every number, is in `web/docs/rhythm.md`. In short:
-- **What the app asks the piano for:** every note at exactly our data's time, note and length (0.0 thousandths off in all 50).
-- **What's heard:** each note starts within 0 to 39 thousandths of a second of when it was asked, and evenly within each exercise.
-- **The lead note:** heard within 25 thousandths of its data, and round 2 within 30.
-- **The count-in:** the beeps wander by up to 9 thousandths. The lead note then comes 40 to 55 thousandths of a second late after the last beep, in every exercise. This is a finding, not fixed (section 4).
+## 9. My choices
+- The count-in fix moves only when the lead note is scheduled; the beeps, the tempo and the rest of the sound set-up are as they were.
+- Raised the splitter's job time limit to 30 minutes, so a 15-minute song has room; the daily split limit is unchanged.
+- 40 MB size cap: it fits a 15-minute mp3 at 320 kbps (36 MB) with a little room.
+- Reorder on the edit screen stays hidden until its database column exists, rather than showing a button that can't save.
+- A song name's box is filled with the cleaned name and can be changed before saving.
+- A song name on the player is one line with "…"; on the Parts page it wraps.
+- Side-by-side buttons count as "next to" in the stricter test, so Cancel beside Save is caught.
+- Pause with nothing to pause has no outline, so it doesn't read as a second button.
+- Confirms that used to sit lower on the page now appear at the top, where the main button is.
+- On the edit screen, Robert's parts use the app's own switch, not plain gray chips.
+- Doing well in a session or routine moves "Done for today" and the check-in to the top.
+- Choosing a program shows a quiet outline instead of a gradient, so Start this program stays the only main button.
+- One-word wording added: "The whole set: [song]" for one song, and "One half step down fits your range." for one step.
+- In the picture pass, a closed fold's contents aren't measured, because the singer can't see them.
+- Checks that wait for a song to play now ignore the count-in's beeps, which count as playing since the count-in fix.
+- Didn't retry the "empty the table" dry run after its approval timed out, as the tool asked.
 
-Ours beside hers:
+## What works
+- The lead note lands on the beat after the count-in, within 10 thousandths of a second, in every exercise, routine and session step (live).
+- Songs up to 15 minutes can be split; longer ones get "Over 15 minutes. Pick a shorter song."
+- Robert can correct his own exercises: rename, delete with Undo, change every element, Hear it, then Save or Cancel. Only he can, and the server enforces it.
+- Song names keep every word, and the player shows the name again.
+- Every song player state looks the same, with its note map and Start in the bottom row.
+- Screens made quieter so each has one main button: Edit the list, a stopped split, the coach page and its confirms, delete my account, coach-side groups, the level label, the check-in's Not today, Pause when idle, a program's choice and Start, ending a program, reminders off, the coach side's Message and Assign, a part's Remove and key suggestion, Day one's Hear it, the performance song list, a playlist's Add buttons, Easing a week, Level-up results, a take's card, compare, and editing a message.
 
-| | Ours | Hers |
-|---|---|---|
-| Lip trills / her lip trill run | 100 a minute; round 6.6 s; lead 1 beat; 1 beat quiet; every note 1 beat | 158 a minute; round 6.07 s; no lead sung; 3 beats quiet; eighths, one note held 1.5 beats |
-| Mum / her "me may ma mo mu" | 96 a minute; round 6.9 s; lead 1 beat; 1 beat quiet; every note 1 beat | 126 a minute; round 7.62 s; about half a beat quiet; mostly eighths; the last "mu" about 2 beats |
-| Five-note run / her "me me ma-ma mo run" | 100 a minute; round 6.6 s; lead 1 beat; 1 beat quiet; every note 1 beat | 146 a minute; round 6.57 s; eighths; the last "mo" about 2 beats |
-| Five vowels / her warm-down leaps | 80 a minute; every note 1 beat | about 110 a minute; every note 1 beat; sung once |
+## What was measured
+- Count-in: the lead note was 69 to 77 thousandths of a second late before; now -0.8 to -6.7 in my build and -0.8 to -9.6 live (section 6).
+- A 616-second split: 118 seconds on the server after upload, an estimated $0.041 to $0.057 (section 7).
+- The song title on the player: 0 tall before; now 24 tall, on one line, clear of the switch.
+- Song player loudness with the beep-aware check: the song at full 1.000, the monitor 2.93 times.
 
-## 8. The real-voice test numbers
-- **singer:** 11 of 11
-- **learnsong:** 20 of 20
-  - All of Me: 402 notes to hit; 116 came round while singing, 89 hit, held 68% on average; live hit rate 77%.
-  - Ride: 499 notes; 182 came round, 112 hit, held 55%; live hit rate 62%.
-- **score:** 11 of 11. Each recording singing its own line hits 100% (All of Me 402 of 402, held 99%; Ride 499 of 499, held 98%).
-- **placement:** 14 of 14. The line and bubbles land a median of 15 thousandths of a second after the data; the middle half fall between -5 and 55.
-- **reading:** 22 of 22.
-- **train:** 96 of 96, including:
-  - a real voice singing the ladder: 27 of 27
-  - three half steps off: 0 of 27
-  - any octave: 27 of 27
-  - held notes: 5 of 5
-  - the range check: F3 to G♯4 from 53 and 68
-- **loudness:** 16 of 16. For example, the song at the speaker is -7.6 LUFS against its own files' -11.3 LUFS, with the true peak at -2.6 dBFS.
+## Not tried on a real phone
+- Everything in this build. All of it was walked in a test browser at 390 by 844, not on a real phone.
+- Above all: the count-in timing through a phone's speaker and headphones, and the edit screen's note moving by touch.
 
-## 9. The counts
-- 14 commits in this build; 416 files changed (most of them screen pictures).
-- 1,124 screen-list rows (63 new); 1,124 pictures.
-- 127 arrangements across 50 exercises; 15 exercises that don't fit.
-- 5 exercises read from the video.
-- 14 new broken builds, all caught by their checks, plus 2 for the rebuild check and 3 planted gaps in the screen list.
-- New checks: `mapsame` 10, `mine` 13, `my-exercises-owner-only` 1, the Canta blank check, and the arrangement rebuild check.
-- Unit checks: 814 of 814.
-
-## 10. My choices
-- I wrote the six elements as a data shape in `src/core/arrangement.ts` and checked the rebuild against the app's own exercises, not a copy.
-- Your exercises show only for an account that has its own rows. The server decides this, because every other account reads none.
-- Robert's five exercises and what was read from the video stay in his Drive, not in this public repo.
-- The video coach's name appears nowhere. The credit reads "From a video Robert added".
-- I built 23 rounds for "me me ma-ma mo run" where the video has 22, because our climb goes up and back evenly.
-- For the warm-down leaps, I kept the read as sung once, with no climb, because no steady climb was heard.
-- When the page can't reach the server, it says "Can't reach your exercises. Try again soon." When the table is missing, it shows the plain "not here" line instead, so a missing table never looks like a broken page.
-- I fixed the invite check (answer the pending invite) and not the app, because the app was right.
-- The count-in timing is reported, not fixed, because it's in the sound set-up.
-- I rewrote two of the How it works lines to 8 words or fewer, to pass the copy check.
+## Your taps
+1. Open the app, tap Train, pick any exercise, and tap Start: the first note should land right on the beat after the last count-in beep.
+2. Tap Sing, then Learn a song: "Edit the list" is now a small link under "Add a song".
+3. Add a song from a file: its name shows cleaned up in a box you can change before saving.
+4. Open one of your own exercises (from the video), tap Edit, move a note, tap Hear it, then Save.
