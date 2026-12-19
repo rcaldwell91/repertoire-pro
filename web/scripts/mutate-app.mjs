@@ -2249,6 +2249,9 @@ const MUTATIONS = [
         </div>`, checks: ['mine-edit-parts-in'] },
   { test: 'screens', online: true, what: 'editing a message: Cancel an outlined button beside Save', file: 'src/screens/Coaches.tsx',
     from: 'className="text-link" id="talk-edit-cancel"', to: 'className="btn btn-quiet" id="talk-edit-cancel"', checks: ['talk-editing-in'] },
+  /* 19 Dec (song-headphones-out): Practice a line and Speak it back as full-width outlined buttons above Start */
+  { test: 'screens', what: "a song's Practice a line an outlined button above Start", file: 'src/screens/SongScreen.tsx',
+    from: 'className="text-link" id="open-line"', to: 'className="btn btn-quiet" style={{ width: \'100%\' }} id="open-line"', checks: ['song-headphones-out'] },
   /* 19 Dec: a song's locked Parts note back under the switch, behind the note map */
   { test: 'screens', what: "a song's locked Parts note under the switch, behind the note map", file: 'src/ui/tokens.css',
     from: '.song-switch:has(> .locked-note) { display: flex;', to: '.song-switch:has(> .locked-note) { display: block;', checks: ['song-switch-locked-in'] },

@@ -590,9 +590,9 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
 
       {/* one line of the song at a time (Robert's song features, approved 16 Nov) */}
       {voiceParts > 0 && (
-        <section className="card line-doors" aria-label={copy.line.title}>
-          <button type="button" className="btn btn-quiet" id="open-line" onClick={() => navigate(lineRoute(props.id), 'screen')}>{copy.line.open}</button>
-          <button type="button" className="btn btn-quiet" id="open-speak" onClick={() => navigate(speakRoute(props.id), 'screen')}>{copy.speak.open}</button>
+        <section className="link-row line-doors" aria-label={copy.line.title}>
+          <button type="button" className="text-link" id="open-line" onClick={() => navigate(lineRoute(props.id), 'screen')}>{copy.line.open}</button>
+          <button type="button" className="text-link" id="open-speak" onClick={() => navigate(speakRoute(props.id), 'screen')}>{copy.speak.open}</button>
         </section>
       )}
 
