@@ -410,3 +410,59 @@ REPORT, in this order:
 - My choices, one line each.
 
 END OF BUILD 19 PROMPT
+
+# Build 20 (18 Dec)
+
+Repertoire (rcaldwell91/repertoire-pro). Build 20: Robert's yeses on Build 19's open items, what he found on his phone, and the leftovers from your Build 19 report. Never wait on Robert: skip anything that needs his approval, finish everything else, and list it under "Skipped, waiting on Robert" with the fewest steps to unblock it.
+
+FIRST: this prompt ends with "END OF BUILD 20 PROMPT". If you can't see that line, say so at the very top of your report and quote the last words you received. Copy this prompt word for word into web/docs/screens.md under "Build 20 (18 Dec)". Where it disagrees with anything earlier, this wins.
+
+Done since your report (Claude, planning chat): Robert's five exercises are seeded in public.my_exercises from your Drive script. 5 rows, all his, read back. Read them back yourself.
+
+PART 1. ROBERT'S YESES (18 Dec)
+1. The count-in: fix it so the lead note lands exactly one beat after the last count-in beep, in every exercise, routine and session step. Measure it from what's actually heard, as you did in the rhythm report, before and after. Add a check that fails if the lead note is more than 10 thousandths of a second off its beat, and plant a broken build it catches. Nothing else in the sound set-up changes.
+2. Splits up to 15 minutes: raise the length cap from 10 to 15 minutes everywhere it's enforced (the app, the server, the splitter on Modal), including any time limit the splitter's job has. Raise the size cap so a 15-minute mp3 at 320 kbps fits. The daily split limit stays as it is. The message reads "Over 15 minutes. Pick a shorter song." Measure one real split of a file between 10 and 15 minutes: how long it takes and the server time used. Report the cost as an estimate from server time, and say it's an estimate.
+3. Correct your own exercises: build the screen for "Your exercises" now. Only the owner sees it, and it's checked on the server. From an exercise's page, a quiet "Edit" opens it. The owner can:
+   - rename it
+   - delete it, with Undo
+   - reorder the list
+   - change each element of each arrangement: the pattern (scale numbers, tap a note to move it up or down, add or remove a note), the sound / syllable / words on each note, the key (start note), the climb (step size, how far, up then back), the rhythm (each note's length, holds, gap) and the tempo
+   - hear it with "Hear it", using our piano, before saving
+   - Save keeps the change, and Cancel throws it away
+   Use the app's existing screen patterns: one main button (Save), everything else quieter. Every screen and state goes in the screen list with a picture, and passes the screen tests. Interruption checks: leave partway, the phone sleeps, no signal, tap Save twice, two devices at once. Add a server check that nobody else can change or delete it. Robert will judge it on his phone, so make it obvious to a first-timer.
+4. A stopped split shows two main buttons (split-stopped-in). "Split this song" is the main one. Start is quiet until the song is split.
+
+PART 2. WHAT ROBERT FOUND ON HIS PHONE (18 Dec)
+1. Learn a song list: "Edit the list" is a big outlined button under "Add a song", so it reads as a second main button. Make it a small text link. "Add a song" stays the one main button.
+2. The button test missed it, because it counts something as a main button only if it has the gradient or is a full-width filled bar. Make the test stricter: on any screen, any button at least 44 tall and over half the screen wide, filled or outlined, next to the main button, counts as a second main button. Choice lists are still allowed, as decided in Build 19. Rerun the test on every row. Plant a broken build with a big outlined button under a main button, and show it caught. Fix every screen it now fails, with the quieter style, and list each one.
+3. Song names: a song added from a file shows the raw file name, mangled ("10-Minute- -WORKOUT-Vocal-Exercise-subtitles" from "YTDown.com_YouTube_Media_1XHXezdnL0A_10-Minute-Daily-VOCAL-WORKOUT-Vocal-Exercise-subtitles_008_128k.m4a": "Daily" and "VOCAL" were dropped). Find out why the words were dropped, and prove it. Clean names: turn dashes and underscores into spaces, and drop download-site prefixes, video ids and bitrate tags. Never drop real words. When a song is added, show the cleaned name in a box the person can change before saving. On the list, a name shows at most 2 lines, then "…".
+4. The song player's too-long state ("Over 10 minutes. Pick a shorter song.") still has the old layout: no note map, and a big round Start. It was never in the screen list. Every state of the song player uses the standard layout, with the same note map (empty if there are no notes yet) and Start in the bottom row. Add a row and picture for each: not split yet, splitting, too long, failed, stopped, ready, playing, and paused. The note-map size check (mapsame) runs on every one.
+5. Go through every screen file for other states with no row. Add them, and say how many.
+
+PART 3. LEFTOVERS FROM YOUR BUILD 19 REPORT
+1. The five flagged Canta answers (best microphone, deleting your account, best singer in the world, tea with honey, the price question): for each, say whether Canta was wrong or the grader was, with the words that decided it. Fix Canta where it was wrong, and the grader where it was wrong, each with a check.
+2. The browser suite's "start" check, playlists (fails about 1 run in 3), and fixline (hangs run in one go): find each cause and prove it, then fix it. If a cause isn't found, say what was ruled out.
+3. Signed-in people hold the database's default "empty the table" right on my_exercises. Check every table in public for the same. Write one script that removes that right from signed-in and signed-out people on every table, with its own dry run, marked NOT APPLIED. Don't apply it; the planning chat will.
+
+PART 4. CHECK IT, THEN THE LIVE WALK
+- Every change gets its checks, the interruption checks, and broken builds the checks catch.
+- Run every suite. Update actions.md, lines.md, the reach check, what Canta knows, and the screen list with pictures.
+- Live walk at 390 by 844, signed out and as the test singer:
+  - Learn a song list and add-a-song naming
+  - the song player in each state you can reach
+  - an exercise's count-in, measured from what's heard
+  - Today's session start to finish
+  - the Your exercises edit screen, on a test account given its own test exercise, then delete that exercise so nothing is left behind
+
+REPORT, in this order:
+- Whether you saw "END OF BUILD 20 PROMPT".
+- "X of Y screens checked", where Y is the rows in screen-list.md.
+- NOT CHECKED BY ME: every row not opened, by name, each with who will check it and how.
+- Skipped, waiting on Robert.
+- What I checked myself, with proof for each part.
+- The count-in before and after, with numbers.
+- The split between 10 and 15 minutes: time and estimated cost.
+- The counts.
+- My choices, one line each.
+
+END OF BUILD 20 PROMPT
