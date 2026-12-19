@@ -466,3 +466,72 @@ REPORT, in this order:
 - My choices, one line each.
 
 END OF BUILD 20 PROMPT
+
+# Build 21 (19 Dec)
+
+Repertoire (rcaldwell91/repertoire-pro). Build 21: Robert's answers on Build 20, his notes from showing the app on 19 Dec, brighter colours, the Ask Canta fix, and the leftovers from your Build 20 report. Robert is asleep. Never wait on him: skip anything that needs his approval, finish everything else, and list it under "Skipped, waiting on Robert" with the fewest steps to unblock it.
+
+FIRST: this prompt ends with "END OF BUILD 21 PROMPT". If you can't see that line, say so at the very top of your report and quote the last words you received. Copy this prompt word for word into web/docs/screens.md under "Build 21 (19 Dec)". Where it disagrees with anything earlier, this wins.
+
+Done since your report (Claude, planning chat, 19 Dec), each after a dry run that matched every prediction:
+- 2026-12-18-my-exercises-position.sql is applied. Robert's 5 rows are numbered 0 to 4.
+- 2026-12-18-no-truncate.sql is applied. No public table can be emptied by signed-in or signed-out people (2 before, 0 after). The other 60 rights are unchanged, and the default for new tables no longer gives it.
+Do this: read both back, mark both scripts "applied by Claude 19 Dec", and switch on reordering in Your exercises with its checks.
+
+PART 1. ROBERT'S ANSWERS (19 Dec)
+1. The song player after a take: while a take is waiting, Save takes Start's place in the bottom row, as the one main button. Hear it, Send to a coach and Try again stay as small links. Start comes back once the take is saved or thrown away. Fix rows song-take-out and song-compare-out, and every other state where a take waits.
+2. Editing your exercises on the note map: NOT now. Robert will try the number tiles first. Don't change how notes are edited.
+3. The edit screen's pinned Save bar covers Up, Down, Add a note and Remove note as the page scrolls. Leave room at the bottom so nothing tappable ever sits under the Save bar or Ask Canta, at any scroll position. Add a check that fails when anything tappable is under a pinned bar, run it on every row, and plant a broken build it catches.
+
+PART 2. ROBERT'S NOTES FROM SHOWING THE APP (19 Dec)
+1. Scrolling back on a paused note map: when an exercise (in Train, a session, a routine or Your exercises) is paused, the singer can drag the note map sideways to look back at what they sang, with their line and the bubbles. Start or Resume snaps the map back to where it stopped and carries on from there. While singing, the map doesn't drag. The same goes for Free sing and the song player when paused. Checks: drag back, Resume, then a drag while singing does nothing. Plant a broken build where Resume carries on from the dragged spot, and show it caught.
+2. Your picture on every screen: today it disappears on screens like Learn a song. Put the profile picture top right on every screen, opening your profile in one tap. The one exception is while singing (an exercise, routine step, session step, Free sing or song playing), where a stray tap would stop the sound; it comes back the moment you pause or finish. Where a screen has a gear or another icon top right, that icon moves just left of the picture. Add a check that fails if any non-singing row has no picture button, run it on every row, and plant a broken build it catches.
+
+PART 3. ASK CANTA (Robert, 19 Dec: "it covers the whole screen")
+1. First, find what he saw. Photograph Ask Canta at 390 by 844, signed in and signed out: the button on every kind of screen, and the panel open (empty, typing with the keyboard up, mid-answer, and a long answer). Say in the report exactly which of these covers the screen and how much.
+2. The panel: it opens as a sheet from the bottom, covering at most 60% of the screen height, with the page above still visible and dimmed. Tapping the dimmed page, the X, or dragging the sheet down closes it. A long answer scrolls inside the sheet; the sheet never grows past 60%. With the keyboard up, the typing box and Send sit just above the keyboard, and the latest answer stays visible above them.
+3. The button: it never sits over anything tappable or over a line of text a person needs to read, at any scroll position. On screens where there's no room, it shrinks to a round icon (the speech bubble) in the same corner, with "Ask Canta" as its spoken label.
+4. Checks: the sheet's height measured on every panel state (fails above 60%), the button-overlap check on every row, the keyboard check on the typing state, and a broken build for each that the check catches.
+
+PART 4. BRIGHTER COLOURS (Robert, 19 Dec: "more vibrant; they seem kind of pale")
+Keep the look's layout and the B-plus rule of where the gradient goes. Only the colours change:
+1. Main buttons: remove the 20% dark veil added in Build 17. Use the gradient #a855f7 → #6366f1 → #ec4899 at full strength. White words on main buttons stay bold and at least 18 tall, so they pass the large-text contrast rule (3 to 1). Measure every main button's words at their darkest point, and report it.
+2. Small accents (links, chips, the outlines on the switch and picture ring, the XP bar's track): purple #c4b5fd → #c084fc, and #a78bfa → #a855f7. Small text must still pass 4.5 to 1 on its background. Where it doesn't, lighten that one use only, and list each.
+3. Cards: #16151f → #1a1729, a touch of purple in the gray. The background stays #0c0b14.
+4. The XP bar, the active tab icon and the picture ring use the new gradient.
+5. The singer's pitch line stays the brightest thing on the note map. If the brighter accents now compete with it, make it brighter (from #f0abfc toward #f9a8d4 or brighter), and measure that it stays the brightest.
+6. Coaches stay blue, and Canta stays purple. Keep them distinct from each other.
+7. Keep every old colour value in one place in the code, so going back is one change if Robert doesn't like it.
+8. Pictures: before and after, side by side, of Home, Train, an exercise mid-sing, Learn a song, the profile, and Today's session step, saved to web/docs/screens/look/build21/. Rerun the contrast check on every row.
+
+PART 5. LEFTOVERS FROM YOUR BUILD 20 REPORT
+1. Run the plain-browser-button screen test on every row.
+2. Rerun the song player suite now that the daily split limit has reset. Ask Canta live about tea with honey.
+3. The locks-on overlaps: on song-switch-locked-in the lock note sits under the note map; on sing-part-locked-in the lock chip overlaps the door icon. Fix both, with a check.
+4. The odd rows: start-note-out never shows the start note; library-empty-out ends on the takes side; a row reads "Fitted to 11 minutes" after 20 was picked. Check each against the decided behaviour, fix what's wrong, and say why for each.
+5. The states with no picture: plant each in a test build and photograph it. That covers a pitch that moves mid-note, server write failures, sound trouble, billing, cancel plan, plan ended, trial ended, a full take note, price lines, Team, Team AI and the tour. Each gets a row and the screen tests.
+6. Practice a line's hang (fixline), and the one-off failures in Free sing, Today's session and Months: catch any that happen again with the time-stamped logs, and say what you found.
+
+PART 6. CHECK IT, THEN THE LIVE WALK
+- Every change gets its checks, the interruption checks (leave partway, phone sleeps, no signal, come back later, tap twice), and broken builds the checks catch.
+- Run every suite. Update actions.md, lines.md, the reach check, what Canta knows, and the screen list with pictures of every row on the final build.
+- Live walk at 390 by 844, signed out and as the test singer:
+  - pause an exercise, drag back, Resume
+  - the profile picture on Learn a song, the song player, a lesson, Settings and the coach preview
+  - sing a song take, then Save from the bottom row
+  - the edit screen scrolled to the bottom, with nothing under the Save bar
+  - Ask Canta opened, typed into, answered, and closed by tapping the page
+  - the new colours on Home, an exercise and Today's session
+
+REPORT, in this order:
+- Whether you saw "END OF BUILD 21 PROMPT".
+- "X of Y screens checked", where Y is the rows in screen-list.md.
+- NOT CHECKED BY ME: every row not opened, by name, each with who will check it and how.
+- Skipped, waiting on Robert.
+- What happened with Ask Canta: what covered the screen, and what it does now.
+- The colours: every contrast number that changed, and where the before and after pictures are.
+- What I checked myself, with proof for each part.
+- The counts.
+- My choices, one line each.
+
+END OF BUILD 21 PROMPT
