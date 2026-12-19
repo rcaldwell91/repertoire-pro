@@ -17,6 +17,16 @@ describe('a new song\'s name', () => {
     expect(cleanSongName('Take 5 live.mp3')).toBe('Take 5 live');
     expect(cleanSongName('99 Luftballons.mp3')).toBe('99 Luftballons');
   });
+  it('Robert\'s file keeps every word, its dashes as spaces (Build 20)', () => {
+    expect(cleanSongName('YTDown.com_YouTube_Media_1XHXezdnL0A_10-Minute-Daily-VOCAL-WORKOUT-Vocal-Exercise-subtitles_008_128k.m4a'))
+      .toBe('10 Minute Daily VOCAL WORKOUT Vocal Exercise subtitles');
+    expect(cleanSongName('my_song-title_take-2.mp3')).toBe('my song title take 2');
+  });
+  it('takes only real video codes: a run of words of the same length never', async () => {
+    const { isVideoCode } = await import('./songname');
+    expect(['1XHXezdnL0A', 'dQw4w9WgXcQ', '[dQw4w9WgXcQ]'].map(isVideoCode)).toEqual([true, true, true]);
+    expect(['Daily-VOCAL', 'Hello-World', 'Take-5-live', 'subtitles01', 'Subtitles01', 'Luftballons', 'Mamma-Mia-2'].map(isVideoCode)).toEqual([false, false, false, false, false, false, false]);
+  });
   it('never leaves a song without a name', () => {
     expect(cleanSongName('(1).mp3')).toBe('(1)');
     expect(cleanSongName('YTDown.com YouTube Media 009 128k (1).mp3')).toBe('YTDown.com YouTube Media 009 128k (1)');

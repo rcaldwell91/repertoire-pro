@@ -251,7 +251,9 @@ for (const group of ['out', 'in', 'in-off']) {
     /* a row's tidying, done while its cut-off or its answers still hold: anything it left waiting to be sent is taken
        off the phone, so nothing reaches the account once the signal is back (Build 19, Part 3) */
     for (const s of r.after ?? []) await step(r, s).catch((e) => fails.push('AFTER: ' + String(e?.message || e).slice(0, 120)));
-    measured.push({ id: r.id, who, locks: group === 'in-off' ? 'off' : who === 'in' ? 'on' : undefined, hash: await page.eval('location.hash'), buttons: b, fails });
+    /* every element named on the screen, for the check that each state a screen file can show has a row (Build 20, Part 2, item 5) */
+    const ids = await page.eval(`[...new Set([...document.querySelectorAll('main [id], #assistant [id]')].map((e) => e.id))]`);
+    measured.push({ id: r.id, who, locks: group === 'in-off' ? 'off' : who === 'in' ? 'on' : undefined, hash: await page.eval('location.hash'), buttons: b, fails, ids });
     /* a row held by Robert's rule (the Learn a song player): its main button below the first screen is said, not failed */
     const held = !!r.held && fails.length > 0 && fails.every((f) => /^MAIN BELOW THE FIRST SCREEN/.test(f));
     results.push({ id: r.id, ok: !fails.length || held });

@@ -6,6 +6,8 @@
    - list-remove-undo: a removed song goes at once, and Undo brings it back
    - list-remove-gone: a removed song, once Undo has run out, is gone from the phone (after a reload too)
    - add-clean-name: a picked file named like "YTDown.com YouTube Media Jolene 009 128k (1).mp3" is offered as "Jolene"
+   - add-robert-name (Build 20): Robert's own file keeps every word (dashes as spaces), in a box he can change
+   - list-two-lines (Build 20): a long name shows at most 2 lines on the list, then "…"
    - library-add (Build 15): Library's + picks a song file and opens Add a song with its cleaned name
    - resume-first30: a song whose first 30 seconds arrived, then the app was closed: on reopening it carries on by
      itself with the same job and finishes, with no new upload
@@ -172,6 +174,32 @@ try {
     check('add-clean-name', offered === 'Jolene', `the name offered: "${offered}"`);
   }
 
+  if (want('add-robert-name')) {
+    /* Build 20 (Robert, 18 Dec): his own file's name lost "Daily" and "VOCAL"; every word kept now, dashes as spaces,
+       in a box he can change before saving */
+    const dir = mkdtempSync(join(tmpdir(), 'rp-songname-'));
+    const f = join(dir, 'YTDown.com_YouTube_Media_1XHXezdnL0A_10-Minute-Daily-VOCAL-WORKOUT-Vocal-Exercise-subtitles_008_128k.m4a');
+    writeFileSync(f, Buffer.alloc(64));
+    await go('/sing/learn', `!!document.querySelector('#pick-song')`);
+    await page.setFiles('#pick-song', [f]);
+    await page.waitFor(`!!document.querySelector('#song-title')`, 5000);
+    const offered = await page.eval(`document.querySelector('#song-title')?.value`);
+    const box = await page.eval(`(() => { const el = document.querySelector('#song-title'); return { input: el.tagName === 'INPUT', readOnly: el.readOnly, disabled: el.disabled }; })()`);
+    await page.eval(`(() => { const el = document.querySelector('#song-title'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, 'Daily vocal workout'); el.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+    await sleep(200);
+    const changed = await page.eval(`document.querySelector('#song-title')?.value`);
+    check('add-robert-name', offered === '10 Minute Daily VOCAL WORKOUT Vocal Exercise subtitles' && box.input && !box.readOnly && !box.disabled && changed === 'Daily vocal workout',
+      `offered "${offered}"; the box ${JSON.stringify(box)}; changed to "${changed}"`);
+  }
+  if (want('list-two-lines')) {
+    /* a long name shows at most 2 lines on the list, then "…" */
+    await putSongs([{ id: 'list-long', title: 'A very long song name that goes on and on and on, past any phone, with more words still to come after that', created: Date.now(), state: 'ready', full: true }]);
+    await go('/sing/learn', `!!document.querySelector('[data-song="list-long"] strong')`);
+    const m = await page.eval(`(() => { const el = document.querySelector('[data-song="list-long"] strong'); const cs = getComputedStyle(el);
+      const line = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2; const r = el.getBoundingClientRect();
+      return { lines: Math.round(r.height / line), clamp: cs.webkitLineClamp, cut: el.scrollHeight > el.clientHeight + 1, overflow: cs.overflow, full: el.textContent.length }; })()`);
+    check('list-two-lines', m.lines === 2 && m.clamp === '2' && m.cut, JSON.stringify(m));
+  }
   if (want('library-add')) {
     /* Build 15: Library's + adds a song too: the same picker, the same next step */
     const dir = mkdtempSync(join(tmpdir(), 'rp-libadd-'));
@@ -662,7 +690,7 @@ try {
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));
 } catch (e) {
   /* a check that never ran is a failed check, never a silent pass */
-  const ALL = ['list-rename', 'list-reorder', 'list-remove-undo', 'list-remove-gone', 'add-clean-name', 'library-add', 'resume-first30', 'resume-gone', 'split-stop', 'finish-shown', 'takes-own', 'take-delete-later', 'setup-own', 'change-password', 'change-names', 'take-rename', 'take-rename-everywhere', 'ownerless-hidden', 'signout-reminders', 'no-page-errors'];
+  const ALL = ['list-rename', 'list-reorder', 'list-remove-undo', 'list-remove-gone', 'add-clean-name', 'add-robert-name', 'list-two-lines', 'library-add', 'resume-first30', 'resume-gone', 'split-stop', 'finish-shown', 'takes-own', 'take-delete-later', 'setup-own', 'change-password', 'change-names', 'take-rename', 'take-rename-everywhere', 'ownerless-hidden', 'signout-reminders', 'no-page-errors'];
   for (const n of ALL) if (want(n) && !results.some((r) => r.name === n)) check(n, false, 'the test stopped: ' + e.message);
   check('setup', false, e.message);
 } finally {

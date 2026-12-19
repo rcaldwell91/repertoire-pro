@@ -254,6 +254,8 @@ button.door { cursor: pointer; }
 
 .song-row svg { color: var(--songs); flex: none; }
 .song-row .sub { display: block; color: var(--muted); font-size: 0.85rem; }
+/* a long name: at most 2 lines, then "…" (Build 20, Part 2, item 3) */
+.song-row strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 
 /* forms */
 .field { display: block; margin-bottom: 16px; }

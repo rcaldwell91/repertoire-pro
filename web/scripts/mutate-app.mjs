@@ -726,6 +726,13 @@ const MUTATIONS = [
   { test: 'train', what: 'More about this shows nothing', file: E,
     from: "      {view === 'preview' && about && more && (", to: '      {false && (', checks: ['more-about'] },
 
+  /* Build 20, Part 2, item 3: song names */
+  { test: 'songlist', what: 'a song name loses words again: the old pattern (any 11-character run with a dash a video code)', file: 'src/core/songname.ts',
+    from: "  t = t.replace(COPIES, ' ');\n", to: String.raw`  t = t.replace(COPIES, ' ').replace(/[[(]?\b(?=[A-Za-z0-9_-]{11}\b)(?=[^\s]*[0-9_-])[A-Za-z0-9_-]{11}\b[\])]?/g, ' ');` + '\n', checks: ['add-robert-name'] },
+  { test: 'songlist', what: "a song name keeps its dashes", file: 'src/core/songname.ts',
+    from: "  t = t.replace(/(\\S)-+(?=\\S)/g, '$1 ')", to: "  t = t", checks: ['add-robert-name'] },
+  { test: 'songlist', what: 'a long song name runs on past 2 lines', file: 'src/ui/tokens.css',
+    from: '.song-row strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }', to: '', checks: ['list-two-lines'] },
   /* Build 20: the song player's states */
   { test: 'mapsame', what: 'a song not split yet, too long or failed without its note map (the old layout)', file: 'src/screens/SongScreen.tsx',
     from: '            <NoteMap lines={lines} range={singer?.range ?? null}', to: '            {parts && <NoteMap lines={lines} range={singer?.range ?? null}',
