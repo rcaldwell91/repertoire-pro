@@ -2147,7 +2147,7 @@ const MUTATIONS = [
     and: { file: 'src/ui/tokens.css', from: '.coach-leave { display: flex;', to: '.coach-leave { display: grid;' }, checks: ['coach-in'] },
   { test: 'screens', what: 'Delete my account an outlined button under Download my takes', file: 'src/screens/DeleteAccount.tsx',
     from: 'className="text-link" id="del-start"', to: 'className="btn btn-quiet btn-danger" id="del-start"',
-    and: { file: 'src/ui/tokens.css', from: '#coach-act-no, #del-start, #del-yes {', to: '#coach-act-no, #del-yes {' }, checks: ['delete-in'] },
+    and: { file: 'src/ui/tokens.css', from: '#coach-act-no, #del-start, #del-yes, #checkin-skip {', to: '#coach-act-no, #del-yes, #checkin-skip {' }, checks: ['delete-in'] },
   { test: 'screens', what: "the coach's groups to assign from not a list, beside Review", file: 'src/screens/CoachSide.tsx',
     from: '<ul className="cs-groups">\n            {groups.map((g) => (\n              <li key={g.id}', to: '<div className="cs-groups">\n            {groups.map((g) => (\n              <div key={g.id}',
     and: { file: 'src/screens/CoachSide.tsx', from: '                )}\n              </li>\n            ))}\n          </ul>', to: '                )}\n              </div>\n            ))}\n          </div>' }, checks: ['cs-assign-in'] },
