@@ -4,7 +4,7 @@ Written from `web/tests/screen-list.mjs` (`node tests/screen-list.mjs > docs/scr
 Each row is a screen or a state a person can see. Its picture, at 390 by 844, is in `web/docs/screens/all/`, named in the last column.
 "out" is signed out (a singer set up on this phone); "in" is signed in as the test singer, previewing Plan B with the locks shown unless the row names another plan.
 
-1295 rows.
+1345 rows.
 
 | id | how to reach it (taps from Home) | signed | screen | picture |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | start-goals-in | Home › Find your range › Next (set-up: goals) | in | Start | start-goals-in.jpg |
 | start-experience-out | Set-up › goals picked › Next (experience) | out | Start | start-experience-out.jpg |
 | start-often-out | Set-up › experience › Next (how often) | out | Start | start-often-out.jpg |
-| start-note-out | Set-up › Next with nothing picked (its note) | out | Start | start-note-out.jpg |
+| start-goals-none-out | Set-up › goals, Next with nothing picked (goals are optional: on to experience) | out | Start | start-goals-none-out.jpg |
 | start-note-in | Set-up › experience picked with no signal (Not saved) | in | Start | start-note-in.jpg |
 | tour-home-out | After set-up, the tour, step 1 of 6 | out | Tour | tour-home-out.jpg |
 | tour-train-out | After set-up, the tour, step 2 of 6 | out | Tour | tour-train-out.jpg |
@@ -26,6 +26,9 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | tour-you-out | After set-up, the tour, step 5 of 6 | out | Tour | tour-you-out.jpg |
 | tour-canta-out | After set-up, the tour, step 6 of 6 | out | Tour | tour-canta-out.jpg |
 | tour-first-new-out | A brand-new person, the tour's first step | out | Tour | tour-first-new-out.jpg |
+| tour-replay-out | Profile › Help › Replay the tour (Home, its first step) | out | Tour | tour-replay-out.jpg |
+| tour-replay-in | Profile › Help › Replay the tour, signed in (Home, its first step) | in | Tour | tour-replay-in.jpg |
+| tour-canta-in | The tour's last step, signed in (Canta, Done) | in | Tour | tour-canta-in.jpg |
 | home-range-out | Home › Find your range (a new person; it stays under Home) | out | ExerciseScreen | home-range-out.jpg |
 | home-range-in | Home › Find your range (a new person; it stays under Home) | in | ExerciseScreen | home-range-in.jpg |
 | change-out | Home › Change today's session | out | ChangeSession | change-out.jpg |
@@ -206,6 +209,10 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | billing-in | Profile › Plan | in | Billing | billing-in.jpg |
 | billing-cancel-out | Profile › Plan › Manage or cancel | out | CancelPlan | billing-cancel-out.jpg |
 | billing-cancel-in | Profile › Plan › Manage or cancel | in | CancelPlan | billing-cancel-in.jpg |
+| cancel-keep-in | Profile › Plan › Pause or cancel, paying over a year (Stay for a discount) (planted) | in | CancelPlan | cancel-keep-in.jpg |
+| cancel-paused-in | Profile › Plan › Pause or cancel, while paused (Come back now) (planted) | in | CancelPlan | cancel-paused-in.jpg |
+| cancel-done-in | Pause or cancel › Cancel my plan (Canceled. Yours until a day.) (the answer planted, nothing sent) | in | CancelPlan | cancel-done-in.jpg |
+| cancel-offline-in | Pause or cancel › Pause for 1 month, with no signal (No signal. Try again.) | in | CancelPlan | cancel-offline-in.jpg |
 | group-out | Profile › Plan › your group | out | GroupPage | group-out.jpg |
 | group-in | Profile › Plan › your group | in | GroupPage | group-in.jpg |
 | content-out | Profile › Demos and guide notes (owner and content designers) | out | ContentMedia | content-out.jpg |
@@ -214,6 +221,20 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | content-not-saved-in | Demos and guide notes › Save, with no signal (Not saved, said as for anyone who is not a content designer) | in | ContentMedia | content-not-saved-in.jpg |
 | team-out | Profile › Team (owner) | out | Team | team-out.jpg |
 | team-in | Profile › Team (owner) | in | Team | team-in.jpg |
+| team-owner-in | Profile › Team, as the owner (the team, each helper's powers) (planted) | in | Team | team-owner-in.jpg |
+| team-owner-tools-in | Profile › Team, as the owner, further down (an email, and every tool) (planted) | in | Team | team-owner-tools-in.jpg |
+| team-help-in | Profile › Team, an open help request (its answer, Send, Close) (planted) | in | Team | team-help-in.jpg |
+| team-help-none-in | Profile › Team, no open help requests (planted) | in | Team | team-help-none-in.jpg |
+| team-overview-in | Profile › Team, the owner's overview (sign-ups, practice, AI cost, splits, the free tier, paying) (planted) | in | Team | team-overview-in.jpg |
+| team-ai-in | Profile › Team, AI use by day and the AI limits (planted) | in | Team | team-ai-in.jpg |
+| team-ai-none-in | Profile › Team, no AI use yet (planted) | in | Team | team-ai-none-in.jpg |
+| team-ai-said-in | Profile › Team › Save limits, with no signal (its line) | in | Team | team-ai-said-in.jpg |
+| team-split-in | Profile › Team, song splits per person per day (planted) | in | Team | team-split-in.jpg |
+| team-split-said-in | Profile › Team › song splits › Save limits, with no signal (its line) | in | Team | team-split-said-in.jpg |
+| team-admin-in | Profile › Team, as an admin with Help users and Remove users on (only those tools) (planted) | in | Team | team-admin-in.jpg |
+| team-close-sure-in | Profile › Team › Close their account (are you sure) (planted) | in | Team | team-close-sure-in.jpg |
+| team-looked-in | Profile › Team › an email › Look up to help, a stopped account (what was found, Let back in) (planted) | in | Team | team-looked-in.jpg |
+| team-said-offline-in | Profile › Team › an email › Stop them signing in, with no signal (its line) | in | Team | team-said-offline-in.jpg |
 | ex-takes-out | Train › an exercise › Your takes | out | ExerciseTakes | ex-takes-out.jpg |
 | ex-takes-in | Train › an exercise › Your takes | in | ExerciseTakes | ex-takes-in.jpg |
 | cs-out | Profile › Settings › Preview the coach side | out | CoachSide | cs-out.jpg |
@@ -601,6 +622,14 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | fix-add-out | A program › Arpeggio sung off the note (Add it to your plan) | out | ExerciseScreen | fix-add-out.jpg |
 | fix-open-out | … › Add it to your plan (this week or next week) | out | ExerciseScreen | fix-open-out.jpg |
 | fix-added-out | … › Add it to your plan › This week (added) | out | ExerciseScreen | fix-added-out.jpg |
+| ex-drift-out | Train › Sustained note › Start › long notes sung sagging (Long notes drifted. Keep them steady.) | out | ExerciseScreen | ex-drift-out.jpg |
+| ex-holdnote-slid-out | Train › Hold the note › Start › the note held, then sliding down mid-note (its % steady, the line moving) | out | ExerciseScreen | ex-holdnote-slid-out.jpg |
+| sound-stalled-out | Train › Mum › Start, the phone's sound clock standing still (Sound stopped, what to do in order, Sound check) (planted) | out | ExerciseScreen | sound-stalled-out.jpg |
+| sound-blocked-out | Train › Mum › Start, the phone's sound never starting (Sound didn't start, what to do in order, Sound check) (planted) | out | ExerciseScreen | sound-blocked-out.jpg |
+| sound-tap-out | Train › Mum › Start, the tap worn off before the sound woke (Tap Start again to play) (planted) | out | ExerciseScreen | sound-tap-out.jpg |
+| sound-load-out | Train › Mum › Start, the piano's sound files not loading (It didn't load. Tap Start to try again.) (planted) | out | ExerciseScreen | sound-load-out.jpg |
+| take-full-free-in | Train › an exercise open on free › sung › Save take, previewing free (Saving takes needs a paid plan, Plan A and its price, OK) | in | ExerciseScreen | take-full-free-in.jpg |
+| fix-unsent-in | A program › Sustained note sung with the long notes sagging › Add Hold the note to my plan › This week, with no signal (Not sent yet) (planted) | in | ExerciseScreen | fix-unsent-in.jpg |
 | program-pick-goals-out | Profile › Programs › a program's goals | out | Programs | program-pick-goals-out.jpg |
 | levelup-home-out | Home with the XP bar full (Take the Level 2 test) | out | HomePage | levelup-home-out.jpg |
 | levelup-test-out | Home › Take the Level 2 test | out | Levels | levelup-test-out.jpg |
@@ -1112,7 +1141,7 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | song-playing-out | A song › Play | out | SongScreen | song-playing-out.jpg |
 | send-not-sent-in | Library › a take › Send, with no signal (Not sent) | in | SendTake | send-not-sent-in.jpg |
 | picture-menu-in | Your picture › Profile › your picture (change it) | in | ProfilePage | picture-menu-in.jpg |
-| library-empty-out | Library with no songs | out | LibraryHome | library-empty-out.jpg |
+| library-empty-out | Library with no songs (a first visit: the Songs side) | out | LibraryHome | library-empty-out.jpg |
 | songs-empty-out | Sing › Learn a song with no songs | out | SongList | songs-empty-out.jpg |
 | takes-empty-out | Library › Your takes, none yet | out | LibraryHome | takes-empty-out.jpg |
 | parts-empty-out | Sing › Practice a part with no songs | out | SongParts | parts-empty-out.jpg |
@@ -1129,6 +1158,7 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | account-bad-username-in | Account › a username with a space › Save (its problem) | in | Account | account-bad-username-in.jpg |
 | account-names-unsent-in | Account › Save your name with no signal (Not saved) | in | Account | account-names-unsent-in.jpg |
 | account-pass-short-in | Account › a new password under 8 letters › Change password (its problem) | in | Account | account-pass-short-in.jpg |
+| account-pass-unsent-in | Account › a new password › Change password, with no signal (Couldn't change it) | in | Account | account-pass-unsent-in.jpg |
 | canta-out | Ask Canta (signed out) | out | Assistant | canta-out.jpg |
 | canta-in | Ask Canta (signed in) | in | Assistant | canta-in.jpg |
 | canta-off-in | Ask Canta with no signal (its error) | in | Assistant | canta-off-in.jpg |
@@ -1171,6 +1201,7 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | free-wireless-out | Free sing, with wireless headphones on (they add delay) | out | FreeSing | free-wireless-out.jpg |
 | free-over-out | Library › a Free sing take › Sing over it › Sound (singing over your take, its volume) | out | FreeSing | free-over-out.jpg |
 | free-limit-in | Free sing › sung, previewing free (takes aren't kept on the free plan) | in | FreeSing | free-limit-in.jpg |
+| take-full-in | Free sing › sung › Keep › Save, previewing Plan A with its 25 takes kept (Your plan keeps 25 takes, Plan B and its price, OK) (planted) | in | FreeSing | take-full-in.jpg |
 | song-take-removed-out | A song › Play (sung) › Stop › Try again (the take thrown away, Undo) | out | SongScreen | song-take-removed-out.jpg |
 | takes-hidden-out | Library › Your takes › Hidden (1) › opened (Show) | out | LibraryHome | takes-hidden-out.jpg |
 | speak-delete-sure-out | Library › Your takes › Speak it › a pair's ⋯ › Delete (Delete both recordings?) | out | Library | speak-delete-sure-out.jpg |
@@ -1210,6 +1241,7 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | send-pick-in | Library › a take › Send › a coach ticked (Send) | in | SendTake | send-pick-in.jpg |
 | send-waiting-in | Library › a take › Send › a coach › Send, with no signal (Sending, waits for the signal) | in | Library | send-waiting-in.jpg |
 | takes-search-out | Library › Your takes › Free sing, a long list › search for one not there (No match) | out | Library | takes-search-out.jpg |
+| take-playlist-locked-in | Library › Your takes › a take's ⋯ › Add to playlist, previewing free (New playlist, locked: Plan A and its price) (planted) | in | Library | take-playlist-locked-in.jpg |
 | picture-failed-in | Profile › your picture › Choose a photo, with no signal (Not sent, Try again) | in | ProfilePage | picture-failed-in.jpg |
 | help-person-offline-in | Profile › Help › a question › Ask a person, with no signal | in | Help | help-person-offline-in.jpg |
 | week-rate-unsent-in | Home › the week's wrap-up › rated › Save, with no signal (Not sent yet) | in | Weeks | week-rate-unsent-in.jpg |
@@ -1248,6 +1280,13 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | program-over-out | Home › a program past its last day (Program done, what's next) | out | HomePage | program-over-out.jpg |
 | day1-kept-out | Home › a program's first days, with the Day 1 take kept | out | HomePage | day1-kept-out.jpg |
 | day1-now-out | Home › a program at week 1, with the Day 1 take and a new one (both, with their scores) | out | HomePage | day1-now-out.jpg |
+| home-plan-ended-in | Home, a plan that ended (scores and takes kept until a day, Pick a plan, the downloads) (planted) | in | HomePage | home-plan-ended-in.jpg |
+| home-plan-ended-warn-in | Home, a plan that ended, its last week (deleted for good on a day) (planted) | in | HomePage | home-plan-ended-warn-in.jpg |
+| home-plan-ended-saving-in | Home, a plan that ended › Download my takes (Saving 1 of 3, Stop) (planted) | in | HomePage | home-plan-ended-saving-in.jpg |
+| home-plan-ended-said-in | Home, a plan that ended › Download my takes, finished with one that couldn't be fetched (That did not download. Try again.) (planted) | in | HomePage | home-plan-ended-said-in.jpg |
+| home-sale-ending-in | Home, the half price ending within a month (Your half price ends …) (planted) | in | HomePage | home-sale-ending-in.jpg |
+| home-trial-ended-in | Home, a trial that ended with no answer yet (Pick a plan, Stay on free) (planted) | in | HomePage | home-trial-ended-in.jpg |
+| program-limit-in | Home, a 30-day program past its third day, previewing free (The free plan has the first 3 days, Plan A and its price) (planted) | in | HomePage | program-limit-in.jpg |
 | train-off-in | Train, signed in with the locks off (as the live app is today) | in | TrainPage | train-off-in.jpg |
 | learn-off-in | Learn, signed in with the locks off (as the live app is today) | in | Learn | learn-off-in.jpg |
 | lesson-locked-in | Learn › a lesson above your level (opens at its level, and how to get there) | in | Learn | lesson-locked-in.jpg |
@@ -1258,8 +1297,18 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | profile-new-out | Profile, before your range is found (Find your range) | out | ProfilePage | profile-new-out.jpg |
 | profile-nostreak-in | Profile, signed in, no streak yet (how to start one) | in | ProfilePage | profile-nostreak-in.jpg |
 | picture-remove-in | Profile › your picture, with one on the account (Take, Choose, Remove photo; the picture is given here) | in | ProfilePage | picture-remove-in.jpg |
+| profile-team-in | Profile, as the owner (Team) (planted) | in | ProfilePage | profile-team-in.jpg |
 | settings-off-in | Settings, signed in with the locks off (as the live app is today) | in | Settings | settings-off-in.jpg |
 | billing-off-in | Plan, signed in with the locks off (as the live app is today) | in | Billing | billing-off-in.jpg |
+| billing-planb-in | Profile › Plan, paying for Plan B (renews on a day, Manage, the trial used) (planted) | in | Billing | billing-planb-in.jpg |
+| billing-ending-in | Profile › Plan, Plan B canceled (yours until a day) (planted) | in | Billing | billing-ending-in.jpg |
+| billing-grace-in | Profile › Plan, a payment that didn't go through (kept until a day) (planted) | in | Billing | billing-grace-in.jpg |
+| billing-trial-on-in | Profile › Plan, a trial running (Trial until a day) (planted) | in | Billing | billing-trial-on-in.jpg |
+| billing-paused-in | Profile › Plan, paused (Paused until a day) (planted) | in | Billing | billing-paused-in.jpg |
+| billing-paid-in | Profile › Plan, back from the card page having paid (Thanks. Your plan updates in a moment.) | in | Billing | billing-paid-in.jpg |
+| billing-not-paid-in | Profile › Plan, back from the card page without paying (No charge was made.) | in | Billing | billing-not-paid-in.jpg |
+| billing-offline-in | Profile › Plan › Plan A monthly, with no signal (No signal. Try again.) | in | Billing | billing-offline-in.jpg |
+| billing-owner-in | Profile › Plan, as the owner (Set up test prices) (planted) | in | Billing | billing-owner-in.jpg |
 | library-off-in | Library, signed in with the locks off (as the live app is today) | in | LibraryHome | library-off-in.jpg |
 | library-no-songs-out | Library › Songs, with no songs | out | LibraryHome | library-no-songs-out.jpg |
 | library-no-playlists-out | Library › Playlists, with none | out | LibraryHome | library-no-playlists-out.jpg |
@@ -1303,3 +1352,4 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | talk-deleted-in | Your coach › hold your message › Delete › Delete (Deleted.) | in | Coaches | talk-deleted-in.jpg |
 | coach-paused-in | Your coach › Pause › Pause (Paused., then back to your coach) | in | Coaches | coach-paused-in.jpg |
 | coach-act-failed-in | Your coach › Pause › Pause, with no signal (Not sent) | in | Coaches | coach-act-failed-in.jpg |
+| coach-add-unsent-in | Your coaches › Add a coach › an email › Connect, with no signal (Not sent) | in | Coaches | coach-add-unsent-in.jpg |
