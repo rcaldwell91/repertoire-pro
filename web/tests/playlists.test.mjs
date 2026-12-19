@@ -31,7 +31,7 @@ function check(name, ok, detail) {
   results.push({ name, ok });
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' - ' + detail : ''));
 }
-const ALL = ['pl-kinds', 'pl-add', 'pl-drag', 'pl-search', 'pl-run', 'pl-run-done', 'pl-listen', ...(ONLINE ? ['pl-send'] : []), 'no-page-errors'];
+const ALL = ['pl-kinds', 'pl-add', 'pl-drag', 'pl-search', 'pl-run', 'pl-run-done', 'pl-run-quick-back', 'pl-listen', ...(ONLINE ? ['pl-send'] : []), 'no-page-errors'];
 
 const { server, URL_APP } = await serve(REPO, APP);
 const env = await launch({ online: ONLINE });
@@ -235,6 +235,24 @@ try {
         && still === 'exercise:hiss' && skipped && part && stopped && cleared,
         `Play all opens the run ${opened}: "${of1}" ${now1}; Start (twice) opens Lip trills ${ex}; back: the next ${next} "${of2}"; reloaded: ${still}; Skip ${skipped}; the part opens ${part}; Stop back to the playlist ${stopped}, run cleared ${cleared}`);
     }
+  }
+
+  /* Build 20: Back landing before the app has handled the move to the item's screen (both address changes are then
+     read as the run's own address): the run still moves on. It used to stay on the same item, about 1 run in 3. Here
+     the two changes are made in one go, so it happens every time. */
+  if (want('pl-run-quick-back')) {
+    await fresh();
+    await putList({ id: 'pl-q', name: 'Quick', kind: 'practice', items: [{ kind: 'exercise', id: 'hiss' }, { kind: 'part', id: 'song-a/p1' }] });
+    await go('/library/playlist/pl-q/play', `!!document.querySelector('#run-now')`);
+    const moved = [];
+    for (const want of ['part:song-a/p1', null]) {
+      await page.eval(`(() => { const here = location.hash; document.querySelector('#run-start').click(); location.hash = here; })()`);
+      const ok = want ? await page.waitFor(`document.querySelector('#run-now')?.dataset.item === ${JSON.stringify(want)}`, 5000)
+        : await page.waitFor(`!!document.querySelector('#run-done')`, 5000);
+      moved.push(ok);
+      await sleep(300);
+    }
+    check('pl-run-quick-back', moved.every(Boolean), `Start then Back at once: on to the part ${moved[0]}; then "All done." ${moved[1]}`);
   }
 
   if (want('pl-listen')) {

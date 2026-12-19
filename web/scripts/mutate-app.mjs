@@ -1894,6 +1894,9 @@ const MUTATIONS = [
     from: "audible.slice(audible.indexOf(from)).map(", to: "audible.slice(audible.indexOf(from), audible.indexOf(from) + 1).map(", checks: ['pl-listen'] },
   { test: 'playlists', online: true, what: 'sending a takes playlist sends only its first take', file: 'src/screens/Playlist.tsx',
     from: "for (const x of here) void sendTake(x.item.id, coaches);", to: "for (const x of here.slice(0, 1)) void sendTake(x.item.id, coaches);", checks: ['pl-send'] },
+  /* Build 20: Start then Back before the move is handled: the screen must still be drawn afresh */
+  { test: 'playlists', what: 'the screen kept when the address ends where it began', file: 'src/shell/App.tsx',
+    from: "key={route + '#' + visit}", to: "key={route}", checks: ['pl-run-quick-back'] },
   { test: 'prices', online: true, what: 'a takes playlist can be made on the free plan', file: 'src/screens/Playlist.tsx',
     from: "listen: null, takes: 'takesPlaylists', practice: 'practicePlaylists' };", to: "listen: null, takes: null, practice: 'practicePlaylists' };", checks: ['price-playlists'] },
   /* Build 16, Part 6: nine small items (tests/small.test.mjs) */

@@ -167,6 +167,9 @@ function markIfSong(to: string): void {
 
 export function App(props: { conductor: Conductor }) {
   const [route, setRoute] = useState<Route>(current);
+  /* Build 20: each address change draws the screen afresh, even when two changes land before the first is handled and
+     the address ends where it began (Start, then Back at once: the screen used to stay as it was and miss the return) */
+  const [visit, setVisit] = useState(0);
 
   useEffect(() => markIfSong(current()), []);
   useEffect(
@@ -176,6 +179,7 @@ export function App(props: { conductor: Conductor }) {
         props.conductor.leave(why);
         markIfSong(to);
         setRoute(to);
+        setVisit((v) => v + 1);
         window.scrollTo(0, 0);
       }),
     [props.conductor],
@@ -184,7 +188,7 @@ export function App(props: { conductor: Conductor }) {
   return (
     <ConductorContext.Provider value={props.conductor}>
       <div className="app">
-        <main className="screen" key={route} data-screen={route}>
+        <main className="screen" key={route + '#' + visit} data-screen={route}>
           {/* your picture, in the top corner of each tab screen: the way to the profile (Robert, 13 Dec) */}
           {isTabRoot(route) && <AvatarButton />}
           {screenFor(route)}

@@ -207,8 +207,10 @@ try {
     const real = p.decoded[0] && p.decoded[0].seconds > 1 && p.decoded[0].peak > 0.1;
     const listening = await page.waitFor(S('micLive() > 0') + ` && ${LINE} === ${JSON.stringify(copy.soundCheck.listening)}`, 10000);
     /* the bar follows a real voice */
+    /* Build 20: the test recording (RP_MIC) opens with 8 s of silence, so a 3 s look saw only silence ("bar reached 0").
+       Watch for up to 15 s and stop once the voice has moved it. */
     let top = 0;
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 300 && top < 30; i++) {
       top = Math.max(top, await page.eval(`Number(document.querySelector('[role=meter]').getAttribute('aria-valuenow'))`));
       await sleep(50);
     }
