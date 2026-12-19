@@ -18,7 +18,9 @@ First made in Build 14, Part 2, from every line in `web/src/core/copy.ts` (all t
 
 **Build 17 (Robert, 15 Dec, the look):** no line added or taken off. One reworded, in Robert's own words: the Stop working together confirm now reads "They stop seeing your takes and progress. Your takes stay yours. You can reconnect anytime." (it said the takes stay with the coach).
 
-**Counts:** stays 2350 · goes 95 · moves 30 · not shown 39 · design 4 · 2518 in all
+**Build 20 (Robert, 18 Dec):** 70 new lines, all staying: the screen for changing one of Your exercises (each a label, a button, or a status with its next step; rows end "Build 20"). Two reworded: "Over 15 minutes. Pick a shorter song." and "Over 40 MB. Pick a smaller file." (the split length went from 10 to 15 minutes). No line came off; "Edit the list", "Pause", "Stop working together", "Not now", "Delete my account" and "Do Match the note now" stay, now as small text links.
+
+**Counts:** stays 2420 · goes 95 · moves 30 · not shown 39 · design 4 · 2588 in all
 
 The moves, cuts and design calls come first; then every line that stays, by screen.
 
@@ -2553,4 +2555,74 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › Your exercises › one | Sing along. Rounds go up, then down. | stays | Build 19: Your exercises (only an account with its own) | a status or the line that decides the next tap | train.mineHowBack |
 | Train › Your exercises › one | See where it came from | stays | Build 19: Your exercises (only an account with its own) | a label or a button | train.mineLink |
 | Train › Your exercises › one, opened straight | Loading… | stays | Build 19: Your exercises (only an account with its own) | a status or the line that decides the next tap | train.mineLoading |
+| Train › Your exercises › one | Edit | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.edit |
+| Train › Your exercises › one › Edit | Edit exercise | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.title |
+| Train › Your exercises › one › Edit | Your exercises | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.back |
+| Train › Your exercises › one › Edit | Name | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.name |
+| Train › Your exercises › one › Edit | Part {n} of {m} | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.part |
+| Train › Your exercises › one › Edit | Notes | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.notes |
+| Train › Your exercises › one › Edit | Tap a note to change it. | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.notesHint |
+| Train › Your exercises › one › Edit | Note {n} of {m} | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.noteN |
+| Train › Your exercises › one › Edit | Up | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.up |
+| Train › Your exercises › one › Edit | Down | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.down |
+| Train › Your exercises › one › Edit | Up a half step | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.upName |
+| Train › Your exercises › one › Edit | Down a half step | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.downName |
+| Train › Your exercises › one › Edit | Add a note | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.add |
+| Train › Your exercises › one › Edit | Remove note | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.remove |
+| Train › Your exercises › one › Edit | Sung on | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.sound |
+| Train › Your exercises › one › Edit | Use on every note | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.soundAll |
+| Train › Your exercises › one › Edit | Length | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.length |
+| Train › Your exercises › one › Edit | {n} beats | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.beats |
+| Train › Your exercises › one › Edit | 1 beat | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.beat |
+| Train › Your exercises › one › Edit | ½ beat | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.halfBeat |
+| Train › Your exercises › one › Edit | Start note | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.key |
+| Train › Your exercises › one › Edit | Same note | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.keyFixed |
+| Train › Your exercises › one › Edit | From your range | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.keyRange |
+| Train › Your exercises › one › Edit | Starts near the bottom of your range. | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.keyRangeHint |
+| Train › Your exercises › one › Edit | Lower | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.lower |
+| Train › Your exercises › one › Edit | Higher | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.higher |
+| Train › Your exercises › one › Edit | Climb | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.climb |
+| Train › Your exercises › one › Edit | Each round goes up | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.step |
+| Train › Your exercises › one › Edit | {n} half steps | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.halfSteps |
+| Train › Your exercises › one › Edit | 1 half step | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.halfStep |
+| Train › Your exercises › one › Edit | How far up | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.far |
+| Train › Your exercises › one › Edit | Stays on one note | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.farNone |
+| Train › Your exercises › one › Edit | Then back down | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.backDown |
+| Train › Your exercises › one › Edit | {n} rounds | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.rounds |
+| Train › Your exercises › one › Edit | 1 round | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.round1 |
+| Train › Your exercises › one › Edit | Rhythm | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.rhythm |
+| Train › Your exercises › one › Edit | First note on its own | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.lead |
+| Train › Your exercises › one › Edit | Rest before each round | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.gap |
+| Train › Your exercises › one › Edit | No rest | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.noRest |
+| Train › Your exercises › one › Edit | Speed | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.tempo |
+| Train › Your exercises › one › Edit | {n} beats a minute | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.bpm |
+| Train › Your exercises › one › Edit | Slower | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.slower |
+| Train › Your exercises › one › Edit | Faster | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.faster |
+| Train › Your exercises › one › Edit | Hear it | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.hear |
+| Train › Your exercises › one › Edit | Stop | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.stop |
+| Train › Your exercises › one › Edit | Save | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.save |
+| Train › Your exercises › one › Edit | Saving… | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.saving |
+| Train › Your exercises › one › Edit | Cancel | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.cancel |
+| Train › Your exercises › one › Edit | Saved. | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.saved |
+| Train › Your exercises › one › Edit | Give it a name. | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.needName |
+| Train › Your exercises › one › Edit | Every note needs something to sing. | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.needSound |
+| Train › Your exercises › one › Edit | Not saved. No signal. Try again. | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.offline |
+| Train › Your exercises › one › Edit | Changed on another phone. Your changes weren't saved. | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.changed |
+| Train › Your exercises › one › Edit | Show the newer one | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.loadNewer |
+| Train › Your exercises › one › Edit | Can't save this one. | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.refused |
+| Train › Your exercises › one › Edit | Your unsaved changes are back. | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.restored |
+| Train › Your exercises › one › Edit | Throw them away | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.drop |
+| Train › Your exercises › one › Edit | Delete exercise | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.delete |
+| Train › Your exercises › Edit the list | {name} deleted. | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.deleted |
+| Train › Your exercises › Edit the list | Undo | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.undo |
+| Train › Your exercises › one › Edit | This exercise isn't here. | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.notFound |
+| Train › Your exercises › one › Edit | Loading… | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.loading |
+| Train › Your exercises › one › Edit | Can't reach your exercises. Try again soon. | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.offlineOpen |
+| Train › Your exercises › one › Edit | Try again | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.tryAgain |
+| Train › Your exercises › Edit the list | Edit the list | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.order |
+| Train › Your exercises › Edit the list | Your exercises | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.orderTitle |
+| Train › Your exercises › Edit the list | Done | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.orderDone |
+| Train › Your exercises › Edit the list | Move up | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.moveUp |
+| Train › Your exercises › Edit the list | Move down | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.moveDown |
+| Train › Your exercises › Edit the list | Not moved. No signal. Try again. | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.notMoved |
 | Train › Your exercises › one, no signal | Can't reach your exercises. Try again soon. | stays | Build 19: Your exercises (only an account with its own) | a problem, with its next step | train.mineOffline |

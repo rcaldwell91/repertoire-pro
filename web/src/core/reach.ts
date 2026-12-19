@@ -59,6 +59,7 @@ export const REACH: readonly Reach[] = [
   /* Songs */
   { thing: 'Songs', action: 'Add', who: 'in', taps: [...LIBRARY], see: '#library-add' },
   { thing: 'Songs', action: 'Name from the file', self: 'songlist:add-clean-name', why: 'the name is made when the song is added' },
+  { thing: 'Songs', action: 'Add a song up to 15 minutes', who: 'in', taps: [...LIBRARY], see: '#library-add' },
   { thing: 'Songs', action: 'Open', taps: [...LIBRARY, song('rc-a') + ' .lib-learn'], see: '#song-play' },
   { thing: 'Songs', action: 'Play', taps: [...LIBRARY], see: song('rc-a') + ' .lib-play' },
   { thing: 'Songs', action: 'Rename', taps: [...LIBRARY, { press: song('rc-a') + ' .lib-name' }, '.song-rename-go'], see: '#song-name-rc-a' },
@@ -216,8 +217,9 @@ export const REACH: readonly Reach[] = [
   { thing: 'Your coaches', action: 'A tick with no signal', self: 'coachside:coach-tick-no-signal', why: 'it waits on the phone and goes when it can' },
   { thing: 'Your coaches', action: 'See a new message from a coach', own: 'coachside:coach-new-message', why: 'shows only once a coach has written something not read yet' },
   { thing: 'Your coaches', action: 'Add a coach by their code', who: 'in', taps: [PROFILE, '#go-coaches', '#go-add-coach', '#coach-code', { type: 'AB12CD' }], see: '#coach-connect' },
-  { thing: 'Your coaches', action: 'Pause a coach', own: 'coachside:coach-pause', why: 'on a coach\'s page, so only for a singer with a coach' },
-  { thing: 'Your coaches', action: 'Leave a coach', own: 'coachside:coach-stop', why: 'on a coach\'s page, so only for a singer with a coach' },
+  /* Build 20: the test singer has a coach, so these two are walked (now small links under Send) */
+  { thing: 'Your coaches', action: 'Pause a coach', who: 'in', taps: [PROFILE, '#go-coaches', '.coach-card [data-go="coach-message"]'], see: '#coach-pause' },
+  { thing: 'Your coaches', action: 'Leave a coach', who: 'in', taps: [PROFILE, '#go-coaches', '.coach-card [data-go="coach-message"]'], see: '#coach-stop' },
   { thing: 'Your coaches', action: 'Change or delete a message', own: 'coachside:message-edit', why: 'only on a message the singer sent to their coach' },
   { thing: 'Your coaches', action: 'A message written and not sent', self: 'profile:message-leave', why: 'kept by itself' },
 
@@ -257,9 +259,12 @@ export const REACH: readonly Reach[] = [
   { thing: 'Playlists', action: 'Search', own: 'playlists:pl-search', why: 'the search box shows only past 8 items' },
   { thing: 'Playlists', action: 'Send a takes playlist to your coach', own: 'playlists:pl-send', why: 'needs a coach and kept takes' },
   /* Your exercises (Build 19, Part 5) */
-  { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees)', action: 'Open the list', own: 'mine:mine-shows', why: 'shows only for an account the server returns exercises for; the test singer has none' },
-  { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees)', action: 'Sing one', own: 'mine:mine-runs', why: 'as above' },
-  { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees)', action: 'See where it came from', own: 'mine:mine-open', why: 'as above' },
+  { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees; Build 20: its owner can change them)', action: 'Open the list', own: 'mine:mine-shows', why: 'shows only for an account the server returns exercises for; the test singer has none' },
+  { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees; Build 20: its owner can change them)', action: 'Sing one', own: 'mine:mine-runs', why: 'as above' },
+  { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees; Build 20: its owner can change them)', action: 'See where it came from', own: 'mine:mine-open', why: 'as above' },
+  { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees; Build 20: its owner can change them)', action: 'Change one: rename it, its notes, sounds, start note, climb, rhythm and speed; hear it; save or cancel', own: 'mine-edit:edit-all', why: 'as above: its own check opens it on a test exercise given to the test singer' },
+  { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees; Build 20: its owner can change them)', action: 'Delete one, with Undo', own: 'mine-edit:delete-undo', why: 'as above: its own check opens it on a test exercise given to the test singer' },
+  { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees; Build 20: its owner can change them)', action: 'Put the list in order', own: 'mine:mine-order', why: 'as above: its own check opens it on a test exercise given to the test singer' },
   /* Help requests to a person */
   { thing: 'Help requests to a person', action: 'Ask, see the answer', who: 'in', taps: [PROFILE, '#go-help', '#help-question', { type: 'A walk, not sent' }], see: '#help-send' },
   { thing: 'Help requests to a person', action: 'Withdraw', own: 'small:withdraw', why: 'shows only on a question still waiting' },

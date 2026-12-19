@@ -26,7 +26,8 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Action | Mark | Where it is now | Note |
 |---|---|---|---|
 | Add | there | Sing › Library › + (also Sing › Learn a song) | signed in; "I own this copy"; splitting starts at once |
-| Name from the file | built tonight | by itself | "YTDown.com YouTube Media … 009 128k (1)" becomes the song's name (`songlist:add-clean-name`) |
+| Name from the file | built tonight; fixed Build 20 | by itself, then shown in a box to change before saving | dashes and underscores become spaces; site names, video codes and bitrate tags go; no real word is dropped (Robert's file kept "Daily" and "VOCAL") (`songlist:add-clean-name`, `add-robert-name`, `unit:core/songname.test.ts`) |
+| Add a song up to 15 minutes | built (Build 20) | Sing › Learn a song › Add a song | over 15 minutes: "Over 15 minutes. Pick a shorter song." (the app, the server and the splitter all check) |
 | Find (search, sort, filter) | built (Build 16) | Sing › Library › Songs › Search, once there are more than 8 | newest first, or the singer's own order; the search box shows past 8 songs (`playlists:pl-search`) |
 | Open | there | Sing › Library › the song's Learn (also Sing › Recent › Learn) | opens it in Learn a song |
 | Play | built (Build 15) | Sing › Library › the song's play button (also Sing › Recent) | `singlib:song-row`, `sing-recent` |
@@ -333,14 +334,17 @@ real coach workflow yet: Robert has not walked it end to end.
 | Withdraw | built (Build 16) | your picture › Help › Your questions › Withdraw | on a question still waiting; closed on the account, nothing deleted (`small:withdraw`) |
 | Close (staff) | built (Build 16) | Team › a request › Close | the owner, or an admin with "help users"; logged (`small:staff-close`) |
 
-## Your exercises (Build 19, Part 5: a hidden page only Robert's account sees)
+## Your exercises (Build 19, Part 5: a hidden page only Robert's account sees; Build 20: its owner can change them)
 
 | Action | Mark | Where it is now | Note |
 |---|---|---|---|
 | Open the list | built (Build 19) | Train › Your exercises (the third side shows only for an account the server returns exercises for) | no account has any until Robert's are added (`mine:mine-shows`, `mine-none`, `mine-out`) |
 | Sing one | built (Build 19) | Train › Your exercises › one › Start | the app's own player, on the standard note map, with a lead note per round and scoring (`mine:mine-runs`) |
 | See where it came from | built (Build 19) | the exercise page, under its line | "From a video Robert added", a link only when one is stored (`mine:mine-open`) |
-| Make, rename, correct, reorder or delete one | missing | | not built: Build 19 asked for a page to try the exercises read from the video; the screen to correct what was read is listed for Robert |
+| Change one: rename it, its notes, sounds, start note, climb, rhythm and speed; hear it; save or cancel | built (Build 20) | the exercise › Edit (tap a note: Up, Down, Add a note, Remove note; Sung on; Start note; Climb; Rhythm; Speed; Hear it) › Save or Cancel | only the owner, checked on the server (`mine-edit:edit-all`, `server-owner-only`, `edit-hear`, `edit-cancel`); a draft survives leaving, the phone sleeping and a reload (`edit-leave`, `edit-sleep`); no signal, a double tap and two phones are each handled (`edit-offline`, `edit-twice`, `edit-two-phones`) |
+| Delete one, with Undo | built (Build 20) | the exercise › Edit › Delete exercise (Undo on the list for 8 s) | gone from the server only after Undo runs out (`mine-edit:delete-undo`, `delete-gone`) |
+| Put the list in order | built, hidden (Build 20) | Train › Your exercises › Edit the list › Move up / Move down | shows only once the order column is added (script 2026-12-18-my-exercises-position.sql, NOT APPLIED, waiting on Robert) (`mine:mine-order`, `mine-edit:order`) |
+| Make a new one | missing | | not asked for yet: only Robert's five, from his video |
 
 ## What moved in Build 15, and where it lives now
 
