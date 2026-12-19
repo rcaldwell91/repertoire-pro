@@ -127,6 +127,11 @@ async function connect(url) {
   };
 }
 
+function limit(p, ms, say) {
+  let t;
+  return Promise.race([p, new Promise((_, bad) => (t = setTimeout(() => bad(new Error(say)), ms)))]).finally(() => clearTimeout(t));
+}
+
 class Page {
   constructor(conn, id) {
     this.c = conn;
@@ -143,13 +148,16 @@ class Page {
   async addInitScript(source) {
     await this.c.send('Page.addScriptToEvaluateOnNewDocument', { source });
   }
+  /* Build 20: a page that never finishes loading, or code that never answers, stops the test with what it was waiting
+     for (fixline once hung in Build 19 with no word of where; these two had no time limit) */
   async goto(url) {
     const loaded = this.c.once('Page.loadEventFired');
     await this.c.send('Page.navigate', { url });
-    await loaded;
+    await limit(loaded, 30000, 'the page did not finish loading in 30 s: ' + url);
   }
   async eval(expression) {
-    const r = await this.c.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    const r = await limit(this.c.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }), 120000,
+      'the page did not answer in 120 s: ' + expression.slice(0, 80));
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
     return r.result.value;
   }

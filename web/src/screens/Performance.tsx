@@ -98,7 +98,7 @@ export function PreparePerformance() {
           </>
         )} />
       {list.some((s) => !inSet.includes(s.id)) && (
-        <button type="button" className="btn btn-quiet" id="perform-add" aria-expanded={adding} onClick={() => setAdding(!adding)}>{copy.perform.add}</button>
+        <button type="button" className="text-link" id="perform-add" aria-expanded={adding} onClick={() => setAdding(!adding)}>{copy.perform.add}</button>
       )}
       {adding && (
         <div className="choices" id="perform-pick">

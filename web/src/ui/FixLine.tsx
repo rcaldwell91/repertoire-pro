@@ -41,13 +41,13 @@ export function FixLine(props: { fix: Fix; from: string; again: (ev: SyntheticEv
   return (
     <div className="card ex-fix" id="ex-fix" data-fix={props.fix} data-ex={ex}>
       <p className="line" id="ex-fix-line">{copy.train.fix[props.fix]}</p>
-      <button type="button" className="btn btn-quiet" id="fix-now"
+      <button type="button" className="text-link" id="fix-now"
         onClick={(ev) => (ex === props.from ? props.again(ev) : navigate(exRoute(ex), 'screen'))}>
         {fill(copy.train.fix.doNow, { name })}
       </button>
       {!run && <p className="hint" id="fix-no-plan">{copy.train.fix.noPlan}</p>}
       {run && p && !said && !open && (
-        <button type="button" className="btn btn-quiet" id="fix-add" onClick={() => setOpen(true)}>{fill(copy.train.fix.add, { name })}</button>
+        <button type="button" className="text-link" id="fix-add" onClick={() => setOpen(true)}>{fill(copy.train.fix.add, { name })}</button>
       )}
       {run && p && !said && open && (
         <>

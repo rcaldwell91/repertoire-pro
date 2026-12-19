@@ -837,7 +837,8 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 
 /* a level as it is shown (Build 15): "Level N · Name"; tapped, its plain line under it */
 .level-tag { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; }
-.level-tag-go { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0 14px; min-height: 44px; font: inherit; font-weight: 700; color: var(--ink); cursor: pointer; text-align: left; }
+/* Build 20: a quiet link, not a pill: as a pill beside Start it read as a second main button */
+.level-tag-go { background: none; border: 0; padding: 0 2px; min-height: 44px; font: inherit; font-weight: 700; color: var(--accent); cursor: pointer; text-align: left; }
 .level-plain { color: var(--muted); font-size: 0.9rem; }
 
 /* your picture, or initials (Build 15): a circle; in the top corner of each tab screen it is the way to the profile */
@@ -1259,4 +1260,5 @@ main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); 
 .mine-move { display: flex; gap: 2px; }
 .icon-btn { appearance: none; background: none; border: 0; color: var(--accent); min-width: var(--tap); min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .icon-btn:disabled { opacity: 0.4; cursor: default; }
-#mine-delete, #ex-edit, #mine-order { align-self: flex-start; margin: 8px 0 0; }
+#mine-delete, #ex-edit, #mine-order, #perform-add { align-self: flex-start; margin: 8px 0 0; }
+#fix-now, #fix-add { display: block; padding-left: 0; text-align: left; }

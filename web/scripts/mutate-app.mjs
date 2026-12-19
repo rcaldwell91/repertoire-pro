@@ -737,7 +737,7 @@ const MUTATIONS = [
   { test: 'mapsame', what: 'a song not split yet, too long or failed without its note map (the old layout)', file: 'src/screens/SongScreen.tsx',
     from: '            <NoteMap lines={lines} range={singer?.range ?? null}', to: '            {parts && <NoteMap lines={lines} range={singer?.range ?? null}',
     and: { file: 'src/screens/SongScreen.tsx', from: "count={playing && snap.state === 'counting-in' ? snap.count : null} />", to: "count={playing && snap.state === 'counting-in' ? snap.count : null} />}" },
-    checks: ['song-new', 'song-toolong', 'song-failed', 'song-stopped'] },
+    checks: ['map-song-new', 'map-song-toolong', 'map-song-failed', 'map-song-stopped'] },
   { test: 'screens', what: 'a stopped split with two main buttons: Start keeps its gradient before the song is split', file: 'src/ui/tokens.css',
     from: ".round.play[data-ready='0'] { background: var(--card); background-image: none; border: 2px solid var(--accent-line); color: var(--accent); }", to: '', checks: ['split-stopped-in'] },
   { test: 'mine-edit', what: "a change saved over another phone's newer one (no version check)", file: 'src/data/mine.ts',
@@ -2129,6 +2129,13 @@ const MUTATIONS = [
   /* Build 18, Part 3: the stricter button count, run by the picture tool on rows of the full screen list */
   { test: 'screens', what: 'a second gradient button: Edit on your songs a main button', file: 'src/screens/SongList.tsx',
     from: 'className="text-link" id="songs-edit"', to: 'className="btn" id="songs-edit"', checks: ['songs-out'] },
+  /* Build 20, Part 2, item 2: the screens the stricter rule failed, each put back as it was */
+  { test: 'screens', what: 'the level on an exercise a pill again, beside Start', file: 'src/ui/tokens.css',
+    from: ".level-tag-go { background: none; border: 0; padding: 0 2px;", to: ".level-tag-go { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0 14px;", checks: ['ex-buzz-out'] },
+  { test: 'screens', what: 'Do Match the note now an outlined button above Next', file: 'src/ui/FixLine.tsx',
+    from: 'className="text-link" id="fix-now"', to: 'className="btn btn-quiet" id="fix-now"', checks: ['ex-arp19-result-out'] },
+  { test: 'screens', what: 'Add a song from your Library an outlined button above Build my plan', file: 'src/screens/Performance.tsx',
+    from: 'className="text-link" id="perform-add"', to: 'className="btn btn-quiet" id="perform-add"', checks: ['perform-out'] },
   /* Build 20, Part 2, item 2: Robert's own find, put back: "Edit the list" a big outlined button under "Add a song" */
   { test: 'screens', what: 'a big outlined button under a main button: Edit the list as it was (162 px under a 164 px main)', file: 'src/screens/SongList.tsx',
     from: 'className="text-link" id="songs-edit"', to: 'className="btn btn-quiet" id="songs-edit"', checks: ['songs-in'] },
