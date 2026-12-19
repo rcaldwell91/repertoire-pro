@@ -57,8 +57,8 @@ export function SongSwitch(props: { id: string; side: 'whole' | 'parts' }) {
           if (v === 'parts' && locked) return setTried(true);
           navigate(v === 'whole' ? songRoute(props.id) : partRoute(props.id), 'screen');
         }} />
-      <LockPrice feature="practicePart" id="song-switch-price" />
-      {tried && <LockedNote feature="practicePart" id="song-switch-locked" />}
+      {/* Build 21, Part 5, item 3: once Parts is tried, the note takes the lock's place, so it fits above the map */}
+      {tried ? <LockedNote feature="practicePart" id="song-switch-locked" /> : <LockPrice feature="practicePart" id="song-switch-price" />}
     </div>
   );
 }
@@ -406,9 +406,9 @@ export function PartPractice(props: { id: string; part: string }) {
     if (!rv || !song || !part || saving.current) return;
     saving.current = true;
     await saveTake({ id: crypto.randomUUID(), songId: props.id, songTitle: song.title, created: Date.now(), audio: rv.r.audio, seconds: rv.r.take.seconds,
-      songAt: part.start, line: { t: rv.t, m: rv.m }, anyOctave: false, rightPct: rv.pct, part: { id: part.id, name: part.name } });
-    c.dropTake();
-    setKeptNow(true);
+      songAt: part.start, line: { t: rv.t, m: rv.m }, anyOctave: false, rightPct: rv.pct, part: { id: part.id, name: part.name } })
+      /* Build 21: dropped and "kept" only once it really was saved (a full takes room keeps nothing) */
+      .then((ok) => { if (ok) { c.dropTake(); setKeptNow(true); } });
     saving.current = false;
   }
 

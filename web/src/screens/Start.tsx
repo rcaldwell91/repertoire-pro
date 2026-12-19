@@ -11,6 +11,7 @@ import { back, levelRoute, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
 import { Reminders } from '../ui/Reminders';
 import { notDoubleTap } from '../ui/tap';
+import { toTop } from '../shell/pinned';
 
 /* The start (Robert, 13 Dec, Build 15, Part 4). Right after the range, the same flow carries on, with no trip back
    to Home: goals; experience, with the placement test; how often and reminders. Then the short tour, on Home.
@@ -62,7 +63,7 @@ export function Start() {
     if (to) {
       setStart({ ...keptStart(), step: to });
       setStep(to);
-      window.scrollTo(0, 0);
+      toTop();
       return;
     }
     setStart({ ...keptStart(), step: undefined, done: true });

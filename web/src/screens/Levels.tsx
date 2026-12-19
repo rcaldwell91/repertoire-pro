@@ -94,8 +94,9 @@ export function LevelCheckPage(props: { n: number }) {
       const d = await draftFor(owner);
       const rv = d ? review(takeOf(d), null, HOP, false) : null;
       if (d && rv) {
-        void saveTake({ ...toStored(rv, exerciseKey(s.ex), nameOf(s.ex)), created: d.created, rightPct: d.ex?.rightPct ?? null, exercise: { id: s.ex, notes: d.ex?.notes ?? [] } });
-        void dropDraft(owner);
+        /* Build 21: the draft stays on the phone unless the take really was saved */
+        void saveTake({ ...toStored(rv, exerciseKey(s.ex), nameOf(s.ex)), created: d.created, rightPct: d.ex?.rightPct ?? null, exercise: { id: s.ex, notes: d.ex?.notes ?? [] } })
+          .then((ok) => { if (ok) void dropDraft(owner); });
       }
     }
     setKept(true);

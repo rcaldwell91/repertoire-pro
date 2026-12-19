@@ -50,7 +50,8 @@ export function SendTake(props: { id: string; takeId?: string; from?: 'library' 
     sending.current = true;
     if (kept) await sendTake(kept.id, to);
     else if (rv && song) {
-      await saveTake(toStored(rv, props.id, song.title), to);
+      /* Build 21: a full takes room keeps nothing: stay here (its own note says so), the take still waiting */
+      if (!(await saveTake(toStored(rv, props.id, song.title), to))) { sending.current = false; return; }
       c.dropTake();
     } else return;
     back(home);

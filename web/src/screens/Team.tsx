@@ -62,6 +62,25 @@ export function Team() {
 
   if (me === undefined) return null;
   const tools = toolsFor(me);
+  /* Build 21: closing an account asks on a screen of its own, so "Keep it" (the safe one) is the one main button and
+     sits on the first screen; "Yes, close it" is a small red link */
+  if (sure && tools.includes('close_accounts')) {
+    return (
+      <>
+        <BackButton label={copy.team.back} onBack={() => setSure(false)} />
+        <h1>{copy.team.title}</h1>
+        <div className="card" id="team-close-sure">
+          <p className="line">{copy.team.closeSure}</p>
+          <p className="hint">{email}</p>
+          <button type="button" className="btn btn-start" id="team-keep" onClick={() => setSure(false)}>{copy.team.keep}</button>
+          <button type="button" className="text-link text-danger" id="team-close-yes" onClick={() => void act('admin_close', { p_email: email }, copy.team.saved).then(() => setSure(false))}>
+            {copy.team.closeYes}
+          </button>
+        </div>
+        {said && <p className="line" role="status" id="team-said">{said}</p>}
+      </>
+    );
+  }
   return (
     <>
       <BackButton label={copy.team.back} onBack={() => back('/profile')} />
@@ -118,7 +137,7 @@ export function Team() {
           )}
           {/* a stopped account (Build 16, Part 6): Let back in, for whoever can stop one */}
           {tools.includes('remove_users') && looked?.stopped === true && (
-            <button type="button" className="btn" id="team-let-in" onClick={() => void act('admin_stop', { p_email: email, p_stop: false }, copy.team.saved)}>
+            <button type="button" className="btn btn-quiet" id="team-let-in" onClick={() => void act('admin_stop', { p_email: email, p_stop: false }, copy.team.saved)}>
               {copy.team.letIn}
             </button>
           )}
@@ -126,16 +145,6 @@ export function Team() {
             <button type="button" className="btn btn-quiet btn-danger" id="team-close" onClick={() => setSure(true)}>
               {copy.team.close}
             </button>
-          )}
-          {tools.includes('close_accounts') && sure && (
-            <div className="card" id="team-close-sure">
-              <p className="line">{copy.team.closeSure}</p>
-              <button type="button" className="btn" onClick={() => setSure(false)}>{copy.team.keep}</button>
-              <div className="gap" />
-              <button type="button" className="btn btn-quiet btn-danger" id="team-close-yes" onClick={() => void act('admin_close', { p_email: email }, copy.team.saved)}>
-                {copy.team.closeYes}
-              </button>
-            </div>
           )}
           {looked && (
             <ul className="del-list" id="team-looked">

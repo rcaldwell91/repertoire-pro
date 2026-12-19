@@ -9,9 +9,9 @@ export function TrialEnded() {
   return (
     <div className="card" id="trial-ended">
       <p className="line">{copy.billing.trialEnded}</p>
-      <button type="button" className="btn" id="trial-pay" onClick={() => { void answerTrial('pay'); navigate('/profile/billing', 'screen'); }}>{copy.billing.trialPay}</button>
+      <button type="button" className="btn btn-quiet" id="trial-pay" onClick={() => { void answerTrial('pay'); navigate('/profile/billing', 'screen'); }}>{copy.billing.trialPay}</button>
       <div className="gap" />
-      <button type="button" className="btn btn-quiet" id="trial-free" onClick={() => void answerTrial('free')}>{copy.billing.trialFree}</button>
+      <button type="button" className="text-link" id="trial-free" onClick={() => void answerTrial('free')}>{copy.billing.trialFree}</button>
     </div>
   );
 }

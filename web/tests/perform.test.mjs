@@ -142,7 +142,7 @@ try {
     if (want('perform-twice')) check('perform-twice', !!p && p.date === day(12) && p.songs.join() === 'song-a,song-b' && p.built === TODAY, JSON.stringify(p));
   }
 
-  if (want('perform-start') || want('perform-come-back')) {
+  if (want('perform-start') || want('perform-come-back') || want('perform-time-line')) {
     await fresh(perf(day(20)));
     await go('/home', `!!document.querySelector('#perform-start')`);
     const noWork = !(await has('#perform-work'));
@@ -154,6 +154,13 @@ try {
     await page.waitFor(`!!document.querySelector('#perform-work')`, 3000);
     const w20 = await work();
     const fitted = await text('#perform-fit');
+    /* Build 21, Part 5, item 4: 20 minutes picked and all of the day's work shorter than that: it says so, never "Fitted to"
+       a time that wasn't picked */
+    if (want('perform-time-line')) {
+      const n = Number((fitted || '').match(/\d+/)?.[0]);
+      const line = n < 20 ? fill(copy.perform.allOf, { n }) : fill(copy.perform.fitted, { n });
+      check('perform-time-line', !!n && (fitted || '').startsWith(line), `20 picked; the work takes ${n}: "${fitted}"`);
+    }
     if (want('perform-start')) {
       /* a sore voice: the warm-up only */
       await page.tap('#perform-fit-change');

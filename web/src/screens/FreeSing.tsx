@@ -193,7 +193,8 @@ export function FreeSing() {
     const name = cleanName(naming, freeName(new Date()));
     if (playing) c.stop();
     /* kept dry, as sung, with the effects as they were set beside it (the old app's way) */
-    await saveTake({ ...toStored(rv, FREE_KEY, name), free: true, fx });
+    /* Build 21: "Kept" only once it really was (a full takes room keeps nothing: its own note says so) */
+    if (!(await saveTake({ ...toStored(rv, FREE_KEY, name), free: true, fx }))) return;
     setStatus(fill(copy.free.kept, { name }));
     decided();
   }

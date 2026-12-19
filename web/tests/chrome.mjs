@@ -8,6 +8,9 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+/* Build 21, Part 5, item 6: RP_TRACE=1 writes each page load and tap, time-stamped, to stderr, so a run that hangs or
+   fails once says where and when */
+const trace = (what) => { if (process.env.RP_TRACE) process.stderr.write(new Date().toISOString().slice(11, 23) + ' ' + what + '\n'); };
 export const CHROME = process.env.CHROME || '/opt/pw-browsers/chromium';
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -151,6 +154,7 @@ class Page {
   /* Build 20: a page that never finishes loading, or code that never answers, stops the test with what it was waiting
      for (fixline once hung in Build 19 with no word of where; these two had no time limit) */
   async goto(url) {
+    trace('goto ' + url);
     const loaded = this.c.once('Page.loadEventFired');
     await this.c.send('Page.navigate', { url });
     await limit(loaded, 30000, 'the page did not finish loading in 30 s: ' + url);
@@ -171,6 +175,7 @@ class Page {
   }
   /** a real tap in the middle of the element */
   async tap(selector) {
+    trace('tap ' + selector);
     const box = await this.eval(`(() => {
       const el = document.querySelector(${JSON.stringify(selector)});
       if (!el) return null;

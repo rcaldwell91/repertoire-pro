@@ -30,6 +30,7 @@ import { LevelBar } from '../ui/LevelBar';
 import { MapBar, MapHead, MapSlot } from '../ui/MapFrame';
 import { NoteMap } from '../ui/NoteMap';
 import { SoundTrouble } from '../ui/SoundTrouble';
+import { toTop } from '../shell/pinned';
 
 const HEADPHONES_SEEN = 'rp.hint.headphones';
 const ANY_OCTAVE = 'rp.anyOctave';
@@ -254,7 +255,7 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
     setHearSideNow('take');
     setCompare({ take: t, url, before, beforeUrl });
     setPos(Math.max(t.songAt, before.songAt));
-    window.scrollTo(0, 0);
+    toTop();
   }
   /* Library's "Next to your Before" (2 Dec): opened with a take handed over,
      the song opens with it next to its Before, as from Your takes here */
@@ -404,6 +405,7 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
   const at = seeking ?? pos;
   /* the one line under the title (Robert, 23 Nov): what is happening, or the singer's line being read; nothing once
      ready; hidden while the song plays, its room kept so nothing moves under a finger; a problem always shown */
+  const takeWaits = !!rv && !(playing && !heard) && !compare;
   const lineShown = (
       <div className="line" id="song-line" style={playing && !problem ? { visibility: 'hidden' } : undefined}>
         <span className={problem ? 'problem' : ''} role="status">{line?.text}</span>
@@ -458,9 +460,22 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
             <button type="button" className="round" id="back-10" aria-label={copy.song.back10} disabled={!parts} onClick={back10}>
               <RotateCcw size={24} strokeWidth={2} aria-hidden="true" />
             </button>
-            <button type="button" className="round play" id="song-play" data-ready={has?.full && !(rv && !(playing && !heard)) && !compare ? '1' : '0'} disabled={!parts} onClick={toggle}>
-              {sounding || (playing && snap.state === 'counting-in') ? copy.song.pause : playing ? copy.song.starting : copy.song.start}
-            </button>
+            {/* Build 21 (Robert, 19 Dec): while a take waits, Save takes Start's place as the one main button; while two
+                takes are compared, Play both does. Start comes back once the take is saved or thrown away. */}
+            {takeWaits ? (
+              <button type="button" className="round play" id="take-save" data-ready="1"
+                onClick={() => { if (playing) c.stop(); void saveTake(toStored(rv!, props.id, song.title)).then((ok) => { if (!ok) return; setHeard(null); decided(); }); }}>
+                {copy.take.save}
+              </button>
+            ) : compare && together ? (
+              <button type="button" className="round play" id="compare-play" data-ready="1" disabled={!parts} onClick={playCompare}>
+                {hearingTake && heard?.key === 'compare' ? copy.takes.stop : copy.takes.play}
+              </button>
+            ) : (
+              <button type="button" className="round play" id="song-play" data-ready={has?.full && !compare ? '1' : '0'} disabled={!parts} onClick={toggle}>
+                {sounding || (playing && snap.state === 'counting-in') ? copy.song.pause : playing ? copy.song.starting : copy.song.start}
+              </button>
+            )}
             <button type="button" className="round" id="repeat-part" aria-label={copy.song.repeat} aria-pressed={!!loop}
               disabled={!parts} onClick={repeat}>
               <Repeat size={24} strokeWidth={2} aria-hidden="true" />
@@ -470,7 +485,7 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
       <p className="line" style={{ minHeight: '1.5em', textAlign: 'center' }} id="repeat-line">
         {loop ? fill(copy.song.repeating, { from: clock(loop.start), to: clock(loop.end) }) : ''}
       </p>
-      {rv && !(playing && !heard) && (
+      {takeWaits && (
         <section className="card take-review" id="take-review" aria-label={copy.take.title}>
           <h2>{copy.take.title}</h2>
           <p id="take-summary">
@@ -482,10 +497,6 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
             <button type="button" className="text-link" id="take-hear"
               onClick={(e) => playTake(e, { key: 'review', url: rv.url, songAt: rv.take.songAt, t: rv.t, m: rv.m })}>
               {hearingTake && heard?.key === 'review' ? copy.take.stop : copy.take.hear}
-            </button>
-            <button type="button" className="btn" id="take-save"
-              onClick={() => { void saveTake(toStored(rv, props.id, song.title)); if (playing) c.stop(); setHeard(null); decided(); }}>
-              {copy.take.save}
             </button>
             <button type="button" className="text-link" id="take-send" onClick={() => navigate(sendRoute(props.id), 'screen')}>
               {copy.take.send}
@@ -511,9 +522,6 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
                   onClick={() => setHearSide('take')}>{copy.takes.hearThis}</button>
               </div>
               <div className="take-actions">
-                <button type="button" className="btn" id="compare-play" disabled={!parts} onClick={playCompare}>
-                  {hearingTake && heard?.key === 'compare' ? copy.takes.stop : copy.takes.play}
-                </button>
                 <button type="button" className="text-link" id="compare-done"
                   onClick={() => { if (playing && heard?.key === 'compare') c.stop(); setHeard(null); setCompare(null); }}>{copy.takes.done}</button>
               </div>

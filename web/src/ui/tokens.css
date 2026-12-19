@@ -364,6 +364,7 @@ input[type='range'] {
    the line under the title shows (62 px with its gap: splitting, reading,
    a problem; Robert, 23 Nov: nothing once ready) the map is that much
    shorter, so Start stays exactly where it was. */
+.notemap canvas, .bubbles canvas { touch-action: pan-y; }
 .notemap canvas { display: block; width: 100%; height: clamp(260px, calc(100dvh - 334px), 620px); border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); }
 main:has(#song-line) .notemap canvas { height: clamp(260px, calc(100dvh - 396px), 620px); }
 .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--tap); }
@@ -821,14 +822,32 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
   position: fixed;
   left: 8px;
   right: 8px;
+  /* Build 21, Part 3: a sheet from the bottom, never more than 60% of the screen's height; above the keyboard when it's up */
   bottom: calc(var(--tabs-h) + 8px);
-  max-height: 70vh;
+  max-height: 60vh;
   max-width: 624px;
   margin: 0 auto;
-  overflow: auto;
-  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: 4px;
+  z-index: 9;
   box-shadow: 0 4px 16px var(--shadow-2);
+  touch-action: pan-y;
 }
+.assistant-scrim { position: fixed; inset: 0; z-index: 8; background: var(--scrim); }
+.assistant-grip { display: flex; justify-content: center; padding: 2px 0 6px; cursor: grab; touch-action: none; }
+.assistant-grip span { width: 40px; height: 4px; border-radius: 2px; background: var(--line); }
+.assistant-top { touch-action: none; }
+.assistant-turns { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.assistant-foot { flex: none; border-top: 1px solid var(--line); padding-top: 8px; }
+.assistant-foot .field { margin: 0 0 8px; }
+.assistant-foot textarea { min-height: 0; height: 52px; }
+/* typing: the tab bar steps aside and the sheet sits just above the keyboard, as tall as there is room for */
+body:has(#assistant-text:focus) .assistant-sheet { bottom: calc(var(--kb, 0px) + 8px); max-height: min(60vh, calc(var(--seen-h, 100vh) - 56px)); }
+body:has(#assistant-text:focus) nav.tabs { display: none; }
+/* on a screen with a bar pinned at its bottom: the round speech bubble alone */
+.assistant-btn.assistant-icon { min-width: 48px; width: 48px; padding: 0; justify-content: center; }
 .assistant-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .assistant-top h2 { margin: 0; font-size: 1.2rem; }
 .assistant-close { min-width: var(--tap); padding: 8px; }
@@ -849,7 +868,7 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 
 /* your picture, or initials (Build 15): a circle; in the top corner of each tab screen it is the way to the profile */
 .avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--card); border: 2px solid var(--accent-line); color: var(--ink); font-weight: 800; line-height: 1; overflow: hidden; }
-.avatar-btn { position: absolute; top: 18px; right: 16px; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--bg); cursor: pointer; }
+.avatar-btn { position: absolute; z-index: 6; top: 18px; right: 16px; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--bg); cursor: pointer; }
 
 /* the level card and the XP bar (Robert, 13 Dec, Build 15, Part 9). The bar's fill is the app's own gradient. */
 .level-card { display: flex; flex-direction: column; gap: 10px; }
@@ -916,7 +935,9 @@ ul.library-takes { list-style: none; margin: 0; padding: 0; }
 /* every lock shows its plan and price (Build 16, the price test): a small chip, never just an icon */
 .lock-price { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px;
   color: var(--muted); font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
-.door .lock-price { position: absolute; top: 10px; right: 10px; }
+/* Build 21, Part 5, item 3: the lock sits under the door's name, never over its icon */
+.door .lock-price { position: static; align-self: flex-start; margin-top: 6px; max-width: 100%; white-space: normal; }
+.song-switch .locked-note { margin: 4px 0 0; font-size: 0.85rem; line-height: 1.3; }
 .song-part .lock-price { margin-left: 8px; }
 .level-card-top .lock-price { margin-left: auto; }
 
@@ -1158,8 +1179,11 @@ body:has(main :is(input:not([type=checkbox], [type=radio], [type=range], [type=f
 
 /* ---- The look (Robert, 15 Dec, Build 17; web/docs/screens.md "Look (15 Dec)") ---- */
 
-/* the one main button: the gradient, a shade deeper under its white words so they read at 4.5 to 1 */
+/* the one main button: the gradient at full strength (Build 21); its white words bold and at least 18.66 px, so they
+   are large words and read at the large-text line, 3 to 1, at the gradient's darkest point */
 .btn:not(.btn-quiet):not(.btn-danger):not(.btn-coach) { background-image: var(--brand-button); }
+.btn, .play { font-weight: 700; }
+.btn:not(.btn-quiet):not(.btn-danger):not(.btn-coach):not(.btn-start), .play { font-size: 1.05rem; }
 /* a quiet button: soft purple words, its outline in the line colour */
 .btn-quiet { color: var(--accent); border-color: var(--accent-line); }
 
@@ -1211,6 +1235,23 @@ main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); 
 .pin-page { display: flex; flex-direction: column; min-height: calc(100dvh - var(--tabs-h) - var(--canta-room) - 40px); }
 .pin-main { position: sticky; bottom: calc(var(--tabs-h) + var(--canta-room) + 8px); margin-top: auto; padding-top: 12px; z-index: 4; background: var(--bg); }
 .pin-main .btn-start { margin: 0; }
+/* Build 21, Part 2, item 2: your picture is top right on every screen; a gear or other icon there sits just left of
+   it, and the Back link is only as wide as its words */
+.map-head > .back { align-self: flex-start; }
+.ex-top, .sing-top, .step-top, .part-head { padding-right: 56px; }
+.lesson-title .lesson-more { margin-top: 8px; }
+/* Build 21: a screen with a bar pinned at the bottom (shell/pinned): the screen scrolls in its own area that ends where
+   the bar starts, and the bar sits fixed above the tab bar (and Ask Canta's room, for a main button), so nothing to tap
+   is ever under it */
+.screen.pinned { position: fixed; top: 0; left: 0; right: 0; bottom: var(--pin-room, 0px); overflow-y: auto; overscroll-behavior: contain; padding-bottom: 16px; z-index: 1; }
+.screen.pinned .pin-main:not(.pin-own *) { position: fixed; left: 0; right: 0; bottom: calc(var(--tabs-h) + var(--canta-room)); max-width: 640px; margin: 0 auto; padding: 8px 16px; box-sizing: border-box; }
+.screen.pinned .map-bar { position: fixed; left: 0; right: 0; bottom: var(--tabs-h); max-width: 640px; margin: 0 auto; padding: 8px 12px; }
+/* Build 21: a screen whose top part scrolls on its own, ending where its bar starts (the edit screen): the whole screen
+   fits the room between the top and Ask Canta, so the page itself never scrolls and nothing goes under the bar */
+.pin-own { display: flex; flex-direction: column; height: calc(100dvh - var(--tabs-h) - var(--canta-room) - 24px); margin: -16px -16px 0; }
+.pin-own > .pin-top { flex: none; min-height: 70px; padding: 16px 72px 0 16px; box-sizing: border-box; }
+.pin-own > .pin-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px 12px; }
+.pin-own > .pin-main { position: static; flex: none; margin: 0; padding: 8px 16px 0; }
 .pin-links { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: var(--tap); }
 .text-link { appearance: none; background: none; border: 0; padding: 10px 2px; min-height: var(--tap); min-width: var(--tap); text-align: center; font: inherit; font-weight: 700; color: var(--accent); cursor: pointer; }
 .text-link:disabled { opacity: 0.45; cursor: default; }
@@ -1287,3 +1328,11 @@ main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); 
 /* a take's card: the one big button on its own row, the small links under it (Build 20, 19 Dec) */
 .take-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
 .take-actions .btn { order: -1; flex: 1 1 100%; }
+
+/* the takes-full note: a card at the top of the page, clear of your picture (Build 21) */
+.take-full { margin: 0 56px 12px 0; padding: 12px 14px; background: var(--card); border-radius: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; line-height: 1.35; }
+.take-full .btn-link { margin-left: auto; }
+.link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; }
+.billing-trial-start { margin-top: 14px; }
+.yours-chip { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--accent-line); color: var(--accent); font-size: 0.85rem; font-weight: 700; }
+#billing-now + .billing-trial-start, [id^='buy-'][data-current] { min-height: var(--tap); display: flex; align-items: center; flex-wrap: wrap; }

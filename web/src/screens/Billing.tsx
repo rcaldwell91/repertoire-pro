@@ -87,7 +87,7 @@ export function Billing() {
       {me.trial ? (
         <p className="hint" id="billing-trial">{me.trial.running ? fill(copy.billing.trialOn, { day: day(me.trial.ends_at) }) : copy.billing.trialUsed}</p>
       ) : (
-        <button type="button" className="btn btn-quiet btn-row" id="billing-trial-start" disabled={busy} onClick={() => {
+        <button type="button" className="btn btn-quiet btn-row billing-trial-start" id="billing-trial-start" disabled={busy} onClick={() => {
           if (TRIAL_NEEDS_CARD) return void go({ action: 'trial' }, (d) => { if (typeof d.url === 'string') location.assign(d.url); });
           setBusy(true);
           void startTrial().then((ok) => { setBusy(false); if (!ok) setSaid(copy.billing.trialNo); });
@@ -96,9 +96,16 @@ export function Billing() {
       <h2>{copy.billing.pick}</h2>
       {PLAN_IDS.flatMap((p) =>
         (['month', 'year'] as Interval[]).map((i) => (
+          /* the plan you're on isn't offered as a purchase: it's marked as yours (Build 21) */
+          me.access !== 'free' && me.plan === p && me.interval === i ? (
+            <p key={p + i} className="line" id={`buy-${p}-${i}`} data-current="1">
+              {fill(i === 'year' ? copy.billing.year : copy.billing.month, { plan: PLANS[p].name, price: '$' + PLANS[p][i] })}{' '}<span className="yours-chip">{copy.billing.yours}</span>
+            </p>
+          ) : (
           <button key={p + i} type="button" className="btn btn-quiet btn-row" id={`buy-${p}-${i}`} disabled={busy} onClick={() => void pick(p, i)}>
             <span>{fill(i === 'year' ? copy.billing.year : copy.billing.month, { plan: PLANS[p].name, price: '$' + PLANS[p][i] })}</span>
           </button>
+          )
         )),
       )}
       {me.paused_until && <p className="hint" id="billing-paused">{fill(copy.billing.paused, { day: day(me.paused_until) })}</p>}

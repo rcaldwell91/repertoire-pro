@@ -198,7 +198,9 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 
 | Action | Mark | Where it is now | Note |
 |---|---|---|---|
-| Ask | there | the "Ask Canta" bubble, bottom right of every tab, signed in | |
+| Ask | there | the "Ask Canta" bubble, bottom right of every screen, signed in; a round speech bubble on screens with a bottom bar (Build 21) | opens as a sheet from the bottom, at most 60% of the screen, the page dimmed (`canta:sheet-60`, `sheet-dim`, `button-icon`) |
+| Close the sheet | built (Build 21) | tap the dimmed page, the X, or drag the sheet down | (`canta:close-page`, `close-x`, `close-drag`) |
+| Type with the keyboard up | built (Build 21) | the typing box and Send sit just above the keyboard; the latest answer stays seen | (`canta:keyboard`, `long-scroll`) |
 | An answer that never comes | built tonight | by itself | after 45 seconds (a plan: 150) the singer is told and can ask again (`ai:assistant-no-answer`) |
 | It only offered to open something | built tonight | by itself | asks first, "Open it" (`ai:assistant-offers`) |
 | Keep, find, delete | not wanted | | Big build 5: chats are kept nowhere |
@@ -343,8 +345,16 @@ real coach workflow yet: Robert has not walked it end to end.
 | See where it came from | built (Build 19) | the exercise page, under its line | "From a video Robert added", a link only when one is stored (`mine:mine-open`) |
 | Change one: rename it, its notes, sounds, start note, climb, rhythm and speed; hear it; save or cancel | built (Build 20) | the exercise › Edit (tap a note: Up, Down, Add a note, Remove note; Sung on; Start note; Climb; Rhythm; Speed; Hear it) › Save or Cancel | only the owner, checked on the server (`mine-edit:edit-all`, `server-owner-only`, `edit-hear`, `edit-cancel`); a draft survives leaving, the phone sleeping and a reload (`edit-leave`, `edit-sleep`); no signal, a double tap and two phones are each handled (`edit-offline`, `edit-twice`, `edit-two-phones`) |
 | Delete one, with Undo | built (Build 20) | the exercise › Edit › Delete exercise (Undo on the list for 8 s) | gone from the server only after Undo runs out (`mine-edit:delete-undo`, `delete-gone`) |
-| Put the list in order | built, hidden (Build 20) | Train › Your exercises › Edit the list › Move up / Move down | shows only once the order column is added (script 2026-12-18-my-exercises-position.sql, NOT APPLIED, waiting on Robert) (`mine:mine-order`, `mine-edit:order`) |
+| Put the list in order | built (Build 20; on since Build 21) | Train › Your exercises › Edit the list › Move up / Move down | the order column was added 19 Dec (script 2026-12-18-my-exercises-position.sql, applied by Claude 19 Dec) (`mine-edit:order`) |
 | Make a new one | missing | | not asked for yet: only Robert's five, from his video |
+
+## Build 21 (19 Dec): looking back, your picture, a take's Save
+
+| Action | Mark | Where it is now | Note |
+|---|---|---|---|
+| Look back at what you sang | built (Build 21) | any note map, paused (an exercise, a session step, a routine, Your exercises, Free sing, a song): drag it sideways | Start or Resume snaps back to where it stopped; no drag while singing (`lookback:ex-drag-back`, `ex-resume`, `ex-no-drag-singing`, `free-drag-back`) |
+| Open your profile | built (Build 21) | your picture, top right of every screen; away only while singing | a gear or other icon there sits just left of it (screen test "NO PICTURE BUTTON", "PICTURE OVER") |
+| Save a take | built (Build 21) | Learn a song, a take waiting: Save in the bottom row, where Start was | Hear it, Send to a coach and Try again are small links; Start comes back once it's saved or thrown away (`takes:take-save-bottom`) |
 
 ## What moved in Build 15, and where it lives now
 

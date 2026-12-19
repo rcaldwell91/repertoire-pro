@@ -3,7 +3,7 @@ import { X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { copy, fill } from '../core/copy';
 import { FEELS, MINUTES, type Feel } from '../core/coach';
-import { daysBetween, MAX_DAYS_AHEAD, perfDay, workKey, type PerfDay, type Performance, type Work } from '../core/performance';
+import { daysBetween, MAX_DAYS_AHEAD, minutesFor, perfDay, workKey, type PerfDay, type Performance, type Work } from '../core/performance';
 import { dayOf } from '../core/streak';
 import { holdPicked, onList } from '../data/songs';
 import { clearFit, doneToday, keepFit, keepPerformance, keptFit, markDoneToday, onPerformance, usePerfSet, usePerformance } from '../data/performance';
@@ -203,7 +203,7 @@ export function PerformanceToday(props: { perf: Performance; foot?: React.ReactN
               </li>
             ))}
           </ol>
-          <p className="hint" id="perform-fit">{fill(copy.perform.fitted, { n: day.minutes })}{' '}
+          <p className="hint" id="perform-fit">{fill(day.minutes < minutesFor(fit.mins, feel) ? copy.perform.allOf : copy.perform.fitted, { n: day.minutes })}{' '}
             <button type="button" className="btn btn-quiet btn-link" id="perform-fit-change" onClick={() => setAsking('time')}>{copy.program.fitChange}</button>
           </p>
         </>

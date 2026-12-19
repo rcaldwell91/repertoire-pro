@@ -36,7 +36,7 @@ if (!PARTS.every((p) => existsSync(`${PREFIX}-${p}.mp3`))) {
   process.exit(1);
 }
 
-const ALL = ['take-voice-only', 'take-lines-up', 'take-review', 'take-no-clip', 'take-leave', 'take-endings', 'take-removed-undo', 'take-saved-first', 'take-offline', 'take-reply-lost',
+const ALL = ['take-save-bottom', 'take-voice-only', 'take-lines-up', 'take-review', 'take-no-clip', 'take-leave', 'take-endings', 'take-removed-undo', 'take-saved-first', 'take-offline', 'take-reply-lost',
   'take-delete-undo', 'take-send', 'take-private', 'apps-side-by-side', 'take-new-phone', 'old-app-takes', 'take-send-kept', 'take-unlinked', 'take-no-coach', 'take-words', 'no-page-errors'];
 const results = [];
 function check(name, ok, detail) {
@@ -148,6 +148,8 @@ async function signInAs(p, email) {
 /* the song's parts and a take are long sounds; the count-in's beeps (Robert, 24 Oct) are not counted */
 const SONG = 'starts.filter((x) => x.seconds > 1)';
 async function singTake(from, seconds) {
+  /* a take still waiting from before: thrown away first (Build 21: there's no Start while one waits) */
+  if (await page.eval(`!!document.querySelector('#take-again')`)) { await page.tap('#take-again'); await page.waitFor(`!!document.querySelector('#song-play')`, 3000); }
   await page.eval(`window.__mirror.on = true`);
   await page.eval(`(() => { const r = document.querySelector('#song-position'); r.focus();
     const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(r, ${from});
@@ -200,8 +202,19 @@ try {
   const summary = await page.eval(`document.querySelector('#take-summary')?.textContent`);
   /* keep it, so the recording can be read back from the phone */
   const had = (await takesKept()).map((t) => t.id);
+  /* Build 21 (Robert, 19 Dec): while a take waits, Save is in the bottom row in Start's place, the one main button,
+     on the first screen; Hear it, Send to a coach and Try again are small links; Start comes back once it's saved */
+  const bottom = await page.eval(`(() => { scrollTo(0, 0); const b = document.querySelector('#take-save'); const r = b?.getBoundingClientRect();
+    const tab = document.querySelector('nav.tabs')?.getBoundingClientRect().top ?? innerHeight;
+    return { inBar: !!b?.closest('.map-bar'), main: !!b && b.classList.contains('play') && getComputedStyle(b).backgroundImage.includes('gradient'),
+      first: !!r && r.bottom <= tab, start: !!document.querySelector('#song-play'),
+      links: ['#take-hear', '#take-send', '#take-again'].every((s) => document.querySelector(s)?.className === 'text-link'),
+      cardBtns: document.querySelectorAll('#take-review .btn').length }; })()`);
   await page.tap('#take-save');
   await page.waitFor(`document.querySelectorAll('.take-row').length > ${had.length}`, 5000);
+  const back = await page.waitFor(`!!document.querySelector('#song-play') && !document.querySelector('#take-save')`, 3000);
+  if (want('take-save-bottom')) check('take-save-bottom', bottom.inBar && bottom.main && bottom.first && !bottom.start && bottom.links && bottom.cardBtns === 0 && back,
+    `while it waits: Save in the bottom row ${bottom.inBar}, the main look ${bottom.main}, on the first screen ${bottom.first}, Start hidden ${!bottom.start}, small links ${bottom.links}, big buttons on the card ${bottom.cardBtns}; after Save, Start back ${back}`);
   const first = (await takesKept()).find((t) => !had.includes(t.id));
   if (first) made.add(first.id);
   const sound = await page.eval(`(async () => {
@@ -470,22 +483,17 @@ try {
     const shown = await page.waitFor(`(${LINE}).includes(${JSON.stringify(copy.take.removed)})`, 2000);
     await page.tap('#undo-remove');
     const back = await page.waitFor(`document.querySelector('#take-summary')?.textContent === ${JSON.stringify(pct1)}`, 2000);
-    /* singing again throws it away too */
-    await page.eval(`window.__mirror.on = true`);
-    const n = await page.eval(S(SONG + '.length'));
-    await page.tap('#song-play');
-    await page.waitFor(S(`${SONG}.length >= ${n + 2}`), 8000);
-    const shown2 = await page.waitFor(`(${LINE}).includes(${JSON.stringify(copy.take.removed)})`, 2000);
-    await sleep(1000);
-    await page.tap('#undo-remove');
-    const back2 = await page.waitFor(`document.querySelector('#take-summary')?.textContent === ${JSON.stringify(pct1)}`, 3000);
+    /* Build 21: while a take waits there's no Start to sing again with (Save is in its place); Start comes back once
+       the take is saved or thrown away */
+    const noStart = await page.eval(`!document.querySelector('#song-play') && !!document.querySelector('#take-save')`);
     const quiet = await page.waitFor(S('live.size === 0'), 2000);
     await page.tap('#take-again');
+    const startBack = await page.waitFor(`!!document.querySelector('#song-play')`, 2000);
     await sleep(6500);
     const after = await page.eval(LINE);
-    check('take-removed-undo', shown && back && shown2 && back2 && quiet && !after.trim(),
-      `Try again: "${copy.take.removed}" with Undo ${shown}, and Undo brought the same take back ${back}; singing again: the same ${shown2}, ` +
-      `Undo stopped the song and brought it back ${back2 && quiet}; a few seconds after Try again the line is gone ${!after.trim()}`);
+    check('take-removed-undo', shown && back && noStart && quiet && startBack && !after.trim(),
+      `Try again: "${copy.take.removed}" with Undo ${shown}, and Undo brought the same take back ${back}; while it waits no Start, Save in its place ${noStart}; ` +
+      `nothing playing ${quiet}; Try again brings Start back ${startBack}; a few seconds after Try again the line is gone ${!after.trim()}`);
   }
 
   /* 3. kept on the phone first; online when it can be */

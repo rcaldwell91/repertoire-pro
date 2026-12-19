@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLookBack } from './lookBack';
 import { foldTo, keyName, penDown, singerAt, type Range } from '../core/notemap';
 import { songView, type SongView } from '../core/songview';
 import { isRight, singerNow } from '../core/takes';
@@ -68,6 +69,9 @@ export function NoteMap(props: { lines: Lines; range: Range | null; now: () => n
       follows the voice; core/freesing Follow). The spacing is the same. */
   view?: (at: number, span: number) => number }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const drawRef = useRef<() => void>(() => {});
+  const back = useLookBack(ref, props.live, () => { const cv = ref.current; return cv ? (cv.clientWidth - GUTTER) / SPAN : 0; },
+    () => propsRef.current.now(), () => drawRef.current());
   const propsRef = useRef(props);
   /* the view's path, worked out once for this line and this map's height */
   const path = useRef<{ line: Float32Array; len: number; readTo: number; span: number; v: SongView; has: boolean } | null>(null);
@@ -92,7 +96,9 @@ export function NoteMap(props: { lines: Lines; range: Range | null; now: () => n
       if (!g || !W || !H) return;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, H);
-      const at = now();
+      /* looking back while paused (Build 21): the view only; zero again the moment singing starts */
+      const at = now() - (propsRef.current.live ? 0 : back.current);
+      cv.dataset.back = (propsRef.current.live ? 0 : back.current).toFixed(2);
       const pad = 10;
       const span = Math.max(1, (H - 2 * pad) / ROW_PX);
       const p = path.current;
@@ -206,6 +212,7 @@ export function NoteMap(props: { lines: Lines; range: Range | null; now: () => n
       (cv as HTMLCanvasElement & { drawn?: unknown }).drawn = { lines, you: yp, hits, before: bp, anyOctave };
       if (propsRef.current.live) raf = requestAnimationFrame(draw);
     };
+    drawRef.current = draw;
     draw();
     if (props.live) raf = requestAnimationFrame(draw);
     const t = props.live ? 0 : window.setInterval(draw, 250);

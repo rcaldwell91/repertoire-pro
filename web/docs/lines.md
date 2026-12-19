@@ -614,7 +614,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | plan-ended card | Saving {done} of {of} | stays |  | progress of something running | billing.downloading |
 | plan-ended card | Your scores and takes are kept until {day}. | stays |  | shows data the singer reads | billing.endedKept |
 | plan-ended card | Your plan has ended. | stays |  | tells what to do or what happened | billing.endedTitle |
-| plan-ended card | They are deleted for good on {day}. | stays |  | shows data the singer reads | billing.endedWarn |
+| plan-ended card | Your scores and takes are deleted on {day}. | changed (Build 21: alone in the last week) |  | shows data the singer reads | billing.endedWarn |
 | plan-ended card | Pick a plan | stays |  | button, label or value | billing.pickAgain |
 | plan-ended card | Your half price ends {day}. | stays |  | shows data the singer reads | billing.saleEnds |
 | plan-ended card | Stop | stays |  | button, label or value | billing.stopDownload |
@@ -708,6 +708,7 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Profile › Plan and billing | Not set up yet. | stays |  | tells what to do or what happened | billing.notReady |
 | Profile › Plan and billing | No signal. Try again. | stays |  | error / why it failed, with fix | billing.offline |
 | Profile › Plan and billing | You are on {plan}. | stays |  | shows data the singer reads | billing.onPlan |
+| Profile › Plan and billing, the plan you're on | Your plan | new (Build 21) |  | marks the plan you're on, not offered again | billing.yours |
 | Profile › Plan and billing | Thanks. Your plan updates in a moment. | stays |  | result of the tap | billing.paid |
 | Profile › Plan and billing | Pick a plan | stays |  | button, label or value | billing.pick |
 | Profile › Plan and billing | Free | stays |  | button, label or value | billing.previewFree |
@@ -2629,3 +2630,4 @@ The moves, cuts and design calls come first; then every line that stays, by scre
 | Train › Your exercises › Edit the list | Move down | stays |  | Build 20: editing Your exercises (only its owner) | a label or a button | mineEdit.moveDown |
 | Train › Your exercises › Edit the list | Not moved. No signal. Try again. | stays |  | Build 20: editing Your exercises (only its owner) | a status or the line that decides the next tap | mineEdit.notMoved |
 | Train › Your exercises › one, no signal | Can't reach your exercises. Try again soon. | stays | Build 19: Your exercises (only an account with its own) | a problem, with its next step | train.mineOffline |
+| Home › Today's session (a performance ahead) › Start, the time picked | All of today's work: about {n} minutes. | stays |  | Build 21: said when all of the day's work is shorter than the time picked (it read "Fitted to 11 minutes" after 20) | a status or the line that decides the next tap | perform.allOf |

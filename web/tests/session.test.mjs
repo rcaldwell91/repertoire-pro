@@ -94,15 +94,17 @@ try {
     await go('/home/session', `!!document.querySelector('#ex-start')`);
     const L = await layout();
     const meta = fill(copy.step.meta, { n: 1, all: 3, kind: copy.cats.warmup, m: 0 }).replace(/about 0 min$/, '');
-    const corner = ok(L.end) && L.end.r >= L.w - 24 && L.end.t < 80 && ok(L.label) && L.label.l <= 24 && L.label.text === copy.coachMe.title;
+    /* Build 21: your picture is top right on every screen, and the X sits just left of it (at most 16 between them) */
+    const pic = await page.eval(`(() => { const b = document.querySelector('#go-profile')?.getBoundingClientRect(); return b ? { l: b.left, r: b.right, t: b.top } : null; })()`);
+    const corner = ok(L.end) && !!pic && pic.r >= L.w - 24 && L.end.r <= pic.l && pic.l - L.end.r <= 16 && L.end.t < 80 && ok(L.label) && L.label.l <= 24 && L.label.text === copy.coachMe.title;
     const order = ok(L.h1) && ok(L.of) && L.label.b <= L.h1.t + 4 && L.h1.b <= L.of.t + 4;
     const links = ok(L.more) && ok(L.skip) && L.more.text === copy.step.more && L.skip.text === copy.step.skip && L.more.l < L.w / 2 && L.skip.r > L.w / 2
       && L.more.t >= L.start.b && L.skip.t >= L.start.b;
-    const only = JSON.stringify([...L.ids].sort()) === JSON.stringify(['ex-more', 'ex-start', 'skip-step', 'step-end', 'summary'].sort());
+    const only = JSON.stringify([...L.ids].sort()) === JSON.stringify(['ex-more', 'ex-start', 'skip-step', 'step-end', 'summary', 'go-profile'].sort());
     if (want('step-layout')) {
       check('step-layout', corner && order && L.h1.text === name('liptrill') && L.of.text.startsWith(meta) && /about \d+ min$/.test(L.of.text) && L.bars === 3 && L.how
         && L.start.text === copy.train.start && pinned(L) && links && only && !L.ask && L.hash === '#/home/session',
-        `top: "${L.label?.text}" on the left, the X at ${L.end?.l}-${L.end?.r} of ${L.w} (corner ${corner}); title "${L.h1?.text}", "${L.of?.text}"; ${L.bars} bars; How to do it ${L.how}; ` +
+        `top: "${L.label?.text}" on the left, the X at ${L.end?.l}-${L.end?.r} of ${L.w} (corner, just left of your picture at ${pic?.l}: ${corner}); title "${L.h1?.text}", "${L.of?.text}"; ${L.bars} bars; How to do it ${L.how}; ` +
         `Start ${L.start?.t}-${L.start?.b}, ${L.start?.w} wide (Ask Canta from ${L.canta?.t}, tab bar from ${L.tabsTop}, screen ${L.h}): pinned ${pinned(L)}; ` +
         `links "${L.more?.text}" (left) and "${L.skip?.text}" (right) under Start ${links}; everything tappable: ${L.ids.join(', ')} (nothing else ${only}); a question box ${L.ask}`);
     }
@@ -288,9 +290,9 @@ try {
       await go('/train/routine/' + key + '/0', `!!document.querySelector('#ex-start')`);
       const L = await layout();
       const old = await page.eval(`!!document.querySelector('#end-session, #routine-step')`);
-      const good = L.label?.text === label && ok(L.end) && L.end.r >= L.w - 24 && L.bars >= 2 && L.of?.text.startsWith(`Step 1 of ${L.bars}`) && pinned(L)
+      const good = L.label?.text === label && ok(L.end) && L.end.r >= L.w - 24 - 64 && L.bars >= 2 && L.of?.text.startsWith(`Step 1 of ${L.bars}`) && pinned(L)
         && L.skip?.text === copy.step.skip && (!L.more || L.more.text === copy.step.more) && !old
-        && L.ids.every((id) => ['ex-more', 'ex-start', 'skip-step', 'step-end', 'summary'].includes(id));
+        && L.ids.every((id) => ['ex-more', 'ex-start', 'skip-step', 'step-end', 'summary', 'go-profile'].includes(id));
       seen.push({ key, good, label: L.label?.text, of: L.of?.text, ids: L.ids.join(' '), old });
     }
     await page.tap('#step-end');

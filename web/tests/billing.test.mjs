@@ -293,14 +293,15 @@ try {
       /* Build 13: a plan that ended, data held: Home says until when, warns in the last week, offers the downloads and a plan */
       mine = plan({ can_open: true, access: 'free', data: { state: 'hidden', delete_on: new Date(Date.now() + 5 * 86400e3).toISOString(), warn: true } });
       await go('/home', `!!document.querySelector('#plan-ended')`, 8000);
-      const kept = await text(page, '#plan-ended-kept');
-      const warn = await has(page, '#plan-ended-warn');
+      /* Build 21: in the last week the warning alone says the day (one situation, one message) */
+      const kept = await text(page, '#plan-ended-warn');
+      const warn = !(await has(page, '#plan-ended-kept'));
       const buttons = (await has(page, '#plan-ended-records')) && (await has(page, '#plan-ended-takes')) && (await has(page, '#plan-ended-pick'));
       mine = plan({ can_open: false, access: 'free', data: { state: 'hidden', delete_on: new Date(Date.now() + 5 * 86400e3).toISOString(), warn: true } });
       await go('/home', `!!document.querySelector('main h1')`);
       await sleep(800);
       const other = await has(page, '#plan-ended');
-      check('plan-ended', !!kept && kept.startsWith(copy.billing.endedKept.split('{')[0]) && warn && buttons && !other,
+      check('plan-ended', !!kept && kept.startsWith(copy.billing.endedWarn.split('{')[0]) && warn && buttons && !other,
         `says "${kept}"; warning ${warn}; download and pick buttons ${buttons}; shown to a singer billing doesn't reach ${other}`);
     }
     if (want('plan-ended-stop')) {
@@ -435,6 +436,10 @@ try {
       await go('/profile/billing', `!!document.querySelector('#billing-grace')`);
       const grace = await text(page, '#billing-grace');
       const manage = await has(page, '#billing-manage');
+      /* Build 21: the plan you're on is marked "Your plan", never offered as a purchase; the other interval still is */
+      const mineRow = await page.eval(`(() => { const e = document.querySelector('#buy-planA-month'); return e ? e.tagName + '|' + e.textContent : ''; })()`);
+      const other = await page.eval(`document.querySelector('#buy-planA-year')?.tagName || ''`);
+      check('plan-yours', mineRow.startsWith('P|') && mineRow.includes(copy.billing.yours) && other === 'BUTTON', `current row ${mineRow}; the yearly one is a ${other}`);
       checkoutUrl = 'about:blank#portal';
       await page.tap('#billing-manage');
       await sleep(1000);

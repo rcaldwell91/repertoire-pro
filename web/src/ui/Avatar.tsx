@@ -6,6 +6,8 @@ import { copy } from '../core/copy';
 import type { User } from '../data/auth';
 import { useUser } from '../shell/hooks';
 import { navigate } from '../shell/router';
+import { useSnapshot } from '../shell/conductor-context';
+import { isSinging } from './Assistant';
 
 /** up to two letters from a name ("Robert Caldwell" gives RC), else from the username or the email */
 export function initials(u: Pick<User, 'name' | 'username' | 'email'> | null): string {
@@ -43,4 +45,18 @@ export function AvatarButton() {
       {unread > 0 && <span className="avatar-dot" aria-hidden="true" />}
     </button>
   );
+}
+
+/* Build 21, Part 2, item 2 (Robert, 19 Dec: "it disappears on screens like Learn a song"): your picture in the top
+   corner of every screen, one tap to the profile. Not while singing (an exercise, a routine or session step, Free sing,
+   a song playing: anything sounding or listening), where a stray tap would stop the sound; it's back the moment that
+   stops. The profile itself shows the picture large instead. The page says which it is, for the screen tests. */
+export function TopPicture(props: { route: string }) {
+  const snap = useSnapshot();
+  const singing = isSinging(snap);
+  useEffect(() => {
+    document.documentElement.dataset.singing = singing ? '1' : '0';
+  }, [singing]);
+  if (singing || props.route === '/profile') return null;
+  return <AvatarButton />;
 }

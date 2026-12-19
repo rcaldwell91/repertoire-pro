@@ -1077,10 +1077,10 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
     if (!take || takeSaved) return;
     const o = shown?.o;
     const pct = o?.kind === 'pitch' ? Math.round((100 * o.hits) / Math.max(1, o.n)) : null;
+    /* Build 21: "Take saved" only once it really was (a full takes room keeps nothing: its own note says so) */
     void saveTake({ ...toStored(take, exerciseKey(e.id), name), rightPct: pct,
-      exercise: { id: e.id, notes: plan.played.filter((n) => !n.lead).map((n) => [n.m, n.t, n.d] as const) }, delays: delaysAt.current ?? c.delays() });
-    setTakeSaved(true);
-    void dropDraft(owner);
+      exercise: { id: e.id, notes: plan.played.filter((n) => !n.lead).map((n) => [n.m, n.t, n.d] as const) }, delays: delaysAt.current ?? c.delays() })
+      .then((kept) => { if (!kept) return; setTakeSaved(true); void dropDraft(owner); });
   }
 
   /* a take left unsaved last time (3 Dec): save it now, or throw it away */
@@ -1097,14 +1097,21 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
     if (!draft) return;
     yourLine(owner).load(draft.t, draft.m);
     const rv = review(takeOf(draft), null, HOP, anyOctave);
+    /* Build 21: "Saved" and the draft gone only once the take really was saved (a full takes room keeps nothing) */
     if (rv) {
       const kept = toStored(rv, exerciseKey(e.id), name);
       void saveTake({ ...kept, created: draft.created, rightPct: draft.ex?.rightPct ?? null,
-        exercise: { id: e.id, notes: draft.ex?.notes ?? [] } });
+        exercise: { id: e.id, notes: draft.ex?.notes ?? [] } }).then((ok) => {
+        if (!ok) return;
+        void dropDraft(owner);
+        setDraft(null);
+        setDraftSaid(copy.train.draftSaved);
+      });
+      return;
     }
     void dropDraft(owner);
     setDraft(null);
-    setDraftSaid(rv ? copy.train.draftSaved : null);
+    setDraftSaid(null);
   }
   function throwDraft() {
     void dropDraft(owner);

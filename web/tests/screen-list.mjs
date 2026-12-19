@@ -69,7 +69,9 @@ both('start-goals', 'Home › Find your range › Next (set-up: goals)', 'Start'
 row('start-experience-out', 'Set-up › goals picked › Next (experience)', 'out', 'Start', '/home/start', [['js', START], ['go', '/home/start'], ready('#start-goals'), ['tap', '#start-goals label'], ['tap', '#start-next'], ready('#start-experience')]);
 row('start-often-out', 'Set-up › experience › Next (how often)', 'out', 'Start', '/home/start',
   [['js', START], ['go', '/home/start'], ready('#start-goals'), ['tap', '#start-goals label'], ['tap', '#start-next'], ready('#start-experience'), ['tap', '#start-experience button'], ['sleep', 500], ['tap', '#start-next'], ready('#start-often')]);
-row('start-note-out', 'Set-up › Next with nothing picked (its note)', 'out', 'Start', '/home/start', [['js', START], ['go', '/home/start'], ready('#start-goals'), ['tap', '#start-next'], ['sleep', 400]]);
+/* Build 21, Part 5, item 4: was "start-note-out", "Next with nothing picked (its note)". The set-up's note is only ever
+   "Not saved" (signed in, the experience not written: start-note-in); goals are optional, so Next goes on */
+row('start-goals-none-out', 'Set-up › goals, Next with nothing picked (goals are optional: on to experience)', 'out', 'Start', '/home/start', [['js', START], ['go', '/home/start'], ready('#start-goals'), ['tap', '#start-next'], ready('#start-experience', 4000)]);
 for (const [k, key] of ['home', 'train', 'learn', 'sing', 'you', 'canta'].entries()) {
   row('tour-' + key + '-out', `After set-up, the tour, step ${k + 1} of 6`, 'out', 'Tour', '/home', [['js', `localStorage.setItem('rp.tour', '${k}')`], ['go', '/home'], ready('#tour-line')]);
 }
@@ -883,7 +885,7 @@ addRow('edit-needs-split-out', "Practice a part › a song not split yet › Edi
 addRow('part-missing-out', 'Practice a part › a part that was removed (That part was removed)', 'out', 'PractisePart', '/sing/part/' + SONG + '/p/gone',
   [partsAre(PARTS), ['go', `/sing/part/${SONG}/p/gone`], ready('#part-missing', 8000)]);
 addRow('song-switch-locked-in', 'A song › Parts, locked (previewing free, locks on)', 'in', 'SongScreen', '/sing/learn/song/' + SONG,
-  [['plan', 'free'], ['go', '/sing/learn/song/' + SONG], ready('#song-switch-parts', 8000), ['tap', '#song-switch-parts'], ready('#song-switch-locked', 4000)]);
+  [['plan', 'free'], ['go', '/sing/learn/song/' + SONG], ready('#song-switch-parts', 8000), ready('#song-switch-price', 8000), ['tap', '#song-switch-parts'], ready('#song-switch-locked', 4000)]);
 addRow('part-practice-locked-in', 'Practice a part › a part, locked (previewing free, locks on)', 'in', 'PractisePart', '/sing/part/' + SONG + '/p/p1',
   [['plan', 'free'], partsAre(PARTS), ['go', `/sing/part/${SONG}/p/p1`], ready('#part-practice-locked', 8000)], { after: [dropParts] });
 addRow('part-more-out', 'Practice a part › a part › ⋯ (speed, key, words, Mark done)', 'out', 'PractisePart', '/sing/part/' + SONG + '/p/p1',
@@ -947,6 +949,192 @@ addRow('start-note-in', 'Set-up › experience picked with no signal (Not saved)
 
 addRow('part-making-out', 'Practice a part › a part › ⋯ › 80% (the part being made slower)', 'out', 'PractisePart', '/sing/part/' + SONG + '/p/p1',
   [...partPage(), ['tap', '#part-more'], ready('#speed-80', 4000), ['tap', '#speed-80'], ready('#part-making', 8000), ['js', 'scrollTo(0, 0)'], ['sleep', 200]]);
+
+/* ---------------- 19 Dec: states never pictured before, each planted on the test phone ----------------
+   A pitch that moves mid-note, sound that won't start, write failures, billing, the takes room full, price lines, the
+   Team screen (and its AI parts) and the tour from Help. Signed in, the server's answers are given here for the picture
+   only (nothing is written anywhere); what a row leaves on the phone is taken off in its after. */
+/* a voice made here (never a recording of anyone): sine pieces [from s, to s, midi at the start, midi at the end],
+   played into the app's mic by the harness mirror; atOnce false sings with the app's own sound */
+const toneVoice = (segs, atOnce) => `(() => { const segs = ${segs}; const rate = 16000; const end = Math.max(...segs.map((s) => s[1])) + 1; const n = Math.ceil(end * rate);
+  const b = new DataView(new ArrayBuffer(44 + n * 2)); const w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); b.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, rate, true);
+  b.setUint32(28, rate * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, n * 2, true);
+  let ph = 0, k = 0;
+  for (let i = 0; i < n; i++) { const t = i / rate; while (k < segs.length && t >= segs[k][1]) k++; const s = segs[k]; if (!s || t < s[0]) continue;
+    const m = s[2] + ((s[3] - s[2]) * (t - s[0])) / (s[1] - s[0]); ph += (2 * Math.PI * 440 * 2 ** ((m - 69) / 12)) / rate;
+    b.setInt16(44 + i * 2, Math.round(9000 * (Math.sin(ph) + 0.35 * Math.sin(2 * ph))), true); }
+  const u = new Uint8Array(b.buffer); let str = ''; for (let i = 0; i < u.length; i += 0x8000) str += String.fromCharCode(...u.subarray(i, i + 0x8000));
+  window.__mirror.on = true; window.__mirror.atOnce = ${atOnce}; window.__mirror.load(btoa(str)); })()`;
+/* each long note of the round sung on it, then a little under, then further under (as tests/fixline.test.mjs sags it) */
+const sagRound = ['js', toneVoice(`JSON.parse(document.querySelector('#ex-start').dataset.round).flatMap(([m, t, d]) => [0, 1, 2].map((k) => [t + (k * d) / 3, t + ((k + 1) * d) / 3, m - 0.4 * k, m - 0.4 * k]))`, false)];
+/* Hold the note's first note: held on it, then sliding a whole step down while still held */
+const slideOff = ['js', toneVoice(`(() => { const m = JSON.parse(document.querySelector('#ex-start').dataset.parts)[0]; return [[0, 5.2, m, m], [5.2, 8.2, m, m - 2], [8.2, 16, m - 2, m - 2]]; })()`, true)];
+addRow('ex-drift-out', 'Train › Sustained note › Start › long notes sung sagging (Long notes drifted. Keep them steady.)', 'out', 'ExerciseScreen', '/train/ex/sustain',
+  [['js', `localStorage.setItem('rp.level.sustain', '1')`], ['go', '/train/ex/sustain'], ready('#ex-start'), sagRound, ['tap', '#ex-start'], ready('#ex-result', 120000), ready('#ex-fix', 6000),
+    ['js', `document.querySelector('#ex-fix').scrollIntoView({ block: 'center' })`]]);
+addRow('ex-holdnote-slid-out', 'Train › Hold the note › Start › the note held, then sliding down mid-note (its % steady, the line moving)', 'out', 'ExerciseScreen', '/train/ex/holdnote',
+  [['go', '/train/ex/holdnote'], ready('#ex-start'), slideOff, ['tap', '#ex-start'], ready('#ex-next-part', 60000)]);
+
+/* sound that would not start, or stopped by itself (ui/SoundTrouble): the phone's sound made to misbehave on this page only */
+const clockStill = `Object.defineProperty(BaseAudioContext.prototype, 'currentTime', { configurable: true, get() { return 0; } }); void 0;`;
+const neverRuns = `Object.defineProperty(BaseAudioContext.prototype, 'state', { configurable: true, get() { return 'suspended'; } }); AudioContext.prototype.resume = () => new Promise(() => {}); void 0;`;
+/* the tap already worn off by the time the sound wakes (a slow phone) */
+const tapWornOff = `Object.defineProperty(Navigator.prototype, 'userActivation', { configurable: true, get() { return { isActive: false, hasBeenActive: true }; } }); void 0;`;
+const noFiles = `(() => { const f = window.fetch; window.fetch = (u, ...a) => (/\\.(mp3|wav|ogg|m4a|webm)(\\?|$)/i.test(String(u?.url ?? u)) ? Promise.reject(new TypeError('Failed to fetch')) : f(u, ...a)); })()`;
+const troubleAt = (js, tap = ['tap', '#ex-start']) => [['go', '/train/ex/mum'], ready('#ex-start'), ['js', js], tap, ready('#sound-trouble', 30000), ['js', `document.querySelector('#sound-trouble').scrollIntoView({ block: 'center' })`]];
+addRow('sound-stalled-out', "Train › Mum › Start, the phone's sound clock standing still (Sound stopped, what to do in order, Sound check) (planted)", 'out', 'ExerciseScreen', '/train/ex/mum', troubleAt(clockStill));
+addRow('sound-blocked-out', "Train › Mum › Start, the phone's sound never starting (Sound didn't start, what to do in order, Sound check) (planted)", 'out', 'ExerciseScreen', '/train/ex/mum', troubleAt(clockStill + neverRuns));
+addRow('sound-tap-out', "Train › Mum › Start, the tap worn off before the sound woke (Tap Start again to play) (planted)", 'out', 'ExerciseScreen', '/train/ex/mum',
+  troubleAt(clockStill + neverRuns + tapWornOff));
+addRow('sound-load-out', "Train › Mum › Start, the piano's sound files not loading (It didn't load. Tap Start to try again.) (planted)", 'out', 'ExerciseScreen', '/train/ex/mum', troubleAt(noFiles));
+
+/* the time a row began, and every take this person made on the phone since then taken off (its after) */
+const rowStart = ['js', `sessionStorage.setItem('rp.shot.t0', String(Date.now()))`];
+const dropNewTakes = ['js', `(async () => { const t0 = Number(sessionStorage.getItem('rp.shot.t0') || Date.now()); const db = await ${IDB};
+  const all = await new Promise((ok) => { const q = db.transaction('takes').objectStore('takes').getAll(); q.onsuccess = () => ok(q.result); });
+  await new Promise((ok) => { const t = db.transaction('takes', 'readwrite'); all.filter((x) => x.created >= t0 - 1000).forEach((x) => t.objectStore('takes').delete(x.id)); t.oncomplete = ok; }); db.close(); })()`];
+/* writes that fail: no signal at the moment of saving */
+addRow('account-pass-unsent-in', "Account › a new password › Change password, with no signal (Couldn't change it)", 'in', 'Account', '/profile/account',
+  [['go', '/profile/account'], ready('#new-pass'), ['sleep', 1500], ['fail', '*supabase.co*'], ['tap', '#new-pass'], ['type', 'picture-only-9'], ['tap', '#save-pass'], ready('#pass-said', 10000)]);
+addRow('coach-add-unsent-in', 'Your coaches › Add a coach › an email › Connect, with no signal (Not sent)', 'in', 'Coaches', '/profile/coaches/add',
+  [['go', '/profile/coaches/add'], ready('#coach-email'), ['sleep', 1000], ['fail', '*supabase.co*'], ['tap', '#coach-email'], ['type', 'coach@example.com'], ['tap', '#coach-connect'], ready('#coach-said', 10000)]);
+/* a program under way on the account (its answer given here), six days in */
+const ymd = (daysAgo) => { const d = new Date(Date.now() - daysAgo * 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const RUN_ON = ['program_runs\\?select', [{ id: '00000000-0000-4000-8000-0000000000b1', program: 'pitchtop', started_on: ymd(6), adjust: 'ask', moves: {}, baseline: { top: 67 }, ended_at: null }], 'GET'];
+
+/* billing (test accounts only; off in the live app): the account's plan as my_plan would answer it, given here */
+const inDays = (n) => new Date(Date.now() + n * 864e5).toISOString();
+const PLAN_B = { billing_on: false, can_open: true, access: 'planB', plan: 'planB', interval: 'month', status: 'active', renews_at: inDays(20), ends_at: null, grace_until: null,
+  has_customer: true, paused_until: null, paying_since: inDays(-40), sale: null, group: false, data: null, trial: null };
+const FREE_PLAN = { ...PLAN_B, access: 'free', plan: null, interval: null, status: null, renews_at: null, has_customer: false, paying_since: null };
+const planIs = (p, more = []) => readOnly([['rpc/my_plan(\\?|$)', p, 'POST'], ...more]);
+addRow('home-plan-ended-in', 'Home, a plan that ended (scores and takes kept until a day, Pick a plan, the downloads) (planted)', 'in', 'HomePage', '/home',
+  [planIs({ ...FREE_PLAN, data: { state: 'hidden', delete_on: inDays(40), warn: false } }), ['go', '/home'], ready('#plan-ended', 10000), ['js', `document.querySelector('#plan-ended').scrollIntoView({ block: 'center' })`]]);
+addRow('home-plan-ended-warn-in', 'Home, a plan that ended, its last week (deleted for good on a day) (planted)', 'in', 'HomePage', '/home',
+  [planIs({ ...FREE_PLAN, data: { state: 'hidden', delete_on: inDays(5), warn: true } }), ['go', '/home'], ready('#plan-ended-warn', 10000), ['js', `document.querySelector('#plan-ended').scrollIntoView({ block: 'center' })`]]);
+const TAKES3 = ['shot-e0', 'shot-e1', 'shot-e2'];
+addRow('home-plan-ended-saving-in', 'Home, a plan that ended › Download my takes (Saving 1 of 3, Stop) (planted)', 'in', 'HomePage', '/home',
+  [planIs({ ...FREE_PLAN, data: { state: 'hidden', delete_on: inDays(40), warn: false } }), ...TAKES3.map((id) => putTake(id, `owner: '${UID}', free: true`)), ['go', '/home'], ready('#plan-ended-takes', 10000),
+    ['tap', '#plan-ended-takes'], ready('#plan-ended-progress', 4000), ['js', `document.querySelector('#plan-ended').scrollIntoView({ block: 'center' })`]],
+  { after: TAKES3.map((id) => dropTake(id)) });
+addRow('home-plan-ended-said-in', "Home, a plan that ended › Download my takes, finished with one that couldn't be fetched (That did not download. Try again.) (planted)", 'in', 'HomePage', '/home',
+  [planIs({ ...FREE_PLAN, data: { state: 'hidden', delete_on: inDays(40), warn: false } }), ...TAKES3.map((id) => putTake(id, `owner: '${UID}', free: true`)), ['go', '/home'], ready('#plan-ended-takes', 10000),
+    ['tap', '#plan-ended-takes'], ready('#plan-ended-said', 15000), ['js', `document.querySelector('#plan-ended').scrollIntoView({ block: 'center' })`]],
+  { after: TAKES3.map((id) => dropTake(id)) });
+addRow('home-sale-ending-in', 'Home, the half price ending within a month (Your half price ends …) (planted)', 'in', 'HomePage', '/home',
+  [planIs({ ...PLAN_B, sale: { n: 12, ends_at: inDays(25), tell: true } }), ['go', '/home'], ready('#sale-ending', 10000), ['js', `document.querySelector('#sale-ending').scrollIntoView({ block: 'center' })`]]);
+addRow('home-trial-ended-in', 'Home, a trial that ended with no answer yet (Pick a plan, Stay on free) (planted)', 'in', 'HomePage', '/home',
+  [planIs({ ...FREE_PLAN, trial: { started_at: inDays(-16), ends_at: inDays(-2), running: false, choice: null } }), ['go', '/home'], ready('#trial-ended', 10000),
+    ['js', `document.querySelector('#trial-ended').scrollIntoView({ block: 'center' })`]]);
+addRow('billing-planb-in', 'Profile › Plan, paying for Plan B (renews on a day, Manage, the trial used) (planted)', 'in', 'Billing', '/profile/billing',
+  [planIs({ ...PLAN_B, trial: { started_at: inDays(-60), ends_at: inDays(-46), running: false, choice: 'pay' } }), ['go', '/profile/billing'], ready('#billing-renews', 10000)]);
+addRow('billing-ending-in', 'Profile › Plan, Plan B canceled (yours until a day) (planted)', 'in', 'Billing', '/profile/billing',
+  [planIs({ ...PLAN_B, renews_at: null, ends_at: inDays(12), status: 'canceled' }), ['go', '/profile/billing'], ready('#billing-ends', 10000)]);
+addRow('billing-grace-in', "Profile › Plan, a payment that didn't go through (kept until a day) (planted)", 'in', 'Billing', '/profile/billing',
+  [planIs({ ...PLAN_B, status: 'past_due', renews_at: null, grace_until: inDays(6) }), ['go', '/profile/billing'], ready('#billing-grace', 10000)]);
+addRow('billing-trial-on-in', 'Profile › Plan, a trial running (Trial until a day) (planted)', 'in', 'Billing', '/profile/billing',
+  [planIs({ ...PLAN_B, has_customer: false, paying_since: null, renews_at: null, status: 'trialing', trial: { started_at: inDays(-3), ends_at: inDays(11), running: true, choice: null } }),
+    ['go', '/profile/billing'], ready('#billing-trial', 10000)]);
+addRow('billing-paused-in', 'Profile › Plan, paused (Paused until a day) (planted)', 'in', 'Billing', '/profile/billing',
+  [planIs({ ...PLAN_B, paused_until: inDays(45) }), ['go', '/profile/billing'], ready('#billing-paused', 10000), ['js', `document.querySelector('#billing-paused').scrollIntoView({ block: 'center' })`]]);
+addRow('billing-paid-in', "Profile › Plan, back from the card page having paid (Thanks. Your plan updates in a moment.)", 'in', 'Billing', '/profile/billing',
+  [planIs(PLAN_B), ['go', '/profile/billing?paid=1'], ready('#billing-said', 10000), ['js', `document.querySelector('#billing-said').scrollIntoView({ block: 'center' })`]]);
+addRow('billing-not-paid-in', 'Profile › Plan, back from the card page without paying (No charge was made.)', 'in', 'Billing', '/profile/billing',
+  [planIs(FREE_PLAN), ['go', '/profile/billing?paid=0'], ready('#billing-said', 10000), ['js', `document.querySelector('#billing-said').scrollIntoView({ block: 'center' })`]]);
+addRow('billing-offline-in', 'Profile › Plan › Plan A monthly, with no signal (No signal. Try again.)', 'in', 'Billing', '/profile/billing',
+  [planIs(FREE_PLAN), ['go', '/profile/billing'], ready('#buy-planA-month', 10000), ['tap', '#buy-planA-month'], ready('#billing-said', 10000), ['js', `document.querySelector('#billing-said').scrollIntoView({ block: 'center' })`]]);
+const OWNER_ROLE = ['rpc/my_role(\\?|$)', { role: 'owner', powers: [] }, 'POST'];
+addRow('billing-owner-in', 'Profile › Plan, as the owner (Set up test prices) (planted)', 'in', 'Billing', '/profile/billing',
+  [planIs(FREE_PLAN, [OWNER_ROLE]), ['go', '/profile/billing'], ready('#billing-setup', 10000), ['js', `document.querySelector('#billing-setup').scrollIntoView({ block: 'center' })`]]);
+addRow('cancel-keep-in', 'Profile › Plan › Pause or cancel, paying over a year (Stay for a discount) (planted)', 'in', 'CancelPlan', '/profile/billing/cancel',
+  [planIs({ ...PLAN_B, paying_since: inDays(-400) }), ['go', '/profile/billing/cancel'], ready('#cancel-keep', 10000)]);
+addRow('cancel-paused-in', 'Profile › Plan › Pause or cancel, while paused (Come back now) (planted)', 'in', 'CancelPlan', '/profile/billing/cancel',
+  [planIs({ ...PLAN_B, paused_until: inDays(45) }), ['go', '/profile/billing/cancel'], ready('#cancel-resume', 10000)]);
+addRow('cancel-done-in', 'Pause or cancel › Cancel my plan (Canceled. Yours until a day.) (the answer planted, nothing sent)', 'in', 'CancelPlan', '/profile/billing/cancel',
+  [planIs(PLAN_B, [['functions/v1/billing', { ok: true }, 'POST']]), ['go', '/profile/billing/cancel'], ready('#cancel-now', 10000), ['tap', '#cancel-now'], ready('#cancel-said', 10000)]);
+addRow('cancel-offline-in', 'Pause or cancel › Pause for 1 month, with no signal (No signal. Try again.)', 'in', 'CancelPlan', '/profile/billing/cancel',
+  [planIs(PLAN_B), ['go', '/profile/billing/cancel'], ready('#pause-1', 10000), ['tap', '#pause-1'], ready('#cancel-said', 10000)]);
+
+/* the takes room full (ui/TakeFullNote), and the price lines with no row: Plan A's 25 takes kept on the phone */
+const FULL25 = Array.from({ length: 25 }, (_, i) => 'shot-f' + i);
+const seedOwnTakes = ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('takes', 'readwrite');
+  ${JSON.stringify(FULL25)}.forEach((id, i) => t.objectStore('takes').put({ id, owner: '${UID}', songId: 'free', songTitle: 'Picture take ' + (i + 1), created: Date.now() - (i + 1) * 3600e3,
+    audio: new Blob([new Uint8Array(2048)], { type: 'audio/wav' }), seconds: 4, songAt: 0, line: { t: new Float32Array(0), m: new Float32Array(0) }, anyOctave: false, rightPct: null, sendTo: [], sent: [], free: true }));
+  t.oncomplete = ok; }); db.close(); })()`];
+const dropOwnTakes = ['js', `(async () => { const db = await ${IDB}; await new Promise((ok) => { const t = db.transaction('takes', 'readwrite'); ${JSON.stringify(FULL25)}.forEach((id) => t.objectStore('takes').delete(id)); t.oncomplete = ok; }); db.close(); })()`];
+addRow('take-full-in', 'Free sing › sung › Keep › Save, previewing Plan A with its 25 takes kept (Your plan keeps 25 takes, Plan B and its price, OK) (planted)', 'in', 'FreeSing', '/sing/free',
+  [planIs(FREE_PLAN), rowStart, ['plan', 'planA'], seedOwnTakes, ['voice'], ['go', '/sing/free'], ready('#free-start'), ['tap', '#free-start'], ['sleep', 4000], ['tap', '#free-start'], ready('#free-keep', 8000),
+    ['tap', '#free-keep'], ready('#free-save', 4000), ['tap', '#free-save'], ready('#take-full', 8000),
+    /* Build 21: nothing kept, so it never says "Kept" */
+    ['sleep', 600], ['wait', `!document.querySelector('main').innerText.includes('Kept: ')`, 1000]], { after: [dropOwnTakes, dropNewTakes] });
+/* an exercise open on the free plan this week (the weekly set changes each week): the first sung, scored one found in the categories */
+const openFreeEx = ['js', `(async () => { const timed = ${JSON.stringify([...TIMED])}; for (const c of ['tone', 'pitch', 'range', 'agility', 'words']) { location.hash = '#/train/cat/' + c;
+  await new Promise((ok) => setTimeout(ok, 700)); const b = [...document.querySelectorAll('.ex-row')].find((r) => r.querySelector('.ex-go') && !timed.includes(r.id.slice(3)));
+  if (b) { b.click(); return; } } })()`];
+addRow('take-full-free-in', 'Train › an exercise open on free › sung › Save take, previewing free (Saving takes needs a paid plan, Plan A and its price, OK)', 'in', 'ExerciseScreen', '/train/ex/mum',
+  [planIs(FREE_PLAN), rowStart, ['plan', 'free'], ['voice'], ['go', '/train'], openFreeEx, ready('#ex-start'), ['result'], ready('#ex-take-save', 6000), ['tap', '#ex-take-save'], ready('#take-full', 8000),
+    /* Build 21: nothing saved, so Save take still offers to save it (never "Take saved") */
+    ['sleep', 600], ['wait', `document.querySelector('#ex-take-save')?.textContent === 'Save take'`, 1000]],
+  { after: [...sessionTidy, dropNewTakes] });
+addRow('program-limit-in', 'Home, a 30-day program past its third day, previewing free (The free plan has the first 3 days, Plan A and its price) (planted)', 'in', 'HomePage', '/home',
+  [['plan', 'free'], planIs(FREE_PLAN, [RUN_ON]), ['go', '/home'], ready('#program-limit', 10000), ['js', `document.querySelector('#program-limit').scrollIntoView({ block: 'center' })`]], { after: sessionTidy });
+
+addRow('take-playlist-locked-in', "Library › Your takes › a take's ⋯ › Add to playlist, previewing free (New playlist, locked: Plan A and its price) (planted)", 'in', 'Library', '/library/takes/free',
+  [planIs(FREE_PLAN), ['plan', 'free'], putTake('shot-pl-t1', `owner: '${UID}', free: true`), ['go', '/library/takes/free'], ready('.take-more', 8000), ['tap', '.take-more'], ready('.take-playlist', 4000), ['tap', '.take-playlist'],
+    ready('.playlist-pick .lock-price', 4000)], { after: [dropTake('shot-pl-t1')] });
+
+/* the line on what to fix, signed in, in a program (the account's run given here): its change to the plan not sent */
+addRow('fix-unsent-in', "A program › Sustained note sung with the long notes sagging › Add Hold the note to my plan › This week, with no signal (Not sent yet) (planted)", 'in', 'ExerciseScreen', '/train/ex/sustain',
+  [planIs(FREE_PLAN, [RUN_ON]), rowStart, ['js', `localStorage.setItem('rp.level.sustain', '1')`], ['go', '/home'], ready('#today[data-from="program"]', 10000), ['go', '/train/ex/sustain'], ready('#ex-start'), sagRound, ['tap', '#ex-start'], ready('#ex-result', 120000),
+    ready('#fix-add', 6000), ['tap', '#fix-add'], ready('#fix-this-week', 4000), ['tap', '#fix-this-week'], ready('#fix-unsent', 8000), ['js', `document.querySelector('#ex-fix').scrollIntoView({ block: 'center' })`]],
+  { after: [...sessionTidy, dropNewTakes] });
+
+/* Team, and its AI parts (ui/TeamAi): the owner's and an admin's view, every answer given here (sample names and counts) */
+const rpc = (fn, body) => ['rpc/' + fn + '(\\?|$)', body, 'POST'];
+const T_TEAM = [{ id: 'shot-t1', role: 'owner', name: 'Sample owner', powers: [] }, { id: 'shot-t2', role: 'admin', name: 'Sample helper', powers: ['help_users', 'remove_users'] },
+  { id: 'shot-t3', role: 'content_designer', name: 'Sample designer', powers: [] }];
+const T_LOG = [{ at: inDays(-1), action: 'set_power', who: 'Sample owner', target: 'Sample helper' }, { at: inDays(-3), action: 'give_role', who: 'Sample owner', target: 'Sample designer' }];
+const T_OVERVIEW = { signups: { today: 2, week: 9, month: 31 }, practised_week: 14, ai_usd: { week: 1.23, month: 4.56 }, splits: { today: 1, week: 6, month: 20 }, splits_counted_from: '2026-12-01' };
+const T_DAYS = [{ day: ymd(1), calls: 42, accounts: 7, failed: 0, est_usd: 0.1234 }, { day: ymd(2), calls: 35, accounts: 6, failed: 1, est_usd: 0.0981 }];
+const T_LIMITS = { enabled: true, daily_calls: 40, daily_plans: 3, burst_per_minute: 6 };
+const T_HELP = [{ id: 'shot-h1', question: 'How do I find my range again?', reason: 'asked_person', created_at: inDays(-0.2), who: 'Sample singer' }];
+const teamAs = (role, o = {}) => readOnly([rpc('my_role', role), rpc('team', T_TEAM), rpc('admin_log_recent', T_LOG), rpc('owner_overview', T_OVERVIEW),
+  rpc('billing_overview', { planA: 3, planB: 5, planC: 1, in_grace: 0, billing_on: false, sale: 9, sale_limit: 1000 }), rpc('ai_usage_days', o.days ?? T_DAYS), rpc('ai_limits', T_LIMITS),
+  rpc('help_requests_open', o.help ?? T_HELP), rpc('split_limit', 5), ...(o.more ?? [])]);
+const OWNER = { role: 'owner', powers: [] };
+const ADMIN = { role: 'admin', powers: ['help_users', 'remove_users'] };
+const teamAt = (sel) => ['js', `document.querySelector(${JSON.stringify(sel)}).scrollIntoView({ block: 'start' })`];
+addRow('profile-team-in', 'Profile, as the owner (Team) (planted)', 'in', 'ProfilePage', '/profile', [readOnly([rpc('my_role', OWNER)]), ['go', '/profile'], ready('#go-team', 10000), ['js', `document.querySelector('#go-team').scrollIntoView({ block: 'center' })`]]);
+addRow('team-owner-in', "Profile › Team, as the owner (the team, each helper's powers) (planted)", 'in', 'Team', '/profile/team', [teamAs(OWNER), ['go', '/profile/team'], ready('#team-list .team-member', 10000), ready('#team-log', 10000)]);
+addRow('team-owner-tools-in', 'Profile › Team, as the owner, further down (an email, and every tool) (planted)', 'in', 'Team', '/profile/team', [teamAs(OWNER), ['go', '/profile/team'], ready('#team-tools', 10000), teamAt('#team-tools')]);
+addRow('team-help-in', 'Profile › Team, an open help request (its answer, Send, Close) (planted)', 'in', 'Team', '/profile/team', [teamAs(OWNER), ['go', '/profile/team'], ready('.help-request', 10000), teamAt('#team-help')]);
+addRow('team-help-none-in', 'Profile › Team, no open help requests (planted)', 'in', 'Team', '/profile/team', [teamAs(OWNER, { help: [] }), ['go', '/profile/team'], ready('#help-none', 10000), teamAt('#team-help')]);
+addRow('team-overview-in', "Profile › Team, the owner's overview (sign-ups, practice, AI cost, splits, the free tier, paying) (planted)", 'in', 'Team', '/profile/team',
+  [teamAs(OWNER), ['go', '/profile/team'], ready('#team-overview', 10000), ready('#overview-sale', 10000), teamAt('#team-overview')]);
+addRow('team-ai-in', 'Profile › Team, AI use by day and the AI limits (planted)', 'in', 'Team', '/profile/team', [teamAs(OWNER), ['go', '/profile/team'], ready('#ai-limits', 10000), teamAt('#team-ai')]);
+addRow('team-ai-none-in', 'Profile › Team, no AI use yet (planted)', 'in', 'Team', '/profile/team', [teamAs(OWNER, { days: [] }), ['go', '/profile/team'], ready('#ai-usage-none', 10000), teamAt('#team-ai')]);
+addRow('team-ai-said-in', 'Profile › Team › Save limits, with no signal (its line)', 'in', 'Team', '/profile/team',
+  [teamAs(OWNER), ['go', '/profile/team'], ready('#ai-limits-save', 10000), ['tap', '#ai-limits-save'], ready('#ai-limits-said', 10000), teamAt('#ai-limits')]);
+addRow('team-split-in', 'Profile › Team, song splits per person per day (planted)', 'in', 'Team', '/profile/team', [teamAs(OWNER), ['go', '/profile/team'], ready('#split-limit', 10000), teamAt('#split-limit')]);
+addRow('team-split-said-in', 'Profile › Team › song splits › Save limits, with no signal (its line)', 'in', 'Team', '/profile/team',
+  [teamAs(OWNER), ['go', '/profile/team'], ready('#split-save', 10000), ['tap', '#split-save'], ready('#split-said', 10000), teamAt('#split-limit')]);
+addRow('team-admin-in', 'Profile › Team, as an admin with Help users and Remove users on (only those tools) (planted)', 'in', 'Team', '/profile/team', [teamAs(ADMIN), ['go', '/profile/team'], ready('#team-tools', 10000)]);
+addRow('team-close-sure-in', 'Profile › Team › Close their account (are you sure) (planted)', 'in', 'Team', '/profile/team',
+  [teamAs(OWNER), ['go', '/profile/team'], ready('#team-close', 10000), ['tap', '#team-close'], ready('#team-close-sure', 4000)]);
+addRow('team-looked-in', 'Profile › Team › an email › Look up to help, a stopped account (what was found, Let back in) (planted)', 'in', 'Team', '/profile/team',
+  [teamAs(OWNER, { more: [rpc('admin_look', { email: 'singer@example.com', name: 'Sample singer', plan: 'free', stopped: true })] }), ['go', '/profile/team'], ready('#team-email', 10000),
+    ['tap', '#team-email'], ['type', 'singer@example.com'], ['tap', '#team-look'], ready('#team-looked', 10000), teamAt('#team-tools')]);
+addRow('team-said-offline-in', 'Profile › Team › an email › Stop them signing in, with no signal (its line)', 'in', 'Team', '/profile/team',
+  [teamAs(OWNER), ['go', '/profile/team'], ready('#team-email', 10000), ['tap', '#team-email'], ['type', 'singer@example.com'], ['tap', '#team-stop'], ready('#team-said', 10000), teamAt('#team-tools')]);
+
+/* the tour again, from Help (signed out and in), and its last step signed in */
+addRow('tour-replay-out', 'Profile › Help › Replay the tour (Home, its first step)', 'out', 'Tour', '/home', [['go', '/profile/help'], ready('#help-tour'), ['tap', '#help-tour'], ready('#tour-line', 8000)],
+  { after: [['js', `localStorage.removeItem('rp.tour')`]] });
+addRow('tour-replay-in', 'Profile › Help › Replay the tour, signed in (Home, its first step)', 'in', 'Tour', '/home', [['go', '/profile/help'], ready('#help-tour'), ['tap', '#help-tour'], ready('#tour-line', 8000)],
+  { after: [['js', `localStorage.removeItem('rp.tour')`]] });
+addRow('tour-canta-in', "The tour's last step, signed in (Canta, Done)", 'in', 'Tour', '/home', [['js', `localStorage.setItem('rp.tour', '5')`], ['go', '/home'], ready('#tour-line', 8000)],
+  { after: [['js', `localStorage.removeItem('rp.tour')`]] });
 
 /* @@MORE@@ */
 

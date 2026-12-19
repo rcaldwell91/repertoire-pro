@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { usePinned } from './pinned';
 import { markSongUsed } from '../data/songused';
 import type { ReactNode } from 'react';
 import type { Conductor } from '../audio/conductor/conductor';
@@ -50,8 +51,8 @@ import { ConductorContext } from './conductor-context';
 import { Help } from '../screens/Help';
 import { Hello } from '../screens/Hello';
 import { Assistant } from '../ui/Assistant';
-import { AvatarButton } from '../ui/Avatar';
-import { CAT_ROUTE, COACH_ACT_ROUTE, CS_ASSIGN, CS_MESSAGE, CS_STUDENT, CS_TAKE, COACH_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, PART_EDIT_ROUTE, PART_PRACTICE_ROUTE, current, EX_ROUTE, MINE_EDIT_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LIB_SEND_ROUTE, LINE_ROUTE, PLAYLIST_ROUTE, PLAYLIST_PLAY_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, isTabRoot, tabOf, type Route } from './router';
+import { TopPicture } from '../ui/Avatar';
+import { CAT_ROUTE, COACH_ACT_ROUTE, CS_ASSIGN, CS_MESSAGE, CS_STUDENT, CS_TAKE, COACH_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, PART_EDIT_ROUTE, PART_PRACTICE_ROUTE, current, EX_ROUTE, MINE_EDIT_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LIB_SEND_ROUTE, LINE_ROUTE, PLAYLIST_ROUTE, PLAYLIST_PLAY_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, tabOf, type Route } from './router';
 import { LevelCheckPage } from '../screens/Levels';
 import { XpPage } from '../screens/XpPage';
 import { CoachMe } from '../screens/CoachMe';
@@ -170,6 +171,8 @@ export function App(props: { conductor: Conductor }) {
   /* Build 20: each address change draws the screen afresh, even when two changes land before the first is handled and
      the address ends where it began (Start, then Back at once: the screen used to stay as it was and miss the return) */
   const [visit, setVisit] = useState(0);
+  const mainRef = useRef<HTMLElement>(null);
+  usePinned(mainRef, route + '#' + visit);
 
   useEffect(() => markIfSong(current()), []);
   useEffect(
@@ -188,16 +191,18 @@ export function App(props: { conductor: Conductor }) {
   return (
     <ConductorContext.Provider value={props.conductor}>
       <div className="app">
-        <main className="screen" key={route + '#' + visit} data-screen={route}>
-          {/* your picture, in the top corner of each tab screen: the way to the profile (Robert, 13 Dec) */}
-          {isTabRoot(route) && <AvatarButton />}
+        <main className="screen" ref={mainRef} key={route + '#' + visit} data-screen={route}>
+          {/* your picture, in the top corner of every screen: the way to the profile (Robert, 13 Dec; every screen,
+              not only the tabs' own, 19 Dec), never while singing */}
+          <TopPicture route={route} />
+          {/* the takes-full note sits in the page, above its content, so it never draws over the header */}
+          <TakeFullNote />
           {screenFor(route)}
         </main>
         {/* the menu on every screen, so anywhere is one tap away (Robert, 13 Nov);
             leaving by it stops the sound and the mic at once (onRoute, above) */}
         {/* the assistant: one button on every screen, never while singing (Big build 5) */}
         <Assistant route={route} />
-        <TakeFullNote />
         {/* the short tour after the start's questions, and from Help (Build 15, Part 4) */}
         <Tour route={route} />
         <TabBar active={tabOf(route)} onPick={(t) => navigate(('/' + t) as Route, 'tab')} />

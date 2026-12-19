@@ -588,6 +588,8 @@ export const copy = {
     inDays: 'Performance in {n} days',
     again: 'Again',
     fitted: 'Fitted to {n} minutes.',
+    /* Build 21, Part 5, item 4: when all of today's work takes less than the time picked, say so (not "fitted") */
+    allOf: 'All of today\'s work: about {n} minutes.',
   },
   // draft words (9 Dec, Big build 10, Part 4): billing, test mode only. Names and prices are placeholders: Robert to decide.
   billing: {
@@ -596,6 +598,7 @@ export const copy = {
     testMode: 'Test mode. No real money.',
     freeNow: 'You are on the free plan.',
     onPlan: 'You are on {plan}.',
+    yours: 'Your plan',
     renews: 'Renews {day}.',
     ends: 'Ends {day}. Paid until then.',
     grace: 'Card failed. {plan} stays until {day}.',
@@ -645,7 +648,7 @@ export const copy = {
     resume: 'Come back now',
     endedTitle: 'Your plan has ended.',
     endedKept: 'Your scores and takes are kept until {day}.',
-    endedWarn: 'They are deleted for good on {day}.',
+    endedWarn: 'Your scores and takes are deleted on {day}.',
     downloadRecords: 'Download my records',
     downloadTakes: 'Download my takes',
     downloadedTakes: '{n} takes saved.',

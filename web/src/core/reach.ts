@@ -264,7 +264,13 @@ export const REACH: readonly Reach[] = [
   { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees; Build 20: its owner can change them)', action: 'See where it came from', own: 'mine:mine-open', why: 'as above' },
   { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees; Build 20: its owner can change them)', action: 'Change one: rename it, its notes, sounds, start note, climb, rhythm and speed; hear it; save or cancel', own: 'mine-edit:edit-all', why: 'as above: its own check opens it on a test exercise given to the test singer' },
   { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees; Build 20: its owner can change them)', action: 'Delete one, with Undo', own: 'mine-edit:delete-undo', why: 'as above: its own check opens it on a test exercise given to the test singer' },
-  { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees; Build 20: its owner can change them)', action: 'Put the list in order', own: 'mine:mine-order', why: 'as above: its own check opens it on a test exercise given to the test singer' },
+  { thing: 'Your exercises (Build 19, Part 5: a hidden page only Robert\'s account sees; Build 20: its owner can change them)', action: 'Put the list in order', own: 'mine-edit:order', why: 'as above: its own check opens it on a test exercise given to the test singer' },
+  /* Build 21: Ask Canta as a sheet; looking back on a paused map; your picture everywhere; a take's Save */
+  { thing: 'Canta (the assistant, Help)', action: 'Close the sheet', own: 'canta:close-page', why: 'opens and closes the sheet three ways on the signed-out Home' },
+  { thing: 'Canta (the assistant, Help)', action: 'Type with the keyboard up', own: 'canta:keyboard', why: 'needs the keyboard up (the seen screen made shorter)' },
+  { thing: 'Build 21 (19 Dec): looking back, your picture, a take\'s Save', action: 'Look back at what you sang', own: 'lookback:ex-drag-back', why: 'needs an exercise sung, then paused' },
+  { thing: 'Build 21 (19 Dec): looking back, your picture, a take\'s Save', action: 'Open your profile', who: 'out', taps: [SING, '#door-learn', PROFILE], see: '#xp-numbers' },
+  { thing: 'Build 21 (19 Dec): looking back, your picture, a take\'s Save', action: 'Save a take', own: 'takes:take-save-bottom', why: 'needs a sung take' },
   /* Help requests to a person */
   { thing: 'Help requests to a person', action: 'Ask, see the answer', who: 'in', taps: [PROFILE, '#go-help', '#help-question', { type: 'A walk, not sent' }], see: '#help-send' },
   { thing: 'Help requests to a person', action: 'Withdraw', own: 'small:withdraw', why: 'shows only on a question still waiting' },

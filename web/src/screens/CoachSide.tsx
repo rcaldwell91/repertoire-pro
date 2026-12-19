@@ -17,6 +17,7 @@ import { initials } from '../ui/Avatar';
 import { sampleWav } from '../core/samplewav';
 import { useHear } from '../ui/hear';
 import { Seg } from '../ui/Seg';
+import { toTop } from '../shell/pinned';
 
 /* The rules of the preview: every screen shows "Sample data"; nothing here reads or changes any account, and nothing
    is sent to anyone; taps and switches all work; sending or saving shows the result on screen, then resets. */
@@ -211,7 +212,7 @@ export function CoachStudent(props: { id: string; tab: Tab }) {
   const setTab = (t: Tab) => {
     setTabState(t);
     swapRoute(csStudent(props.id, t));
-    window.scrollTo(0, 0);
+    toTop();
   };
   if (!s) return <Missing />;
   const fresh = newTakes(s).length;

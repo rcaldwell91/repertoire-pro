@@ -7,8 +7,10 @@
      accent               soft purple for small things: icons and quiet links (words)
      accent-line          soft purple for lines and fills: a quiet button's outline, a switch that is on
      brand                the gradient: only what shows where you are or what's next
-     brand-button         the gradient under a main button's white words, a shade deeper so they read (4.5 to 1)
-     you-a, you-b, you-c  your pitch line on every note map: light pink, the brightest thing while singing
+     brand-button         the gradient under a main button's white words: full strength since Build 21 (the words are
+                          bold and at least 18.66 px, so they read at the large-text line, 3 to 1)
+     you-a, you-b, you-c  your pitch line on every note map: light pink, the brightest thing while singing (a
+                          touch brighter in Build 21, above the green of a hit note)
      coach, canta         real coaches are blue; Canta is purple
      problem-solid        a main red button: solid red with white words
      songs, pitch, warmup, breath, tone, words   one colour means one thing (RULEBOOK 1b) */
@@ -16,17 +18,17 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
   --bg: #0c0b14;
-  --card: #16151f;
+  --card: #1a1729;
   --bar: #100f18;
   --ink: #f4f2fb;
   --muted: #a6a2bd;
   --line: #272633;
   --line-strong: #4a4858;
-  --accent: #c4b5fd;
-  --accent-line: #a78bfa;
+  --accent: #c084fc;
+  --accent-line: #a855f7;
   --on-accent: #0c0b14;
-  --brand: linear-gradient(135deg, #8b5cf6, #6366f1 50%, #ec4899);
-  --brand-button: linear-gradient(rgba(12, 11, 20, 0.2), rgba(12, 11, 20, 0.2)), linear-gradient(135deg, #8b5cf6, #6366f1 50%, #ec4899);
+  --brand: linear-gradient(135deg, #a855f7, #6366f1 50%, #ec4899);
+  --brand-button: linear-gradient(135deg, #a855f7, #6366f1 50%, #ec4899);
   --brand-solid: #6d4ff0;
   --brand-pink: #ec4899;
   --on-brand: #ffffff;
@@ -41,9 +43,9 @@
   --problem: #ff9db8;
   --problem-solid: #c81e3a;
   --on-problem: #ffffff;
-  --you-a: #f0abfc;
-  --you-b: #f0abfc;
-  --you-c: #f0abfc;
+  --you-a: #f8b8fd;
+  --you-b: #f8b8fd;
+  --you-c: #f8b8fd;
   --singer: rgba(244, 242, 251, 0.3);
   --row: rgba(244, 242, 251, 0.06);
   --row-c: rgba(244, 242, 251, 0.16);
@@ -57,6 +59,20 @@
   --scrim: rgba(0, 0, 0, 0.72);
   /* for masks only, never seen: the part of a ring that is drawn */
   --mask: #000000;
+}
+
+/* Build 21 (Robert, 19 Dec: "more vibrant; they seem kind of pale"): the colours before it, kept here in one place.
+   Going back is one change: put data-look="build17" on the <html> line of index.html. */
+:root[data-look='build17'],
+:root[data-look='build17'][data-theme='dark'] {
+  --card: #16151f;
+  --accent: #c4b5fd;
+  --accent-line: #a78bfa;
+  --brand: linear-gradient(135deg, #8b5cf6, #6366f1 50%, #ec4899);
+  --brand-button: linear-gradient(rgba(12, 11, 20, 0.2), rgba(12, 11, 20, 0.2)), linear-gradient(135deg, #8b5cf6, #6366f1 50%, #ec4899);
+  --you-a: #f0abfc;
+  --you-b: #f0abfc;
+  --you-c: #f0abfc;
 }
 
 :root[data-theme='light'] {

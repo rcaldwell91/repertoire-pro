@@ -176,8 +176,13 @@ export function MineEdit(props: { rowId: string }) {
   const fixed = d.key.from === 'fixed';
   const rounds = roundsOf(d);
   return (
-    <div className="pin-page" id="mine-edit" data-dirty={dirty ? '1' : '0'}>
-      <BackButton label={copy.mineEdit.back} onBack={backTo} />
+    /* Build 21 (Robert, 19 Dec: the Save bar covered Up, Down, Add a note and Remove note as the page scrolled): the
+       screen is as tall as the room above Ask Canta; what's above the bar scrolls in its own area that ends where the
+       bar starts, so nothing to tap is ever under the bar */
+    <div className="pin-own" id="mine-edit" data-dirty={dirty ? '1' : '0'}>
+     {/* the top row (Back, and your picture beside it) stays put; only what's under it scrolls */}
+     <div className="pin-top"><BackButton label={copy.mineEdit.back} onBack={backTo} /></div>
+     <div className="pin-scroll" id="mine-edit-scroll">
       <h1>{copy.mineEdit.title}</h1>
       {restored && (
         <p className="line" id="mine-edit-restored" role="status">{copy.mineEdit.restored}{' '}
@@ -325,6 +330,7 @@ export function MineEdit(props: { rowId: string }) {
       </section>
 
       <button type="button" className="text-link problem-link" id="mine-delete" onClick={() => void del()}>{copy.mineEdit.delete}</button>
+     </div>
 
       <div className="pin-main" id="pin-main">
         {said && <p className={said.kind === 'problem' ? 'line problem' : 'line'} id="mine-edit-said" role="status">{said.text}

@@ -1,5 +1,5 @@
 import { MessageCircle, X } from 'lucide-react';
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { stepForReply, type Change, type Proposed, type Step } from '../core/assistant';
 import { copy } from '../core/copy';
 import { lessonById } from '../core/lessons';
@@ -43,9 +43,11 @@ export function isSinging(s: { state: string; mic: string }): boolean {
 
 /** the singing screen is up (singing, counting in, or paused mid-exercise): its controls fill the screen */
 const singScreen = () => !!document.querySelector('.sing');
+/** the screen has a bar pinned at its bottom (shell/pinned) */
+const pinnedScreen = () => !!document.querySelector('main.pinned');
 function onDom(fn: () => void): () => void {
   const o = new MutationObserver(fn);
-  o.observe(document.body, { childList: true, subtree: true });
+  o.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
   return () => o.disconnect();
 }
 
@@ -81,6 +83,56 @@ export function Assistant(props: { route: string }) {
   const [busy, setBusy] = useState(false);
   const onSingScreen = useSyncExternalStore(onDom, singScreen);
   const singing = isSinging(snap) || onSingScreen;
+  /* Build 21, Part 3, item 3: on a screen whose bottom already holds a pinned bar (its main button, or the note map's
+     controls), the button is the round speech bubble alone, "Ask Canta" its spoken name */
+  const compact = useSyncExternalStore(onDom, pinnedScreen);
+  const turnsRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLElement>(null);
+  /* the latest answer in view, from its start, above the typing box */
+  useEffect(() => {
+    const box = turnsRef.current;
+    const last = box?.lastElementChild as HTMLElement | null;
+    if (box && last) box.scrollTop = Math.max(0, last.offsetTop - box.offsetTop);
+  }, [turns.length, open]);
+  /* the phone's keyboard: the sheet sits just above it (Build 21, Part 3, item 2) */
+  useEffect(() => {
+    if (!open) return;
+    const vv = window.visualViewport;
+    const fit = () => {
+      const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
+      document.documentElement.style.setProperty('--kb', kb + 'px');
+      document.documentElement.style.setProperty('--seen-h', (vv ? vv.height : window.innerHeight) + 'px');
+    };
+    fit();
+    vv?.addEventListener('resize', fit);
+    vv?.addEventListener('scroll', fit);
+    window.addEventListener('resize', fit);
+    return () => {
+      vv?.removeEventListener('resize', fit);
+      vv?.removeEventListener('scroll', fit);
+      window.removeEventListener('resize', fit);
+    };
+  }, [open]);
+  /* dragging the sheet down closes it */
+  const drag = useRef<{ y: number; id: number } | null>(null);
+  const dragStart = (e: React.PointerEvent) => {
+    /* a press on the X (or any button) is a tap, never a drag */
+    if ((e.target as Element).closest('button')) return;
+    drag.current = { y: e.clientY, id: e.pointerId };
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* a synthetic pointer */ }
+  };
+  const dragMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d || !sheetRef.current) return;
+    sheetRef.current.style.transform = `translateY(${Math.max(0, e.clientY - d.y)}px)`;
+  };
+  const dragEnd = (e: React.PointerEvent) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d || !sheetRef.current) return;
+    sheetRef.current.style.transform = '';
+    if (e.clientY - d.y > 80) setOpen(false);
+  };
 
   const mine = (songs || []).map((s) => ({ id: s.id, title: s.title }));
   const send = async () => {
@@ -112,23 +164,30 @@ export function Assistant(props: { route: string }) {
     return (
       /* its own strip above the tab bar (Build 18, Part 2, item 1): nothing on a page ever sits under it */
       <div className="canta-dock" id="canta-dock">
-        <button type="button" className="assistant-btn" id="assistant-open" onClick={() => setOpen(true)}>
+        <button type="button" className={compact ? 'assistant-btn assistant-icon' : 'assistant-btn'} id="assistant-open"
+          aria-label={compact ? copy.ai.open : undefined} onClick={() => setOpen(true)}>
           <MessageCircle size={22} strokeWidth={2} aria-hidden="true" />
           {/* the bubble reads "Ask Canta" (Robert, 13 Dec) */}
-          <span className="assistant-btn-name">{copy.ai.open}</span>
+          {!compact && <span className="assistant-btn-name">{copy.ai.open}</span>}
         </button>
       </div>
     );
   }
+  /* Build 21, Part 3 (Robert, 19 Dec: "it covers the whole screen"): a sheet from the bottom, at most 60% of the
+     screen's height, the page above still seen and dimmed; tapping the dimmed page, the X, or dragging the sheet down
+     closes it. A long answer scrolls inside the sheet; the typing box and Send stay at its foot, above the keyboard. */
   return (
-    <section className="assistant-sheet card" id="assistant" role="dialog" aria-label={copy.ai.title}>
-      <div className="assistant-top">
+    <>
+    <div className="assistant-scrim" id="assistant-scrim" aria-hidden="true" onClick={() => setOpen(false)} />
+    <section className="assistant-sheet card" id="assistant" role="dialog" aria-label={copy.ai.title} ref={sheetRef}>
+      <div className="assistant-grip" id="assistant-grip" aria-hidden="true" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd}><span /></div>
+      <div className="assistant-top" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd}>
         <h2>{copy.ai.title}</h2>
         <button type="button" className="btn btn-quiet assistant-close" id="assistant-close" aria-label={copy.ai.close} onClick={() => setOpen(false)}>
           <X size={22} strokeWidth={2} aria-hidden="true" />
         </button>
       </div>
-      <div className="assistant-turns">
+      <div className="assistant-turns" id="assistant-turns" ref={turnsRef}>
         {turns.map((t, i) => (
           <div className="assistant-turn" key={i} data-step={t.step.kind} data-settled={t.settled ?? ''}>
             <p className="line assistant-q" data-user="message">{t.q}</p>
@@ -166,6 +225,7 @@ export function Assistant(props: { route: string }) {
           </div>
         ))}
       </div>
+      <div className="assistant-foot">
       {/* signed out: what to do, and the button that does it (Build 18, Part 2, item 8) */}
       {!me && (
         <>
@@ -182,9 +242,12 @@ export function Assistant(props: { route: string }) {
             <span className="hint">{copy.ai.say}</span>
             <textarea className="input" id="assistant-text" rows={2} maxLength={500} value={text} enterKeyHint="send" onChange={(e) => setText(e.target.value)} />
           </label>
-          <button type="button" className="btn" id="assistant-send" disabled={!text.trim() || busy} onClick={() => void send()}>{busy ? copy.ai.wait : copy.ai.go}</button>
+          {/* the typing box keeps the keyboard while Send is tapped, so the sheet doesn't move under the finger */}
+          <button type="button" className="btn" id="assistant-send" disabled={!text.trim() || busy} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={() => void send()}>{busy ? copy.ai.wait : copy.ai.go}</button>
         </>
       )}
+      </div>
     </section>
+    </>
   );
 }

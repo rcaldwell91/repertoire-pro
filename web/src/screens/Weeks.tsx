@@ -20,6 +20,7 @@ import { BackButton } from '../ui/BackButton';
 import { useRun } from './Programs';
 import { isAiProgram } from '../core/aiplan';
 import { AiWeek } from '../ui/AiWeek';
+import { toTop } from '../shell/pinned';
 
 /* The weekly wrap-up (Robert, Big build 4, Part 2; the Path Map decisions,
    30 Nov to 3 Dec). Offered at the end of each week (7 days from the
@@ -213,7 +214,7 @@ export function WeekWrapUp() {
         setEased(copy.week.eased);
       } else {
         setOfferEase(true);
-        window.scrollTo(0, 0);
+        toTop();
       }
     }
   };

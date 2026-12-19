@@ -24,7 +24,7 @@ const [, , WHO_ARG = '', ONLY_ARG = ''] = process.argv;
 const ONLY = (ONLY_ARG || process.env.ONLY || '').split(',').filter(Boolean);
 const OUT = process.env.RP_PICS_DIR || join(WEB, 'docs/screens/all');
 /* no pictures while a broken build is being checked (scripts/mutate-app.mjs) */
-const PICS = process.env.RP_PICS !== '0' && !process.env.RP_SRC_DIR;
+const PICS = process.env.RP_PICS !== '0' && (!process.env.RP_SRC_DIR || !!process.env.RP_PICS_DIR);
 if (PICS) mkdirSync(OUT, { recursive: true });
 const want = ROWS.filter((r) => (!ONLY.length || ONLY.includes(r.id)) && (!WHO_ARG || r.who === WHO_ARG));
 if (!want.length) throw new Error('no rows: ' + (ONLY.join(',') || WHO_ARG));
@@ -114,7 +114,8 @@ for (const group of ['out', 'in', 'in-off']) {
   const reset = async (r) => {
     voice = false;
     await page.cutOff(null);
-    await page.eval(`sessionStorage.removeItem('rp.test.nomic'); sessionStorage.removeItem('rp.test.seed')`);
+    /* Build 21, Part 5, item 4: the whole visit's memory too (the Library's side was carried from the row before) */
+    await page.eval(`sessionStorage.clear()`);
     if (who === 'out') await page.eval(`localStorage.clear(); ${BASE}`);
     else await page.eval(`for (const k of Object.keys(localStorage)) if (/^rp\\.(coach\\.now|tour|check\\.now|perform|xp|singer|results|lessons|level\\.|week)/.test(k)) localStorage.removeItem(k);
       localStorage.setItem('rp.billing.preview', 'planB'); localStorage.setItem('rp.tour.done', '1');`);
@@ -255,7 +256,7 @@ for (const group of ['out', 'in', 'in-off']) {
     const ids = await page.eval(`[...new Set([...document.querySelectorAll('main [id], #assistant [id]')].map((e) => e.id))]`);
     const hash = await page.eval('location.hash');
     for (const s of r.after ?? []) await step(r, s).catch((e) => fails.push('AFTER: ' + String(e?.message || e).slice(0, 120)));
-    measured.push({ id: r.id, who, locks: group === 'in-off' ? 'off' : who === 'in' ? 'on' : undefined, hash, buttons: b, fails, ids });
+    measured.push({ id: r.id, who, locks: group === 'in-off' ? 'off' : who === 'in' ? 'on' : undefined, hash, buttons: b, fails, ids, mainWords: look.mainWords });
     /* a row held by Robert's rule (the Learn a song player): its main button below the first screen is said, not failed */
     const held = !!r.held && fails.length > 0 && fails.every((f) => /^MAIN BELOW THE FIRST SCREEN/.test(f));
     results.push({ id: r.id, ok: !fails.length || held });

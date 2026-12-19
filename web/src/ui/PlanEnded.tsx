@@ -19,16 +19,18 @@ export function PlanEnded() {
   return (
     <div className="card" id="plan-ended" data-warn={e.warn ? '1' : '0'}>
       <p className="line">{copy.billing.endedTitle}</p>
-      <p className="hint" id="plan-ended-kept">{fill(copy.billing.endedKept, { day: day(e.deleteOn) })}</p>
+      {/* one situation, one message: in the last week the warning says the day, so the "kept until" line steps aside (Build 21) */}
+      {!e.warn && <p className="hint" id="plan-ended-kept">{fill(copy.billing.endedKept, { day: day(e.deleteOn) })}</p>}
       {e.warn && <p className="line problem" id="plan-ended-warn" role="status">{fill(copy.billing.endedWarn, { day: day(e.deleteOn) })}</p>}
-      <button type="button" className="btn" id="plan-ended-pick" onClick={() => navigate('/profile/billing', 'screen')}>{copy.billing.pickAgain}</button>
-      <div className="gap" />
-      <button type="button" className="btn btn-quiet" id="plan-ended-records" disabled={busy} onClick={() => {
+      {/* Build 21: Home's Start stays the one main button and on the first screen; this card's steps are links in one row */}
+      <div className="link-row">
+      <button type="button" className="text-link" id="plan-ended-pick" onClick={() => navigate('/profile/billing', 'screen')}>{copy.billing.pickAgain}</button>
+      <button type="button" className="text-link" id="plan-ended-records" disabled={busy} onClick={() => {
         setBusy(true);
         void downloadMyRecords().then((ok) => { setBusy(false); setSaid(ok ? null : copy.billing.downloadFailed); });
       }}>{copy.billing.downloadRecords}</button>
       {!going ? (
-        <button type="button" className="btn btn-quiet" id="plan-ended-takes" disabled={busy} onClick={() => {
+        <button type="button" className="text-link" id="plan-ended-takes" disabled={busy} onClick={() => {
           const stop = new AbortController();
           setGoing({ stop, done: 0, of: 0 });
           setBusy(true);
@@ -44,6 +46,7 @@ export function PlanEnded() {
           <button type="button" className="btn btn-quiet" id="plan-ended-stop" onClick={() => going.stop.abort()}>{copy.billing.stopDownload}</button>
         </p>
       )}
+      </div>
       {said && <p className="hint" id="plan-ended-said" role="status">{said}</p>}
     </div>
   );

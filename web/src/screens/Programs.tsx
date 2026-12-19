@@ -18,6 +18,7 @@ import { hidePlan, makePlan, myMade, pullMade, type Made } from '../data/aiplans
 import { LockedNote, LockPrice, useLocked } from '../ui/Locked';
 import type { AiError } from '../data/ai';
 import { useUser } from '../shell/hooks';
+import { toTop } from '../shell/pinned';
 
 /* Programs (Robert, Big build 3, Part 3). Picking: the two presets, each
    marked draft, with its goals ("By the end, you can ...": here and in the
@@ -337,7 +338,7 @@ export function ProgramProgress() {
       {marks.map((d) => <DayOneAtMark key={'day1:' + d} run={run} p={p} mark={d} label={d === 7 ? copy.program.week1 : fill(copy.program.checkpoint, { n: d })} />)}
       <button type="button" className="btn btn-quiet btn-link" id="go-months" onClick={() => navigate('/profile/progress', 'screen')}>{copy.week.months}</button>
       {!sure && (
-        <button type="button" className="btn btn-quiet btn-danger" id="program-end" onClick={() => { setSure(true); window.scrollTo(0, 0); }}>{copy.program.end}</button>
+        <button type="button" className="btn btn-quiet btn-danger" id="program-end" onClick={() => { setSure(true); toTop(); }}>{copy.program.end}</button>
       )}
     </section>
   );

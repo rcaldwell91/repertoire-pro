@@ -5,6 +5,7 @@ import { countWhatGoes, deleteMyAccount, type CountResult, type DeleteResult } f
 import { useUser } from '../shell/hooks';
 import { back, navigate } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
+import { toTop } from '../shell/pinned';
 
 /* Robert, 3 Dec (Part 5): a singer can delete their own account. It says
    plainly what will be deleted, offers to download takes first, and asks
@@ -80,7 +81,7 @@ export function DeleteAccount() {
           {count && !count.ok && count.why === 'not-ready' && <p className="line problem" id="del-not-ready">{copy.del.notReady}</p>}
           {count && !count.ok && count.why === 'offline' && <p className="line problem" id="del-offline">{copy.del.offline}</p>}
           {!sure && (
-            <button type="button" className="text-link" id="del-start" disabled={!count?.ok || busy} onClick={() => { setSure(true); window.scrollTo(0, 0); }}>
+            <button type="button" className="text-link" id="del-start" disabled={!count?.ok || busy} onClick={() => { setSure(true); toTop(); }}>
               {copy.del.start}
             </button>
           )}

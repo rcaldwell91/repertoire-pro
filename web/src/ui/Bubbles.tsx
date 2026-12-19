@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLookBack } from './lookBack';
 import type { Note } from '../core/exercises';
 import { bubbleScore, rungAt, rungStarts, sylOf } from '../core/exercises';
 import { foldTo, keyName } from '../core/notemap';
@@ -67,6 +68,9 @@ export function Bubbles(props: { notes: readonly Note[]; you: YouLine; now: () =
   /** the band that counts at the exercise's level, half of it either side of the note (Robert, 21 Nov) */
   within?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const drawRef = useRef<() => void>(() => {});
+  const back = useLookBack(ref, props.live, () => { const cv = ref.current; return cv ? (cv.clientWidth - GUTTER) / SPAN : 0; },
+    () => propsRef.current.now(), () => drawRef.current());
   const propsRef = useRef(props);
   useEffect(() => {
     propsRef.current = props;
@@ -92,7 +96,9 @@ export function Bubbles(props: { notes: readonly Note[]; you: YouLine; now: () =
       if (!g || !W || !H) return;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, H);
-      const at = now();
+      /* looking back while paused (Build 21): the view only; zero again the moment singing starts */
+      const at = now() - (propsRef.current.live ? 0 : back.current);
+      cv.dataset.back = (propsRef.current.live ? 0 : back.current).toFixed(2);
       /* how many half steps this map holds at the one spacing */
       const ZOOM = Math.max(1, (H - 2 * PAD) / ROW_PX);
       /* the view's target, always ZOOM half steps tall: the notes of the rung
@@ -154,7 +160,8 @@ export function Bubbles(props: { notes: readonly Note[]; you: YouLine; now: () =
       const pad = PAD;
       const rowH = (H - 2 * pad) / (hi - lo);
       const y = (m: number) => pad + ((hi - m) / (hi - lo)) * (H - 2 * pad);
-      const t0 = turn ? turn.a : at - NOW_AT * SPAN, t1 = turn ? turn.b : at + (1 - NOW_AT) * SPAN;
+      const looking = !propsRef.current.live && back.current > 0;
+      const t0 = turn && !looking ? turn.a : at - NOW_AT * SPAN, t1 = turn && !looking ? turn.b : at + (1 - NOW_AT) * SPAN;
       const pxs = (W - GUTTER) / (t1 - t0);
       const x = (t: number) => GUTTER + (t - t0) * pxs;
       const nowX = x(at);
@@ -343,6 +350,7 @@ export function Bubbles(props: { notes: readonly Note[]; you: YouLine; now: () =
       if (propsRef.current.live) raf = requestAnimationFrame(draw);
     };
     view.current = null;
+    drawRef.current = draw;
     draw();
     if (props.live) raf = requestAnimationFrame(draw);
     const t = props.live ? 0 : window.setInterval(draw, 250);

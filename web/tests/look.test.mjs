@@ -12,7 +12,7 @@
    - look-edges: no card or row has a coloured edge
    - look-boxes: every box to type in or pick from is the app's own box, 44 or taller (Build 17, from the pictures)
    - look-contrast: words at least 4.5 to 1 and icons and switches at least 3 to 1, on every screen here, dark and light
-   - look-pitch: your pitch line on every note map is light pink (#f0abfc), and the note maps draw it from that one
+   - look-pitch: your pitch line on every note map is light pink (#f8b8fd since Build 21), and the note maps draw it from that one
      place
    - look-coach-blue: on the coach side the accents are the coach blue (badges, the add-student button, Check in, quiet
      buttons, the switch's outline); its main button keeps the main style; Canta's parts stay purple
@@ -37,7 +37,7 @@ function check(name, ok, detail) {
   results.push({ name, ok });
   console.log((ok ? 'PASS ' : 'FAIL ') + name + (detail ? ' - ' + detail : ''));
 }
-const BLUE = 'rgb(77, 163, 255)', CANTA = 'rgb(176, 124, 255)', PINK = 'rgb(240, 171, 252)';
+const BLUE = 'rgb(77, 163, 255)', CANTA = 'rgb(176, 124, 255)', PINK = 'rgb(248, 184, 253)';
 
 const OUT_SCREENS = ['/home', '/home/change', '/train', '/train/cat/breath', '/train/cat/body', '/train/ex/mum', '/learn', '/learn/ear', '/learn/lesson/howsound',
   '/sing', '/sing/free', '/sing/learn', '/sing/part', '/library', '/library/takes', '/profile', '/profile/settings', '/profile/account', '/profile/look', '/profile/xp',

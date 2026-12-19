@@ -44,16 +44,39 @@ describe('every colour in the one colors file', () => {
   });
   it('the colors file holds the look Robert chose', () => {
     const c = readFileSync(COLORS, 'utf8');
-    const dark = c.slice(0, c.indexOf("[data-theme='light']"));
+    const dark = c.slice(0, c.indexOf(":root[data-look='build17']"));
     const v = (k: string) => dark.match(new RegExp(`--${k}:\\s*([^;]+);`))?.[1].trim();
     expect(v('bg')).toBe('#0c0b14');
+    expect(v('card')).toBe('#1a1729');
+    expect(v('accent')).toBe('#c084fc');
+    expect(v('accent-line')).toBe('#a855f7');
+    expect(v('ink')).toBe('#f4f2fb');
+    expect(v('muted')).toBe('#a6a2bd');
+    expect(v('brand')).toBe('linear-gradient(135deg, #a855f7, #6366f1 50%, #ec4899)');
+    /* Build 21, Part 4, item 1: the main button's gradient at full strength, no dark veil */
+    expect(v('brand-button')).toBe('linear-gradient(135deg, #a855f7, #6366f1 50%, #ec4899)');
+    expect([v('you-a'), v('you-b'), v('you-c')]).toEqual(['#f8b8fd', '#f8b8fd', '#f8b8fd']);
+  });
+  it('the colours before Build 21 are kept in one place, so going back is one change (Build 21, Part 4, item 7)', () => {
+    const c = readFileSync(COLORS, 'utf8');
+    const old = c.slice(c.indexOf(":root[data-look='build17']"), c.indexOf("[data-theme='light'] {"));
+    const v = (k: string) => old.match(new RegExp(`--${k}:\\s*([^;]+);`))?.[1].trim();
     expect(v('card')).toBe('#16151f');
     expect(v('accent')).toBe('#c4b5fd');
     expect(v('accent-line')).toBe('#a78bfa');
-    expect(v('ink')).toBe('#f4f2fb');
-    expect(v('muted')).toBe('#a6a2bd');
     expect(v('brand')).toBe('linear-gradient(135deg, #8b5cf6, #6366f1 50%, #ec4899)');
-    expect([v('you-a'), v('you-b'), v('you-c')]).toEqual(['#f0abfc', '#f0abfc', '#f0abfc']);
+    expect(v('brand-button')).toContain('rgba(12, 11, 20, 0.2)');
+  });
+  it("the singer's pitch line is brighter than every colour on the note map and every accent (Build 21, Part 4, item 5)", () => {
+    const c = readFileSync(COLORS, 'utf8');
+    const dark = c.slice(0, c.indexOf(":root[data-look='build17']"));
+    const v = (k: string) => dark.match(new RegExp(`--${k}:\\s*([^;]+);`))?.[1].trim() ?? '';
+    const lum = (h: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    const you = lum(v('you-a'));
+    const stops = (v('brand').match(/#[0-9a-f]{6}/gi) ?? []);
+    const others = [v('accent'), v('accent-line'), v('hit'), v('canta'), v('coach'), v('songs'), ...stops];
+    expect(others.length).toBeGreaterThan(8);
+    for (const o of others) expect(you, `${v('you-a')} against ${o}`).toBeGreaterThan(lum(o));
   });
   it("the page's and the home-screen icon's background are the colors file's", () => {
     const bg = readFileSync(COLORS, 'utf8').match(/--bg:\s*([^;]+);/)?.[1].trim();
