@@ -981,7 +981,8 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
 .coach-new-dot { flex: 0 0 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--coach); }
 .coach-new-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .avatar-dot { position: absolute; top: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--coach); border: 2px solid var(--bg); }
-.coach-leave { display: grid; gap: 8px; margin-top: 32px; }
+.coach-leave { display: flex; gap: 8px; margin-top: 32px; }
+.coach-leave .text-link.right { margin-left: auto; }
 .coach-leave .btn, #coach-act .btn { min-height: 48px; }
 #coach-act { display: grid; gap: 12px; }
 .talk-menu { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
@@ -1059,7 +1060,7 @@ h1.coach-who { font-size: 1.4rem; min-height: 40px; }
 .cs-earn .line { margin: 4px 0 0; }
 .cs-canta-build { width: 100%; min-height: 48px; border-color: var(--canta); }
 .cs-built { margin: 0; color: var(--canta); }
-.cs-groups { display: grid; gap: 8px; margin-top: 8px; }
+.cs-groups { display: grid; gap: 8px; margin-top: 8px; list-style: none; padding: 0; }
 .cs-group-open { width: 100%; }
 .cs-ticks { list-style: none; padding: 0 4px; margin: 4px 0 8px; }
 .cs-box-neutral { border-color: var(--accent-line); }
@@ -1262,3 +1263,4 @@ main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); 
 .icon-btn:disabled { opacity: 0.4; cursor: default; }
 #mine-delete, #ex-edit, #mine-order, #perform-add { align-self: flex-start; margin: 8px 0 0; }
 #fix-now, #fix-add { display: block; padding-left: 0; text-align: left; }
+#coach-act-no, #del-start, #del-yes { align-self: flex-start; display: block; margin: 8px 0 0; padding-left: 0; }

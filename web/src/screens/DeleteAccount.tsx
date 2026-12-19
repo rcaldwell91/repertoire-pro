@@ -69,7 +69,7 @@ export function DeleteAccount() {
           {count && !count.ok && count.why === 'not-ready' && <p className="line problem" id="del-not-ready">{copy.del.notReady}</p>}
           {count && !count.ok && count.why === 'offline' && <p className="line problem" id="del-offline">{copy.del.offline}</p>}
           {!sure ? (
-            <button type="button" className="btn btn-quiet btn-danger" id="del-start" disabled={!count?.ok || busy} onClick={() => setSure(true)}>
+            <button type="button" className="text-link" id="del-start" disabled={!count?.ok || busy} onClick={() => setSure(true)}>
               {copy.del.start}
             </button>
           ) : (
@@ -77,7 +77,7 @@ export function DeleteAccount() {
               <p className="line">{copy.del.sure}</p>
               <button type="button" className="btn" id="del-keep" onClick={() => setSure(false)}>{copy.del.keep}</button>
               <div className="gap" />
-              <button type="button" className="btn btn-quiet btn-danger" id="del-yes" disabled={busy} onClick={() => void go()}>
+              <button type="button" className="text-link" id="del-yes" disabled={busy} onClick={() => void go()}>
                 {busy ? copy.del.deleting : copy.del.yes}
               </button>
             </div>

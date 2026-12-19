@@ -391,11 +391,11 @@ function Talk(props: { me: string; id: string }) {
           {failed && <p className="line" id="talk-failed" role="status">{copy.coaches.notSent}</p>}
           {paused && <p className="line" id="talk-paused">{copy.coaches.paused}</p>}
           <div className="coach-leave">
-            <button type="button" className="btn btn-quiet" id="coach-pause" onClick={() => {
+            <button type="button" className="text-link" id="coach-pause" onClick={() => {
               if (paused) void pauseCoach(props.id, false).then((ok) => (ok ? setPaused(false) : setFailed(true)));
               else navigate(coachActRoute(props.id, 'pause'), 'screen');
             }}>{paused ? copy.coaches.resume : copy.coaches.pause}</button>
-            <button type="button" className="btn btn-quiet" id="coach-stop" onClick={() => navigate(coachActRoute(props.id, 'stop'), 'screen')}>{copy.coaches.stop}</button>
+            <button type="button" className="text-link right" id="coach-stop" onClick={() => navigate(coachActRoute(props.id, 'stop'), 'screen')}>{copy.coaches.stop}</button>
           </div>
         </>
       )}
@@ -444,7 +444,7 @@ export function CoachAct(props: { id: string; act: 'pause' | 'stop' }) {
             <>
               <p className="line">{pause ? copy.coaches.pauseLine : copy.coaches.stopLine}</p>
               <button type="button" className={'btn' + (pause ? '' : ' btn-danger')} id="coach-act-yes" onClick={() => void yes()}>{pause ? copy.coaches.pause : copy.coaches.stop}</button>
-              <button type="button" className="btn btn-quiet" id="coach-act-no" onClick={() => back(coachRoute(props.id))}>{copy.coaches.keep}</button>
+              <button type="button" className="text-link" id="coach-act-no" onClick={() => back(coachRoute(props.id))}>{copy.coaches.keep}</button>
               {done === 'failed' && <p className="line" id="coach-act-failed" role="status">{copy.coaches.notSent}</p>}
             </>
           )}

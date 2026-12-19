@@ -516,9 +516,9 @@ export function CoachAssign(props: { id: string }) {
             setSide(v);
             setOpen(null);
           }} options={(['warm', 'ex', 'lesson', 'part'] as const).map((id) => ({ id, label: S.assignBy[id] }))} />
-          <div className="cs-groups">
+          <ul className="cs-groups">
             {groups.map((g) => (
-              <div key={g.id} className="cs-group" data-group={g.id}>
+              <li key={g.id} className="cs-group" data-group={g.id}>
                 <button type="button" className="btn btn-quiet btn-row cs-group-open" aria-expanded={open === g.id} onClick={() => setOpen(open === g.id ? null : g.id)}>
                   <span>{g.name}</span>
                   <span className="hint">{g.items.filter(has).length || ''}</span>
@@ -536,9 +536,9 @@ export function CoachAssign(props: { id: string }) {
                     ))}
                   </ul>
                 )}
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
           <div className="cs-bottom">
             <span id="cs-picked">{fill(S.picked, { n: picks.length })}</span>
             <button type="button" className="btn" id="cs-review" disabled={!picks.length} onClick={() => setStep('review')}>{S.review}</button>

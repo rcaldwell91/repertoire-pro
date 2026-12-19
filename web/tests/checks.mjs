@@ -252,7 +252,9 @@ async function BUTTONS_SRC() {
   /* Robert's own find was "Edit the list" at 162 px under a 164 px "Add a song": under half of a 390 px screen, so as
      wide as the main button beside it counts too (at least 90% of its width) */
   const big = (e, m) => { const s = shape(e); return s.h >= 44 && (s.w > 0.5 * width || s.w >= 0.9 * m.getBoundingClientRect().width) && (s.outline || shows(e)); };
-  const beside = firstMains.length ? shaped.filter((e) => !firstMains.includes(e) && !firstMains.some((m) => m.contains(e) || e.contains(m)) && !choice(e, shaped) && firstMains.some((m) => near(m, e) && big(e, m))) : [];
+  /* a box to type in or pick from (a select) is a field, not a button (Build 20: the edit screen's length box under Save) */
+  const field = (e) => /^(SELECT|INPUT|TEXTAREA)$/.test(e.tagName);
+  const beside = firstMains.length ? shaped.filter((e) => !field(e) && !firstMains.includes(e) && !firstMains.some((m) => m.contains(e) || e.contains(m)) && !choice(e, shaped) && firstMains.some((m) => near(m, e) && big(e, m))) : [];
   const mains = [...firstMains, ...beside];
   /* Ask Canta: its button, and the strip it sits in */
   const canta = document.querySelector('#assistant-open');
