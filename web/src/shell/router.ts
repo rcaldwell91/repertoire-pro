@@ -76,6 +76,8 @@ export const ROUTES = [
   '/profile/coaches/add',
   /* the coach side, a preview on sample data (Build 16, Part 8) */
   '/profile/coach-side', '/profile/coach-side/add',
+  /* Your exercises: putting the list in order (Build 20, Part 1.3) */
+  '/train/mine/list',
 ] as const;
 export type Route = string;
 export const SONG_ROUTE = /^\/sing\/learn\/song\/([A-Za-z0-9-]+)$/;
@@ -161,8 +163,14 @@ export function coachActRoute(id: string, act: 'pause' | 'stop'): Route {
   return '/profile/coach/' + id + '/' + act;
 }
 
+/** changing one of Your exercises (Build 20, Part 1.3) */
+export const MINE_EDIT_ROUTE = /^\/train\/mine\/([0-9a-f-]{36})\/edit$/;
+export function mineEditRoute(rowId: string): Route {
+  return '/train/mine/' + rowId + '/edit';
+}
+
 export function isRoute(r: string): boolean {
-  return (ROUTES as readonly string[]).includes(r) || SONG_ROUTE.test(r) || SEND_ROUTE.test(r) || EX_ROUTE.test(r) || EX_TAKES_ROUTE.test(r) || ROUTINE_ROUTE.test(r) ||
+  return (ROUTES as readonly string[]).includes(r) || MINE_EDIT_ROUTE.test(r) || SONG_ROUTE.test(r) || SEND_ROUTE.test(r) || EX_ROUTE.test(r) || EX_TAKES_ROUTE.test(r) || ROUTINE_ROUTE.test(r) ||
     PLAYLIST_ROUTE.test(r) || PLAYLIST_PLAY_ROUTE.test(r) || LIB_SEND_ROUTE.test(r) || COACH_ROUTE.test(r) || COACH_ACT_ROUTE.test(r) || CS_STUDENT.test(r) || CS_TAKE.test(r) || CS_ASSIGN.test(r) || CS_MESSAGE.test(r) || CAT_ROUTE.test(r) || LINE_ROUTE.test(r) || SPEAK_ROUTE.test(r) || KIND_ROUTE.test(r) || PART_ROUTE.test(r) || PART_EDIT_ROUTE.test(r) || PART_PRACTICE_ROUTE.test(r) || LEARN_AREA_ROUTE.test(r) || LESSON_ROUTE.test(r) || LEVEL_ROUTE.test(r);
 }
 

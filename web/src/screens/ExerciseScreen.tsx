@@ -42,7 +42,7 @@ import { micBlockedBrowser } from '../shell/env';
 import { useTakes, useUser } from '../shell/hooks';
 import { pianoStep } from '../shell/piano-step';
 import { toneStep } from '../shell/tone';
-import { back, exRoute, exTakesRoute, levelRoute, navigate, routineRoute } from '../shell/router';
+import { back, exRoute, exTakesRoute, levelRoute, mineEditRoute, navigate, routineRoute } from '../shell/router';
 import {
   anyOctaveFor, cueSeen, hearOnFor, hearVolume, jumpLevel, levelFor, nextReminderTurn, reminderTurn, seeCue, setAnyOctaveFor, setHearOnFor, setHearVolume,
   setJumpLevel, setLevelFor, setVowelFor, vowelFor, CUE_TIMES, fixLineOn,
@@ -1351,6 +1351,10 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
               {e.credit.label}
               {e.credit.link && /^https:\/\//.test(e.credit.link) && <> · <a href={e.credit.link} target="_blank" rel="noopener noreferrer" id="ex-credit-link">{copy.train.mineLink}</a></>}
             </p>
+          )}
+          {/* one of Your exercises: its owner changes it here (Build 20, Part 1.3), a quiet link, never a second main button */}
+          {view === 'preview' && !steps && isMine(e.id) && (
+            <button type="button" className="text-link" id="ex-edit" onClick={() => navigate(mineEditRoute(e.id.replace(/^mine-/, '')), 'screen')}>{copy.mineEdit.edit}</button>
           )}
           {/* a teacher's demo and sung guide note, when added (Big build 8, Part 6) */}
           {view === 'preview' && <ExMedia id={base.id} />}

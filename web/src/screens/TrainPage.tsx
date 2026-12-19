@@ -69,6 +69,7 @@ export function TrainPage() {
               <ChevronRight size={24} strokeWidth={2} aria-hidden="true" />
             </button>
           ))}
+          <button type="button" className="text-link" id="mine-order" onClick={() => navigate('/train/mine/list', 'screen')}>{copy.mineEdit.order}</button>
         </div>
       )}
       {/* the daily warm-up, open to everyone on every plan (the ready-made sessions list came off: Robert, 14 Dec,

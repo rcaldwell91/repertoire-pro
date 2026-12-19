@@ -726,6 +726,16 @@ const MUTATIONS = [
   { test: 'train', what: 'More about this shows nothing', file: E,
     from: "      {view === 'preview' && about && more && (", to: '      {false && (', checks: ['more-about'] },
 
+  { test: 'mine-edit', what: "a change saved over another phone's newer one (no version check)", file: 'src/data/mine.ts',
+    from: ".eq('id', rowId).eq('updated_at', was).select('id');", to: ".eq('id', rowId).select('id');", checks: ['edit-two-phones'] },
+  { test: 'mine-edit', what: "a deleted exercise never really removed (the server's request never sent)", file: 'src/data/mine.ts',
+    from: "    await supabase.from('my_exercises').delete().eq('id', rowId).eq('hidden', true);\n", to: "    void supabase.from('my_exercises').delete().eq('id', rowId).eq('hidden', true);\n", checks: ['delete-gone'] },
+  { test: 'mine-edit', what: 'the exercise page\'s Edit as a big button', file: 'src/screens/ExerciseScreen.tsx',
+    from: '<button type="button" className="text-link" id="ex-edit"', to: '<button type="button" className="btn btn-quiet" id="ex-edit"', checks: ['edit-link'] },
+  { test: 'mine-edit', what: 'Cancel keeps the change on the phone', file: 'src/screens/MineEdit.tsx',
+    from: "    if (hearing) c.stop();\n    localStorage.removeItem(keptKey(rowId));\n    back(exRoute('mine-' + rowId));", to: "    if (hearing) c.stop();\n    back(exRoute('mine-' + rowId));", checks: ['edit-cancel'] },
+  { test: 'mine', what: 'Move up and down offered before the server keeps the order', file: 'src/screens/MineList.tsx',
+    from: '{order && (', to: '{(order || list.length > 0) && (', checks: ['mine-order'] },
   { test: 'countin', what: 'the exercise starts a moment after its tap again, not on its beat', file: 'src/audio/conductor/conductor.ts',
     from: 'effects: st.effects, at: i === 0 ? first : undefined });', to: 'effects: st.effects });', checks: ['train-mum', 'routine-daily', 'session'] },
   { test: 'countin', what: "the beeps placed without the piano file's quiet start", file: 'src/audio/conductor/conductor.ts',
@@ -2115,7 +2125,7 @@ const MUTATIONS = [
   { test: 'mine', what: 'signed out, the app asks for Your exercises and shows them', file: 'src/data/mine.ts',
     from: "      if (!data.session) return set([]);\n    } else if (!user()) return set([]);", to: '    }', checks: ['mine-out'] },
   { test: 'mine', what: "the next person on the phone sees the last one's exercises (the list kept when the account changes)", file: 'src/data/mine.ts',
-    from: "onUser(() => {\n  rows = [];\n  setMineExercises([]);\n  loaded = false;\n  failed = false;\n  listeners.forEach((f) => f());\n  void loadMine();\n});",
+    from: "onUser(() => {\n  rows = [];\n  canOrder = null;\n  setMineExercises([]);\n  loaded = false;\n  failed = false;\n  listeners.forEach((f) => f());\n  void loadMine();\n});",
     to: "onUser(() => {\n  void loadMine();\n});",
     and: { file: 'src/data/mine.ts', from: '  if (asked) return asked;\n', to: '  if (asked || loaded) return asked ?? Promise.resolve();\n' }, checks: ['mine-switch'] },
   { test: 'mine', what: 'a missing table taken for no signal', file: 'src/data/mine.ts',
@@ -2174,7 +2184,7 @@ for (const m of RUN) {
     /* the checks (from the real test file) against the broken build */
     const suite = { billing: 'tests/billing.test.mjs', song: 'tests/song.test.mjs', notemap: 'tests/notemap.test.mjs', takes: 'tests/takes.test.mjs', android: 'tests/android.test.mjs',
       library: 'tests/library.test.mjs', loudness: 'tests/loudness.test.mjs', train: 'tests/train.test.mjs', songlines: 'tests/songlines.test.mjs', freesing: 'tests/freesing.test.mjs',
-      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs', session: 'tests/session.test.mjs', walkfix: 'tests/walkfix.test.mjs', mapsame: 'tests/mapsame.test.mjs', mine: 'tests/mine.test.mjs', countin: 'tests/countin.test.mjs', screens: 'tests/screen-all.mjs' }[m.test] || 'tests/browser.test.mjs';
+      volume: 'tests/volume.test.mjs', yourtakes: 'tests/yourtakes.test.mjs', reach: 'tests/reach.test.mjs', setup: 'tests/setup.test.mjs', account: 'tests/account.test.mjs', part: 'tests/part.test.mjs', streak: 'tests/streak.test.mjs', oldcoach: 'tests/oldcoach.test.mjs', 'part-sound': 'tests/part-sound.test.mjs', learn: 'tests/learn.test.mjs', programs: 'tests/programs.test.mjs', weeks: 'tests/weeks.test.mjs', months: 'tests/months.test.mjs', dayone: 'tests/dayone.test.mjs', ai: 'tests/ai.test.mjs', reminders: 'tests/reminders.test.mjs', fixline: 'tests/fixline.test.mjs', tracking: 'tests/tracking.test.mjs', levels: 'tests/levels.test.mjs', wording: 'tests/wording.test.mjs', songlist: 'tests/songlist.test.mjs', wayout: 'tests/wayout.test.mjs', xp: 'tests/xp.test.mjs', home: 'tests/home.test.mjs', singlib: 'tests/singlib.test.mjs', profile: 'tests/profile.test.mjs', prices: 'tests/prices.test.mjs', perform: 'tests/perform.test.mjs', playlists: 'tests/playlists.test.mjs', small: 'tests/small.test.mjs', coachside: 'tests/coachside.test.mjs', coachpreview: 'tests/coachpreview.test.mjs', look: 'tests/look.test.mjs', session: 'tests/session.test.mjs', walkfix: 'tests/walkfix.test.mjs', mapsame: 'tests/mapsame.test.mjs', mine: 'tests/mine.test.mjs', countin: 'tests/countin.test.mjs', 'mine-edit': 'tests/mine-edit.test.mjs', screens: 'tests/screen-all.mjs' }[m.test] || 'tests/browser.test.mjs';
     const r = spawnSync('node', [join(WEB, suite)], {
       cwd: WEB,
       encoding: 'utf8',

@@ -30,6 +30,8 @@ import { TrainPage } from '../screens/TrainPage';
 import { TrainCategory } from '../screens/TrainCategory';
 import { TakeFullNote } from '../ui/TakeFullNote';
 import { ExerciseScreen } from '../screens/ExerciseScreen';
+import { MineEdit } from '../screens/MineEdit';
+import { MineList } from '../screens/MineList';
 import { ExerciseTakes } from '../screens/ExerciseTakes';
 import { TabBar } from '../ui/TabBar';
 import { Start } from '../screens/Start';
@@ -49,7 +51,7 @@ import { Help } from '../screens/Help';
 import { Hello } from '../screens/Hello';
 import { Assistant } from '../ui/Assistant';
 import { AvatarButton } from '../ui/Avatar';
-import { CAT_ROUTE, COACH_ACT_ROUTE, CS_ASSIGN, CS_MESSAGE, CS_STUDENT, CS_TAKE, COACH_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, PART_EDIT_ROUTE, PART_PRACTICE_ROUTE, current, EX_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LIB_SEND_ROUTE, LINE_ROUTE, PLAYLIST_ROUTE, PLAYLIST_PLAY_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, isTabRoot, tabOf, type Route } from './router';
+import { CAT_ROUTE, COACH_ACT_ROUTE, CS_ASSIGN, CS_MESSAGE, CS_STUDENT, CS_TAKE, COACH_ROUTE, LEARN_AREA_ROUTE, LESSON_ROUTE, LEVEL_ROUTE, PART_ROUTE, PART_EDIT_ROUTE, PART_PRACTICE_ROUTE, current, EX_ROUTE, MINE_EDIT_ROUTE, EX_TAKES_ROUTE, KIND_ROUTE, LIB_SEND_ROUTE, LINE_ROUTE, PLAYLIST_ROUTE, PLAYLIST_PLAY_ROUTE, navigate, onRoute, ROUTINE_ROUTE, SEND_ROUTE, SONG_ROUTE, SPEAK_ROUTE, isTabRoot, tabOf, type Route } from './router';
 import { LevelCheckPage } from '../screens/Levels';
 import { XpPage } from '../screens/XpPage';
 import { CoachMe } from '../screens/CoachMe';
@@ -59,6 +61,7 @@ import { ContentMedia } from '../screens/ContentMedia';
 const SCREENS: Record<string, () => ReactNode> = {
   '/home': () => <HomePage />,
   '/train': () => <TrainPage />,
+  '/train/mine/list': () => <MineList />,
   '/sing': () => <SingPage />,
   '/learn': () => <LearnPage />,
   '/library': () => <LibraryPage />,
@@ -111,6 +114,8 @@ function screenFor(route: Route): ReactNode {
   if (send) return <SendTake id={send[1]} takeId={send[2]} />;
   const ex = EX_ROUTE.exec(route);
   if (ex) return <ExerciseScreen id={ex[1]} />;
+  const mineEdit = MINE_EDIT_ROUTE.exec(route);
+  if (mineEdit) return <MineEdit key={route} rowId={mineEdit[1]} />;
   const takes = EX_TAKES_ROUTE.exec(route);
   if (takes) return <ExerciseTakes id={takes[1]} />;
   const libSend = LIB_SEND_ROUTE.exec(route);

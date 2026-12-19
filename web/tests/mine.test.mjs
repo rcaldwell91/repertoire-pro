@@ -19,6 +19,8 @@
    - mine-twice: two quick taps on an entry open it once
    - mine-switch: signing out on this phone takes the list away at once, without a reload, and its address no longer
      opens (the next person on the phone never sees the last one's)
+   - mine-order: the list's own screen offers Move up and down only once the server keeps the order, and a move is
+     written for every row (Build 20)
    - no-page-errors
    Prints one line per check; exits 1 if any fails. ONLY=name,name runs some. */
 import { resolve } from 'node:path';
@@ -83,6 +85,7 @@ const setUp = (signedIn) => page.eval(`localStorage.clear(); sessionStorage.clea
 
 /* the server: `mode` is what my_exercises answers */
 let mode = 'rows';
+const pos = {};
 const asked = [];
 const answer = (r) => {
   const u = r.url;
@@ -92,6 +95,15 @@ const answer = (r) => {
     if (mode === 'none') return { body: [] };
     if (mode === 'missing') return { status: 404, body: { code: 'PGRST205', message: "Could not find the table 'public.my_exercises' in the schema cache" } };
     if (mode === 'offline') return { fail: true };
+    /* the list's order, kept the way the server keeps it once my_exercises.position is there (Build 20) */
+    if (r.method === 'PATCH') {
+      const id = /id=eq\.([0-9a-f-]+)/.exec(u)?.[1];
+      const b = r.body || {};
+      if (id && typeof b.position === 'number') pos[id] = b.position;
+      return { body: [] };
+    }
+    if (u.includes('select=position')) return mode === 'ordered' ? { body: [] } : { status: 400, body: { code: '42703', message: 'column my_exercises.position does not exist' } };
+    if (mode === 'ordered') return { body: ROWS.map((x, i) => ({ ...x, position: pos[x.id] ?? i })).sort((a, b) => a.position - b.position) };
     return { body: ROWS };
   }
   if (u.includes('/rpc/')) return { body: null };
@@ -288,6 +300,23 @@ try {
     await sleep(1500);
     const opened = await has('#ex-start');
     check('mine-switch', s.length === 2 && !opened, `after signing out: sides ${JSON.stringify(s)}; the address opened ${opened}`);
+  });
+
+  await step('mine-order', async () => {
+    /* the list's own screen: Move up and Move down only once the server keeps the order; a move writes every row's place */
+    mode = 'rows';
+    await setUp(true);
+    await go('/train/mine/list', `!!document.querySelector('[data-mine-row]')`);
+    await sleep(800);
+    const without = await has('[id^=mine-down-]');
+    mode = 'ordered';
+    await go('/train/mine/list', `!!document.querySelector('[id^=mine-down-]')`);
+    const first = ROWS[0].id;
+    await page.tap('#mine-down-' + first);
+    await sleep(1200);
+    const order = await page.eval(`[...document.querySelectorAll('[data-mine-row]')].map((r) => r.dataset.mineRow)`);
+    check('mine-order', !without && order[1] === first && order[0] === ROWS[1].id && pos[first] === 1 && pos[ROWS[1].id] === 0,
+      `without the column: Move offered ${without}; after moving the first down: ${JSON.stringify(order.map((x) => x.slice(-1)))}; kept ${JSON.stringify(pos)}`);
   });
 
   check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));

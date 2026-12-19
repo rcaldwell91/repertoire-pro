@@ -4,7 +4,7 @@ Written from `web/tests/screen-list.mjs` (`node tests/screen-list.mjs > docs/scr
 Each row is a screen or a state a person can see. Its picture, at 390 by 844, is in `web/docs/screens/all/`, named in the last column.
 "out" is signed out (a singer set up on this phone); "in" is signed in as the test singer, previewing Plan B with the locks shown unless the row names another plan.
 
-1124 rows.
+1139 rows.
 
 | id | how to reach it (taps from Home) | signed | screen | picture |
 |---|---|---|---|---|
@@ -41,6 +41,21 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | train-mine-in | Train › Your exercises (only an account that has some) | in | TrainPage | train-mine-in.jpg |
 | ex-mine-in | Train › Your exercises › one of them | in | ExerciseScreen | ex-mine-in.jpg |
 | ex-mine-offline-in | Train › Your exercises › one of them, opened with no signal | in | ExerciseScreen | ex-mine-offline-in.jpg |
+| mine-edit-in | Train › Your exercises › one › Edit | in | MineEdit | mine-edit-in.jpg |
+| mine-edit-note-in | Edit › a note tapped and moved up | in | MineEdit | mine-edit-note-in.jpg |
+| mine-edit-lower-in | Edit › further down: the start note, the climb, the rhythm and the speed | in | MineEdit | mine-edit-lower-in.jpg |
+| mine-edit-range-in | Edit › Start note › From your range | in | MineEdit | mine-edit-range-in.jpg |
+| mine-edit-hear-in | Edit › Hear it (playing) | in | MineEdit | mine-edit-hear-in.jpg |
+| mine-edit-needname-in | Edit › Save with no name (Give it a name.) | in | MineEdit | mine-edit-needname-in.jpg |
+| mine-edit-saved-in | Edit › a change › Save (Saved.) | in | MineEdit | mine-edit-saved-in.jpg |
+| mine-edit-nosignal-in | Edit › Save with no signal (Not saved. No signal. Try again.) | in | MineEdit | mine-edit-nosignal-in.jpg |
+| mine-edit-changed-in | Edit › Save after another phone saved (Changed on another phone, Show the newer one) | in | MineEdit | mine-edit-changed-in.jpg |
+| mine-edit-restored-in | Edit › opened again after leaving partway (Your unsaved changes are back) | in | MineEdit | mine-edit-restored-in.jpg |
+| mine-edit-offline-in | Edit › opened with no signal (Try again) | in | MineEdit | mine-edit-offline-in.jpg |
+| mine-edit-none-in | Edit › someone else's, or deleted (This exercise isn't here.) | in | MineEdit | mine-edit-none-in.jpg |
+| mine-list-in | Train › Your exercises › Edit the list (the server not keeping the order yet) | in | MineList | mine-list-in.jpg |
+| mine-list-order-in | Edit the list, once the server keeps the order (Move up, Move down) | in | MineList | mine-list-order-in.jpg |
+| mine-list-deleted-in | Edit › Delete exercise (the list, with Undo) | in | MineList | mine-list-deleted-in.jpg |
 | cat-warmup-out | Train › Warm-ups | out | TrainCategory | cat-warmup-out.jpg |
 | cat-warmup-in | Train › Warm-ups | in | TrainCategory | cat-warmup-in.jpg |
 | cat-breath-out | Train › Breathing | out | TrainCategory | cat-breath-out.jpg |

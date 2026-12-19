@@ -92,6 +92,36 @@ const MINE_EX = '/train/ex/mine-' + MINE_ROW.id;
 row('train-mine-in', 'Train › Your exercises (only an account that has some)', 'in', 'TrainPage', '/train', [mineAnswer, ['go', '/train'], ready('#train-switch-mine'), ['tap', '#train-switch-mine'], ready('#mine-list')]);
 row('ex-mine-in', 'Train › Your exercises › one of them', 'in', 'ExerciseScreen', MINE_EX, [mineAnswer, ['go', MINE_EX], ready('#ex-start')]);
 row('ex-mine-offline-in', 'Train › Your exercises › one of them, opened with no signal', 'in', 'ExerciseScreen', MINE_EX, [['fail', '*rest/v1/my_exercises*'], ['go', MINE_EX], ready('#mine-offline')]);
+/* changing one of Your exercises (Build 20, Part 1.3): the server's answers given for the picture, as above */
+const MINE_EDIT = { ...MINE_ROW, updated_at: '2026-12-18T03:29:00.000+00:00' };
+const ONE = 'my_exercises\\?select=id%2Ctitle%2Ckind%2Carrangements%2Csource_label%2Csource_link%2Cupdated_at';
+const editAt = '/train/mine/' + MINE_ROW.id + '/edit';
+const editAnswer = (more = []) => ['fake', '*rest/v1/*', { answer: [[ONE, [MINE_EDIT], 'GET'], ...more, ['my_exercises\\?select', [MINE_ROW, MINE_WARM], 'GET']] }];
+const openEdit = (more) => [editAnswer(more), ['go', editAt], ready('#mine-save')];
+const saved = ['my_exercises\\?id=eq', [{ id: MINE_ROW.id }], 'PATCH'];
+row('mine-edit-in', 'Train › Your exercises › one › Edit', 'in', 'MineEdit', editAt, openEdit());
+row('mine-edit-note-in', 'Edit › a note tapped and moved up', 'in', 'MineEdit', editAt, [...openEdit(), ['tap', '#mine-note-2'], ['tap', '#mine-note-up'], ['sleep', 300]]);
+row('mine-edit-lower-in', 'Edit › further down: the start note, the climb, the rhythm and the speed', 'in', 'MineEdit', editAt,
+  [...openEdit(), ['js', `document.querySelector('#mine-tempo').scrollIntoView({ block: 'end' })`], ['sleep', 400]]);
+row('mine-edit-range-in', 'Edit › Start note › From your range', 'in', 'MineEdit', editAt, [...openEdit(), ['tap', '#mine-key-range'], ['js', `document.querySelector('#mine-key').scrollIntoView({ block: 'center' })`], ['sleep', 400]]);
+row('mine-edit-hear-in', 'Edit › Hear it (playing)', 'in', 'MineEdit', editAt, [...openEdit(), ['tap', '#mine-hear'], ['sleep', 1200]]);
+row('mine-edit-needname-in', 'Edit › Save with no name (Give it a name.)', 'in', 'MineEdit', editAt,
+  [...openEdit(), ['js', `(() => { const el = document.querySelector('#mine-name'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ''); el.dispatchEvent(new Event('input', { bubbles: true })); })()`], ['tap', '#mine-save'], ready('#mine-edit-said', 4000)]);
+row('mine-edit-saved-in', 'Edit › a change › Save (Saved.)', 'in', 'MineEdit', editAt, [...openEdit([saved]), ['tap', '#mine-faster'], ['tap', '#mine-save'], ready('#mine-edit-said', 8000)]);
+row('mine-edit-nosignal-in', 'Edit › Save with no signal (Not saved. No signal. Try again.)', 'in', 'MineEdit', editAt, [...openEdit(), ['tap', '#mine-faster'], ['tap', '#mine-save'], ready('#mine-edit-said', 15000)]);
+row('mine-edit-changed-in', 'Edit › Save after another phone saved (Changed on another phone, Show the newer one)', 'in', 'MineEdit', editAt,
+  [...openEdit([['my_exercises\\?id=eq', [], 'PATCH']]), ['tap', '#mine-faster'], ['tap', '#mine-save'], ready('#mine-edit-said', 8000)]);
+row('mine-edit-restored-in', 'Edit › opened again after leaving partway (Your unsaved changes are back)', 'in', 'MineEdit', editAt,
+  [...openEdit(), ['tap', '#mine-faster'], ['go', '/train'], ['go', editAt], ready('#mine-edit-restored')]);
+row('mine-edit-offline-in', 'Edit › opened with no signal (Try again)', 'in', 'MineEdit', editAt, [['fail', '*rest/v1/my_exercises*'], ['go', editAt], ready('#mine-edit-retry', 15000)]);
+row('mine-edit-none-in', "Edit › someone else's, or deleted (This exercise isn't here.)", 'in', 'MineEdit', editAt,
+  [['fake', '*rest/v1/*', { answer: [[ONE, [], 'GET']] }], ['go', editAt], ready('#mine-edit-none')]);
+row('mine-list-in', 'Train › Your exercises › Edit the list (the server not keeping the order yet)', 'in', 'MineList', '/train/mine/list',
+  [mineAnswer, ['go', '/train/mine/list'], ready('[data-mine-row]'), ['sleep', 500]]);
+row('mine-list-order-in', 'Edit the list, once the server keeps the order (Move up, Move down)', 'in', 'MineList', '/train/mine/list',
+  [['fake', '*rest/v1/*', { answer: [['my_exercises\\?select', [{ ...MINE_ROW, position: 0 }, { ...MINE_WARM, position: 1 }], 'GET']] }], ['go', '/train/mine/list'], ready('[id^=mine-down-]')]);
+row('mine-list-deleted-in', 'Edit › Delete exercise (the list, with Undo)', 'in', 'MineList', '/train/mine/list',
+  [...openEdit([saved]), ['tap', '#mine-delete'], ready('#mine-removed', 8000)]);
 for (const c of CATS) both('cat-' + c, `Train › ${CAT_DOOR[c]}`, 'TrainCategory', '/train/cat/' + c);
 both('learn', 'Learn tab', 'Learn', '/learn');
 for (const a of AREAS) both('learn-' + a, 'Learn › ' + a, 'Learn', '/learn/' + a);
