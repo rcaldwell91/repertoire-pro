@@ -85,7 +85,8 @@ export async function sendLink(email: string, backTo: string): Promise<LinkResul
 }
 
 export async function signOut(): Promise<void> {
-  await supabase.auth.signOut();
+  /* this phone only: the library's default signs the person out on every device (Build 21) */
+  await supabase.auth.signOut({ scope: 'local' });
   set(null);
 }
 

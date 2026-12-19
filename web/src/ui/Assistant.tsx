@@ -94,6 +94,9 @@ export function Assistant(props: { route: string }) {
     const last = box?.lastElementChild as HTMLElement | null;
     if (box && last) box.scrollTop = Math.max(0, last.offsetTop - box.offsetTop);
   }, [turns.length, open]);
+  const keepTyping = (e: { target: EventTarget; preventDefault: () => void }) => {
+    if (document.activeElement?.id === 'assistant-text' && (e.target as Element).closest?.('button')) e.preventDefault();
+  };
   /* the phone's keyboard: the sheet sits just above it (Build 21, Part 3, item 2) */
   useEffect(() => {
     if (!open) return;
@@ -179,7 +182,10 @@ export function Assistant(props: { route: string }) {
   return (
     <>
     <div className="assistant-scrim" id="assistant-scrim" aria-hidden="true" onClick={() => setOpen(false)} />
-    <section className="assistant-sheet card" id="assistant" role="dialog" aria-label={copy.ai.title} ref={sheetRef}>
+    <section className="assistant-sheet card" id="assistant" role="dialog" aria-label={copy.ai.title} ref={sheetRef}
+      /* a button pressed while typing keeps the typing box focused, so the sheet doesn't jump from its keyboard place
+         mid-tap and the tap lands on what was pressed (Build 21: "Open it" and "Do it" were missed) */
+      onPointerDownCapture={keepTyping} onMouseDownCapture={keepTyping}>
       <div className="assistant-grip" id="assistant-grip" aria-hidden="true" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd}><span /></div>
       <div className="assistant-top" onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd}>
         <h2>{copy.ai.title}</h2>

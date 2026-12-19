@@ -257,6 +257,8 @@ for (const group of ['out', 'in', 'in-off']) {
     const hash = await page.eval('location.hash');
     for (const s of r.after ?? []) await step(r, s).catch((e) => fails.push('AFTER: ' + String(e?.message || e).slice(0, 120)));
     measured.push({ id: r.id, who, locks: group === 'in-off' ? 'off' : who === 'in' ? 'on' : undefined, hash, buttons: b, fails, ids, mainWords: look.mainWords });
+    /* RP_MEASURED=file: the measurements kept after every row, so a long pass split in parts (or stopped) loses none */
+    if (process.env.RP_MEASURED) writeFileSync(process.env.RP_MEASURED, JSON.stringify(measured, null, 1));
     /* a row held by Robert's rule (the Learn a song player): its main button below the first screen is said, not failed */
     const held = !!r.held && fails.length > 0 && fails.every((f) => /^MAIN BELOW THE FIRST SCREEN/.test(f));
     results.push({ id: r.id, ok: !fails.length || held });
