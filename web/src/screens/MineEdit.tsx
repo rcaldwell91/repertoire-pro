@@ -16,6 +16,8 @@ import {
   addNote, draftOf, finished, LENGTHS, moveNote, NOTE, problemOf, removeNote, roundsOf, scaleName, setClimb, setGap,
   setKeyFromRange, setKeyNote, setLead, setLength, setSound, setSoundAll, setTempo, STEP, TEMPO, type Draft,
 } from '../core/mine-edit';
+/** the separator between two parts of a line, as the rest of the app writes it */
+const DOT = ' \u00b7 ';
 
 /* Changing one of Your exercises (Build 20, Part 1.3; Robert, 18 Dec). Only its owner gets here with anything to
    change: the server shows nobody else the row, and refuses anybody else's change. Every element of every
@@ -80,7 +82,8 @@ export function MineEdit(props: { rowId: string }) {
     else setRow(r);
   }
   useEffect(() => {
-    void load();
+    /* the first read: the row starts as "loading" already, so nothing is set until the answer is in */
+    void readMine(rowId).then((r) => { if (r && r !== 'offline') open(r); else setRow(r); });
     /* nothing plays on after leaving */
     return () => {
       if (c.snapshot().owner === OWNER) c.stop();
@@ -219,7 +222,7 @@ export function MineEdit(props: { rowId: string }) {
           ))}
         </div>
         <div className="note-panel" id="mine-note-panel">
-          <p className="line"><strong>{fill(copy.mineEdit.noteN, { n: i + 1, m: n })}</strong> · {scaleName(d.pattern.steps[i])}</p>
+          <p className="line"><strong>{fill(copy.mineEdit.noteN, { n: i + 1, m: n })}</strong>{DOT}{scaleName(d.pattern.steps[i])}</p>
           <div className="stepper">
             <button type="button" className="btn btn-quiet btn-small" id="mine-note-down" aria-label={copy.mineEdit.downName}
               disabled={d.pattern.steps[i] <= STEP.lo} onClick={() => set((x) => moveNote(x, i, -1))}>

@@ -70,9 +70,10 @@ export function NoteMap(props: { lines: Lines; range: Range | null; now: () => n
   view?: (at: number, span: number) => number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const drawRef = useRef<() => void>(() => {});
+  const propsRef = useRef(props);
+  /* the look-back reads the latest props and draws through refs, after render */
   const back = useLookBack(ref, props.live, () => { const cv = ref.current; return cv ? (cv.clientWidth - GUTTER) / SPAN : 0; },
     () => propsRef.current.now(), () => drawRef.current());
-  const propsRef = useRef(props);
   /* the view's path, worked out once for this line and this map's height */
   const path = useRef<{ line: Float32Array; len: number; readTo: number; span: number; v: SongView; has: boolean } | null>(null);
   useEffect(() => {

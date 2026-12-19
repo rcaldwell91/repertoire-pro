@@ -174,7 +174,7 @@ designers have no access to a singer's things (database rules: `scripts/db`).
 | Change name, username | built (Build 14) | your picture › Settings › Account | on the account and the profile coaches see (`songlist:change-names`) |
 | Change email | missing | | needs the email sender (Resend), not set up yet |
 | Change picture | built (Build 16) | your picture › tap the picture: Take a photo, Choose a photo, Remove picture | kept on the account (only its owner can change it), so it shows on every phone; no signal: "Not sent." with Try again (`small:picture`, `picture-offline`; database: `scripts/db/2026-12-14-small-items.sql`) |
-| Sign out (this phone only, Build 21) | there | your picture › Settings › Account | |
+| Sign out | there | your picture › Settings › Account (this phone only, Build 21: other phones stay signed in) | |
 | Delete | there | your picture › Settings › Account › Delete my account | asks first; can't be undone (said) |
 | Who else | — | | the owner can stop or close an account (your picture › Team, owner and admins only); Team › look up a stopped account › Let back in, for whoever can stop accounts (Build 16, `small:let-back-in`) |
 

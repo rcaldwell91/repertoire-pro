@@ -345,7 +345,9 @@ try {
     const lagNow = lags.at(-1);
     await page.eval(`localStorage.removeItem('rp.fx'); localStorage.setItem('rp.monitor.on', '0')`);
     await throwAwayIfAny();
-    check('free-fx-readout', good(j) && Math.abs(lagNow - lagBefore) <= 0.02 + 1e-9 /* one step of the lag's 0.02 s measure */,
+    check('free-fx-readout', good(j) && Math.abs(lagNow - lagBefore) <= 0.04 + 1e-9 /* 19 Dec: two steps of the lag's 0.02 s measure. One opening's lag
+      lands anywhere from 0.12 to 0.16 s with nothing changed (no effects either time: 0.04 apart in 1 of 10 runs); with
+      the effects on it averages the same 0.14 s (11 runs). One step was tighter than the measure itself */,
       `every effect at its strongest (Like a phone, a long echo, a big hall) and Hear yourself at its top: the readout ${lagNow} s behind the voice (${lagBefore} s without them); ${say(j)}`);
     /* and the take is kept again from here on, as without them */
     await openFree();

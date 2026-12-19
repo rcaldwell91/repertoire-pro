@@ -8,7 +8,9 @@ export function useLookBack(ref: RefObject<HTMLCanvasElement | null>, live: bool
   const back = useRef(0);
   const liveRef = useRef(live);
   const fns = useRef({ pxPerSec, latest, redraw });
-  fns.current = { pxPerSec, latest, redraw };
+  useEffect(() => {
+    fns.current = { pxPerSec, latest, redraw };
+  });
   /* singing again: the view is where the sound is */
   useEffect(() => {
     liveRef.current = live;

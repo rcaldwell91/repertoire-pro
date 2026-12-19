@@ -69,9 +69,10 @@ export function Bubbles(props: { notes: readonly Note[]; you: YouLine; now: () =
   within?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const drawRef = useRef<() => void>(() => {});
+  const propsRef = useRef(props);
+  /* the look-back reads the latest props and draws through refs, after render */
   const back = useLookBack(ref, props.live, () => { const cv = ref.current; return cv ? (cv.clientWidth - GUTTER) / SPAN : 0; },
     () => propsRef.current.now(), () => drawRef.current());
-  const propsRef = useRef(props);
   useEffect(() => {
     propsRef.current = props;
   });

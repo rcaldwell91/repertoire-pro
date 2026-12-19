@@ -64,6 +64,8 @@ import { PatternCard } from '../ui/PatternCard';
 import { SingLayout } from '../ui/SingLayout';
 import { SoundSheet } from '../ui/SoundSheet';
 import { SoundTrouble } from '../ui/SoundTrouble';
+/** the separator between two parts of a line, as the rest of the app writes it */
+const DOT = ' \u00b7 ';
 
 /* One exercise (RULEBOOK 1b, 3; Robert, 24 Oct), on one screen, the tab
    bar hidden:
@@ -1356,7 +1358,7 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
           {e.credit && (
             <p className="hint" id="ex-credit">
               {e.credit.label}
-              {e.credit.link && /^https:\/\//.test(e.credit.link) && <> · <a href={e.credit.link} target="_blank" rel="noopener noreferrer" id="ex-credit-link">{copy.train.mineLink}</a></>}
+              {e.credit.link && /^https:\/\//.test(e.credit.link) && <>{DOT}<a href={e.credit.link} target="_blank" rel="noopener noreferrer" id="ex-credit-link">{copy.train.mineLink}</a></>}
             </p>
           )}
           {/* one of Your exercises: its owner changes it here (Build 20, Part 1.3), a quiet link, never a second main button */}
