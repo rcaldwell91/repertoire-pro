@@ -2252,7 +2252,8 @@ const MUTATIONS = [
   /* 19 Dec (song-headphones-out): Practice a line and Speak it back as full-width outlined buttons above Start */
   { test: 'screens', what: "a song's Practice a line and Speak it outlined buttons above Start, as they were", file: 'src/screens/SongScreen.tsx',
     from: '<section className="link-row line-doors" aria-label={copy.line.title}>\n          <button type="button" className="text-link" id="open-line"',
-    to: '<section className="card line-doors" aria-label={copy.line.title}>\n          <button type="button" className="btn btn-quiet" id="open-line"', checks: ['song-headphones-out'] },
+    to: '<section className="card line-doors" aria-label={copy.line.title}>\n          <button type="button" className="btn btn-quiet" id="open-line"',
+    and: { file: 'src/screens/SongScreen.tsx', from: 'className="text-link" id="open-speak"', to: 'className="btn btn-quiet" id="open-speak"' }, checks: ['song-headphones-out'] },
   { test: 'screens', what: "a song's Speak it an outlined button above Start", file: 'src/screens/SongScreen.tsx',
     from: 'className="text-link" id="open-speak"', to: 'className="btn btn-quiet" style={{ width: \'100%\' }} id="open-speak"', checks: ['song-headphones-out'] },
   /* 19 Dec: a song's locked Parts note back under the switch, behind the note map */
