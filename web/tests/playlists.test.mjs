@@ -109,6 +109,40 @@ try {
       `${kinds.map((k) => `${k.id.slice(14)}${k.on === 'true' ? ' (picked)' : ''}`).join(', ')}; prices ${kinds.some((k) => k.price)}; the name box stays open as focus moves to a kind ${stays}; made "${made?.name}" as ${made?.kind}, shown as "${icon}"`);
   }
 
+  if (want('pl-options')) {
+    try {
+      /* Build 22 (Robert, 21 Dec): Options on the playlists: Rename or Delete, each asking which one; Delete has Undo */
+      await fresh();
+      await go('/library', `!!document.querySelector('#library')`);
+      await page.tap('#library-switch-playlists');
+      await page.tap('#library-add');
+      await page.waitFor(`!!document.querySelector('#playlist-name')`, 4000);
+      await typeIn('#playlist-name', 'Options list');
+      await page.key('Enter');
+      await page.waitFor(`!!document.querySelector('#playlists-options')`, 4000);
+      const made = (await lists()).find((p) => p.name === 'Options list');
+      await page.tap('#playlists-options');
+      await page.waitFor(`!!document.querySelector('#playlists-sheet')`, 3000);
+      const acts = await page.eval(`[...document.querySelectorAll('#playlists-sheet [data-act]')].map((b) => b.textContent.trim())`);
+      await page.tap('#playlists-sheet [data-act="rename"]');
+      await page.tap(`#playlists-sheet [data-pick="${made?.id}"]`);
+      const box = await page.waitFor(`!!document.querySelector('#playlist-name-${made?.id}')`, 3000);
+      await page.key('Escape');
+      await sleep(200);
+      await page.tap('#playlists-options');
+      await page.waitFor(`!!document.querySelector('#playlists-sheet')`, 3000);
+      await page.tap('#playlists-sheet [data-act="delete"]');
+      await page.tap(`#playlists-sheet [data-pick="${made?.id}"]`);
+      const gone = await page.waitFor(`!!document.querySelector('#playlist-removed') && !document.querySelector('[data-playlist="${made?.id}"]')`, 3000);
+      await page.tap('#playlist-undo');
+      const back = await page.waitFor(`!!document.querySelector('[data-playlist="${made?.id}"]')`, 3000);
+      check('pl-options', !!made && acts.join('|') === [copy.options.renamePlaylist, copy.options.deletePlaylist].join('|') && box && gone && back,
+        `made ${!!made}; choices ${JSON.stringify(acts)}; rename box ${box}; deleted ${gone}; Undo ${back}`);
+    } catch (e) {
+      check('pl-options', false, e.message.slice(0, 240));
+    }
+  }
+
   if (want('pl-add') || want('pl-drag')) {
     await fresh();
     await putList({ id: 'pl-p', name: 'Home workout', kind: 'practice', items: [] });

@@ -216,8 +216,12 @@ try {
       await go('/sing/learn', `!!document.querySelector('#add-song')`);
       await page.waitFor(`!!document.querySelector('[data-song="cap-2"]')`, 6000);
       const fullBefore = await page.eval(`document.querySelector('#add-song').disabled`) && await has(page, '#song-list-full');
-      await page.eval(`document.querySelector('#songs-move-off').open = true`);
-      await page.tap('#move-off-cap-1');
+      /* Build 22: Move a song off the list is in the list's Options */
+      await page.tap('#songs-options');
+      await page.waitFor(`!!document.querySelector('#songs-sheet [data-act="off"]')`, 3000);
+      await page.tap('#songs-sheet [data-act="off"]');
+      await page.waitFor(`!!document.querySelector('#songs-sheet [data-pick="cap-1"]')`, 3000);
+      await page.tap('#songs-sheet [data-pick="cap-1"]');
       await page.waitFor(`!document.querySelector('[data-song="cap-1"]')`, 4000);
       const room = !(await page.eval(`document.querySelector('#add-song').disabled`));
       await page.eval(`document.querySelector('#songs-off-list').open = true`);

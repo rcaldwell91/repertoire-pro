@@ -10,6 +10,8 @@ import { chooseBefore, clearBefore } from '../data/before';
 import { beforeOf } from '../core/practise';
 import { useChosenBefore, useTakes, useUser } from '../shell/hooks';
 import { navigate, sendRoute } from '../shell/router';
+import { OptionsSheet } from '../ui/OptionsSheet';
+import { useLongPress } from '../ui/longpress';
 
 /* "Your takes" for one song, under the sound card: newest first, with the
    date, the length and the right-note % the app measured; where each one
@@ -71,6 +73,9 @@ export function TakesList(props: { songId: string | null; title?: string; playin
   /* a take's name being changed in its row (Robert, 11 Dec) */
   const [renaming, setRenaming] = useState<string | null>(null);
   const [undo, setUndo] = useState<string | null>(null);
+  /* Build 22 (Robert, 21 Dec): Options on the list, and a long press on a take for its own choices */
+  const [options, setOptions] = useState<{ item: string | null } | null>(null);
+  const press = useLongPress((id) => setOptions({ item: id }));
   /* "Sent to …", once the coaches really have it, during this visit */
   const [since] = useState(() => Date.now());
   const ls = lastSent();
@@ -86,6 +91,20 @@ export function TakesList(props: { songId: string | null; title?: string; playin
   return (
     <section className="takes" aria-label={copy.takes.title} id="your-takes">
       <h2>{copy.takes.title}</h2>
+      {props.menu !== false && takes.length > 0 && (
+        <button type="button" className="text-link" id="takes-options" aria-haspopup="dialog" onClick={() => setOptions({ item: null })}>{copy.options.link}</button>
+      )}
+      {options && (
+        <OptionsSheet id="takes-sheet" title={copy.takes.title} item={options.item} onClose={() => setOptions(null)}
+          items={takes.map((t) => ({ id: t.id, label: props.showSong || props.onSingOver ? takeName(t) + ' · ' + when(t.created) : when(t.created) }))}
+          acts={takeActs(!!options.item)}
+          onAct={(key, id) => {
+            if (!id) return;
+            if (key === 'rename') setRenaming(id);
+            if (key === 'delete') { setMenu(null); deleteTake(id); setUndo(id); }
+            if (key === 'more') setMenu(id);
+          }} />
+      )}
       <div className="undo-line" role="status">
         {!undo && confirm && <span id="take-confirm">{confirm}</span>}
         {undo && (
@@ -99,7 +118,7 @@ export function TakesList(props: { songId: string | null; title?: string; playin
       </div>
       <ul>
         {takes.map((t) => (
-          <li key={t.id} className="take-row" data-take={t.id} data-playing={props.playing === t.id} data-before={before?.id === t.id}>
+          <li key={t.id} className="take-row" data-take={t.id} data-playing={props.playing === t.id} data-before={before?.id === t.id} {...(props.menu === false ? {} : press(t.id))}>
             <button type="button" className="take-hear" aria-label={copy.takes.hear} disabled={!urls.has(t.id)}
               onClick={(e) => { const u = urls.get(t.id); if (u) props.onPlay(e, t, u); }}>
               <Play size={20} aria-hidden="true" />
@@ -164,4 +183,14 @@ export function TakesList(props: { songId: string | null; title?: string; playin
       </ul>
     </section>
   );
+}
+
+/** a take list's choices (Build 22): from Options, each asks which take; from a long press, that take's own */
+export function takeActs(one: boolean) {
+  const o = copy.options;
+  return [
+    { key: 'rename', label: one ? o.rename : o.renameTake },
+    { key: 'more', label: one ? o.more : o.moreTake },
+    { key: 'delete', label: one ? o.delete : o.deleteTake, danger: true },
+  ];
 }

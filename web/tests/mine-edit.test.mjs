@@ -19,6 +19,8 @@
    - delete-gone: once Undo has passed, it's really gone from the server
    - order: the server keeps the order (my_exercises.position, applied 19 Dec), the list offers Move up and Move down,
      a move is kept on the server and still there after a reload
+   - mine-options (Build 22): Options on the list (edit, rename, reorder, delete, each asking which one), Delete with Undo,
+     and a long press on one for its own choices
    - no-page-errors
    Prints one line per check; exits 1 if any fails. ONLY=name,name runs some. Needs RP_ONLINE=1 and MODAL_TOKEN_SECRET. */
 import { execFileSync } from 'node:child_process';
@@ -344,6 +346,33 @@ try {
     const reloaded = await page.eval(`[...document.querySelectorAll('[data-mine-row]')].map((r) => r.dataset.mineRow)`);
     const moved = after.indexOf(second) === (i > 0 ? i - 1 : i + 1);
     check('order', offered && moved && JSON.stringify(after) === JSON.stringify(reloaded), `before ${before.indexOf(second)}, after ${after.indexOf(second)}, after a reload ${reloaded.indexOf(second)}`);
+  });
+
+  await step('mine-options', async () => {
+    /* Build 22 (Robert, 21 Dec): Options on Your exercises (edit, rename, reorder, delete), each asking which one; a long
+       press on one opens its own choices; Delete from Options has Undo */
+    reset();
+    await go('/train/mine/list', `!!document.querySelector('[data-mine-row="${rowId}"]')`);
+    const link = await page.eval(`document.querySelector('#mine-options')?.className`);
+    await page.tap('#mine-options');
+    await page.waitFor(`!!document.querySelector('#mine-sheet')`, 3000);
+    const acts = await page.eval(`[...document.querySelectorAll('#mine-sheet [data-act]')].map((b) => b.dataset.act)`);
+    await page.tap('#mine-sheet [data-act="delete"]');
+    await page.waitFor(`!!document.querySelector('#mine-sheet [data-pick="${rowId}"]')`, 3000);
+    await page.tap(`#mine-sheet [data-pick="${rowId}"]`);
+    const said = await page.waitFor(`!!document.querySelector('#mine-removed')`, 10000);
+    const hidden = rowAs(A)?.hidden;
+    await page.tap('#mine-undo');
+    await page.waitFor(`!!document.querySelector('[data-mine-row="${rowId}"]')`, 10000);
+    const back = rowAs(A)?.hidden;
+    await page.eval(`document.querySelector('[data-mine-row="${rowId}"]').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))`);
+    await page.waitFor(`!!document.querySelector('#mine-sheet')`, 3000);
+    const one = await page.eval(`[...document.querySelectorAll('#mine-sheet [data-act]')].map((b) => b.dataset.act)`);
+    await page.tap('#mine-sheet [data-act="edit"]');
+    const opened = await page.waitFor(`location.hash.includes('/train/mine/${rowId}/edit')`, 5000);
+    check('mine-options', link === 'text-link' && ['edit', 'rename', 'reorder', 'delete'].every((a) => acts.includes(a)) && said && hidden === true && back === false
+      && one.includes('edit') && one.includes('up') && !one.includes('reorder') && opened,
+      `link ${link}; choices ${JSON.stringify(acts)}; deleted ${said} (server hidden ${hidden}), Undo ${back === false}; long press ${JSON.stringify(one)}; Edit opened ${opened}`);
   });
 
   if (want('no-page-errors')) check('no-page-errors', !page.errors.length, page.errors.slice(0, 3).join(' | '));

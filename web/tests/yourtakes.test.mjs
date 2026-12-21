@@ -383,6 +383,32 @@ try {
     check('lib-send', there && back, `"${copy.takes.send}" in Library opens sending that take, as on the song's page ${there}; Back returns to Library ${back}`);
   }
 
+  if (want('lib-options')) {
+    try {
+      /* Build 22 (Robert, 21 Dec): Options on a takes folder: Rename, More and Delete, each asking which take */
+      await openKind('free');
+      const link = await page.eval(`document.querySelector('#takes-options')?.className`);
+      await page.tap('#takes-options');
+      await page.waitFor(`!!document.querySelector('#takes-sheet')`, 3000);
+      const acts = await page.eval(`[...document.querySelectorAll('#takes-sheet [data-act]')].map((b) => b.textContent.trim())`);
+      await page.tap('#takes-sheet [data-act="more"]');
+      await page.waitFor(`!!document.querySelector('#takes-sheet [data-pick="${SEED.free.id}"]')`, 3000);
+      await page.tap(`#takes-sheet [data-pick="${SEED.free.id}"]`);
+      const menu = await page.waitFor(`!!document.querySelector('.take-row[data-take="${SEED.free.id}"] .take-menu') && !document.querySelector('#takes-sheet')`, 3000);
+      await openKind('free');
+      await page.tap('#takes-options');
+      await page.waitFor(`!!document.querySelector('#takes-sheet')`, 3000);
+      await page.tap('#takes-sheet [data-act="rename"]');
+      await page.tap(`#takes-sheet [data-pick="${SEED.free.id}"]`);
+      const box = await page.waitFor(`!!document.querySelector('.take-row[data-take="${SEED.free.id}"] input')`, 3000);
+      await page.key('Escape');
+      check('lib-options', link === 'text-link' && acts.join('|') === [copy.options.renameTake, copy.options.moreTake, copy.options.deleteTake].join('|') && menu && box,
+        `link ${link}; choices ${JSON.stringify(acts)}; More opened the take's own menu ${menu}; Rename opened its name box ${box}`);
+    } catch (e) {
+      check('lib-options', false, e.message.slice(0, 240));
+    }
+  }
+
   if (want('lib-delete')) {
     /* Delete, asked first: "Keep it" keeps it; Delete takes it away here and where it is kept
        (with Undo, as there); and online, once the moment for Undo has passed */

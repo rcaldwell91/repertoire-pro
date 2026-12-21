@@ -41,6 +41,11 @@
      normal Split this song, and is a new song again on the phone; a song truly over today's 15 minutes keeps its mark
    - reclean-names (Build 22): a name an older app made from the file is cleaned again at start, with every word kept;
      a name the person typed is left as it was
+   - options-sheet (Build 22, Robert 21 Dec): a small Options link where Edit the list was, and no "..." on any card; its
+     sheet has Rename, Reorder, Move off the list, Split again and Delete; each asks which song; the dimmed page closes it
+   - options-longpress (Build 22): a long press on a song opens that song's own choices, with nothing to pick
+   - options-split-again (Build 22): Split a song again from Options asks the separator again (answers given here) and
+     the song is ready again
    Prints one line per check; exits 1 if any fails. */
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -97,12 +102,18 @@ const clearSongs = () => page.eval(`(async () => {
   await new Promise((ok) => { const t = db.transaction('songs', 'readwrite'); t.objectStore('songs').clear(); t.oncomplete = ok; });
   db.close();
 })()`);
-/* edit mode on (or off), whatever it was */
-const editing = async (on) => {
-  const now = await page.eval(`document.querySelector('#songs-edit')?.getAttribute('aria-pressed') === 'true'`);
-  if (now !== on) await page.tap('#songs-edit');
-  await sleep(200);
+/* Build 22: the list's Options sheet: a choice, then the song it is for (none for Reorder) */
+const option = async (act, song) => {
+  await page.tap('#songs-options');
+  if (!(await page.waitFor(`!!document.querySelector('#songs-sheet [data-act="${act}"]')`, 3000))) throw new Error('no ' + act + ' in Options');
+  await page.tap(`#songs-sheet [data-act="${act}"]`);
+  if (song) {
+    if (!(await page.waitFor(`!!document.querySelector('#songs-sheet [data-pick="${song}"]')`, 3000))) throw new Error('no ' + song + ' to pick');
+    await page.tap(`#songs-sheet [data-pick="${song}"]`);
+  }
+  await sleep(250);
 };
+const longPress = (sel) => page.eval(`document.querySelector(${JSON.stringify(sel)}).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))`);
 const rowIds = () => page.eval(`[...document.querySelectorAll('[data-song]')].map((b) => b.dataset.song)`);
 const fill = (sel, v) => page.eval(`(() => { const r = document.querySelector(${JSON.stringify(sel)}); r.focus();
   const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set; set.call(r, ${JSON.stringify(v)});
@@ -128,29 +139,28 @@ try {
   await go('/sing/learn', `document.querySelectorAll('[data-song]').length === 3`);
   const first = await rowIds();
   if (want('list-rename')) {
-    await editing(true);
+    await option('rename', 'list-b');
     await page.waitFor(`!!document.querySelector('#rename-list-b')`, 3000);
     await fill('#rename-list-b', 'My favourite song');
+    await page.tap('#rename-list-b-save');
     await sleep(500);
     await go('/sing/learn', `document.querySelectorAll('[data-song]').length === 3`);
     const shown = await page.eval(`document.querySelector('[data-song="list-b"] strong')?.textContent`);
     check('list-rename', shown === 'My favourite song' && (await getSong('list-b'))?.title === 'My favourite song', `after a reload the list says "${shown}"`);
   }
   if (want('list-reorder')) {
-    await editing(true);
+    await option('reorder');
     await page.waitFor(`!!document.querySelector('#down-' + ${JSON.stringify(first[0])})`, 3000);
     await page.tap('#down-' + first[0]);
     await sleep(600);
+    await page.tap('#songs-reorder-done');
     await go('/sing/learn', `document.querySelectorAll('[data-song]').length === 3`);
     const after = await rowIds();
     check('list-reorder', JSON.stringify(after) === JSON.stringify([first[1], first[0], first[2]]), `before ${first.join(',')}; after moving the first down and a reload ${after.join(',')}`);
   }
   if (want('list-remove-undo', 'list-remove-gone')) {
-    await editing(true);
-    await page.waitFor(`!!document.querySelector('#remove-list-c')`, 3000);
-    await page.tap('#remove-list-c');
+    await option('delete', 'list-c');
     await page.waitFor(`!!document.querySelector('#song-undo')`, 3000);
-    await editing(false);
     await sleep(300);
     const gone = !(await rowIds()).includes('list-c');
     const said = await page.eval(`document.querySelector('#song-removed')?.textContent ?? ''`);
@@ -159,13 +169,84 @@ try {
     const back = (await rowIds()).includes('list-c');
     if (want('list-remove-undo')) check('list-remove-undo', gone && said.startsWith(copy.songs.removed) && back && !(await getSong('list-c'))?.removedAt,
       `gone at once ${gone}; said "${said}"; Undo brought it back ${back}`);
-    await editing(true);
-    await page.waitFor(`!!document.querySelector('#remove-list-c')`, 3000);
-    await page.tap('#remove-list-c');
+    await option('delete', 'list-c');
     await sleep(9500);
     await go('/sing/learn', `document.querySelectorAll('[data-song]').length >= 1`);
     await sleep(800);
     if (want('list-remove-gone')) check('list-remove-gone', !(await rowIds()).includes('list-c') && (await getSong('list-c')) === null, `on the phone after Undo ran out: ${JSON.stringify(await getSong('list-c'))}`);
+  }
+  if (want('options-sheet')) {
+    try {
+      /* Build 22 (Robert, 21 Dec): a small Options link where Edit the list was, no "..." on any card; its sheet has the
+         five choices, each asks which song; the dimmed page closes it */
+      await go('/sing/learn', `document.querySelectorAll('[data-song]').length >= 2`);
+      const link = await page.eval(`(() => { const b = document.querySelector('#songs-options'); if (!b) return null; const r = b.getBoundingClientRect();
+        return { cls: b.className, h: Math.round(r.height), w: Math.round(r.width), text: b.textContent.trim() }; })()`);
+      const more = await page.eval(`document.querySelectorAll('[data-song] .take-more, [data-song] [aria-label*="More"], #songs-edit').length`);
+      await page.tap('#songs-options');
+      await page.waitFor(`!!document.querySelector('#songs-sheet')`, 3000);
+      const acts = await page.eval(`[...document.querySelectorAll('#songs-sheet [data-act]')].map((b) => b.textContent.trim())`);
+      await page.tap('#songs-sheet [data-act="rename"]');
+      await sleep(200);
+      const picks = await page.eval(`document.querySelectorAll('#songs-sheet [data-pick]').length`);
+      const rows = await page.eval(`document.querySelectorAll('[data-song]').length`);
+      await page.eval(`document.querySelector('#songs-sheet-scrim').click()`);
+      await sleep(200);
+      const closed = await page.eval(`!document.querySelector('#songs-sheet')`);
+      const want5 = [copy.songs.rename, copy.songs.reorder, copy.songs.moveOff, copy.songs.splitAgain, copy.songs.delete];
+      check('options-sheet', link?.cls === 'text-link' && link.text === copy.songs.options && more === 0 && want5.every((w) => acts.includes(w)) && acts.length === 5 && picks === rows && closed,
+        `link ${JSON.stringify(link)}; "..." or Edit the list on the page ${more}; choices ${JSON.stringify(acts)}; songs to pick ${picks} of ${rows}; the dimmed page closed it ${closed}`);
+    } catch (e) {
+      check('options-sheet', false, e.message.slice(0, 240));
+    }
+  }
+  if (want('options-longpress')) {
+    try {
+      /* a long press on one song: its own choices, nothing to pick; Move off the list does it at once */
+      await go('/sing/learn', `!!document.querySelector('[data-song="list-b"]')`);
+      const path0 = await page.eval(`location.hash`);
+      await longPress('[data-song="list-b"]');
+      await page.waitFor(`!!document.querySelector('#songs-sheet')`, 3000);
+      const title = await page.eval(`document.querySelector('#songs-sheet h2')?.textContent`);
+      const acts = await page.eval(`[...document.querySelectorAll('#songs-sheet [data-act]')].map((b) => b.dataset.act)`);
+      const stayed = (await page.eval(`location.hash`)) === path0;
+      await page.tap('#songs-sheet [data-act="off"]');
+      await sleep(500);
+      const picks = await page.eval(`document.querySelectorAll('#songs-sheet [data-pick]').length`);
+      const off = (await page.eval(`(async () => { const db = await new Promise((ok) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); });
+        const s = await new Promise((ok) => { const r = db.transaction('songs').objectStore('songs').get('list-b'); r.onsuccess = () => ok(r.result); }); db.close(); return !!s.offList; })()`));
+      await page.eval(`(async () => { const db = await new Promise((ok) => { const q = indexedDB.open('repertoire-app'); q.onsuccess = () => ok(q.result); });
+        await new Promise((ok) => { const t = db.transaction('songs', 'readwrite'); const st = t.objectStore('songs'); const r = st.get('list-b'); r.onsuccess = () => { st.put({ ...r.result, offList: false }); }; t.oncomplete = ok; }); db.close(); })()`);
+      check('options-longpress', !!title && (title.includes('My favourite song') || title.includes('Song B')) && stayed && acts.includes('rename') && acts.includes('up') && acts.includes('delete') && !acts.includes('reorder') && picks === 0 && off,
+        `sheet title "${title}"; choices ${JSON.stringify(acts)}; stayed on the list ${stayed}; nothing to pick ${picks === 0}; moved off ${off}`);
+    } catch (e) {
+      check('options-longpress', false, e.message.slice(0, 240));
+    }
+  }
+  if (want('options-split-again')) {
+    try {
+      /* Split a song again: the separator's answers given here; the song's parts keep playing until the new ones arrive */
+      const sent = [];
+      await page.fake('*modal.run*', (r) => {
+        const path = new URL(r.url).pathname;
+        sent.push(r.method + ' ' + path);
+        if (r.method === 'POST' && path === '/jobs') return { status: 202, body: { job: 'job-again', expires_in: 2700 } };
+        if (/\/jobs\/job-again\/\w+$/.test(path)) return { status: 200, body: {} };
+        if (path === '/jobs/job-again') return { status: 200, body: { stage: 'done', progress: 1, ready_s: 200, seconds: 200, first30_ready: true, ready: ['voice', 'music'], expires_in: 1000 } };
+        return { status: 404, body: { error: 'no' } };
+      });
+      await putSongs([{ id: 'again-a', title: 'Again', created: Date.now(), state: 'ready', full: true }]);
+      await go('/sing/learn', `!!document.querySelector('[data-song="again-a"]')`);
+      await option('again', 'again-a');
+      const opened = await page.waitFor(`location.hash.includes('again-a')`, 3000);
+      let back = null;
+      for (let i = 0; i < 40 && !(back?.state === 'ready' && back?.full && sent.includes('POST /jobs')); i++) { await sleep(300); back = await getSong('again-a'); }
+      await page.fake(null);
+      check('options-split-again', opened && sent.includes('POST /jobs') && back?.state === 'ready' && back.full,
+        `opened the song ${opened}; the separator was asked ${JSON.stringify(sent.slice(0, 3))}; the song now ${JSON.stringify(back && { state: back.state, full: back.full })}`);
+    } catch (e) {
+      check('options-split-again', false, e.message.slice(0, 240));
+    }
   }
   if (want('add-clean-name')) {
     const dir = mkdtempSync(join(tmpdir(), 'rp-songname-'));

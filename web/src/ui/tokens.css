@@ -1358,3 +1358,11 @@ main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); 
 .song-switch:has(> .locked-note) > .seg { flex: 1 1 auto; min-width: 0; }
 .song-switch > .locked-note { flex: 0 1 6.5rem; margin: 0; font-size: 0.8rem; line-height: 1.25; }
 .song-switch:has(> .locked-note) .seg button { white-space: nowrap; padding-left: 8px; padding-right: 8px; }
+/* Build 22 (Robert, 21 Dec): the Options sheet on every list a person owns */
+.options-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 0 8px; }
+.options-body .btn-row { margin: 0 0 8px; }
+.options-body .hint { margin: 0 0 8px; }
+.reorder-row { display: flex; align-items: center; gap: 4px; padding: 4px 0; border-top: 1px solid var(--line); }
+.reorder-row .row-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* the sheet is on top: Ask Canta steps aside while it is open, so nothing in the sheet is ever under it */
+body:has(.options-sheet) .assistant-btn { display: none; }

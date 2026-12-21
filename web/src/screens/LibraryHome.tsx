@@ -20,6 +20,7 @@ import { BackButton } from '../ui/BackButton';
 import { useHear } from '../ui/hear';
 import { LockedNote, LockPrice, useLocked } from '../ui/Locked';
 import { useLongPress } from '../ui/longpress';
+import { OptionsSheet } from '../ui/OptionsSheet';
 import { NameField } from '../ui/NameField';
 import { NotKept, useScoresHidden } from '../ui/NotKept';
 import { PlaylistPick, usePlaylists } from '../ui/PlaylistPick';
@@ -234,6 +235,8 @@ function PlaylistsSide(props: { adding: boolean; onAdded: () => void }) {
     setRenaming(null);
     setMenu(id);
   });
+  /* Build 22 (Robert, 21 Dec): Options on the list: a choice, then the playlist */
+  const [options, setOptions] = useState(false);
   function remove(id: string) {
     setMenu(null);
     removePlaylist(id);
@@ -258,6 +261,19 @@ function PlaylistsSide(props: { adding: boolean; onAdded: () => void }) {
             setRemoved(null);
           }}>{copy.songs.undo}</button>
         </p>
+      )}
+      {all.length > 0 && !props.adding && (
+        <button type="button" className="text-link" id="playlists-options" aria-haspopup="dialog" onClick={() => setOptions(true)}>{copy.options.link}</button>
+      )}
+      {options && (
+        <OptionsSheet id="playlists-sheet" title={copy.library.playlists} onClose={() => setOptions(false)}
+          items={all.map((p) => ({ id: p.id, label: p.name }))}
+          acts={[{ key: 'rename', label: copy.options.renamePlaylist }, { key: 'delete', label: copy.options.deletePlaylist, danger: true }]}
+          onAct={(key, id) => {
+            if (!id) return;
+            if (key === 'rename') { setMenu(id); setRenaming(id); }
+            if (key === 'delete') remove(id);
+          }} />
       )}
       <ul className="lib-list" id="library-playlists" aria-label={copy.library.playlists}>
         {all.map((p) => (

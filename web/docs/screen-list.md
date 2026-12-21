@@ -4,7 +4,7 @@ Written from `web/tests/screen-list.mjs` (`node tests/screen-list.mjs > docs/scr
 Each row is a screen or a state a person can see. Its picture, at 390 by 844, is in `web/docs/screens/all/`, named in the last column.
 "out" is signed out (a singer set up on this phone); "in" is signed in as the test singer, previewing Plan B with the locks shown unless the row names another plan.
 
-1345 rows.
+1353 rows.
 
 | id | how to reach it (taps from Home) | signed | screen | picture |
 |---|---|---|---|---|
@@ -1185,8 +1185,16 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | week-ready-in | Home with a week ready (its wrap-up card) | in | HomePage | week-ready-in.jpg |
 | library-song-removed-out | Library › a song's ⋯ › Remove (Undo) | out | LibraryHome | library-song-removed-out.jpg |
 | library-song-removed-in | Library › a song's ⋯ › Remove (Undo) | in | LibraryHome | library-song-removed-in.jpg |
-| songs-song-removed-out | Sing › Learn a song › Edit the list › Remove (Undo) | out | SongList | songs-song-removed-out.jpg |
-| songs-song-removed-in | Sing › Learn a song › Edit the list › Remove (Undo) | in | SongList | songs-song-removed-in.jpg |
+| songs-song-removed-out | Sing › Learn a song › Options › Delete a song › the song (Undo) | out | SongList | songs-song-removed-out.jpg |
+| songs-song-removed-in | Sing › Learn a song › Options › Delete a song › the song (Undo) | in | SongList | songs-song-removed-in.jpg |
+| songs-options-out | Sing › Learn a song › Options (the sheet) | out | SongList | songs-options-out.jpg |
+| songs-options-in | Sing › Learn a song › Options (the sheet) | in | SongList | songs-options-in.jpg |
+| songs-options-pick-out | Sing › Learn a song › Options › Rename a song (pick the song) | out | SongList | songs-options-pick-out.jpg |
+| songs-options-pick-in | Sing › Learn a song › Options › Rename a song (pick the song) | in | SongList | songs-options-pick-in.jpg |
+| songs-options-rename-out | Sing › Learn a song › Options › Rename a song › the song | out | SongList | songs-options-rename-out.jpg |
+| songs-options-rename-in | Sing › Learn a song › Options › Rename a song › the song | in | SongList | songs-options-rename-in.jpg |
+| songs-options-reorder-out | Sing › Learn a song › Options › Reorder the list | out | SongList | songs-options-reorder-out.jpg |
+| songs-options-reorder-in | Sing › Learn a song › Options › Reorder the list | in | SongList | songs-options-reorder-in.jpg |
 | songs-no-storage-out | Sing › Learn a song, when the phone won't open its storage (it says so) | out | SongList | songs-no-storage-out.jpg |
 | songs-list-full-in | Sing › Learn a song, previewing free, more songs than the plan keeps on the list (the list is full) | in | SongList | songs-list-full-in.jpg |
 | songs-off-list-in | Sing › Learn a song, with songs moved off the list (Off the list) | in | SongList | songs-off-list-in.jpg |

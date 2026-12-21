@@ -25,6 +25,8 @@ import { BackButton } from '../ui/BackButton';
 import { SearchBox } from '../ui/Search';
 import { matching } from '../core/playlists';
 import { useLongPress } from '../ui/longpress';
+import { OptionsSheet } from '../ui/OptionsSheet';
+import { takeActs } from './TakesList';
 import { PlaylistPick } from '../ui/PlaylistPick';
 import type { Kind } from './LibraryHome';
 import { when, where } from './TakesList';
@@ -224,6 +226,8 @@ export function KindTakes(props: { kind: Kind }) {
     setListing(null);
     setMenu(id);
   });
+  /* Build 22 (Robert, 21 Dec): Options on the list: a choice, then the take */
+  const [options, setOptions] = useState(false);
   useEffect(() => {
     if (!undo && !gone) return;
     const t = setTimeout(() => {
@@ -260,6 +264,23 @@ export function KindTakes(props: { kind: Kind }) {
     <>
       <BackButton label={copy.pages.library} onBack={() => back('/library/takes')} />
       <h1>{title}</h1>
+      {list && list.length > 0 && (
+        <button type="button" className="text-link" id="takes-options" aria-haspopup="dialog" onClick={() => setOptions(true)}>{copy.options.link}</button>
+      )}
+      {options && list && (
+        <OptionsSheet id="takes-sheet" title={title} onClose={() => setOptions(false)}
+          items={kind === 'speak' ? (pairs ?? []).filter((p) => !hidden.has('pair:' + p.songId)).map((p) => ({ id: 'pair:' + p.songId, label: songs.get(p.songId)?.title ?? '' }))
+            : (takes ?? []).filter((t) => !hidden.has(t.id)).map((t) => ({ id: t.id, label: takeName(t) + ' · ' + when(t.created) }))}
+          acts={takeActs(false).filter((a) => kind !== 'speak' || a.key !== 'rename')}
+          onAct={(key, id) => {
+            if (!id) return;
+            setSure(null);
+            setListing(null);
+            if (key === 'rename') { setMenu(null); setRenaming(id); }
+            if (key === 'delete') remove(id);
+            if (key === 'more') { setRenaming(null); setMenu(id); }
+          }} />
+      )}
       <div className="undo-line" role="status" id="library-status">
         {undo && (
           <>

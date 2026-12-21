@@ -65,14 +65,14 @@ export async function recheckCaps(id: string): Promise<boolean> {
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Split a stored song (or carry on with a split already under way). */
-export async function startSplit(id: string): Promise<void> {
+export async function startSplit(id: string, again = false): Promise<void> {
   if (running.has(id)) return;
   running.add(id);
   halted.delete(id);
   set(id, { phase: 'sending', fraction: 0 });             /* shown at once, never a stale message */
   try {
     const song = await getSong(id);
-    if (!song || (song.voice && song.music)) {
+    if (!song || (!again && song.voice && song.music)) {
       set(id, { phase: 'done' });
       return;
     }
@@ -111,6 +111,13 @@ export async function startSplit(id: string): Promise<void> {
   } finally {
     running.delete(id);
   }
+}
+
+/** Split a song again (Build 22, Robert 21 Dec: from the list's Options). The parts already on the phone keep playing
+    until the new ones arrive; the separator counts no new song for the same file (services/separator). */
+export async function splitAgain(id: string): Promise<void> {
+  await updateSong(id, { state: 'new', problem: undefined, job: undefined });
+  await startSplit(id, true);
 }
 
 /** Tell the separator a stopped job is over; with no signal, kept on the song and told later. */

@@ -178,7 +178,7 @@ const MUTATIONS = [
   { test: 'song', what: 'hiding the app during a song is not noticed', file: 'src/shell/env.ts',
     from: "document.addEventListener('visibilitychange', vis);\n      window.addEventListener('pagehide', cb);", to: 'void vis;', checks: ['song-hidden'] },
   { test: 'song', what: 'reopening a song splits it again', file: 'src/data/split.ts',
-    from: 'if (!song || (song.voice && song.music)) {', to: 'if (!song) {',
+    from: 'if (!song || (!again && song.voice && song.music)) {', to: 'if (!song) {',
     and: { file: 'src/screens/SongScreen.tsx', from: "  const owner = 'song:' + props.id;", to: "  const owner = 'song:' + props.id;\n  useEffect(() => { void startSplit(props.id); }, [props.id]);" },
     checks: ['reopen'] },
   { test: 'song', what: 'Learn a song offers Add a song to someone signed out', file: 'src/screens/SongList.tsx',
@@ -2192,7 +2192,7 @@ const MUTATIONS = [
   { test: 'screens', online: true, what: "the edit screen's Save bar over the page as it scrolls (no scrolling area of its own)", file: 'src/screens/MineEdit.tsx',
     from: '<div className="pin-own" id="mine-edit"', to: '<div className="pin-page" id="mine-edit"', checks: ['mine-edit-in'] },
   { test: 'screens', what: 'a second gradient button: Edit on your songs a main button', file: 'src/screens/SongList.tsx',
-    from: 'className="text-link" id="songs-edit"', to: 'className="btn" id="songs-edit"', checks: ['songs-out'] },
+    from: 'className="text-link" id="songs-options"', to: 'className="btn" id="songs-options"', checks: ['songs-out'] },
   /* Build 20, Part 2, item 2: the screens the stricter rule failed, each put back as it was */
   { test: 'screens', what: 'the level on an exercise a pill again, beside Start', file: 'src/ui/tokens.css',
     from: ".level-tag-go { background: none; border: 0; padding: 0 2px;", to: ".level-tag-go { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0 14px;",
@@ -2267,9 +2267,9 @@ const MUTATIONS = [
     from: '.btn-quiet.btn-row#part-takes { background: transparent; border-color: transparent;', to: '.btn-quiet.btn-row#part-takes { background: var(--card); border-color: var(--line);', checks: ['part-kept-out'] },
   /* Build 20, Part 2, item 2: Robert's own find, put back: "Edit the list" a big outlined button under "Add a song" */
   { test: 'screens', what: 'a big outlined button under a main button: Edit the list as it was (162 px under a 164 px main)', file: 'src/screens/SongList.tsx',
-    from: 'className="text-link" id="songs-edit"', to: 'className="btn btn-quiet" id="songs-edit"', checks: ['songs-in'] },
+    from: 'className="text-link" id="songs-options"', to: 'className="btn btn-quiet" id="songs-options"', checks: ['songs-in'] },
   { test: 'screens', what: 'a big outlined button under a main button: Edit the list full width', file: 'src/screens/SongList.tsx',
-    from: 'className="text-link" id="songs-edit"', to: 'className="btn btn-quiet" style={{ width: \'100%\' }} id="songs-edit"', checks: ['songs-in'] },
+    from: 'className="text-link" id="songs-options"', to: 'className="btn btn-quiet" style={{ width: \'100%\' }} id="songs-options"', checks: ['songs-in'] },
   { test: 'screens', what: "something under Ask Canta: a session step's pinned Skip and More about this sit behind it", file: 'src/ui/tokens.css',
     from: '.screen.pinned .pin-main:not(.pin-own *) { position: fixed; left: 0; right: 0; bottom: calc(var(--tabs-h) + var(--canta-room));',
     to: '.screen.pinned .pin-main:not(.pin-own *) { position: fixed; left: 0; right: 0; bottom: var(--tabs-h);', checks: ['session-step-out'] },
@@ -2309,6 +2309,18 @@ const MUTATIONS = [
     from: "  void recleanNames().catch(() => 0);", to: "  void recleanNames;", checks: ['reclean-names'] },
   { test: 'songlist', online: true, what: 'B22: a typed song name is cleaned over too', file: 'src/core/songname.ts',
     from: "  return made.includes(s.title) ? now : null;", to: "  return now;", checks: ['reclean-names'] },
+  { test: 'songlist', online: true, what: 'B22: Options drawn as a full button', file: 'src/screens/SongList.tsx',
+    from: 'className="text-link" id="songs-options"', to: 'className="btn btn-quiet" id="songs-options"', checks: ['options-sheet'] },
+  { test: 'songlist', online: true, what: 'B22: a long press on a song does nothing', file: 'src/screens/SongList.tsx',
+    from: "data-song={s.id} {...press(s.id)} onClick", to: "data-song={s.id} onClick", checks: ['options-longpress'] },
+  { test: 'songlist', online: true, what: 'B22: Split again does not split a ready song again', file: 'src/data/split.ts',
+    from: "  await startSplit(id, true);\n}", to: "  await startSplit(id);\n}", checks: ['options-split-again'] },
+  { test: 'mine-edit', online: true, what: 'B22: a long press on one of Your exercises does nothing', file: 'src/screens/MineList.tsx',
+    from: "data-mine-row={id} {...press(id)}>", to: "data-mine-row={id}>", checks: ['mine-options'] },
+  { test: 'playlists', what: "B22: Options' Delete a playlist does nothing", file: 'src/screens/LibraryHome.tsx',
+    from: "            if (key === 'delete') remove(id);\n          }} />", to: "          }} />", checks: ['pl-options'] },
+  { test: 'yourtakes', online: true, what: "B22: Options' More for a take opens nothing", file: 'src/screens/Library.tsx',
+    from: "            if (key === 'more') { setRenaming(null); setMenu(id); }", to: "", checks: ['lib-options'] },
 ];
 
 function edit(dir, { file, from, to }) {

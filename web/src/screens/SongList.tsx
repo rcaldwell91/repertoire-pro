@@ -1,14 +1,16 @@
 /* Goal: open one of your songs, or add one. */
 import { useRef, useState } from 'react';
 import type { SyntheticEvent } from 'react';
-import { ChevronRight, Music, Plus } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronUp, Music, Plus } from 'lucide-react';
 import { copy, fill } from '../core/copy';
 import { listLine } from '../core/song';
 import { hasOf, holdPicked, moveSong, onList, removeSong, renameSong, undoRemove, updateSong, UNDO_MS } from '../data/songs';
 import { songListHasRoom } from '../core/billing';
 import { accessNow, usePlan } from '../data/billing';
 import { gives } from '../core/billing';
-import { splitPhase } from '../data/split';
+import { splitAgain, splitPhase } from '../data/split';
+import { OptionsSheet, type OptionAct } from '../ui/OptionsSheet';
+import { useLongPress } from '../ui/longpress';
 import { useSongs, useUser } from '../shell/hooks';
 import { back, navigate, songRoute } from '../shell/router';
 import { BackButton } from '../ui/BackButton';
@@ -30,9 +32,10 @@ export function SongList() {
   /* a take heard on its own (its song may not be on this phone) */
   const [heard, setHeard] = useState<string | null>(null);
   const hearing = c.active() && snap.owner === 'takes' ? heard : null;
-  /* the list's basics (Robert, 10 Dec, Build 13): rename, remove with Undo, reorder */
-  const [editing, setEditing] = useState(false);
-  const [names, setNames] = useState<Record<string, string>>({});
+  /* the list's basics (Robert, 10 Dec, Build 13): rename, remove with Undo, reorder; Build 22 (Robert, 21 Dec): from a
+     small Options link, or a long press on a song, never a "..." on each card */
+  const [options, setOptions] = useState<{ item: string | null } | null>(null);
+  const press = useLongPress((id) => setOptions({ item: id }));
   const [removed, setRemoved] = useState<{ id: string; title: string } | null>(null);
   const timer = useRef<number | undefined>(undefined);
   function remove(id: string, title: string) {
@@ -92,31 +95,30 @@ export function SongList() {
         </p>
       )}
       {songs && onList(songs).length > 0 && (
-        <button type="button" className="text-link" id="songs-edit" aria-pressed={editing} onClick={() => setEditing((e) => !e)}>
-          {editing ? copy.songs.editDone : copy.songs.edit}
+        <button type="button" className="text-link" id="songs-options" aria-haspopup="dialog" onClick={() => setOptions({ item: null })}>
+          {copy.songs.options}
         </button>
       )}
-      {editing && songs && onList(songs).map((s, i, all) => (
-        <div key={s.id} className="card song-edit" data-song-edit={s.id}>
-          <label className="field">
-            <span>{copy.songs.name}</span>
-            <input className="input" id={'rename-' + s.id} value={names[s.id] ?? s.title} maxLength={120}
-              onChange={(e) => setNames((n) => ({ ...n, [s.id]: e.target.value }))}
-              onBlur={() => {
-                const v = names[s.id];
-                if (v != null && v.trim() && v.trim() !== s.title) void renameSong(s.id, v);
-              }} />
-          </label>
-          <div className="row-buttons">
-            <button type="button" className="btn btn-quiet" id={'up-' + s.id} disabled={i === 0} onClick={() => void moveSong(s.id, -1)}>{copy.songs.up}</button>
-            <button type="button" className="btn btn-quiet" id={'down-' + s.id} disabled={i === all.length - 1} onClick={() => void moveSong(s.id, 1)}>{copy.songs.down}</button>
-          </div>
-          <div className="gap" />
-          <button type="button" className="btn btn-quiet btn-danger" id={'remove-' + s.id} onClick={() => remove(s.id, s.title)}>{copy.songs.remove}</button>
-        </div>
-      ))}
-      {!editing && songs && onList(songs).length > 0 && <div role="list" id="song-rows">{onList(songs).map((s) => (
-        <button key={s.id} type="button" role="listitem" className="song-row" data-song={s.id} onClick={() => navigate(songRoute(s.id), 'screen')}>
+      {options && songs && (
+        <OptionsSheet id="songs-sheet" title={copy.songs.options} item={options.item} onClose={() => setOptions(null)}
+          items={onList(songs).map((s) => ({ id: s.id, label: s.title }))} acts={songActs(options.item)}
+          onAct={(key, id, close) => {
+            const list = onList(songs);
+            const song = list.find((x) => x.id === id);
+            if (key === 'rename' && song) return () => <RenameBox key={song.id} id={'rename-' + song.id} value={song.title} onSave={(v) => { void renameSong(song.id, v); close(); }} />;
+            if (key === 'reorder') return () => <ReorderList onDone={close} />;
+            if (key === 'up' && id) void moveSong(id, -1);
+            if (key === 'down' && id) void moveSong(id, 1);
+            if (key === 'off' && id) void updateSong(id, { offList: true });
+            if (key === 'delete' && song) remove(song.id, song.title);
+            if (key === 'again' && id) {
+              void splitAgain(id);
+              navigate(songRoute(id), 'screen');
+            }
+          }} />
+      )}
+      {songs && onList(songs).length > 0 && <div role="list" id="song-rows">{onList(songs).map((s) => (
+        <button key={s.id} type="button" role="listitem" className="song-row" data-song={s.id} {...press(s.id)} onClick={() => navigate(songRoute(s.id), 'screen')}>
           <Music size={24} strokeWidth={2} aria-hidden="true" />
           <span style={{ flex: 1 }}>
             <strong data-user="title">{s.title}</strong>
@@ -125,17 +127,6 @@ export function SongList() {
           <ChevronRight size={22} strokeWidth={2} aria-hidden="true" />
         </button>
       ))}</div>}
-      {access && songs && onList(songs).length > 0 && (
-        <details className="card" id="songs-move-off">
-          <summary>{copy.billing.moveOff}</summary>
-          {onList(songs).map((s) => (
-            <p className="line" key={s.id}>
-              <strong>{s.title}</strong>{' '}
-              <button type="button" className="btn btn-quiet" id={'move-off-' + s.id} onClick={() => void updateSong(s.id, { offList: true })}>{copy.billing.moveOff}</button>
-            </p>
-          ))}
-        </details>
-      )}
       {songs && songs.some((s) => s.offList) && (
         <details className="card" id="songs-off-list">
           <summary>{copy.billing.offList}</summary>
@@ -148,6 +139,60 @@ export function SongList() {
         </details>
       )}
       {me && <TakesList songId={null} showSong playing={hearing} onPlay={hear} />}
+    </>
+  );
+}
+
+/* the song list's choices: from Options, each asks which song; from a long press, that song's own */
+function songActs(item: string | null): OptionAct[] {
+  const c = copy.songs;
+  const one = !!item;
+  return [
+    { key: 'rename', label: one ? c.renameOne : c.rename },
+    { key: 'reorder', label: c.reorder, one: false },
+    { key: 'up', label: c.moveUp, pressed: true },
+    { key: 'down', label: c.moveDown, pressed: true },
+    { key: 'off', label: one ? c.moveOffOne : c.moveOff },
+    { key: 'again', label: one ? c.splitAgainOne : c.splitAgain },
+    { key: 'delete', label: one ? c.deleteOne : c.delete, danger: true },
+  ];
+}
+
+/** a name to change, kept on Save (Enter too) */
+export function RenameBox(props: { id: string; value: string; label?: string; max?: number; onSave: (v: string) => void }) {
+  const [v, setV] = useState(props.value);
+  const ok = !!v.trim();
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); if (ok) props.onSave(v.trim()); }}>
+      <label className="field">
+        <span>{props.label ?? copy.songs.name}</span>
+        <input className="input" id={props.id} value={v} maxLength={props.max ?? 120} autoFocus onChange={(e) => setV(e.target.value)} />
+      </label>
+      <button type="submit" className="btn btn-quiet" id={props.id + '-save'} disabled={!ok}>{copy.songs.save}</button>
+    </form>
+  );
+}
+
+/** the whole list, each with Move up and Move down, the moves kept as they are made */
+function ReorderList(props: { onDone: () => void }) {
+  const songs = useSongs();
+  const ids = songs ? onList(songs).map((x) => ({ id: x.id, label: x.title })) : [];
+  return (
+    <>
+      <div role="list" id="songs-reorder">
+        {ids.map((x, i, all) => (
+          <div key={x.id} role="listitem" className="reorder-row" data-reorder={x.id}>
+            <span className="row-text"><strong>{x.label}</strong></span>
+            <button type="button" className="icon-btn" id={'up-' + x.id} aria-label={copy.songs.moveUp} disabled={i === 0} onClick={() => void moveSong(x.id, -1)}>
+              <ChevronUp size={22} aria-hidden="true" />
+            </button>
+            <button type="button" className="icon-btn" id={'down-' + x.id} aria-label={copy.songs.moveDown} disabled={i === all.length - 1} onClick={() => void moveSong(x.id, 1)}>
+              <ChevronDown size={22} aria-hidden="true" />
+            </button>
+          </div>
+        ))}
+      </div>
+      <button type="button" className="btn btn-quiet" id="songs-reorder-done" onClick={props.onDone}>{copy.options.done}</button>
     </>
   );
 }
