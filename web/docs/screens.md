@@ -535,3 +535,44 @@ REPORT, in this order:
 - My choices, one line each.
 
 END OF BUILD 21 PROMPT
+
+## Build 22 (21 Dec)
+
+Repertoire (rcaldwell91/repertoire-pro). Build 22: URGENT fixes so Robert can practise today. Do these in order, deploy each one to the live site as soon as it works, and never wait on Robert. Skip the full picture pass this time; Robert asked for speed. Copy this prompt word for word into web/docs/screens.md under "Build 22 (21 Dec)". End by saying whether you saw "END OF BUILD 22 PROMPT".
+
+1. A SONG TURNED DOWN AS "TOO LONG" CAN NEVER BE SPLIT (Robert's 10:16 workout file)
+- It was turned down under the old 10-minute cap. The phone kept the "too-long" mark, and too-long is never offered Try again (it isn't in RETRY in core/song.ts), so it now shows "Over 15 minutes. Pick a shorter song." for a 10:16 song with no way out.
+- Fix: any song marked too-long or too-big is checked again against today's caps whenever it's opened. If it now fits, it shows the normal "Split this song" button. Keep "too long" only for songs truly over today's cap.
+- Song names added before Build 20's clean-up still show the raw file name ("10-Minute- -WORKOUT-Vocal-Exercise-subtitles"). Re-clean every stored name once, with the Build 20 rules, but never a name the person typed themselves.
+- Test it with a stored too-long mark on a 10-minute file, and plant a broken build it catches.
+
+2. AN "OPTIONS" BUTTON INSTEAD OF "EDIT THE LIST" (Robert, 21 Dec: no "..." on each card)
+- On the Learn a song list, replace the "Edit the list" link with a small "Options" link in the same place. It opens a sheet with: Rename a song, Reorder the list, Move a song off the list, Delete a song, and Split a song again. Each one lets you pick the song, then do it. Delete has Undo.
+- Long-press on any song card opens the same choices for that one song, with nothing else to pick.
+- Do the same on every list of things a person owns: takes, playlists, and Your exercises (rename, reorder, edit, delete).
+
+3. SPEED AND DIFFICULTY IN THE GEAR, ON EVERYTHING (Robert, 21 Dec)
+- The gear (Sound settings) on every exercise, warm-up, routine and session step, Your exercises, Free sing over a take, Learn a song, a part and a line gets two more settings:
+  - Speed: a slider from 50% to 125% in 5% steps, default 100%, with the current number shown. Slower stretches every note and gap, so the piano, bubbles, scoring and count-in all move together.
+  - Difficulty (exercises and warm-ups): the exercise's own levels (Beginner, Intermediate, Advanced). For Your exercises, which have no levels yet, show Speed only.
+- Each setting is remembered per exercise and per song, on this account.
+- Learn a song already slows down: use its existing speed control in the gear, the same slider look, and don't change the sound itself.
+- Checks: at 75%, the lead note still lands on the beat (the count-in check), and scoring still lines up with the bubbles. Plant a broken build where the bubbles don't slow with the piano, and show it caught.
+
+4. THE NOTE MAP ON ROBERT'S PHONE (his Chrome shows about 411 wide by 690 tall)
+- On a short screen the map gets clipped: note names cut off, bubbles cut at the bottom, and a big empty gap above the map on an exercise. On the song player it's a different size from the exercise's.
+- Fix: the map fills the space between the title and the bottom controls on every screen, the same size and position on exercises, routines, sessions, Your exercises, Free sing and the song player, with nothing clipped and no empty gap.
+- Add 411 by 690 and 375 by 667 to the map-size check (mapsame) and run it on every map screen.
+
+5. THE HEADPHONES NOTE
+- "Wireless headphones add delay. Wired ones are better." was drawn on top of the note map, covering bubbles. Robert had wired headphones plugged in; his phone was also connected to his car by Bluetooth.
+- Fix:
+  - Never draw any note on the map. It becomes one quiet line above the map, shown at most once a day, and it closes with a tap.
+  - Show it only when the sound is really going out through Bluetooth: never when wired headphones are plugged in, and never just because a Bluetooth device is connected. If the browser can't tell which one the sound is going through, don't show it at all.
+- Add a check for both.
+
+6. COLOURS: Build 21's are a little too bright. Dim them back just slightly: about halfway between Build 20's and Build 21's values, for the main-button gradient and the small accents. Contrast must still pass.
+
+REPORT, short: what's live, what I checked myself on the live site at 411 by 690, and Robert's taps to try each fix. Then "Skipped, waiting on Robert", if anything.
+
+END OF BUILD 22 PROMPT

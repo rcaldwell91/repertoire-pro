@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { onUser, user, type User } from '../data/auth';
 import { getSong, listSongs, onSongs, visibleTo, type Song } from '../data/songs';
-import { onSplit, splitPhase } from '../data/split';
+import { onSplit, recheckCaps, splitPhase } from '../data/split';
 import type { SplitPhase } from '../core/song';
 import { onTheme, themeChoice, type ThemeChoice } from './theme';
 import { onSingerLine, singerLine, type SingerLine } from './singer-line';
@@ -45,6 +45,8 @@ export function useSong(id: string): Song | null | undefined {
     /* someone else's song on this phone looks like no song (3 Dec) */
     const load = () => void getSong(id).then((s) => live && setSong(s && visibleTo([s], user()?.id).length ? s : null), () => live && setSong(null));
     load();
+    /* Build 22: a song turned down under an older cap is weighed again whenever it is opened */
+    void recheckCaps(id).catch(() => false);
     const off = onSongs(load);
     return () => {
       live = false;

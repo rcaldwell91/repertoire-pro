@@ -1,4 +1,5 @@
 import type { Problem, SongHas, SongState } from '../core/song';
+import { recleanName } from '../core/songname';
 import { user } from './auth';
 import { inStore } from './db';
 
@@ -39,6 +40,8 @@ export interface Song {
   readonly order?: number;
   /** removed from the list, for a moment, with Undo (Build 13); gone from the phone once the moment passes */
   readonly removedAt?: number;
+  /** the name was typed by the person (Build 22): never cleaned again by the app */
+  readonly named?: boolean;
 }
 
 /** how long a removed song can be brought back (Build 13) */
@@ -89,7 +92,7 @@ export async function listSongs(): Promise<Song[]> {
 export async function renameSong(id: string, title: string): Promise<boolean> {
   const t = title.trim().slice(0, 120);
   if (!t) return false;
-  return !!(await updateSong(id, { title: t }));
+  return !!(await updateSong(id, { title: t, named: true }));
 }
 
 /** move a song one place up (-1) or down (+1) among those on the list */
@@ -124,13 +127,31 @@ export async function purgeRemoved(now = Date.now()): Promise<number> {
   return gone.length;
 }
 
+/** Build 22 (Robert, 21 Dec): names an older app made by itself from the file name are cleaned again with today's
+    rules; a name the person typed never is. Runs at start; a name already clean is left, so a second run changes
+    nothing. Returns how many were changed. */
+export async function recleanNames(): Promise<number> {
+  let all: Song[] = [];
+  try {
+    all = await tx<Song[]>('readonly', (s) => s.getAll() as IDBRequest<Song[]>);
+  } catch {
+    return 0;
+  }
+  let n = 0;
+  for (const s of all) {
+    const t = recleanName(s);
+    if (t && (await updateSong(s.id, { title: t }))) n += 1;
+  }
+  return n;
+}
+
 export async function getSong(id: string): Promise<Song | undefined> {
   return tx<Song | undefined>('readonly', (s) => s.get(id) as IDBRequest<Song | undefined>);
 }
 
-export async function addSong(file: File, title: string): Promise<Song> {
+export async function addSong(file: File, title: string, named = false): Promise<Song> {
   const me = user()?.id;
-  const song: Song = { id: crypto.randomUUID(), title, created: Date.now(), fileName: file.name, file, state: 'new', ...(me ? { owner: me } : {}) };
+  const song: Song = { id: crypto.randomUUID(), title, created: Date.now(), fileName: file.name, file, state: 'new', ...(me ? { owner: me } : {}), ...(named ? { named: true } : {}) };
   await tx('readwrite', (s) => s.put(song));
   /* ask the phone to keep it, not clear it when space runs low */
   void navigator.storage?.persist?.().catch(() => false);

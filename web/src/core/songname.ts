@@ -37,3 +37,34 @@ export function cleanSongName(fileName: string): string {
   t = t.replace(/^[-–—|.:,\s]+|[-–—|.:,\s]+$/g, '').trim();
   return t || fileName.replace(/\.[a-z0-9]{1,5}$/i, '').trim() || fileName;
 }
+
+/* ---- Build 22 (Robert, 21 Dec): names added before Build 20 still show the raw file name ("10-Minute- -WORKOUT-Vocal-
+   Exercise-subtitles"). Each stored name is cleaned again with today's rules, but only when it is exactly what an
+   older version of the app made from the file by itself; a name the person typed is never touched. ---- */
+
+/** Build 13 to Build 19's cleaning, kept only to recognize the names it made (its video-code pattern dropped words) */
+const OLD_CODES = /[[(]?\b(?=[A-Za-z0-9_-]{11}\b)(?=[^\s]*[0-9_-])[A-Za-z0-9_-]{11}\b[\])]?/g;
+function build13Name(fileName: string): string {
+  let t = fileName.replace(/\.[a-z0-9]{1,5}$/i, '');
+  t = t.replace(/[_]+/g, ' ');
+  t = t.replace(SITES, ' ').replace(RATES, ' ').replace(OLD_CODES, ' ').replace(COPIES, ' ');
+  t = t.replace(/(^|\s)0\d{1,3}(?=\s|$)/g, ' ').replace(/^\s*\d{1,2}\s*[-.]\s+/, '');
+  t = t.replace(/[([]\s*[)\]]/g, ' ').replace(/\s+/g, ' ').trim();
+  t = t.replace(/^[-–—|.:,\s]+|[-–—|.:,\s]+$/g, '').trim();
+  return t || fileName.replace(/\.[a-z0-9]{1,5}$/i, '').trim() || fileName;
+}
+/** before Build 13: no extension, underscores as spaces */
+function firstName(fileName: string): string {
+  const t = fileName.replace(/\.[a-z0-9]{1,5}$/i, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim();
+  return t || fileName;
+}
+
+/** The name a stored song should have now: today's cleaning when its name is one an older app made by itself, else
+    unchanged (null). Never for a name the person typed (named), or one that already matches. */
+export function recleanName(s: { readonly title: string; readonly fileName: string; readonly named?: boolean }): string | null {
+  if (s.named || !s.fileName) return null;
+  const now = cleanSongName(s.fileName);
+  if (s.title === now) return null;
+  const made = [build13Name(s.fileName), firstName(s.fileName), s.fileName];
+  return made.includes(s.title) ? now : null;
+}

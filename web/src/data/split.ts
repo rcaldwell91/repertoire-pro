@@ -1,4 +1,4 @@
-import { FIRST_SECONDS, JOB_KEEP_MS, MAX_BYTES, MAX_SECONDS } from '../core/limits';
+import { FIRST_SECONDS, fitsCapsNow, JOB_KEEP_MS, MAX_BYTES, MAX_SECONDS } from '../core/limits';
 import type { Problem, SplitPhase } from '../core/song';
 import { accessToken, onUser, supabase } from './auth';
 import { durationOf } from './media';
@@ -39,6 +39,27 @@ async function fail(id: string, problem: Problem): Promise<void> {
   set(id, { phase: 'problem', problem });
   /* any parts already on the phone stay playable */
   await updateSong(id, { state: 'problem', problem });
+}
+
+/** Build 22 (Robert, 21 Dec): a song marked too long or too big is weighed again against today's caps whenever it is
+    opened (his 10:16 workout was turned down under the old 10-minute cap and was never offered a way out). If it fits
+    now, it is a new song again, with the normal Split this song; if it is truly over, it keeps its mark. */
+export async function recheckCaps(id: string): Promise<boolean> {
+  const song = await getSong(id);
+  if (!song || song.state !== 'problem' || (song.problem !== 'too-long' && song.problem !== 'too-big')) return false;
+  if (running.has(id)) return false;
+  let fits = fitsCapsNow(song.file.size, song.seconds);
+  if (fits == null) {
+    const secs = await durationOf(song.file).catch(() => null);
+    if (secs != null) await updateSong(id, { seconds: secs });
+    fits = fitsCapsNow(song.file.size, secs);
+  }
+  if (!fits) return false;
+  const p = phases.get(id);
+  if (p?.phase === 'problem') phases.delete(id);
+  await updateSong(id, { state: song.voice30 && song.music30 ? 'first30' : 'new', problem: undefined });
+  listeners.forEach((f) => f(id));
+  return true;
 }
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

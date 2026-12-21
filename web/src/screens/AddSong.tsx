@@ -22,7 +22,7 @@ export function AddSong() {
     setFailed(false);
     let song;
     try {
-      song = await addSong(file, title.trim());
+      song = await addSong(file, title.trim(), title.trim() !== cleanSongName(file.name));
     } catch {
       /* never claimed as saved (the old app's rule) */
       setSaving(false);

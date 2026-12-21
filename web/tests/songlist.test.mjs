@@ -37,6 +37,10 @@
    - ownerless-hidden (Build 14, Robert 11 Dec): a take and a Speak it pair with no owner (made signed out, or before
      11 Dec and never sent; a pair kept before the owner mark, carried over) are hidden while anyone is signed in and
      never put up to the account; this account's own pair shows; signed out, the ownerless ones show again
+   - too-long-recheck (Build 22, Robert 21 Dec): a 10:16 song marked too long under the old 10-minute cap opens with the
+     normal Split this song, and is a new song again on the phone; a song truly over today's 15 minutes keeps its mark
+   - reclean-names (Build 22): a name an older app made from the file is cleaned again at start, with every word kept;
+     a name the person typed is left as it was
    Prints one line per check; exits 1 if any fails. */
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -190,6 +194,32 @@ try {
     const changed = await page.eval(`document.querySelector('#song-title')?.value`);
     check('add-robert-name', offered === '10 Minute Daily VOCAL WORKOUT Vocal Exercise subtitles' && box.input && !box.readOnly && !box.disabled && changed === 'Daily vocal workout',
       `offered "${offered}"; the box ${JSON.stringify(box)}; changed to "${changed}"`);
+  }
+  if (want('too-long-recheck')) {
+    await putSongs([{ id: 'b22-long', title: 'Workout', created: Date.now(), state: 'problem', problem: 'too-long', seconds: 616 },
+      { id: 'b22-over', title: 'Too long now', created: Date.now() - 1, state: 'problem', problem: 'too-long', seconds: 960 }]);
+    await go('/sing/learn/song/b22-long', `!!document.querySelector('h1')`);
+    const freed = await page.waitFor(`[...document.querySelectorAll('button')].some((b) => b.textContent.trim() === ${JSON.stringify(copy.song.splitNow)})`, 6000);
+    const said = await page.eval(`document.body.innerText.includes(${JSON.stringify(copy.song.tooLong)})`);
+    const kept = await getSong('b22-long');
+    await go('/sing/learn/song/b22-over', `!!document.querySelector('h1')`);
+    await sleep(1500);
+    const over = await page.eval(`document.body.innerText.includes(${JSON.stringify(copy.song.tooLong)})`);
+    const overSong = await getSong('b22-over');
+    check('too-long-recheck', freed && !said && kept?.state === 'new' && kept?.problem === null && over && overSong?.problem === 'too-long',
+      `10:16: Split this song ${freed}, still says too long ${said}, stored ${JSON.stringify(kept && { state: kept.state, problem: kept.problem })}; 16:00 still too long ${over} (${overSong?.problem})`);
+  }
+  if (want('reclean-names')) {
+    const raw = 'YTDown.com_YouTube_Media_1XHXezdnL0A_10-Minute-Daily-VOCAL-WORKOUT-Vocal-Exercise-subtitles_008_128k.m4a';
+    await putSongs([{ id: 'b22-name', title: '10-Minute- -WORKOUT-Vocal-Exercise-subtitles', fileName: raw, created: Date.now(), state: 'ready', full: true },
+      { id: 'b22-typed', title: 'My own name', fileName: raw, created: Date.now() - 1, state: 'ready', full: true }]);
+    await go('/sing/learn', `!!document.querySelector('[data-song="b22-name"]')`);
+    await page.waitFor(`document.querySelector('[data-song="b22-name"] strong')?.textContent === '10 Minute Daily VOCAL WORKOUT Vocal Exercise subtitles'`, 5000);
+    const a = await getSong('b22-name');
+    const b = await getSong('b22-typed');
+    const shown = await page.eval(`document.querySelector('[data-song="b22-name"] strong')?.textContent`);
+    check('reclean-names', a?.title === '10 Minute Daily VOCAL WORKOUT Vocal Exercise subtitles' && shown === a?.title && b?.title === 'My own name',
+      `cleaned "${a?.title}", shown "${shown}"; typed kept "${b?.title}"`);
   }
   if (want('list-two-lines')) {
     /* a long name shows at most 2 lines on the list, then "…" */

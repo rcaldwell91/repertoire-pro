@@ -1595,7 +1595,7 @@ const MUTATIONS = [
   { test: 'songlist', online: true, what: 'a split whose job is gone never starts again', file: 'src/data/split.ts',
     from: "        if (!(e instanceof SplitError) || e.problem !== 'expired') throw e;", to: "        throw e;", checks: ['resume-gone'] },
   { test: 'songlist', online: true, what: 'a new name is not kept', file: 'src/data/songs.ts',
-    from: "  return !!(await updateSong(id, { title: t }));", to: "  return !!t;", checks: ['list-rename'] },
+    from: "  return !!(await updateSong(id, { title: t, named: true }));", to: "  return !!t;", checks: ['list-rename'] },
   { test: 'songlist', online: true, what: 'moving a song does nothing', file: 'src/data/songs.ts',
     from: "  [list[i], list[j]] = [list[j], list[i]];", to: "  void j;", checks: ['list-reorder'] },
   /* Build 14, Part 1: takes renamed as songs are (Robert, 11 Dec) */
@@ -2300,6 +2300,15 @@ const MUTATIONS = [
     to: `<button type="button" className="choice btn-row" style={{ background: 'var(--ink)', color: 'var(--bg)' }} id="ex-next" onClick={() => navigate(exRoute(nextId), 'screen')}>`,
     and: { file: 'src/screens/ExerciseScreen.tsx', from: '{!(frame && stepAgain) && <button type="button" className="text-link" id="ex-again" onClick={start}>',
       to: `{!(frame && stepAgain) && <button type="button" className="choice btn-row" style={{ background: 'var(--ink)', color: 'var(--bg)' }} id="ex-again" onClick={start}>` }, checks: ['ex-mum-result-out'] },
+  /* Build 22 (Robert, 21 Dec) */
+  { test: 'songlist', online: true, what: 'B22: a song marked too long under the old cap is never weighed again', file: 'src/shell/hooks.ts',
+    from: "    void recheckCaps(id).catch(() => false);", to: "    void recheckCaps;", checks: ['too-long-recheck'] },
+  { test: 'songlist', online: true, what: 'B22: the recheck frees every too-long song, even one truly over 15 minutes', file: 'src/core/limits.ts',
+    from: "  return seconds <= MAX_SECONDS + 0.5;", to: "  return seconds >= 0;", checks: ['too-long-recheck'] },
+  { test: 'songlist', online: true, what: 'B22: old raw song names are never cleaned again', file: 'src/main.tsx',
+    from: "  void recleanNames().catch(() => 0);", to: "  void recleanNames;", checks: ['reclean-names'] },
+  { test: 'songlist', online: true, what: 'B22: a typed song name is cleaned over too', file: 'src/core/songname.ts',
+    from: "  return made.includes(s.title) ? now : null;", to: "  return now;", checks: ['reclean-names'] },
 ];
 
 function edit(dir, { file, from, to }) {
