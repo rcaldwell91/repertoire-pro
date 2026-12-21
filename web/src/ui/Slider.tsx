@@ -24,3 +24,16 @@ export function Slider(props: { id: string; label: string; value: number; max?: 
     </label>
   );
 }
+
+/** Speed (Build 22, Robert 21 Dec): 50% to 125% in 5% steps, the number shown as it is */
+export function SpeedSlider(props: { id?: string; value: number; onChange: (v: number) => void }) {
+  const shown = fill(copy.song.percent, { n: props.value });
+  return (
+    <label className="slider">
+      <span>{copy.train.speed}</span>
+      <input type="range" id={props.id ?? 'speed'} min={50} max={125} step={5} value={props.value} aria-valuetext={shown}
+        onChange={(e) => props.onChange(Number(e.target.value))} />
+      <span id={(props.id ?? 'speed') + '-shown'}>{shown}</span>
+    </label>
+  );
+}

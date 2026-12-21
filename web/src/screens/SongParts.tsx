@@ -12,7 +12,9 @@ import { songSpan, suggestKey } from '../core/keysuggest';
 import { keptRange } from '../data/range';
 import { handPart, takePart } from '../shell/handoff';
 import { rightPct } from '../core/takes';
-import { KEY_LIMIT, SPEEDS } from '../core/stretch';
+import { KEY_LIMIT } from '../core/stretch';
+import { SpeedSlider } from '../ui/Slider';
+import { setSpeedFor, speedFor } from '../shell/settings';
 import { readyPart, type ReadyPart } from '../data/part-audio';
 import { keepParts, markPartDone, newPartId, useParts } from '../data/songparts';
 import { myCoaches, onTakes, saveTake, takesFor, takeUrl, UNDO_MS, type StoredTake } from '../data/takes';
@@ -301,7 +303,12 @@ export function PartPractice(props: { id: string; part: string }) {
   /* a speed or key the singer said yes to with Canta, once */
   const [asked] = useState(() => takePart(props.id));
   const [more, setMore] = useState(!!asked && ((asked.speed ?? 1) !== 1 || (asked.key ?? 0) !== 0));
-  const [speed, setSpeed] = useState<number>(asked?.speed ?? 1);
+  /* Build 22 (Robert, 21 Dec): Speed, 50% to 125% in 5s, remembered for this song on this account */
+  const [speed, setSpeedNow] = useState<number>(() => asked?.speed ?? speedFor('song:' + props.id, me?.id) / 100);
+  const setSpeed = (v: number) => {
+    setSpeedNow(v);
+    setSpeedFor('song:' + props.id, me?.id, Math.round(v * 100));
+  };
   const [key, setKey] = useState(asked?.key ?? 0);
   const [lyrics, setLyrics] = useState(() => keptLyrics(props.id)?.text ?? '');
   const [showTakes, setShowTakes] = useState(false);
@@ -474,16 +481,10 @@ export function PartPractice(props: { id: string; part: string }) {
       </MapBar>
       {more && (
         <section className="card" id="part-more-panel">
-          <p className="hint">{copy.part.speed}</p>
-          <div className="choices choices-row" role="radiogroup" aria-label={copy.part.speed}>
-            {SPEEDS.map((s) => (
-              <button key={s} type="button" className="choice" role="radio" aria-checked={speed === s} id={'speed-' + Math.round(s * 100)}
-                onClick={() => {
-                  setSpeed(s);
-                  stopFirst();
-                }}>{fill(copy.part.percent, { n: Math.round(s * 100) })}</button>
-            ))}
-          </div>
+          <SpeedSlider value={Math.round(speed * 100)} onChange={(v) => {
+            setSpeed(v / 100);
+            stopFirst();
+          }} />
           <p className="hint">{copy.part.key}</p>
           <div className="part-key">
             <button type="button" className="round" id="key-down" aria-label={copy.part.keyDown} disabled={key <= -KEY_LIMIT} onClick={() => {

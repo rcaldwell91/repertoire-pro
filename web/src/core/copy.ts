@@ -1483,6 +1483,9 @@ export const copy = {
     watchOut: 'Watch out for',
     whyHelps: 'Why it helps',
     level: 'Level',
+    // draft words (Build 22, Robert 21 Dec): in the gear on every exercise
+    difficulty: 'Difficulty',
+    speed: 'Speed',
     levelSpan: '{from} to {to}',
     /* each exercise's own difficulty beside its level span (Robert, 22 Nov) */
     lineOnly: 'Not scored. The line was there to watch.',

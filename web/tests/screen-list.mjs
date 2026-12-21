@@ -954,7 +954,7 @@ addRow('start-note-in', 'Set-up › experience picked with no signal (Not saved)
   { after: [['js', START_BACK]] });
 
 addRow('part-making-out', 'Practice a part › a part › ⋯ › 80% (the part being made slower)', 'out', 'PractisePart', '/sing/part/' + SONG + '/p/p1',
-  [...partPage(), ['tap', '#part-more'], ready('#speed-80', 4000), ['tap', '#speed-80'], ready('#part-making', 8000), ['js', 'scrollTo(0, 0)'], ['sleep', 200]]);
+  [...partPage(), ['tap', '#part-more'], ready('#speed', 4000), ['js', "(() => { const r = document.querySelector('#speed'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(r, '80'); r.dispatchEvent(new Event('input', { bubbles: true })); })()"], ready('#part-making', 8000), ['js', 'scrollTo(0, 0)'], ['sleep', 200]]);
 
 /* ---------------- 19 Dec: states never pictured before, each planted on the test phone ----------------
    A pitch that moves mid-note, sound that won't start, write failures, billing, the takes room full, price lines, the

@@ -43,3 +43,32 @@ describe('names made by an older app are cleaned again; typed names never', () =
     expect(recleanName({ title: 'Someone Like You', fileName: 'Someone_Like_You.mp3' })).toBeNull();
   });
 });
+
+import { atSpeed, speedOk, type Note } from './exercises';
+describe('speed (Build 22): one plan, stretched together', () => {
+  const n = (m: number, t: number, d: number, extra: Partial<Note> = {}): Note => ({ m, t, d, syl: 'ah', ...extra });
+  const plan = { notes: [n(60, 1, 0.5), n(62, 1.5, 0.5, { need: 0.3 })], played: [n(60, 0.5, 0.5, { lead: true }), n(60, 1, 0.5)], beat: 0.5, pattern: [n(60, 0, 0.5)], length: 2 };
+  it('at 75% every note and gap is 4/3 as long, the beat too, so the lead note still lands one beat on', () => {
+    const s = atSpeed(plan, 75);
+    expect(s.notes[0].t).toBeCloseTo(4 / 3);
+    expect(s.notes[1].t - s.notes[0].t).toBeCloseTo(0.5 * 4 / 3);
+    expect(s.notes[0].d).toBeCloseTo(0.5 * 4 / 3);
+    expect(s.beat).toBeCloseTo(0.5 * 4 / 3);
+    expect(s.played[0].t / s.beat).toBeCloseTo(plan.played[0].t / plan.beat);
+    expect(s.length).toBeCloseTo(8 / 3);
+  });
+  it('bubbles and piano come from the same notes: their times stay equal', () => {
+    const s = atSpeed(plan, 60);
+    expect(s.notes[0].t).toBeCloseTo(s.played[1].t);
+  });
+  it("a note's time to count is not stretched", () => {
+    expect(atSpeed(plan, 50).notes[1].need).toBe(0.3);
+  });
+  it('100% is the plan as written; kept values are made safe', () => {
+    expect(atSpeed(plan, 100)).toBe(plan);
+    expect(speedOk(47)).toBe(50);
+    expect(speedOk(200)).toBe(125);
+    expect(speedOk(77)).toBe(75);
+    expect(speedOk('x')).toBe(100);
+  });
+});

@@ -218,7 +218,8 @@ try {
   /* half speed, under "...": the part is made twice as long and loops; never played at another rate */
   await page.tap('#part-more');
   await page.eval(`window.__probe.starts.length = 0`);
-  await page.tap('#speed-50');
+  /* Build 22: Speed is a slider, 50% to 125% */
+  await page.eval(`(() => { const r = document.querySelector('#speed'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(r, '50'); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   const readyHalf = await page.waitFor(`!document.querySelector('#part-repeat').disabled`, 90000);
   await page.tap('#part-repeat');
   const made = await page.waitFor(`window.__probe.starts.filter((s) => s.seconds > 1).length >= 2`, 60000);
@@ -227,10 +228,22 @@ try {
     `${len.toFixed(2)} s part: ` + JSON.stringify(s.map((x) => ({ seconds: +x.seconds.toFixed(2), loopEnd: +x.loopEnd.toFixed(2), rate: x.rate }))));
   await page.tap('#part-repeat');
   await sleep(300);
+  /* Build 22: faster too, up to 125%: the part is made 0.8 as long; the speed is kept for this song */
+  await page.eval(`window.__probe.starts.length = 0`);
+  await page.eval(`(() => { const r = document.querySelector('#speed'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(r, '125'); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  const readyFast = await page.waitFor(`!document.querySelector('#part-repeat').disabled && document.querySelector('#speed-shown')?.textContent === '125%'`, 90000);
+  await page.tap('#part-repeat');
+  const madeFast = await page.waitFor(`window.__probe.starts.filter((s) => s.seconds > 0.5).length >= 2`, 60000);
+  s = await long();
+  const keptSpeed = await page.eval(`Object.keys(localStorage).filter((k) => k.startsWith('rp.speed.') && k.includes('song:')).map((k) => localStorage.getItem(k)).join()`);
+  check('part-fast', readyFast && madeFast && s.length >= 1 && s.every((x) => Math.abs(x.seconds - 0.8 * len) < 0.15 && x.rate === 1) && keptSpeed === '125',
+    `${len.toFixed(2)} s part at 125%: ` + JSON.stringify(s.map((x) => ({ seconds: +x.seconds.toFixed(2), rate: x.rate }))) + `; kept for the song: ${keptSpeed}`);
+  await page.tap('#part-repeat');
+  await sleep(300);
 
   /* two up, at full speed: said on screen; the part keeps its length */
   await page.eval(`window.__probe.starts.length = 0`);
-  await page.tap('#speed-100');
+  await page.eval(`(() => { const r = document.querySelector('#speed'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(r, '100'); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   await page.tap('#key-up');
   await page.tap('#key-up');
   const said = await text('#key-now');

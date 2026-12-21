@@ -131,3 +131,12 @@ export function fixLineOn(): boolean {
 export function setFixLineOn(on: boolean): void {
   localStore().set(FIX_LINE, on ? '1' : '0');
 }
+
+/** an exercise's or song's speed (Build 22), remembered for it on this account (signed out: this phone's own) */
+export function speedFor(id: string, who: string | null | undefined): number {
+  const v = localStore().get('rp.speed.' + (who || 'out') + '.' + id);
+  return v == null ? 100 : Number(v) || 100;
+}
+export function setSpeedFor(id: string, who: string | null | undefined, v: number): void {
+  localStore().set('rp.speed.' + (who || 'out') + '.' + id, String(v));
+}

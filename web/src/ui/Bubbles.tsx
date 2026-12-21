@@ -363,7 +363,10 @@ export function Bubbles(props: { notes: readonly Note[]; you: YouLine; now: () =
 
   return (
     <div className="notemap bubbles">
-      <canvas ref={ref} id="bubbles" role="img" aria-label={props.label} />
+      {/* the first bubble's time and the last one's end, for the checks (Build 22: the bubbles move with the speed) */}
+      <canvas ref={ref} id="bubbles" role="img" aria-label={props.label}
+        data-first-note={props.notes.length ? Math.round(Math.min(...props.notes.map((n) => n.t)) * 1000) : undefined}
+        data-last-end={props.notes.length ? Math.round(Math.max(...props.notes.map((n) => n.t + n.d)) * 1000) : undefined} />
       {props.count != null && <div className="count-in" id="count-in" aria-live="assertive">{props.count}</div>}
     </div>
   );

@@ -12,6 +12,7 @@ import { loadMine, mineFailed, mineLoaded, onMine } from '../data/mine';
 import {
   CATEGORIES, PLANNED, ROUTINES, STEP_SECS, atLevel, exerciseSecs, bandAt, bandOf, bubbleScore, exercise, firstRung, levelsOf, measures, nextInGroup, notesFor, rungAt, rungStarts,
   isMine, rightFor, stepsFor, sylOf, wobbleHolds, type Exercise, type Level, type Note, type RoutineId,
+  atSpeed, speedOk,
 } from '../core/exercises';
 import { hold as wobbleHold, measures as wobbleMeasures, type Part as WobblePart } from '../core/vibrato';
 import { keepWobble, lastWobbleNow, overall } from '../data/wobble';
@@ -44,6 +45,7 @@ import { pianoStep } from '../shell/piano-step';
 import { toneStep } from '../shell/tone';
 import { back, exRoute, exTakesRoute, levelRoute, mineEditRoute, navigate, routineRoute } from '../shell/router';
 import {
+  speedFor, setSpeedFor,
   anyOctaveFor, cueSeen, hearOnFor, hearVolume, jumpLevel, levelFor, nextReminderTurn, reminderTurn, seeCue, setAnyOctaveFor, setHearOnFor, setHearVolume,
   setJumpLevel, setLevelFor, setVowelFor, vowelFor, CUE_TIMES, fixLineOn,
 } from '../shell/settings';
@@ -258,13 +260,22 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
     setVowelNow(v);
     setVowelFor(e.id, v);
   };
-  const plan = useMemo<{ notes: Note[]; played: Note[]; beat: number; labels?: readonly string[]; shapes?: ReadonlyArray<{ id: string; down: boolean }>;
+  /* Speed (Build 22, Robert 21 Dec): 50% to 125%, remembered for this exercise on this account; the one plan below is
+     stretched by it, so the piano, the bubbles, the scoring and the count-in move together */
+  const [speed, setSpeedNow] = useState(() => speedOk(speedFor(base.id, me?.id)));
+  const setSpeed = (v: number) => {
+    const ok = speedOk(v);
+    setSpeedNow(ok);
+    setSpeedFor(base.id, me?.id, ok);
+  };
+  const written = useMemo<{ notes: Note[]; played: Note[]; beat: number; labels?: readonly string[]; shapes?: ReadonlyArray<{ id: string; down: boolean }>;
     reveal?: readonly number[]; pattern?: Note[] }>(() => {
     const rand = seeded(seed);
     if (kind === 'interval') return intervalRound(level, range, rand);
     if (matchMode === 'window' || matchMode === 'blind') return matchRound(range, rand, matchMode);
     return notesFor(e, range, { down, vowel });
   }, [e, kind, matchMode, range, level, seed, down, vowel]);
+  const plan = useMemo(() => atSpeed(written, speed), [written, speed]);
   const parts = useMemo<Part[]>(() => {
     const rand = seeded(seed);
     return kind === 'steady' ? steadyParts(range, rand) : kind === 'vfe' ? vfeParts(range) : e.engine.kind === 'tone' ? toneParts(range, rand, e.engine.mode)
@@ -1313,6 +1324,12 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
       {frame ? (
         <div className="step-top">
           <span className="step-label" id="step-label">{frame.label}</span>
+          {countsIn && view === 'preview' && (
+            <button type="button" className="round gear" id="ex-gear" aria-label={copy.train.soundSheet} aria-expanded={sheet}
+              onClick={() => setSheet((s) => !s)}>
+              <Settings size={22} strokeWidth={2} aria-hidden="true" />
+            </button>
+          )}
           <button type="button" className="round step-end" id="step-end" aria-label={copy.step.end} onClick={() => {
             if (playing) c.stop();
             c.dropTake();
@@ -1373,11 +1390,14 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
         </>
       )}
 
-      {sheet && view === 'preview' && !frame && (
+      {sheet && view === 'preview' && (
         <SoundSheet {...sheetRows}
           vowel={e.vowels && vowel ? { value: vowel, set: setVowel, options: e.vowels } : undefined}
+          /* Build 22 (Robert, 21 Dec): Difficulty, the exercise's own levels, and Speed, on every exercise, warm-up,
+             routine and session step; changing them mid-round would change the round, so on the page only */
           level={kind === 'interval' ? { value: level, set: setLevel, label: copy.train.jumpLevel, options: [1, 2, 3] }
-            : levels.length > 1 && !routine ? { value: e.level, set: setExLevel, label: copy.train.level, options: levels.map((x) => x.level) } : undefined} />
+            : levels.length > 1 ? { value: e.level, set: setExLevel, label: copy.train.difficulty, options: levels.map((x) => x.level) } : undefined}
+          speed={sung ? { value: speed, set: setSpeed } : undefined} />
       )}
 
       {view === 'result' && shown && (
@@ -1560,6 +1580,8 @@ export function ExerciseFor({ e: base, routine, step, steps, stepLevel, frame, h
               data-pattern={sung ? pattern.length : undefined}
               data-beat={sung ? plan.beat : undefined}
               data-first={sung ? Math.min(...plan.played.map((n) => n.t)) : undefined}
+              data-first-sung={sung ? Math.round(Math.min(...plan.played.filter((n) => !n.lead).map((n) => n.t)) * 1000) : undefined}
+              data-speed={sung ? speed : undefined}
               data-syls={kind === 'wobble' ? JSON.stringify([...new Set(plan.notes.map((n) => sylOf(n)))]) : undefined}
               data-rounds={kind === 'ladder' || kind === 'wobble' ? JSON.stringify(rungStarts(plan.notes).map((i) => plan.notes[i].m)) : undefined}
               data-played={kind === 'interval' || kind === 'match' ? JSON.stringify(plan.played.map((n) => [n.m, n.t])) : undefined}

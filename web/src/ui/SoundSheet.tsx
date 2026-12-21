@@ -1,6 +1,6 @@
 import { copy, fill } from '../core/copy';
 type Level = 1 | 2 | 3;
-import { Slider } from './Slider';
+import { Slider, SpeedSlider } from './Slider';
 
 /* The sound sheet behind the gear (Robert, 24 and 28 Oct), the same on an
    exercise's page and while singing it: Any octave, Count-in sound, Hear
@@ -21,8 +21,10 @@ export function SoundSheet(props: {
   countSound?: SheetRow<boolean>;
   hear?: SheetRow<boolean>;
   hearVolume?: SheetRow<number>;
+  /** Build 22: how fast, 50% to 125% in 5% steps, on the page only */
+  speed?: SheetRow<number>;
 }) {
-  const { level, vowel, anyOctave, countSound, hear, hearVolume } = props;
+  const { level, vowel, anyOctave, countSound, hear, hearVolume, speed } = props;
   return (
     <section className="card sheet" id="sound-sheet" aria-label={copy.train.soundSheet}>
       {level && (
@@ -45,6 +47,7 @@ export function SoundSheet(props: {
           ))}
         </div>
       )}
+      {speed && <SpeedSlider value={speed.value} onChange={speed.set} />}
       {anyOctave && (
         <label className="switch-row">
           <span>{copy.train.anyOctave}</span>

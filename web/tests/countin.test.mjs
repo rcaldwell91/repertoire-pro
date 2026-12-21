@@ -30,10 +30,13 @@ function check(name, ok, detail) {
 const DAY = `(() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })()`;
 /* each case: where the step is, and what to set first. Train exercises at several speeds and lead lengths (Octave
    leaps has a 2-beat lead, Consonant pops a half-beat one), a routine's step and Today's session's step. */
+const SESSION = `localStorage.setItem('rp.coach.now.out', JSON.stringify({ mins: 10, feel: 'good', queue: [{ kind: 'ex', ex: 'mum', difficulty: 1, role: 'warmup' }, { kind: 'ex', ex: 'hum', difficulty: 1, role: 'focus' }], at: 0, takes: [], day: ${DAY} }))`;
 const CASES = [
   ...['mum', 'nay', 'octleap', 'pops', 'turns', 'harm3', 'liptrill'].map((id) => ({ name: 'train-' + id, route: '/train/ex/' + id })),
+  /* Build 22 (Robert, 21 Dec): at 75% speed the count-in, the lead and the notes all stretch together */
+  { name: 'train-mum-75', route: '/train/ex/mum', set: `localStorage.setItem('rp.speed.out.mum', '75')` },
   { name: 'routine-daily', route: '/train/routine/daily/2' },
-  { name: 'session', route: '/home/session', set: `localStorage.setItem('rp.coach.now.out', JSON.stringify({ mins: 10, feel: 'good', queue: [{ kind: 'ex', ex: 'mum', difficulty: 1, role: 'warmup' }, { kind: 'ex', ex: 'hum', difficulty: 1, role: 'focus' }], at: 0, takes: [], day: ${DAY} }))` },
+  { name: 'session', route: '/home/session', set: SESSION },
 ].filter((c) => !ONLY.length || ONLY.includes(c.name));
 
 const tmp = mkdtempSync(join(tmpdir(), 'rp-countin-'));
@@ -106,6 +109,50 @@ try {
       r = { ok: again.ok, detail: again.detail + ` (recorded again; the first: ${r.detail})` };
     }
     check(cs.name, r.ok, r.detail);
+  }
+  if (!ONLY.length || ONLY.includes('speed-together')) {
+    /* Build 22: the gear has Speed (50% to 125%, in 5s) and Difficulty; at 75% the piano's notes and the bubbles are both
+       4/3 as late, so what's scored is still where the bubbles are */
+    const read = async (pct) => {
+      await page.goto(URL_APP + '?load=' + ++loads + '#/train');
+      await page.waitFor(`!!document.querySelector('#today')`, 8000);
+      await page.eval(`localStorage.clear(); localStorage.setItem('rp.range', JSON.stringify({ lo: 47, hi: 72, at: '2026-11-23T00:00:00Z', by: 'test' }));
+        localStorage.setItem('rp.headphones', '1'); localStorage.setItem('rp.hello', '1'); localStorage.setItem('rp.tour.done', '1');`);
+      await page.goto(URL_APP + '?load=' + ++loads + '#/train/ex/mum');
+      await page.waitFor(`!!document.querySelector('#ex-start')?.dataset.beat`, 10000);
+      await page.tap('#ex-gear');
+      await page.waitFor(`!!document.querySelector('#speed')`, 3000);
+      const slider = await page.eval(`(() => { const r = document.querySelector('#speed'); return r && { min: r.min, max: r.max, step: r.step, v: r.value, shown: document.querySelector('#speed-shown')?.textContent, level: !!document.querySelector('#jump-level') }; })()`);
+      if (pct !== 100) await page.eval(`(() => { const r = document.querySelector('#speed'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(r, '${pct}'); r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+      await sleep(200);
+      const piano = await page.eval(`(() => { const d = document.querySelector('#ex-start').dataset; return { beat: +d.beat, sung: +d.firstSung, speed: +d.speed }; })()`);
+      const kept = await page.eval(`localStorage.getItem('rp.speed.out.mum')`);
+      await page.tap('#ex-start');
+      await page.waitFor(`!!document.querySelector('#bubbles')?.dataset.firstNote`, 6000);
+      const bub = await page.eval(`(() => { const d = document.querySelector('#bubbles').dataset; return { first: +d.firstNote, end: +d.lastEnd }; })()`);
+      await page.tap('#ex-pause').catch(() => {});
+      return { slider, piano, bub, kept };
+    };
+    const a = await read(100), b = await read(75);
+    const k = 4 / 3, near = (x, y) => Math.abs(x - y) <= 2;
+    const ok = a.slider?.min === '50' && a.slider.max === '125' && a.slider.step === '5' && a.slider.v === '100' && a.slider.shown === '100%' && a.slider.level
+      && b.piano.speed === 75 && b.kept === '75' && Math.abs(b.piano.beat / a.piano.beat - k) < 0.001
+      && near(b.piano.sung, a.piano.sung * k) && near(b.bub.first, a.bub.first * k) && near(b.bub.end, a.bub.end * k)
+      && near(b.bub.first - b.piano.sung, (a.bub.first - a.piano.sung) * k);
+    check('speed-together', ok, `the gear ${JSON.stringify(a.slider)}; at 100%: beat ${ms(a.piano.beat)} ms, first sung note ${a.piano.sung} ms, bubbles ${a.bub.first} to ${a.bub.end} ms; ` +
+      `at 75% (kept "${b.kept}"): beat ${ms(b.piano.beat)} ms, first sung note ${b.piano.sung} ms, bubbles ${b.bub.first} to ${b.bub.end} ms`);
+  }
+  if (!ONLY.length || ONLY.includes('session-gear')) {
+    /* Build 22: a session step has the gear too, with Speed and Difficulty */
+    await page.goto(URL_APP + '?load=' + ++loads + '#/train');
+    await page.waitFor(`!!document.querySelector('#today')`, 8000);
+    await page.eval(`localStorage.clear(); localStorage.setItem('rp.range', JSON.stringify({ lo: 47, hi: 72, at: '2026-11-23T00:00:00Z', by: 'test' }));
+      localStorage.setItem('rp.headphones', '1'); localStorage.setItem('rp.hello', '1'); localStorage.setItem('rp.tour.done', '1'); ${SESSION}`);
+    await page.goto(URL_APP + '?load=' + ++loads + '#/home/session');
+    const gear = await page.waitFor(`!!document.querySelector('#step-label') && !!document.querySelector('#ex-gear')`, 8000);
+    if (gear) await page.tap('#ex-gear');
+    const rows = gear && (await page.waitFor(`!!document.querySelector('#speed')`, 3000)) ? await page.eval(`({ speed: !!document.querySelector('#speed'), level: !!document.querySelector('#jump-level') })`) : null;
+    check('session-gear', !!rows?.speed && rows.level, `the step's gear ${gear}; its rows ${JSON.stringify(rows)}`);
   }
   check('no-page-errors', errors.length === 0, errors.slice(0, 2).join(' | '));
 } catch (e) {

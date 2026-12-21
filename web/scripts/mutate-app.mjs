@@ -720,7 +720,7 @@ const MUTATIONS = [
     from: '  --words: #fde047;', to: '  --words: #f472b6;',
     and: { file: 'src/ui/colors.css', from: '  --words: #8a5206;', to: '  --words: #be185d;' }, checks: ['train-tab'] },
   { test: 'train', what: 'the gear opens nothing', file: E,
-    from: "      {sheet && view === 'preview' && !frame && (\n        <SoundSheet", to: '      {false && (\n        <SoundSheet', checks: ['sound-sheet'] },
+    from: "      {sheet && view === 'preview' && (\n        <SoundSheet", to: '      {false && (\n        <SoundSheet', checks: ['sound-sheet'] },
 
   { test: 'train', what: 'Any octave is one switch for every exercise', file: 'src/shell/settings.ts',
     from: "  return localStore().get('rp.anyOctave.' + id) === '1';", to: "  return localStore().get('rp.anyOctave') === '1';",
@@ -2321,6 +2321,14 @@ const MUTATIONS = [
     from: "            if (key === 'delete') remove(id);\n          }} />", to: "          }} />", checks: ['pl-options'] },
   { test: 'yourtakes', online: true, what: "B22: Options' More for a take opens nothing", file: 'src/screens/Library.tsx',
     from: "            if (key === 'more') { setRenaming(null); setMenu(id); }", to: "", checks: ['lib-options'] },
+  { test: 'countin', what: "B22: the bubbles don't slow with the piano", file: 'src/screens/ExerciseScreen.tsx',
+    from: "<Bubbles notes={sung ? plan.notes : []}", to: "<Bubbles notes={sung ? written.notes : []}", checks: ['speed-together'] },
+  { test: 'countin', what: "B22: the count-in doesn't slow with the notes", file: 'src/screens/ExerciseScreen.tsx',
+    from: "    const beat = sung ? plan.beat : 1;", to: "    const beat = sung ? written.beat : 1;", checks: ['train-mum-75'] },
+  { test: 'countin', what: 'B22: no gear on a session step', file: 'src/screens/ExerciseScreen.tsx',
+    from: "          {countsIn && view === 'preview' && (\n            <button type=\"button\" className=\"round gear\" id=\"ex-gear\" aria-label={copy.train.soundSheet} aria-expanded={sheet}\n              onClick={() => setSheet((s) => !s)}>\n              <Settings size={22} strokeWidth={2} aria-hidden=\"true\" />\n            </button>\n          )}\n          <button type=\"button\" className=\"round step-end\"", to: "          <button type=\"button\" className=\"round step-end\"", checks: ['session-gear'] },
+  { test: 'part', online: true, what: "B22: a part's speed is not kept for the song", file: 'src/screens/SongParts.tsx',
+    from: "    setSpeedFor('song:' + props.id, me?.id, Math.round(v * 100));", to: "", checks: ['part-fast'] },
 ];
 
 function edit(dir, { file, from, to }) {

@@ -784,3 +784,30 @@ export function routineSecs(steps: readonly RoutineStep[], range: Range, down = 
 export function routineMins(steps: readonly RoutineStep[], range: Range, down = false): number {
   return Math.max(1, Math.round(routineSecs(steps, range, down) / 60));
 }
+
+/* ---- Speed (Build 22, Robert 21 Dec): 50% to 125% in 5% steps, 100% as written. Slower stretches every note and every
+   gap by the same amount, so the piano, the bubbles, the scoring and the count-in (its beat is the plan's) all move
+   together: they are all read from this one plan. A note's "need" (how long on it to count) is not stretched. ---- */
+export const SPEED = { min: 50, max: 125, step: 5, normal: 100 } as const;
+
+/** a kept speed, made safe: a whole number of steps inside the range, else 100 */
+export function speedOk(v: unknown): number {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return SPEED.normal;
+  const s = Math.round(n / SPEED.step) * SPEED.step;
+  return Math.min(SPEED.max, Math.max(SPEED.min, s));
+}
+
+export function atSpeed<T extends { notes: Note[]; played: Note[]; beat: number; pattern?: Note[]; length?: number }>(plan: T, speed: number): T {
+  const k = SPEED.normal / speedOk(speed);
+  if (k === 1) return plan;
+  const st = (n: Note): Note => ({ ...n, t: n.t * k, d: n.d * k });
+  return {
+    ...plan,
+    notes: plan.notes.map(st),
+    played: plan.played.map(st),
+    beat: plan.beat * k,
+    ...(plan.pattern ? { pattern: plan.pattern.map(st) } : {}),
+    ...(plan.length != null ? { length: plan.length * k } : {}),
+  };
+}
