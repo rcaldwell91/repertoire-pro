@@ -5,6 +5,8 @@
    after Start), Learn a song's player, Practice a part's part, and Practice a line. Each map's top, height and half
    step spacing (its zoom) must match the exercise map (Mum, running) within a pixel. "Use it in a song" is not a
    screen of its own (docs/programs.md): a program's song step is Practice a line or Practice a part, both measured.
+   Build 22 (Robert, 21 Dec, his phone at 411 by 690): also at 411 x 690 and 375 x 667; nothing sits on any map (how far
+   through, the song's time bar, your note, a pass, the headphones note are in the strip under it), and no map is cut off.
    Also: Learn a song's Start sits in the bottom row where Pause sits on an exercise, on the first screen.
    APP_DIR: the build to check (default: app/). RP_SPLIT: a split song for the song screens (kept outside the repo). */
 import { readFileSync } from 'node:fs';
@@ -19,7 +21,9 @@ const startSong = async () => { if (await page.eval(`!!document.querySelector('#
 const WEB = fileURLToPath(new URL('..', import.meta.url));
 const REPO = resolve(WEB, '..');
 const APP = resolve(process.env.APP_DIR || join(REPO, 'app'));
-const SIZES = [[390, 844], [360, 740]];
+/* Build 22 (Robert, 21 Dec): his phone's Chrome shows about 411 by 690, and a short phone 375 by 667 */
+const SIZES = process.env.MAP_SIZES ? process.env.MAP_SIZES.split(',').map((x) => x.split('x').map(Number)) : [[390, 844], [360, 740], [411, 690], [375, 667]];
+const SHOTS = process.env.MAP_SHOTS || '';
 const ONLY = (process.env.ONLY || '').split(',').filter(Boolean).map((n) => n.replace(/^map-/, ''));
 const want = (n) => !ONLY.length || ONLY.includes(n);
 const results = [];
@@ -66,7 +70,17 @@ const MEASURE = `(() => {
   const cv = document.querySelector('#bubbles') || document.querySelector('#note-map');
   if (!cv || !cv.offsetParent) return null;
   const b = cv.getBoundingClientRect();
-  return { top: Math.round(b.top), height: Math.round(b.height), left: Math.round(b.left), width: Math.round(b.width), row: +cv.dataset.row || null, which: cv.id };
+  /* Build 22: nothing that used to sit on the map's edges is on it now, and the map is whole above the bottom row */
+  const on = [...document.querySelectorAll('#ex-dots, .playbar, #free-read, #line-pass, #song-reading-under, #song-reading, .wireless-note, #wireless-note')]
+    .filter((x) => x.offsetParent && x.getBoundingClientRect().height > 0 && x.textContent.trim() !== '' || (x.id === 'ex-dots' && x.offsetParent))
+    .filter((x) => { const r = x.getBoundingClientRect(); return r.bottom > b.top + 1 && r.top < b.bottom - 1 && r.right > b.left + 1 && r.left < b.right - 1; })
+    .map((x) => x.id || x.className);
+  const bar = document.querySelector('.sing-bar, .map-bar');
+  const barTop = bar ? Math.round(bar.getBoundingClientRect().top) : innerHeight;
+  const barBottom = bar ? Math.round(bar.getBoundingClientRect().bottom) : 0;
+  const tabs = document.querySelector('.tabs'); const tabTop = tabs ? Math.round(tabs.getBoundingClientRect().top) : innerHeight;
+  return { top: Math.round(b.top), height: Math.round(b.height), left: Math.round(b.left), width: Math.round(b.width), row: +cv.dataset.row || null, which: cv.id,
+    on, cut: Math.round(b.bottom) > barTop + 1 || b.top < 0 || barBottom > tabTop + 1 || Math.round(b.bottom) > tabTop + 1 };
 })()`;
 const map = async (ready, ms = 20000) => {
   await page.waitFor(`(() => { const cv = document.querySelector('#bubbles') || document.querySelector('#note-map'); return !!cv && !!cv.offsetParent && +cv.dataset.row > 0 && (${ready}); })()`, ms);
@@ -161,6 +175,7 @@ for (const [w, h] of SIZES) {
       console.log(`  ${w}x${h} ${id}: ${err.message}`);
     }
     (seen[id] ??= { how })[w + 'x' + h] = m;
+    if (SHOTS && m) (await import('node:fs')).writeFileSync(join(SHOTS, `${id}-${w}x${h}.png`), Buffer.from(await page.screenshot(), 'base64'));
     /* the song player's Start: in the bottom row, where an exercise's Pause sits, and on the first screen */
     if (id === 'song' && m) seen[id]['start' + w] = await page.eval(`(() => { const s = document.querySelector('#song-play'); const t = document.querySelector('.tabs');
       if (!s) return null; const b = s.getBoundingClientRect(), tb = t ? t.getBoundingClientRect().top : innerHeight; return { top: Math.round(b.top), bottom: Math.round(b.bottom), tabs: Math.round(tb) }; })()`);
@@ -172,6 +187,11 @@ for (const [w, h] of SIZES) {
 
 /* each map against the exercise's, at each size */
 const near = (a, b) => Math.abs(a - b) <= 1;
+if (want('exercise-whole')) {
+  const e = seen.exercise ?? {};
+  const bad = SIZES.map(([w, h]) => [w + 'x' + h, e[w + 'x' + h]]).filter(([, m]) => !m || m.on?.length || m.cut);
+  check('map-exercise-whole', bad.length === 0, SIZES.map(([w, h]) => { const m = e[w + 'x' + h]; return `${w}x${h}: ${m ? `top ${m.top}, ${m.height} tall, on it: ${m.on.join(', ') || 'nothing'}, cut ${m.cut}` : 'not measured'}`; }).join('; '));
+}
 for (const [id, s] of Object.entries(seen)) {
   if (id === 'exercise') continue;
   if (!want(id)) continue;
@@ -185,6 +205,8 @@ for (const [id, s] of Object.entries(seen)) {
     if (!near(m.height, e.height)) bad.push(`${k} is ${m.height} tall, the exercise's ${e.height}`);
     if (m.row !== e.row) bad.push(`${k} zoom ${m.row} px a half step, the exercise's ${e.row}`);
     if (!near(m.left, e.left) || !near(m.width, e.width)) bad.push(`${k} is ${m.width} wide from ${m.left}, the exercise's ${e.width} from ${e.left}`);
+    if (m.on?.length) bad.push(`${k} has ${m.on.join(', ')} on the map`);
+    if (m.cut) bad.push(`${k} is cut off (under the bottom row or off the top)`);
   }
   check('map-' + id, bad.length === 0, `${s.how}: ${said.join('; ')}${bad.length ? ' | DIFFERS: ' + bad.join('; ') : ''}`);
 }

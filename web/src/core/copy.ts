@@ -743,6 +743,7 @@ export const copy = {
   // draft words (3 Dec): wireless headphones
   sound: {
     wireless: 'Wireless headphones add delay. Wired ones are better.',
+    wirelessClose: 'Close',
   },
   // draft words (3 Dec): deleting your own account
   del: {

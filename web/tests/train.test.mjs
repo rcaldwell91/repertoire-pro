@@ -42,7 +42,7 @@ const ALL = ['train-tab', 'quiet-only', 'tab-bar', 'category', 'routines-page', 
   'content', 'interval', 'interval-view', 'interval-level', 'match', 'hold-note', 'long-soft', 'bay-results',
   'page-layout', 'levels', 'climb', 'line-only', 'cue-line', 'tension-ticks', 'tension-early', 'reminders',
   'next-moves-on', 'no-silent-taps', 'menu-everywhere', 'menu-leave', 'rounds-sung', 'stop-early', 'match-wait', 'match-window', 'match-blind', 'hold-map', 'match-tone',
-  'hiss-best', 'vfe-goal', 'cycle-grow', 'range-was', 'routine-review', 'interval-cue', 'on-notes', 'note-timing', 'rest-note', 'trill-advanced', 'new-four', 'row-tags', 'progress-phone', 'progress-online', 'level-online', 'ex-take-offline', 'ex-take-online', 'tension-online', 'vibrato', 'vibrato-again', 'vibrato-online', 'ex-draft-kept', 'ex-draft-save', 'ex-draft-throw', 'result-version', 'lib-fx-any', 'wireless-note', 'no-page-errors'];
+  'hiss-best', 'vfe-goal', 'cycle-grow', 'range-was', 'routine-review', 'interval-cue', 'on-notes', 'note-timing', 'rest-note', 'trill-advanced', 'new-four', 'row-tags', 'progress-phone', 'progress-online', 'level-online', 'ex-take-offline', 'ex-take-online', 'tension-online', 'vibrato', 'vibrato-again', 'vibrato-online', 'ex-draft-kept', 'ex-draft-save', 'ex-draft-throw', 'result-version', 'lib-fx-any', 'wireless-note', 'wireless-wired', 'no-page-errors'];
 /* the old app's groups, and how many exercises each has (CHECKLIST 5) */
 /* Train's groups (Build 15, Part 5): three warm-up groups, then the six skill groups, in Robert's order */
 const GROUPS = { body: 3, lips: 6, hum: 5, breath: 6, tone: 13, pitch: 7, range: 6, agility: 12, words: 7 }; /* pitch: 5, and the two harmony drafts (Big build 8, Part 9) */
@@ -1908,18 +1908,49 @@ try {
     const gone2 = !(await page.eval(`!!document.querySelector('#ex-draft')`));
     if (want('ex-draft-throw')) check('ex-draft-throw', sung2 && saidGone && n2 === after.length && gone2, `kept ${kept2}; takes ${after.length} -> ${n2}; asked again: ${!gone2}`);
   }
-  if (want('wireless-note')) {
-    /* the phone's list of devices, as a phone with Bluetooth headphones gives it */
-    await go('/profile/sound-check');
-    await sleep(500);
-    const without = await page.eval(`!!document.querySelector('#wireless-note')`);
-    await page.eval(`(() => { const real = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices);
-      navigator.mediaDevices.enumerateDevices = async () => [...await real(), { kind: 'audiooutput', label: 'Bluetooth headset', deviceId: 'bt', groupId: 'bt' }]; })()`);
-    await page.eval(`location.hash = '#/train'`);
-    await sleep(300);
-    await page.eval(`location.hash = '#/profile/sound-check'`);
-    const shown = await page.waitFor(`document.querySelector('#wireless-note')?.textContent === ${JSON.stringify(copy.sound.wireless)}`, 5000);
-    check('wireless-note', !without && shown, `without Bluetooth: ${without}; with: ${shown}`);
+  if (want('wireless-note', 'wireless-wired')) {
+    /* Build 22 (Robert, 21 Dec): the note shows only when the sound really goes out through Bluetooth, as the phone says;
+       a quiet line above the map, never on it; at most once a day; closed with a tap */
+    const fakeList = (list) => page.eval(`(() => { navigator.mediaDevices.enumerateDevices = async () => ${JSON.stringify(list)}; })()`);
+    const onEx = async () => {
+      await page.eval(`localStorage.removeItem('rp.wireless.day'); location.hash = '#/home'`);
+      await sleep(300);
+      await page.eval(`location.hash = '#/train/ex/mum'`);
+      await page.waitFor(`!!document.querySelector('#ex-start')`, 8000);
+      await page.tap('#ex-start');
+      await page.waitFor(`!!document.querySelector('#ex-run')`, 8000);
+      await sleep(1200);
+      return page.eval(`(() => { const n = document.querySelector('#wireless-note'), m = document.querySelector('#bubbles');
+        if (!n) return { shown: false };
+        const a = n.getBoundingClientRect(), b = m ? m.getBoundingClientRect() : null;
+        return { shown: n.textContent === ${JSON.stringify(copy.sound.wireless)}, above: !!b && a.bottom <= b.top + 1, close: !!document.querySelector('#wireless-close') }; })()`);
+    };
+    const leave = () => page.eval(`document.querySelector('#ex-close')?.click()`).catch(() => {});
+    await go('/home');
+    /* wired headphones in and the car joined by Bluetooth (Robert's phone); a Bluetooth device only listed; the phone not saying */
+    await fakeList([{ kind: 'audiooutput', label: 'Default - Wired headset', deviceId: 'default', groupId: 'w' }, { kind: 'audiooutput', label: 'Car Bluetooth', deviceId: 'car', groupId: 'c' }, { kind: 'audioinput', label: 'Car Bluetooth', deviceId: 'car2', groupId: 'c' }]);
+    const wired = await onEx(); await leave();
+    await fakeList([{ kind: 'audiooutput', label: 'Default - Speaker', deviceId: 'default', groupId: 's' }, { kind: 'audiooutput', label: 'Bluetooth headset', deviceId: 'bt', groupId: 'bt' }]);
+    const listed = await onEx(); await leave();
+    await fakeList([{ kind: 'audiooutput', label: 'Default', deviceId: 'default', groupId: 'd' }, { kind: 'audiooutput', label: 'AirPods Pro', deviceId: 'a', groupId: 'a' }]);
+    const unsure = await onEx(); await leave();
+    if (want('wireless-wired')) check('wireless-wired', !wired.shown && !listed.shown && !unsure.shown,
+      `wired in, car on Bluetooth: ${wired.shown}; Bluetooth only listed: ${listed.shown}; the phone not saying: ${unsure.shown}`);
+    /* the sound going out through Bluetooth: shown above the map; closed with a tap; not again the same day */
+    await fakeList([{ kind: 'audiooutput', label: 'Default - AirPods Pro (Bluetooth)', deviceId: 'default', groupId: 'a' }]);
+    const bt = await onEx();
+    let closed = false;
+    if (bt.close) { await page.tap('#wireless-close'); await sleep(300); closed = !(await page.eval(`!!document.querySelector('#wireless-note')`)); }
+    await leave();
+    await page.eval(`location.hash = '#/train/ex/mum'`);
+    await page.waitFor(`!!document.querySelector('#ex-start')`, 8000);
+    await page.tap('#ex-start');
+    await page.waitFor(`!!document.querySelector('#ex-run')`, 8000);
+    await sleep(1200);
+    const again = await page.eval(`!!document.querySelector('#wireless-note')`);
+    await leave();
+    if (want('wireless-note')) check('wireless-note', bt.shown && bt.above && closed && !again,
+      `Bluetooth in use: shown ${bt.shown}, above the map ${bt.above}, closed by a tap ${closed}; shown again the same day: ${again}`);
   }
   if (want('ex-take-offline', 'ex-take-online') && ONLINE) {
     await signIn();

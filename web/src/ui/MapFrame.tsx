@@ -13,14 +13,17 @@ export function MapHead(props: { children?: ReactNode }) {
   return <div className="map-head" id="map-head">{props.children}</div>;
 }
 
-/** the map, at the one size; `over` sits on the map's lower edge (a reading, a problem, a pass), `top` on its upper edge */
+/** the map, at the one size; `over` sits in the strip under it (a reading, a problem, a pass, the time bar: Build 22,
+    nothing on the map itself), `top` on its upper edge only while the map has nothing to show (a song not split yet) */
 export function MapSlot(props: { children: ReactNode; over?: ReactNode; top?: ReactNode }) {
   return (
-    <div className="map-slot" id="map-slot">
-      {props.children}
-      {props.top && <div className="map-over-top">{props.top}</div>}
-      {props.over && <div className="map-over">{props.over}</div>}
-    </div>
+    <>
+      <div className="map-slot" id="map-slot">
+        {props.children}
+        {props.top && <div className="map-over-top">{props.top}</div>}
+      </div>
+      <div className="map-under" id="map-under">{props.over}</div>
+    </>
   );
 }
 

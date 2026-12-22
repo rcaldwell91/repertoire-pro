@@ -100,7 +100,7 @@ try {
     const order = ok(L.h1) && ok(L.of) && L.label.b <= L.h1.t + 4 && L.h1.b <= L.of.t + 4;
     const links = ok(L.more) && ok(L.skip) && L.more.text === copy.step.more && L.skip.text === copy.step.skip && L.more.l < L.w / 2 && L.skip.r > L.w / 2
       && L.more.t >= L.start.b && L.skip.t >= L.start.b;
-    const only = JSON.stringify([...L.ids].sort()) === JSON.stringify(['ex-more', 'ex-start', 'skip-step', 'step-end', 'summary', 'go-profile'].sort());
+    const only = JSON.stringify([...L.ids].sort()) === JSON.stringify(['ex-gear', 'ex-more', 'ex-start', 'skip-step', 'step-end', 'summary', 'go-profile'].sort());
     if (want('step-layout')) {
       check('step-layout', corner && order && L.h1.text === name('liptrill') && L.of.text.startsWith(meta) && /about \d+ min$/.test(L.of.text) && L.bars === 3 && L.how
         && L.start.text === copy.train.start && pinned(L) && links && only && !L.ask && L.hash === '#/home/session',
@@ -292,7 +292,7 @@ try {
       const old = await page.eval(`!!document.querySelector('#end-session, #routine-step')`);
       const good = L.label?.text === label && ok(L.end) && L.end.r >= L.w - 24 - 64 && L.bars >= 2 && L.of?.text.startsWith(`Step 1 of ${L.bars}`) && pinned(L)
         && L.skip?.text === copy.step.skip && (!L.more || L.more.text === copy.step.more) && !old
-        && L.ids.every((id) => ['ex-more', 'ex-start', 'skip-step', 'step-end', 'summary', 'go-profile'].includes(id));
+        && L.ids.every((id) => ['ex-gear', 'ex-more', 'ex-start', 'skip-step', 'step-end', 'summary', 'go-profile'].includes(id));
       seen.push({ key, good, label: L.label?.text, of: L.of?.text, ids: L.ids.join(' '), old });
     }
     await page.tap('#step-end');

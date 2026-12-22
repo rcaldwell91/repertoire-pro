@@ -11,8 +11,11 @@
   /* one note map, the same everywhere (Robert, 16 Dec, Build 19 Part 2): where every map starts, how tall it is, and the
      bottom row under it (Pause on an exercise, the main button on a page with a map), right above the tab bar */
   --bar-h: 64px;
-  --map-top: calc(env(safe-area-inset-top) + 160px);
-  --map-h: calc(100dvh - var(--map-top) - var(--tabs-h) - var(--bar-h));
+  --map-top: calc(env(safe-area-inset-top) + 144px);
+  /* Build 22 (Robert, 21 Dec, his phone at 411 by 690): a strip under every map, the same height everywhere, for what
+     used to sit on the map's edges (how far through, the song's time bar, your note, a pass); nothing covers the map */
+  --under-h: 52px;
+  --map-h: calc(100dvh - var(--map-top) - var(--tabs-h) - var(--bar-h) - var(--under-h));
   /* the tab bar's height: always on screen (Robert, 13 Nov), so the singing screen sits above it */
   --tabs-h: calc(4px + 28px + 2px + 16px + 4px + 4px + 1px + env(safe-area-inset-bottom));
   --radius: 18px;
@@ -578,7 +581,10 @@ h1 + .ex-plain { margin: -6px 0 6px; }
 /* with a map (Build 19, Part 2): the head (the mic's line and the prompt) takes what is left above the map, which is
    always --map-top less the top row; the map is always --map-h; the sound sheet and the exercise's own lines and dots
    sit over the map's edges. So every map starts at the same place and is the same size, whatever the exercise shows */
-.sing:has(.sing-map) { grid-template-rows: auto minmax(0, 1fr) 0 0 var(--map-h) 0 0 auto; }
+.sing:has(.sing-map) { grid-template-rows: auto minmax(0, 1fr) 0 0 var(--map-h) var(--under-h) 0 auto; }
+.sing-under { display: contents; }
+.sing:has(.sing-map) .sing-under { display: flex; grid-area: dots; align-items: center; justify-content: center; min-height: 0; overflow-y: auto; }
+.sing:has(.sing-map) .sing-under .dots { padding: 4px 0; }
 .sing-head { display: contents; }
 .sing:has(.sing-map) .sing-head { display: flex; flex-direction: column; justify-content: flex-end; grid-area: status; min-height: 0; overflow-y: auto; }
 .sing:has(.sing-map) .sing-sheet { grid-area: map; align-self: start; z-index: 3; max-height: 75%; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -607,6 +613,10 @@ h1 + .ex-plain { margin: -6px 0 6px; }
 .map-head .song-switch .seg { margin: 0; }
 .map-head > .sub, .map-head > p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .map-slot { position: relative; height: var(--map-h); margin: 0 -4px; }
+.map-under { height: var(--under-h); overflow-y: auto; display: flex; flex-direction: column; justify-content: center; gap: 2px; margin: 0 -4px; }
+.map-under > :empty { display: none; }
+.map-under > * { margin: 0; }
+.map-under .playbar { margin: 0; }
 .map-slot .notemap { margin: 0; height: 100%; }
 .map-slot .notemap canvas, main:has(#song-line) .map-slot .notemap canvas { height: 100%; }
 .map-over, .map-over-top { position: absolute; left: 8px; right: 8px; z-index: 2; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
@@ -1366,3 +1376,16 @@ main[data-screen^='/profile/coach-side'] .cs-canta-build { color: var(--canta); 
 .reorder-row .row-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 /* the sheet is on top: Ask Canta steps aside while it is open, so nothing in the sheet is ever under it */
 body:has(.options-sheet) .assistant-btn { display: none; }
+.map-under .under-line { font-size: 0.8rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+.map-under .playbar input[type='range'] { height: 28px; }
+/* Build 22: Free sing's note, in the strip under the map: one row, never over the map */
+.map-under { justify-content: safe center; }
+.map-under .free-read { display: grid; grid-template-columns: auto auto 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 10px; row-gap: 0; min-height: 0; margin: 0; padding: 0 8px; text-align: left; justify-items: start; }
+.map-under .free-read > .sub { grid-row: 1 / 3; }
+.map-under .free-read strong { grid-row: 1 / 3; font-size: 1.9rem; line-height: 1; }
+.map-under .free-read .free-close { font-size: 1rem; min-height: 0; line-height: 1.2; }
+.map-under .free-read .free-meter { width: 100%; margin: 4px 0 0; height: 8px; }
+/* the headphones note (Build 22): one quiet line above the map, closed with a tap */
+.wireless-note { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 0.85rem; line-height: 1.25; min-height: 0; }
+.wireless-note > span { flex: 1 1 auto; }
+.wireless-close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -12px -10px -12px 0; background: none; border: 0; color: var(--muted); }

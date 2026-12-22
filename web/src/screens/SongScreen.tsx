@@ -444,7 +444,9 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
             <h1 className="song-title" data-user="title">{song.title}</h1>
             {props.top}
           </MapHead>
-          <MapSlot top={(line?.text || reading || line?.action || splitting) ? lineShown : undefined} over={
+          {/* Build 22: on the map only while there is nothing to show on it; the singer's line being read is said under it */}
+          <MapSlot top={(line?.text || line?.action || splitting) ? lineShown : undefined} over={
+              <>
               <div className="playbar">
                 <input type="range" id="song-position" aria-label={copy.song.position} min={0} max={Math.max(shown, 0.1)} step={0.1}
                   value={Math.min(at, shown)} disabled={!parts}
@@ -452,6 +454,8 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
                   onPointerUp={seekEnd} onKeyUp={seekEnd} />
                 <span className="time" id="song-time">{fill(copy.song.time, { at: clock(at), of: clock(shown) })}</span>
               </div>
+              {reading && !line?.text && <p className="hint under-line" id="song-reading-under" role="status">{reading}</p>}
+              </>
           }>
             <NoteMap lines={lines} range={singer?.range ?? null} now={now} live={playing} anyOctave={anyOctave} label={copy.song.map}
               count={playing && snap.state === 'counting-in' ? snap.count : null} />

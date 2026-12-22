@@ -291,6 +291,7 @@ export function FreeSing() {
       <MapHead>
         <BackButton label={copy.free.back} onBack={() => back('/sing')} />
         <h1>{copy.free.title}</h1>
+        <WirelessNote />
       </MapHead>
 
       {/* the one note map, the same as an exercise's (Build 19, Part 2): your note reads on its lower edge */}
@@ -321,7 +322,6 @@ export function FreeSing() {
           {singing ? copy.free.stop : copy.free.start}
         </button>
       </MapBar>
-      <WirelessNote />
       {over && (
         <div className="free-over" id="free-over">
           <p className="line">{fill(copy.free.overNow, { name: over.take.songTitle })}</p>
