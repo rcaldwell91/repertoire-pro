@@ -416,12 +416,12 @@ try {
     await page.waitFor(`!!document.querySelector('main h1')`);
     await open(ID);
     const shown = await page.waitFor(`/^Reading the singer's line/.test(document.querySelector('#song-reading')?.textContent || '')`, 8000);
-    const before = await page.eval(`(() => { const l = document.querySelector('#song-line'), p = document.querySelector('#song-play');
+    const before = await page.eval(`(() => { const l = document.querySelector('#song-line') || document.querySelector('#song-reading'), p = document.querySelector('#song-play');
       return { text: document.querySelector('#song-reading')?.textContent, h: l.getBoundingClientRect().height, play: p.getBoundingClientRect().top + window.scrollY }; })()`);
     await startSong();
     await page.waitFor(`${SONG_LIVE} >= 2`, 8000);
     await sleep(400);
-    const during = await page.eval(`(() => { const l = document.querySelector('#song-line'), p = document.querySelector('#song-play');
+    const during = await page.eval(`(() => { const l = document.querySelector('#song-line') || document.querySelector('#song-reading'), p = document.querySelector('#song-play');
       return { hidden: !l || getComputedStyle(l).visibility === 'hidden', h: l ? l.getBoundingClientRect().height : 0, play: p.getBoundingClientRect().top + window.scrollY }; })()`);
     await stopSong();
     await page.waitFor(`!document.querySelector('#song-reading')`, 240000);

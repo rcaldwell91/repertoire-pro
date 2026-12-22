@@ -771,7 +771,7 @@ addRow('setup-reminders-failed-in', "Set-up › a reminder time › Turn on remi
 
 /* Free sing: wireless headphones named; singing over a take (its volume); a free plan's take not kept */
 addRow('free-wireless-out', 'Free sing, with wireless headphones on (they add delay)', 'out', 'FreeSing', '/sing/free',
-  [['go', '/home'], ready('#home-session', 10000), ['js', `navigator.mediaDevices.enumerateDevices = async () => [{ kind: 'audiooutput', label: 'AirPods Pro', deviceId: 'shot', groupId: 'shot' }, { kind: 'audioinput', label: 'AirPods Pro', deviceId: 'shot2', groupId: 'shot' }]`],
+  [['go', '/home'], ready('#home-session', 10000), ['js', `localStorage.removeItem('rp.wireless.day'); navigator.mediaDevices.enumerateDevices = async () => [{ kind: 'audiooutput', label: 'Default - AirPods Pro', deviceId: 'default', groupId: 'shot' }, { kind: 'audioinput', label: 'AirPods Pro', deviceId: 'shot2', groupId: 'shot' }]`],
     inApp('/sing/free'), ready('#wireless-note', 8000), ['js', `document.querySelector('#wireless-note').scrollIntoView({ block: 'center' })`]]);
 addRow('free-over-out', 'Library › a Free sing take › Sing over it › Sound (singing over your take, its volume)', 'out', 'FreeSing', '/sing/free',
   [seedTake('shot-t1'), ['go', '/library/takes/free'], ready('.take-sing-over:not([disabled])', 8000), ['tap', '.take-sing-over'], ready('#free-over', 8000), ['tap', '#free-open-sound'], ready('#over-volume', 4000)], { after: [dropTake('shot-t1')] });

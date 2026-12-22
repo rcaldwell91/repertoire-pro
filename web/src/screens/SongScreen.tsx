@@ -409,7 +409,7 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
   const lineShown = (
       <div className="line" id="song-line" style={playing && !problem ? { visibility: 'hidden' } : undefined}>
         <span className={problem ? 'problem' : ''} role="status">{line?.text}</span>
-        {reading && <span className="reading" id="song-reading" role="status">{line?.text ? ' · ' : ''}{reading}</span>}
+        {reading && line?.text && <span className="reading" id="song-reading" role="status">{' · '}{reading}</span>}
         {line?.action === 'sign-in' && (
           <div><button type="button" className="btn btn-quiet" id="line-sign-in" onClick={() => navigate('/profile/account', 'screen')}>
             {copy.song.signInButton}</button></div>
@@ -454,7 +454,7 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
                   onPointerUp={seekEnd} onKeyUp={seekEnd} />
                 <span className="time" id="song-time">{fill(copy.song.time, { at: clock(at), of: clock(shown) })}</span>
               </div>
-              {reading && !line?.text && <p className="hint under-line" id="song-reading-under" role="status">{reading}</p>}
+              {reading && !line?.text && <p className="hint under-line" id="song-reading" role="status" style={playing ? { visibility: 'hidden' } : undefined}>{reading}</p>}
               </>
           }>
             <NoteMap lines={lines} range={singer?.range ?? null} now={now} live={playing} anyOctave={anyOctave} label={copy.song.map}

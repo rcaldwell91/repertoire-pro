@@ -71,7 +71,7 @@ const MEASURE = `(() => {
   if (!cv || !cv.offsetParent) return null;
   const b = cv.getBoundingClientRect();
   /* Build 22: nothing that used to sit on the map's edges is on it now, and the map is whole above the bottom row */
-  const on = [...document.querySelectorAll('#ex-dots, .playbar, #free-read, #line-pass, #song-reading-under, #song-reading, .wireless-note, #wireless-note')]
+  const on = [...document.querySelectorAll('#ex-dots, .playbar, #free-read, #line-pass, #song-reading, .wireless-note, #wireless-note')]
     .filter((x) => x.offsetParent && x.getBoundingClientRect().height > 0 && x.textContent.trim() !== '' || (x.id === 'ex-dots' && x.offsetParent))
     .filter((x) => { const r = x.getBoundingClientRect(); return r.bottom > b.top + 1 && r.top < b.bottom - 1 && r.right > b.left + 1 && r.left < b.right - 1; })
     .map((x) => x.id || x.className);
