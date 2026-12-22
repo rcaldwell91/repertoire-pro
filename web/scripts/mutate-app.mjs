@@ -1348,6 +1348,9 @@ const MUTATIONS = [
   { test: 'train', what: 'B22: the headphones note drawn on the note map again', file: 'src/ui/SingLayout.tsx',
     from: '<div className="sing-body">{props.children}</div>', to: '<div className="sing-body"><WirelessNote />{props.children}</div>',
     and: { file: 'src/ui/SingLayout.tsx', from: "        <WirelessNote />\n        <div className=\"sing-status", to: "        <div className=\"sing-status" }, checks: ['wireless-note'] },
+  { test: 'train', what: 'B22: the headphones note squeezed behind the instruction line on a short phone', file: 'src/ui/tokens.css',
+    from: '.sing-head > .wireless-note { flex-shrink: 0;', to: '.sing-head > .wireless-note { flex-shrink: 1; min-height: 0; overflow: hidden;',
+    and: { file: 'src/ui/tokens.css', from: '.sing-head:has(.wireless-note) .sing-prompt, .sing-head:has(.wireless-note) .sing-prompt * { font-size: 0.8rem; line-height: 1.2; }', to: '' }, checks: ['wireless-note'] },
   { test: 'train', what: 'B22: the headphones note shown every time, not once a day', file: 'src/ui/WirelessNote.tsx',
     from: "    if (localStorage.getItem(WIRELESS_KEY) === today()) return;", to: '', checks: ['wireless-note'] },
   /* 4 Dec, Part C: the Learn tab (tests/learn.test.mjs) */

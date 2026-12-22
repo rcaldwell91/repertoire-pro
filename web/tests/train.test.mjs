@@ -1923,9 +1923,15 @@ try {
       return page.eval(`(() => { const n = document.querySelector('#wireless-note'), m = document.querySelector('#bubbles');
         if (!n) return { shown: false };
         const a = n.getBoundingClientRect(), b = m ? m.getBoundingClientRect() : null;
-        return { shown: n.textContent === ${JSON.stringify(copy.sound.wireless)}, above: !!b && a.bottom <= b.top + 1, close: !!document.querySelector('#wireless-close') }; })()`);
+        /* whole: not cut off at the top, and clear of the instruction line under it (Build 22, at 375 by 667) */
+        const head = n.parentElement.getBoundingClientRect(), pr = document.querySelector('.sing-prompt')?.getBoundingClientRect();
+        const whole = a.top >= Math.max(0, head.top) - 1 && (!pr || a.bottom <= pr.top + 1) && n.scrollHeight <= n.clientHeight + 1
+          && (!pr || !b || pr.bottom <= b.top + 1);
+        return { shown: n.textContent === ${JSON.stringify(copy.sound.wireless)}, above: !!b && a.bottom <= b.top + 1 && whole, close: !!document.querySelector('#wireless-close') }; })()`);
     };
     const leave = () => page.eval(`document.querySelector('#ex-close')?.click()`).catch(() => {});
+    /* a short phone (Build 22): 375 by 667, where the space above the map is tightest */
+    await page.c.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 667, deviceScaleFactor: 1, mobile: true });
     await go('/home');
     /* wired headphones in and the car joined by Bluetooth (Robert's phone); a Bluetooth device only listed; the phone not saying */
     await fakeList([{ kind: 'audiooutput', label: 'Default - Wired headset', deviceId: 'default', groupId: 'w' }, { kind: 'audiooutput', label: 'Car Bluetooth', deviceId: 'car', groupId: 'c' }, { kind: 'audioinput', label: 'Car Bluetooth', deviceId: 'car2', groupId: 'c' }]);
@@ -1949,8 +1955,9 @@ try {
     await sleep(1200);
     const again = await page.eval(`!!document.querySelector('#wireless-note')`);
     await leave();
+    await page.c.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     if (want('wireless-note')) check('wireless-note', bt.shown && bt.above && closed && !again,
-      `Bluetooth in use: shown ${bt.shown}, above the map ${bt.above}, closed by a tap ${closed}; shown again the same day: ${again}`);
+      `at 375 by 667, Bluetooth in use: shown ${bt.shown}, whole and above the map ${bt.above}, closed by a tap ${closed}; shown again the same day: ${again}`);
   }
   if (want('ex-take-offline', 'ex-take-online') && ONLINE) {
     await signIn();

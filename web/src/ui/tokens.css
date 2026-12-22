@@ -1393,3 +1393,8 @@ body:has(.options-sheet) .assistant-btn { display: none; }
 .map-head > h1, .map-head .song-title { padding-right: 52px; box-sizing: border-box; max-width: 100%; }
 .map-head > .wireless-note { white-space: normal; overflow: visible; flex-shrink: 0; font-size: 0.8rem; line-height: 1.2; }
 .map-head > .wireless-note .wireless-close { width: 36px; height: 36px; margin: -8px -6px -8px 0; }
+/* Build 22: while the headphones note shows, the instruction above the map steps down a size so both fit whole */
+.sing:has(.sing-map) .sing-head { justify-content: safe flex-end; }
+.sing-head:has(.wireless-note) .sing-prompt, .sing-head:has(.wireless-note) .sing-prompt * { font-size: 0.8rem; line-height: 1.2; }
+.sing-head > .wireless-note { flex-shrink: 0; font-size: 0.78rem; line-height: 1.2; }
+.sing-head > .wireless-note .wireless-close { width: 36px; height: 36px; margin: -8px -6px -8px 0; }
