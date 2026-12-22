@@ -409,7 +409,7 @@ export function SongScreen(props: { id: string; top?: ReactNode }) {
   const lineShown = (
       <div className="line" id="song-line" style={playing && !problem ? { visibility: 'hidden' } : undefined}>
         <span className={problem ? 'problem' : ''} role="status">{line?.text}</span>
-        {reading && line?.text && <span className="reading" id="song-reading" role="status">{' · '}{reading}</span>}
+        {reading && line?.text && <span className="reading" id="song-reading" role="status">{line?.text ? ' · ' : ''}{reading}</span>}
         {line?.action === 'sign-in' && (
           <div><button type="button" className="btn btn-quiet" id="line-sign-in" onClick={() => navigate('/profile/account', 'screen')}>
             {copy.song.signInButton}</button></div>
