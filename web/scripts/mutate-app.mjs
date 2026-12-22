@@ -1080,7 +1080,7 @@ const MUTATIONS = [
   { test: 'notemap', what: 'the line under the title shows while the song plays', file: 'src/screens/SongScreen.tsx',
     from: " style={playing && !problem ? { visibility: 'hidden' } : undefined}>", to: ">", checks: ['status-line'] },
   { test: 'notemap', what: 'the singer\'s line being read is not shown in the line', file: 'src/screens/SongScreen.tsx',
-    from: "{reading && <span className=\"reading\" id=\"song-reading\"", to: "{false && <span className=\"reading\" id=\"song-reading\"", checks: ['status-line', 'line-read'] },
+    from: "{reading && !line?.text && <p className=\"hint under-line\" id=\"song-reading\"", to: "{false && <p className=\"hint under-line\" id=\"song-reading\"", checks: ['status-line', 'line-read'] },
   { test: 'notemap', what: '"Ready. Tap Start." once the song is ready again', file: 'src/core/song.ts',
     from: "  if (has.full) return { text: '', action: null };", to: "  if (has.full) return { text: 'Ready. Tap Start.', action: null };", checks: ['status-line'] },
   { test: 'train', what: 'a short note\'s piano cut to a quarter second again', file: 'src/core/exercises.ts',
@@ -2163,6 +2163,8 @@ const MUTATIONS = [
     from: '.map-head { height: calc(var(--map-top) - 16px);', to: '.map-head { height: calc(var(--map-top) + 4px);', checks: ['map-song'] },
   { test: 'mapsame', what: "the song player's Start a big round button again, off the exercise's Pause line", file: 'src/ui/tokens.css',
     from: '.map-bar > .round.play { flex: 1 1 auto; width: auto; height: 48px; min-height: 48px;', to: '.map-bar > .round.play { flex: 0 0 auto; width: 80px; height: 80px; min-height: 80px;', checks: ['song-start'] },
+  { test: 'screens', what: 'B22: a long song name running under your picture', file: 'src/ui/tokens.css',
+    from: '.map-head > h1, .map-head .song-title { padding-right: 52px; box-sizing: border-box; max-width: 100%; }', to: '.map-head > h1, .map-head .song-title { padding-right: 0; margin-top: 0; }\n.map-head .song-title { position: relative; top: -14px; overflow: visible; white-space: nowrap; }', checks: ['song-long-name-in'] },
   /* Build 22, Part 4 (Robert, 21 Dec, his phone at 411 by 690): nothing on the map, nothing cut */
   { test: 'mapsame', what: "B22: an exercise's dots back on the map's lower edge", file: 'src/ui/SingLayout.tsx',
     from: '        <div className="sing-body">{props.children}</div>\n      </div>', to: '        <div className="sing-body">{props.children}</div>\n        {props.dots}\n      </div>',

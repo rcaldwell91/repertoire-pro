@@ -4,7 +4,7 @@ Written from `web/tests/screen-list.mjs` (`node tests/screen-list.mjs > docs/scr
 Each row is a screen or a state a person can see. Its picture, at 390 by 844, is in `web/docs/screens/all/`, named in the last column.
 "out" is signed out (a singer set up on this phone); "in" is signed in as the test singer, previewing Plan B with the locks shown unless the row names another plan.
 
-1353 rows.
+1354 rows.
 
 | id | how to reach it (taps from Home) | signed | screen | picture |
 |---|---|---|---|---|
@@ -1237,6 +1237,7 @@ Each row is a screen or a state a person can see. Its picture, at 390 by 844, is
 | split-stopped-in | A song being split › Stop (stopped) | in | SongScreen | split-stopped-in.jpg |
 | song-notsplit-in | A song added, not split yet (Split this song) | in | SongScreen | song-notsplit-in.jpg |
 | song-toolong-in | A song over 15 minutes (Over 15 minutes. Pick a shorter song.) | in | SongScreen | song-toolong-in.jpg |
+| song-long-name-in | A song with a long name (it ends in "…" before your picture) | in | SongScreen | song-long-name-in.jpg |
 | song-failed-in | A song whose split failed (Try again) | in | SongScreen | song-failed-in.jpg |
 | song-paused-out | A song › Play › Pause (paused) | out | SongScreen | song-paused-out.jpg |
 | group-leave-sure-in | Profile › Plan › your duo › Leave the group (asks first) | in | GroupPage | group-leave-sure-in.jpg |

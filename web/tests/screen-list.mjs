@@ -403,7 +403,10 @@ const songIn = (st) => [['js', `(async () => { const db = await ${IDB}; await ne
   ['fake', '*modal.run*', { answer: [] }], ['go', '/sing/learn/song/shot-split'], ready('#song-play'), ['sleep', 1200]];
 row('song-notsplit-in', 'A song added, not split yet (Split this song)', 'in', 'SongScreen', '/sing/learn/song/shot-split', songIn({ state: 'new' }));
 plus(0, { after: [dropSplit, ['go', '/home']] });
-row('song-toolong-in', 'A song over 15 minutes (Over 15 minutes. Pick a shorter song.)', 'in', 'SongScreen', '/sing/learn/song/shot-split', songIn({ state: 'problem', problem: 'too-long' }));
+row('song-toolong-in', 'A song over 15 minutes (Over 15 minutes. Pick a shorter song.)', 'in', 'SongScreen', '/sing/learn/song/shot-split', songIn({ state: 'problem', problem: 'too-long', seconds: 960 }));
+plus(0, { after: [dropSplit, ['go', '/home']] });
+/* Build 22: a long song name (Robert's 10:16 workout file, cleaned) stops short of your picture */
+row('song-long-name-in', 'A song with a long name (it ends in "…" before your picture)', 'in', 'SongScreen', '/sing/learn/song/shot-split', songIn({ state: 'new', seconds: 616, title: '10 Minute Daily VOCAL WORKOUT Vocal Exercise subtitles' }));
 plus(0, { after: [dropSplit, ['go', '/home']] });
 row('song-failed-in', "A song whose split failed (Try again)", 'in', 'SongScreen', '/sing/learn/song/shot-split', songIn({ state: 'problem', problem: 'failed' }));
 plus(0, { after: [dropSplit, ['go', '/home']] });

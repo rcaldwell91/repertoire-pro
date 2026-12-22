@@ -388,7 +388,17 @@ async function BUTTONS_SRC() {
     for (let n = walker.nextNode(); n; n = walker.nextNode()) {
       if (!n.textContent.trim() || pic.contains(n) || off(n.parentElement) || !shown(n.parentElement)) continue;
       const rg = document.createRange(); rg.selectNodeContents(n);
-      if ([...rg.getClientRects()].some(hits)) picOver.push('"' + n.textContent.trim().slice(0, 30) + '"');
+      /* Build 22: only words a person can see: text cut off by its box ("…") is clipped to that box */
+      let clip = null;
+      for (let up = n.parentElement; up && up !== document.body; up = up.parentElement) {
+        const cs = getComputedStyle(up);
+        if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
+          const b = up.getBoundingClientRect(), px = (k) => parseFloat(cs[k]) || 0;
+          clip = { left: b.left + px('paddingLeft'), right: b.right - px('paddingRight'), top: b.top, bottom: b.bottom }; break;
+        }
+      }
+      const seenText = (r) => clip ? { left: Math.max(r.left, clip.left), right: Math.min(r.right, clip.right), top: Math.max(r.top, clip.top), bottom: Math.min(r.bottom, clip.bottom) } : r;
+      if ([...rg.getClientRects()].map(seenText).some(hits)) picOver.push('"' + n.textContent.trim().slice(0, 30) + '"');
     }
   }
   /* Build 20: a screen's title squeezed to nothing (the song player's name, 19 Dec) */
